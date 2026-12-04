@@ -1,0 +1,23 @@
+{
+  "app": {
+    "titre": "FILOHA",
+    "sous_titre": "President Simulator",
+    "slogan": "\"Filoha\" means \"President\" in Malagasy."
+  },
+  "menu": {
+    "nouvelle_partie": "New game",
+    "continuer": "Continue",
+    "parametres": "Settings",
+    "aucune_sauvegarde": "No saved game yet",
+    "bientot": "Choosing your country comes in the next step!"
+  },
+  "parametres": {
+    "titre": "Settings",
+    "langue": "Game language",
+    "retour": "Back to menu"
+  },
+  "langues": {
+    "fr": "Français",
+    "en": "English"
+  }
+}

@@ -1,4 +1,6 @@
-                                                      # 🏛️ FILOHA
+<div align="center">
+
+# 🏛️ FILOHA
 ### Simulateur de Président — Jeu mobile de stratégie politique
 
 *« Filoha » signifie « Président » en malgache.*
@@ -69,7 +71,8 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 
 ## 🗺️ Feuille de route
 
-- [ ] **Étape 01** — Création du projet et mise en ligne automatique
+- [x] **Étape 00** — Préparation du dépôt
+- [x] **Étape 01** — Création du projet et mise en ligne automatique
 - [ ] **Étape 02** — Choix du pays et création du président
 - [ ] **Étape 03** — Moteur de simulation
 - [ ] **Étape 04** — Tableau de bord et rapport mensuel
@@ -86,7 +89,8 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 - [ ] **Étape 15** — Tous les pays, 150 événements, succès
 - [ ] **Étape 16** — Sons, animations, tutoriel
 - [ ] **Étape 17** — Application Android
-- [ ] **Étape 18** — Publication sur Google Play
+- [ ] **Étape 18** — Préparation Google Play, publicités et achats
+- [ ] **Étape 19** *(optionnelle)* — Traduction en malgache
 
 ---
 
@@ -132,6 +136,8 @@ src/
 ## 🤖 Instructions pour les contributeurs et les agents IA
 
 > Ce projet est développé avec l'aide d'agents IA qui codent directement dans ce dépôt.
+>
+> 📘 **Instructions complètes et toutes les étapes : [`AGENTS.md`](AGENTS.md)** · 📖 Cahier des charges : [`docs/cahier_des_charges.md`](docs/cahier_des_charges.md) · 📝 Historique : [`JOURNAL.md`](JOURNAL.md)
 
 **Règles obligatoires :**
 1. Lire ce README en entier avant toute modification.
@@ -170,6 +176,8 @@ Les pays, drapeaux et données sont utilisés à des fins de simulation et de di
 
 ---
 
-
+<div align="center">
 
 Fait avec ❤️ à **Madagascar** 🇲🇬
+
+</div>
