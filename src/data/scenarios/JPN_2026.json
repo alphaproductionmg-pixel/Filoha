@@ -1,0 +1,17 @@
+{
+  "id": "JPN_2026",
+  "pays": "JPN",
+  "annee": 2026,
+  "regime_actuel": "parti_dominant_vieillissement",
+  "description": {
+    "fr": "Parti dominant depuis 1955 mais Premiers ministres remplacés fréquemment ; inflation modérée après des décennies de prix stables, dette colossale détenue en grande partie à l'intérieur du pays.",
+    "en": "A dominant party since 1955 but frequently replaced premiers; moderate inflation after decades of stable prices, and colossal debt largely held domestically."
+  },
+  "evenements_programmes": [],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "Statistique Japon 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}

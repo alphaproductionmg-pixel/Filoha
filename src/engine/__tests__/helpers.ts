@@ -22,12 +22,14 @@ export function etatPour(idPays: string, modifications: Partial<GameState> = {})
     president: PRESIDENT_TEST,
     date: { mois: 1, annee: 2026 },
     difficulte: pays.difficulte,
+    niveauDeJeu: 'réaliste' as const,
     seed: 42,
     tour: 0,
     modeDepart: 'classique' as const,
     politiqueFiscale,
     reperes,
     statistiques,
+    effetsDifferes: [],
     ...modifications,
   };
 }

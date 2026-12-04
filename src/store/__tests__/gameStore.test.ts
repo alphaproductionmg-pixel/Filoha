@@ -29,7 +29,7 @@ describe('Store du jeu (GameState, étape 02)', () => {
     expect(partie!.pays.id).toBe('MDG');
     expect(partie!.president).toEqual(PRESIDENT_TEST);
     expect(partie!.date).toEqual({ mois: 1, annee: 2026 });
-    expect(partie!.version).toBe(2); // version 2 : ajout de la statistique `tensions` (étape 03C)
+    expect(partie!.version).toBe(3); // version 3 : pibNominal + effets différés + niveauDeJeu (étape 03C)
   });
 
   it('remet l’état à zéro quand on quitte la partie', () => {

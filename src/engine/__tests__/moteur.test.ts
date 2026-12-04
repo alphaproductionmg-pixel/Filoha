@@ -191,7 +191,10 @@ describe('Cycle de jeu', () => {
 
     expect(rapport.finances.recettes).toBeGreaterThan(0);
     expect(rapport.finances.depenses).toBeGreaterThan(0);
-    expect(rapport.finances.dettePourcentPib).toBeCloseTo(50, 0); // dette de départ de Madagascar (recherche 2025)
+    // Dette en % du PIB NOMINAL (étape 03C) : proche de la dette de départ
+    // (50 % du PIB réel), légèrement abaissée par l'inflation du mois.
+    expect(rapport.finances.dettePourcentPib).toBeGreaterThan(40);
+    expect(rapport.finances.dettePourcentPib).toBeLessThan(52);
     expect(rapport.changements.map((c) => c.cle)).toContain('pib');
     expect(rapport.changements.map((c) => c.cle)).toContain('popularite');
     expect(rapport.risques.coupDetat).toBe(false);

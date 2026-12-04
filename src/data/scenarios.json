@@ -1,0 +1,324 @@
+[
+  {
+    "id": "ARG_2026",
+    "pays": "ARG",
+    "annee": 2026,
+    "regime_actuel": "ajustement_et_desinflation",
+    "description": {
+      "fr": "Thérapie de choc libérale engagée fin 2023 : désinflation progressive, récession puis reprise, méfiance persistante envers la dette et le FMI ; clivage péronisme / anti-péronisme.",
+      "en": "A shock-therapy liberal programme started in late 2023: gradual disinflation, recession then recovery, lasting distrust of debt and the IMF; a Peronist / anti-Peronist divide."
+    },
+    "evenements_programmes": [
+      {
+        "date": "2027-10",
+        "type": "election_intermediaire"
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "INDEC 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "BRA_2026",
+    "pays": "BRA",
+    "annee": 2026,
+    "regime_actuel": "polarisation_pre_election",
+    "description": {
+      "fr": "Campagne présidentielle de 2026 dans un pays polarisé : Congrès fragmenté, coalitions nécessaires, débats sur l'économie, l'Amazonie et la sécurité.",
+      "en": "The 2026 presidential campaign is under way in a polarised country: a fragmented Congress, coalition-building, debates over the economy, the Amazon and security."
+    },
+    "evenements_programmes": [
+      {
+        "date": "2026-10",
+        "type": "election_presidentielle"
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "IBGE 2025",
+      "SIPRI 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "CHN_2026",
+    "pays": "CHN",
+    "annee": 2026,
+    "regime_actuel": "parti_unique_crise_immobiliere",
+    "description": {
+      "fr": "Le Parti fait face à la crise immobilière, au vieillissement démographique et aux tensions commerciales avec les États-Unis ; priorité à la stabilité et au redressement de la demande intérieure.",
+      "en": "The Party faces the property crisis, demographic ageing and trade tensions with the United States; priority is given to stability and to boosting domestic demand."
+    },
+    "evenements_programmes": [
+      {
+        "date": "2027-10",
+        "type": "congres_parti"
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "NBS Chine 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "DEU_2026",
+    "pays": "DEU",
+    "annee": 2026,
+    "regime_actuel": "coalition_rearmement",
+    "description": {
+      "fr": "Industrie exportatrice en difficulté, énergie chère depuis la fin du gaz russe, réarmement financé en assouplissant le frein à l'endettement ; coalitions instables.",
+      "en": "Export industry is struggling, energy is costly since the end of Russian gas, rearmament is financed by loosening the constitutional debt brake; coalitions are unstable."
+    },
+    "evenements_programmes": [],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "Destatis 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "EGY_2026",
+    "pays": "EGY",
+    "annee": 2026,
+    "regime_actuel": "domination_militaire_crise_economique",
+    "description": {
+      "fr": "L'armée est un pilier économique et politique ; désinflation progressive après les dévaluations, programmes du FMI, revenus du canal de Suez touchés par la crise en mer Rouge.",
+      "en": "The army is both an economic and political pillar; inflation is slowly declining after devaluations, with IMF programmes and Suez Canal revenues hit by the Red Sea crisis."
+    },
+    "evenements_programmes": [],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "CAPMAS 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "FRA_2026",
+    "pays": "FRA",
+    "annee": 2026,
+    "regime_actuel": "instabilite_gouvernementale",
+    "description": {
+      "fr": "Assemblée nationale sans majorité depuis 2024 : gouvernements fragiles, motions de censure fréquentes, incertitude budgétaire et surveillance accrue des marchés de la dette.",
+      "en": "The National Assembly has had no majority since 2024: fragile governments, frequent censure motions, budget uncertainty and closer scrutiny from debt markets."
+    },
+    "evenements_programmes": [
+      {
+        "date": "2027-04",
+        "type": "election_presidentielle"
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "INSEE 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "IND_2026",
+    "pays": "IND",
+    "annee": 2026,
+    "regime_actuel": "coalition_dominante",
+    "description": {
+      "fr": "Croissance forte malgré les tensions avec la Chine à la frontière ; multi-alignement entre États-Unis, Russie et BRICS ; emploi des jeunes et prix alimentaires au cœur du débat.",
+      "en": "Strong growth despite border tensions with China; multi-alignment between the United States, Russia and the BRICS; youth employment and food prices dominate the debate."
+    },
+    "evenements_programmes": [
+      {
+        "date": "2029-04",
+        "type": "election_legislative"
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "MOSPI 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "JPN_2026",
+    "pays": "JPN",
+    "annee": 2026,
+    "regime_actuel": "parti_dominant_vieillissement",
+    "description": {
+      "fr": "Parti dominant depuis 1955 mais Premiers ministres remplacés fréquemment ; inflation modérée après des décennies de prix stables, dette colossale détenue en grande partie à l'intérieur du pays.",
+      "en": "A dominant party since 1955 but frequently replaced premiers; moderate inflation after decades of stable prices, and colossal debt largely held domestically."
+    },
+    "evenements_programmes": [],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "Statistique Japon 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "MAR_2026",
+    "pays": "MAR",
+    "annee": 2026,
+    "regime_actuel": "monarchie_stable_investissements",
+    "description": {
+      "fr": "La monarchie prépare les législatives de 2026 et la Coupe du monde 2030 ; consensus national sur le Sahara, pression sociale sur la santé, l'éducation et l'emploi des jeunes.",
+      "en": "The monarchy is preparing the 2026 legislative elections and the 2030 World Cup; national consensus on the Sahara, social pressure over health, education and youth employment."
+    },
+    "evenements_programmes": [
+      {
+        "date": "2026-09",
+        "type": "election_legislative"
+      },
+      {
+        "date": "2030-06",
+        "type": "coupe_du_monde"
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "HCP Maroc 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "MDG_2026",
+    "pays": "MDG",
+    "annee": 2026,
+    "regime_actuel": "transition_militaire",
+    "description": {
+      "fr": "Transition dite de « Refondation » après le mouvement de jeunesse d'octobre 2025 : concertation nationale conduite avec les Églises, révision constitutionnelle, référendum puis élection présidentielle prévus en 2027. La SADC demande le respect du calendrier de 24 mois.",
+      "en": "A \"Refoundation\" transition is under way after the October 2025 youth movement: a national consultation led with the churches, constitutional revision, then a referendum and a presidential election planned for 2027. SADC is pressing for the 24-month timetable to be respected."
+    },
+    "evenements_programmes": [
+      {
+        "date": "2027-06",
+        "type": "referendum_constitutionnel"
+      },
+      {
+        "date": "2027-09",
+        "type": "election_presidentielle"
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "Banque mondiale 2025",
+      "INSTAT Madagascar 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "NGA_2026",
+    "pays": "NGA",
+    "annee": 2026,
+    "regime_actuel": "reformes_et_insecurite",
+    "description": {
+      "fr": "Réformes économiques douloureuses (fin de la subvention au carburant, libéralisation du naira) et insécurité persistante dans le Nord-Est et le Nord-Ouest ; désinflation progressive.",
+      "en": "Painful economic reforms (end of the fuel subsidy, liberalisation of the naira) and persistent insecurity in the North-East and North-West; inflation is slowly declining."
+    },
+    "evenements_programmes": [
+      {
+        "date": "2027-02",
+        "type": "election_presidentielle"
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "NBS Nigeria 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "RUS_2026",
+    "pays": "RUS",
+    "annee": 2026,
+    "regime_actuel": "guerre_sanctions",
+    "description": {
+      "fr": "Conflit en Ukraine en cours depuis 2022, négociations intermittentes, sanctions occidentales étendues et économie tournée vers la guerre ; dépendance au pétrole et au gaz.",
+      "en": "The conflict in Ukraine has continued since 2022, with intermittent negotiations, broad Western sanctions and a war-oriented economy; dependence on oil and gas remains high."
+    },
+    "evenements_programmes": [],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "Rosstat 2025",
+      "SIPRI 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "SAU_2026",
+    "pays": "SAU",
+    "annee": 2026,
+    "regime_actuel": "vision_2030_diversification",
+    "description": {
+      "fr": "Réformes sociales et mégaprojets de la Vision 2030, diversification hors du pétrole, prix du baril au cœur des équilibres budgétaires ; presse sociale sur l'emploi des nationaux.",
+      "en": "Vision 2030 social reforms and mega-projects, diversification away from oil, with the barrel price central to budget balance; social pressure over jobs for nationals."
+    },
+    "evenements_programmes": [],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "GASTAT 2025",
+      "OPEP 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "USA_2026",
+    "pays": "USA",
+    "annee": 2026,
+    "regime_actuel": "polarisation_bipartisane",
+    "description": {
+      "fr": "Polarisation très forte entre les deux grands partis ; le Congrès est divisé, rendant les budgets et le plafond de la dette conflictuels.",
+      "en": "Very strong polarisation between the two major parties; a divided Congress makes budgets and the debt ceiling contentious."
+    },
+    "evenements_programmes": [
+      {
+        "date": "2026-11",
+        "type": "election_intermediaire"
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "BLS 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  },
+  {
+    "id": "ZAF_2026",
+    "pays": "ZAF",
+    "annee": 2026,
+    "regime_actuel": "gouvernement_unite_nationale",
+    "description": {
+      "fr": "Depuis 2024, un gouvernement d'unité nationale (coalition) gouverne après la perte de majorité du parti historique ; chômage record, délestages et services publics dégradés.",
+      "en": "Since 2024 a government of national unity (coalition) governs after the historic party lost its majority; record unemployment, load-shedding and degraded public services."
+    },
+    "evenements_programmes": [
+      {
+        "date": "2029-05",
+        "type": "election_legislative"
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "Stats SA 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_verification": "2026-12"
+  }
+]

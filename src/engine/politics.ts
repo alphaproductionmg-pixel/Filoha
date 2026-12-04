@@ -14,6 +14,7 @@ import {
   HONEYMOON_DECROISSANCE_MOIS,
   HONEYMOON_DEPART,
   MULTIPLICATEURS_DIFFICULTE,
+  MULTIPLICATEURS_NIVEAU_JEU,
   REACTION_IMPOTS_BASE,
   REACTION_IMPOTS_DIVISEUR,
   POPULARITE_BRUIT,
@@ -62,7 +63,9 @@ import {
   TENSIONS_EFFET_INFLATION,
   TENSIONS_EFFET_POPULARITE,
   TENSIONS_VARIATION_MAX,
+  USURE_DECROISSANCE_MOIS,
   USURE_EFFET_CONFIANCE,
+  USURE_MODULATION_PARLEMENTAIRE,
   USURE_MOIS_BASE,
 } from './constants';
 import { arrondi, borne, bruit, variationLimitee } from './helpers';
@@ -70,16 +73,29 @@ import type { GenerateurNombre } from './random';
 import type {
   Difficulte,
   Mentalite,
+  NiveauDeJeu,
   PolitiqueFiscale,
   ReperesPays,
   Regime,
   Statistiques,
+  TypeSystemePolitique,
 } from './types';
 
-/** Applique les multiplicateurs de difficulté à une variation. */
-function appliquerDifficulte(delta: number, difficulte: Difficulte): number {
-  const multiplicateurs = MULTIPLICATEURS_DIFFICULTE[difficulte];
-  return delta < 0 ? delta * multiplicateurs.negatif : delta * multiplicateurs.positif;
+/**
+ * Applique les multiplicateurs de difficulté ET de niveau de jeu à une
+ * variation. Le niveau de jeu (choix du joueur) aide (découverte) ou
+ * durcit (impitoyable) l'effet des variations ; la difficulté reste la
+ * réalité du pays (séparation du §2.2).
+ */
+function appliquerDifficulte(
+  delta: number,
+  difficulte: Difficulte,
+  niveauDeJeu: NiveauDeJeu = 'réaliste',
+): number {
+  const parDifficulte = MULTIPLICATEURS_DIFFICULTE[difficulte];
+  const parNiveau = MULTIPLICATEURS_NIVEAU_JEU[niveauDeJeu];
+  const cle = delta < 0 ? 'negatif' : 'positif';
+  return delta * parDifficulte[cle] * parNiveau[cle];
 }
 
 /**
@@ -127,6 +143,8 @@ export function majPolitique(
   difficulte: Difficulte,
   gen: GenerateurNombre,
   moisDepuisDebutMandat = 0,
+  typeSysteme: TypeSystemePolitique = 'presidentiel',
+  niveauDeJeu: NiveauDeJeu = 'réaliste',
 ): void {
   // 1. Popularité : chômage (−), inflation (−), impôts élevés (−), santé/éducation (+),
   //    sécurité (+). Les SENSIBILITÉS du pays (mentalité, docs/profils_pays.md)
@@ -160,11 +178,19 @@ export function majPolitique(
     plafondImpots,
   );
   // Effet « lune de miel » : bonus de popularité au début du mandat, qui
-  // décroît exponentiellement (étape 03C) ; usure légère et progressive du
-  // pouvoir, modulée par la confiance dans les institutions.
+  // décroît exponentiellement (étape 03C) ; usure légère et PROGRESSIVE du
+  // pouvoir : l'usure se ralentit avec le temps, modulée par la confiance
+  // dans les institutions et par le type de système (un dirigeant élu par le
+  // parlement s'use moins vite qu'un président direct — ZAF, étape 03C).
   const luneDeMiel = HONEYMOON_DEPART * Math.exp(-moisDepuisDebutMandat / HONEYMOON_DECROISSANCE_MOIS);
   const facteurUsure = 1 - ((mentalite.confiance_institutions - 50) / 100) * USURE_EFFET_CONFIANCE;
-  const usure = USURE_MOIS_BASE * moisDepuisDebutMandat * facteurUsure;
+  const facteurSysteme = typeSysteme === 'parlementaire' ? USURE_MODULATION_PARLEMENTAIRE : 1;
+  const usure =
+    USURE_MOIS_BASE *
+    USURE_DECROISSANCE_MOIS *
+    (1 - Math.exp(-moisDepuisDebutMandat / USURE_DECROISSANCE_MOIS)) *
+    facteurUsure *
+    facteurSysteme;
   const ciblePopularite = borne(
     POPULARITE_REPERE +
       luneDeMiel -
@@ -182,6 +208,7 @@ export function majPolitique(
   const deltaPopularite = appliquerDifficulte(
     (ciblePopularite - stats.popularite) * POPULARITE_CONVERGENCE,
     difficulte,
+    niveauDeJeu,
   );
   stats.popularite = borne(
     stats.popularite + variationLimitee(deltaPopularite, POPULARITE_VARIATION_MAX),
@@ -198,6 +225,7 @@ export function majPolitique(
   const deltaStabilite = appliquerDifficulte(
     (cibleStabilite - stats.stabilite) * STABILITE_CONVERGENCE,
     difficulte,
+    niveauDeJeu,
   );
   stats.stabilite = borne(
     stats.stabilite + variationLimitee(deltaStabilite, STABILITE_VARIATION_MAX),

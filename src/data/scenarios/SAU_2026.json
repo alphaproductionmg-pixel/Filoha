@@ -1,0 +1,18 @@
+{
+  "id": "SAU_2026",
+  "pays": "SAU",
+  "annee": 2026,
+  "regime_actuel": "vision_2030_diversification",
+  "description": {
+    "fr": "Réformes sociales et mégaprojets de la Vision 2030, diversification hors du pétrole, prix du baril au cœur des équilibres budgétaires ; presse sociale sur l'emploi des nationaux.",
+    "en": "Vision 2030 social reforms and mega-projects, diversification away from oil, with the barrel price central to budget balance; social pressure over jobs for nationals."
+  },
+  "evenements_programmes": [],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "GASTAT 2025",
+    "OPEP 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}
