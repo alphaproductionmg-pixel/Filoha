@@ -380,7 +380,7 @@ export function nextTurn(
   const mentalite = mentaliteDe(pays);
 
   // Copie de travail : l'état fourni n'est jamais modifié.
-  const stats: Statistiques = { ...etat.statistiques };
+  let stats: Statistiques = { ...etat.statistiques };
   const avant: Statistiques = { ...etat.statistiques };
 
   // 1. Économie : finances (informel + capacité fiscale, tolérance dette du
@@ -411,8 +411,14 @@ export function nextTurn(
   const risques = risquesRenversement(stats, etat.difficulte, mentalite.role_politique_armee);
 
   // 5. Effets différés : les décisions dont le délai est écoulé se produisent
-  //    aujourd'hui (système d'effets différés, feuille de route §2.5).
-  appliquerEffetsDifferes(stats, etat.effetsDifferes, etat.tour);
+  //    aujourd'hui (système d'effets différés, feuille de route §2.5). La liste
+  //    est mise à jour : les effets appliqués ne restent pas en attente.
+  const { stats: statsApresEffets, restants: effetsRestants } = appliquerEffetsDifferes(
+    stats,
+    etat.effetsDifferes,
+    etat.tour,
+  );
+  stats = statsApresEffets;
 
   arrondirStatistiques(stats);
 
@@ -434,6 +440,7 @@ export function nextTurn(
     statistiques: stats,
     date,
     tour: etat.tour + 1,
+    effetsDifferes: effetsRestants,
   };
 
   return {
@@ -462,26 +469,36 @@ export function appliquerEffetsDifferes(
   stats: Statistiques,
   effetsDifferes: EffetDiffere[],
   tour: number,
-): { appliques: EffetDiffere[]; restants: EffetDiffere[] } {
+): { stats: Statistiques; appliques: EffetDiffere[]; restants: EffetDiffere[] } {
+  // Nouvelle copie des statistiques : l'état fourni n'est jamais modifié.
+  const nouvellesStats: Statistiques = { ...stats };
   const appliques: EffetDiffere[] = [];
   const restants: EffetDiffere[] = [];
   for (const effet of effetsDifferes) {
-    if (effet.applique || effet.delaiMois > tour) continue;
+    // L'échéance est absolue (tour de programmation + délai) : l'effet se
+    // produit quand le tour courant atteint echeanceMois.
+    if (effet.applique || effet.echeanceMois > tour) {
+      restants.push(effet);
+      continue;
+    }
     const { cle, delta } = effet.effet;
-    if (cle in stats && typeof stats[cle as keyof Statistiques] === 'number') {
-      stats[cle as keyof Statistiques] = (stats[cle as keyof Statistiques] as number) + delta;
-      effet.applique = true;
-      appliques.push(effet);
+    if (cle in nouvellesStats && typeof nouvellesStats[cle as keyof Statistiques] === 'number') {
+      const cible = (nouvellesStats[cle as keyof Statistiques] as number) + delta;
+      nouvellesStats[cle as keyof Statistiques] = borne(cible, BORNES[cle as keyof typeof BORNES]?.min ?? 0, BORNES[cle as keyof typeof BORNES]?.max ?? 100);
+      // Nouveau objet (l'état fourni n'est jamais modifié).
+      appliques.push({ ...effet, applique: true });
     } else {
       restants.push(effet);
     }
   }
-  return { appliques, restants };
+  return { stats: nouvellesStats, appliques, restants };
 }
 
 /**
  * Programme un effet différé (la décision est prise aujourd'hui, l'effet se
  * produit à l'échéance). Retourne le nouvel état avec l'effet en attente.
+ * L'identifiant est déterministe (tour + compteur) : le jeu reste
+ * reproductible avec la même seed.
  */
 export function programmerEffet(
   etat: GameState,
@@ -490,9 +507,10 @@ export function programmerEffet(
   delaiMois: number,
 ): GameState {
   const effet: EffetDiffere = {
-    id: `effet_${etat.tour}_${cle}_${Math.random().toString(36).slice(2, 7)}`,
+    id: `effet_${etat.tour}_${etat.effetsDifferes.length}_${cle}`,
     effet: { cle, delta },
     delaiMois,
+    echeanceMois: etat.tour + delaiMois,
     applique: false,
   };
   return { ...etat, effetsDifferes: [...etat.effetsDifferes, effet] };

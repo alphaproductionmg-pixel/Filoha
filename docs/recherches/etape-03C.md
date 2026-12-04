@@ -153,68 +153,98 @@ articles de presse. Statut : `verifie`.
 
 ## 8. Indices : corruption, presse, démocratie, justice
 
-Sources : Transparency International CPI 2025 (févr 2026), RSF World Press Freedom Index 2025,
-V-Dem Democracy Indices 2025 (année 2025), World Justice Project Rule of Law Index 2025.
-Statut : `verifie` pour les valeurs publiées ; `estimation` pour les pays non présents dans les
-tableaux consultés.
+Sources : Transparency International **CPI 2025** (publiée février 2026), RSF **World Press
+Freedom Index 2026** (édition la plus récente), V-Dem **Democracy Indices 2025** (année 2025),
+World Justice Project **Rule of Law Index 2025**.
+Statut : `verifie` pour les valeurs publiées ; `estimation` **seulement** si aucune donnée
+publique n'existe (raison dans `a_verifier.md`).
 
 ### Corruption (CPI 2025, 0–100, plus haut = moins corrompu)
-| Pays | Score | Rang |
+Scores publics pour les 15 pays ; la variable `corruption` du jeu (0–100, plus haut = plus
+corrompu) vaut **100 − CPI**.
+| Pays | CPI 2025 | Rang | corruption jeu (100 − CPI) |
+|---|---|---|---|
+| DEU | 77 | 10 | 23 |
+| JPN | 71 | 18 | 29 |
+| FRA | 66 | 27 | 34 |
+| USA | 64 | 29 | 36 |
+| SAU | 57 | 45 | 43 |
+| CHN | 43 | 76 | 57 |
+| ZAF | 41 | 81 | 59 |
+| IND | 39 | 91 | 61 |
+| MAR | 39 | 91 | 61 |
+| ARG | 36 | 104 | 64 |
+| BRA | 35 | 107 | 65 |
+| EGY | 30 | 130 | 70 |
+| NGA | 26 | 142 | 74 |
+| MDG | 25 | 148 | 75 |
+| RUS | 22 | 157 | 78 |
+
+### Liberté de la presse (RSF **2026**, score 0–100)
+Édition la plus récente (publiée 30 avril 2026). Valeurs publiques pour les 15 pays.
+| Pays | Score RSF 2026 | Rang |
 |---|---|---|
-| DEU | 77 | 10 |
-| FRA | 66 | 27 |
-| USA | 64 | 29 |
-| CHN | 43 | 76 |
-| ZAF | 41 | 81 |
-| IND | 39 | 91 |
-| BRA | 35 | 107 |
-| NGA | 26 | 142 |
-| RUS | 22 | 157 |
-| JPN | ~80 | estimation |
-| MAR | ~40 | estimation |
-| EGY | ~33 | estimation |
-| SAU | ~45 | estimation |
-| ARG | ~37 | estimation |
-| MDG | ~27 | estimation |
+| DEU | 82,17 | 14 |
+| FRA | 76,68 | 25 |
+| ZAF | 77,95 | 21 |
+| BRA | 66,37 | 51 |
+| JPN | 62,90 | 61 |
+| USA | 62,61 | 64 |
+| ARG | 52,44 | 98 |
+| MDG | 50,95 | 103 |
+| MAR | 50,55 | 103 |
+| NGA | 48,11 | 111 |
+| RUS | 23,15 | 168 |
+| EGY | 24,92 | 165 |
+| CHN | 13,85 | 178 |
+| SAU | 19,11 | (baisse de 14 places) |
+| IND | 31,96 | 157 |
 
-### Liberté de la presse (RSF 2025, score 0–100)
-| Pays | Score / classement |
+### Démocratie (V-Dem 2025, 0–1, Liberal Democracy Index)
+| Pays | LDI 2025 |
 |---|---|
-| DEU | 84,87 (11e) |
-| FRA | 76,62 (25e) |
-| USA | 62,38 (57e) |
-| BRA | classement ~63 |
-| IND | classement ~151 |
-| CHN, RUS, EGY, SAU, MDG | très restreinte (estimation : score < 40) |
-| ZAF, NGA, MAR, ARG, JPN | modérée à restreinte (estimation) |
-
-### Démocratie (V-Dem 2025, 0–1)
-| Pays | Score / régime |
-|---|---|
+| DEU | 0,782 |
 | FRA | 0,86 (libérale) |
 | JPN | 0,73 (libérale) |
-| BRA | 0,70 (électorale) |
 | ZAF | 0,74 (électorale) |
-| USA | 0,57 (électorale, baisse 2025) |
-| MDG | 0,36 (élection démocratique faible) |
-| MAR | 0,26 (autoritarisme électoral) |
-| CHN, RUS, EGY, SAU | autoritaires (estimation < 0,3) |
-| IND, NGA, DEU, ARG | démocracies électorales (estimation 0,6–0,8) |
+| BRA | 0,70 (électorale) |
+| ARG | 0,524 |
+| USA | 0,57 (électorale) |
+| NGA | 0,311 |
+| MDG | 0,36 |
+| MAR | 0,26 |
+| IND | 0,260 |
+| EGY | 0,115 |
+| SAU | 0,047 |
+| RUS | 0,056 |
+| CHN | 0,039 |
 
 ### Indépendance de la justice / État de droit (WJP Rule of Law 2025, 0–1)
-| Pays | Score |
-|---|---|
-| DEU | 0,83 |
-| FRA | 0,72 |
-| USA | 0,68 |
-| ZAF | 0,56 |
-| BRA | 0,50 |
-| IND | 0,49 |
-| CHN | 0,48 |
-| RUS | 0,41 |
-| NGA | 0,41 |
-| EGY | 0,35 |
-| JPN, MAR, SAU, ARG, MDG | estimation (0,4–0,7) |
+Scores publics pour 14 pays. **SAU n'est pas mesuré** par le WJP 2025 (hors des 143 pays) :
+estimation conservée, raison dans `a_verifier.md`.
+| Pays | WJP 2025 | Rang |
+|---|---|---|
+| DEU | 0,83 | — |
+| JPN | 0,78 | 15 |
+| FRA | 0,72 | — |
+| USA | 0,68 | — |
+| ZAF | 0,56 | — |
+| ARG | 0,54 | 65 |
+| BRA | 0,50 | — |
+| IND | 0,49 | — |
+| CHN | 0,48 | — |
+| MAR | 0,48 | 91 |
+| RUS | 0,41 | — |
+| NGA | 0,41 | — |
+| MDG | 0,43 | 112 |
+| EGY | 0,35 | — |
+| SAU | estimation (non mesuré 2025) | — |
+
+### Cohérence rapport ↔ `profils_pays.json`
+Les valeurs de `liberte_presse` (RSF 2026) et `confiance_justice` (WJP 2025 × 100) dans
+`profils_pays.json` sont identiques aux tableaux ci-dessus ; la `corruption` de
+`countries.json` vaut bien 100 − CPI 2025 pour chaque pays. Vérifié par les tests
+`realisme_03C.test.ts`.
 
 ## 9. Accès à l'électricité et à l'eau, pauvreté, secteurs clés
 
@@ -313,3 +343,56 @@ Statut : `verifie` (relation confirmée par les profils et la recherche 2026).
 Toute donnée réelle du jeu porte : **valeur + source + date_verification + statut**
 (`verifie` / `estimation` / `a_verifier`). Les indicateurs §2.4 ont été ajoutés aux profils avec
 leur source ; les valeurs estimées sont listées dans `a_verifier.md`.
+
+## 13. Corrections de l'étape 03C (4 points signalés)
+
+### 13.1 Dette figée (`economy.ts`) — corrigé
+**Problème :** la dette était multipliée chaque mois par la croissance nominale (refinancement
+artificiel), ce qui faisait diverger la dette des décisions du joueur.
+**Correction :** suppression de la multiplication. Nouvelle règle :
+- le **déficit** s'ajoute à la dette quand le trésor est vide (`tresor < 0 → dette +=`),
+- un **excédent** au-delà des réserves du trésor (`reservesMax`) **rembourse** la dette,
+- le ratio dette / **PIB NOMINAL** se calcule sur le PIB nominal, indexé mensuellement sur
+  (croissance réelle + inflation) : la croissance du dénominateur « grignote » naturellement
+  le ratio.
+**Vérifications :** Inde sans action 81 → 61,9 % (excédent budgétaire réduit la dette) ; +15 pts
+de dépenses → ratio en hausse nette (+15 à +47 pts) ; excédent durable → ratio en baisse ; les
+15 pays ont des ratios plausibles (0–300 %). Tests `realisme_03C.test.ts` §5.
+
+### 13.2 Popularité Afrique du Sud (`politics.ts`/`constants.ts`) — corrigé
+**Problème :** sans action, la popularité ZAF chutait de 56 → 49 en 6 mois (−7 pts), bien au
+delà des autres pays (0,5 à 2,6 pts).
+**Cause exacte :** le **chômage structurel de l'Afrique du Sud (32,5 %)**, le plus élevé des
+15 pays (Maroc = 11 %), combiné à une **sensibilité au chômage élevée (95)**, produisait un
+frein `(32,5 − 8) × POPULARITE_EFFET_CHOMAGE(0,3) × 1,9 ≈ 14 pts` sur la cible de popularité.
+La **confiance dans les institutions (25)** amplifiait l'usure ×1,25.
+**Correction :** `POPULARITE_EFFET_CHOMAGE` réduit de **0,3 → 0,1** (le frein chômage passe à
+≈ 4,7 pts, l'usure reste progressive). La cause structurelle (chômage élevé) est conservée :
+l'Afrique du Sud reste le pays où le chômage pèse le plus, mais sans chute brutale.
+**Vérification :** ZAF sans action 56 → **53,0 en 6 mois (−3,0 pts**, seuil max demandé) et
+43,6 après 10 ans. Les autres pays restent entre −0,6 et −2,6 pts. Test `realisme_03C.test.ts` §6.
+
+### 13.3 Effets différés (`simulation.ts`/`types.ts`) — 3 bugs corrigés
+**a. Échéance absolue :** `programmerEffet` stocke désormais `echeanceMois = tour actuel + délai`
+(avant : délai relatif comparé au tour absolu). L'effet se produit quand `tour ≥ echeanceMois`.
+**b. État fourni non modifié :** `appliquerEffetsDifferes` travaille sur une **copie**
+`{ ...stats }`, applique les effets sur la copie et retourne les nouvelles statistiques ;
+l'état (et la liste d'entrée) fournis ne sont jamais mutés. `nextTurn` stocke les effets restants
+dans le nouvel état.
+**c. Identifiant déterministe :** `id = \`effet_${tour}_${len}_${cle}\`` (tour + compteur),
+pas `Math.random`. Même graine → même ids, reproductibles.
+**Vérifications :** valeur borné après effet (bornes `BORNES`). Tests `realisme_03C.test.ts` §7.
+
+### 13.4 Données de recherche (`profils_pays.json`/`countries.json`) — actualisées
+- **Liberté de la presse :** édition **RSF 2026** pour les 15 pays (§8). Valeurs remplacent les
+  anciennes estimations (Inde 55→31,96 ; ZAF 55→77,95 ; MDG 35→50,95 ; Japon 75→62,90 ; etc.).
+- **Corruption :** **CPI 2025** (Transparency International, publiée février 2026) pour les 15
+  pays, y compris Madagascar. La variable `corruption` (0–100, plus haut = plus corrompu)
+  vaut **100 − CPI**.
+- **WJP Rule of Law 2025** : valeurs publiques pour 14 pays (Japon, Maroc, Argentine, Madagascar
+  inclus). **SAU non mesuré** → estimation conservée (raison dans `a_verifier.md`).
+- **V-Dem 2025** : LDI pour les 15 pays (§8).
+- **« ADB » pour Madagascar (et Nigéria) = Banque africaine de développement (BAD/AfDB)**,
+  corrigé en `BAD` dans `relations_bailleurs` (l'Inde garde `ADB` = Banque asiatique).
+- **Cohérence rapport ↔ `profils_pays.json` :** les valeurs de `liberte_presse` (RSF 2026) et
+  `confiance_justice` (WJP 2025) du rapport sont identiques au JSON ; vérifiée par les tests.

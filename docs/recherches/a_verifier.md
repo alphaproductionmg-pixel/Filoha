@@ -2,7 +2,7 @@
 
 Liste des informations réelles marquées `a_verifier` ou `estimation` : à faire vérifier par une
 IA ayant accès à internet, avec ses sources. Protocole : `docs/feuille_de_route.md`, section 1.2.
-Mise à jour : 2026-12-04 (étape 03C terminée).
+Mise à jour : 2026-12-04 (étape 03C : corrections des 4 points terminées).
 
 ## En attente
 
@@ -21,9 +21,15 @@ Mise à jour : 2026-12-04 (étape 03C terminée).
   *Statut : estimation.*
 - **Tolérance aux impôts / réaction fiscale par pays** : pas de mesure directe ; modélisation
   à partir de `tolerance_impots`. *Statut : estimation.*
-- **Indices par pays non présents dans les tableaux consultés** (CPI, RSF, V-Dem, WJP pour
-  JPN, MAR, EGY, SAU, ARG, MDG) : valeurs estimées à partir de la position régionale et des
-  tendances connues. *Statut : estimation.*
+- **Indépendance de la justice / État de droit — Arabie saoudite (WJP 2025)** : le WJP
+  Rule of Law Index 2025 ne mesure pas l'Arabie saoudite (hors des 143 pays couverts : pas de
+  enquête GPP ni de QRQ publiée pour 2025). Aucune donnée publique d'une autre source consolidée
+  n'est disponible pour une substitution directe. *Statut : estimation — raison : WJP 2025 ne
+  couvre pas SAU ; aucune autre source publique unique comparable trouvée.*
+- **Indices par pays non présents dans les tableaux consultés** : **résolus** pour la plupart
+  (CPI 2025, RSF 2026, V-Dem 2025, WJP 2025 fournissent désormais une valeur publique pour
+  JPN, MAR, EGY, ARG, MDG, et les 15 pays pour CPI/RSF/V-Dem). Seul SAU reste en estimation
+  pour WJP (voir point ci-dessus). *Statut : estimation uniquement pour SAU/WJP.*
 - **Accès à l'eau par pays** : pas de série unique et récente consolidée ; valeurs estimées
   à partir des rapports de développement humain et des données régionales. *Statut : estimation.*
 - **Parts de PIB des secteurs clés** : estimation à partir de la composition économique et des
@@ -46,8 +52,9 @@ Mise à jour : 2026-12-04 (étape 03C terminée).
 - Constitutions, modes de scrutin, limites de mandats : vérifiés (rapport `etape-03C.md`,
   section 6).
 - Calendriers électoraux 2026–2030 : vérifiés (rapport `etape-03C.md`, section 7).
-- CPI 2025, RSF 2025, V-Dem 2025, WJP 2025 : vérifiés pour les pays présents dans les
-  tableaux (rapport `etape-03C.md`, section 8).
+- CPI 2025, RSF **2026**, V-Dem 2025, WJP 2025 : vérifiés pour tous les 15 pays (sauf WJP/SAU,
+  non mesuré). Corruption alignée sur CPI 2025, liberté de presse sur RSF 2026, confiance de la
+  justice sur WJP 2025 (rapport `etape-03C.md`, section 8).
 - Accès à l'électricité (Banque mondiale 2024) : vérifié (rapport `etape-03C.md`, section 9).
 - Taux de pauvreté (Banque mondiale) : vérifié (rapport `etape-03C.md`, section 9).
 - Prix du carburant (Global Petrol Prices 2025/2026) : vérifié (rapport `etape-03C.md`,

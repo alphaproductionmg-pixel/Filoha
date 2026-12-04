@@ -123,20 +123,16 @@ export function majEconomie(
   const depenses = budgetMinisteres + interets;
   const solde = recettes - depenses;
 
-  // Refinancement : la dette est reconsolidée au même rythme mensuel que le
-  // PIB nominal (croissance réelle + inflation, comme les emprunts renégociés).
-  // Cela maintient le ratio dette/PIB nominal stable, comme dans les projections
-  // du FMI (étape 03C, test : dette de l'Inde stable sur 10 ans). Le déficit
-  // budgétaire est financé par la croissance nominale ; seul le surplus au-delà
-  // des réserves rembourse la dette.
-  const croissanceNominaleMensuelle = (stats.croissance + stats.inflation) / 100 / 12;
-  stats.dette = stats.dette * (1 + croissanceNominaleMensuelle);
-
-  // Trésor : le déficit est financé par le refinancement (la dette est
-  // reconsolidée au rythme du PIB nominal, ce qui absorbe le déficit). Le
-  // trésor ne peut pas devenir négatif ; le surplus au-delà des réserves
-  // rembourse la dette.
-  stats.tresor = Math.max(stats.tresor + solde, 0);
+  // Dette : le déficit s'ajoute à la dette quand le trésor est vide ; un
+  // excédent rembourse la dette. Le ratio dette/PIB NOMINAL se calcule sur le
+  // PIB nominal, qui grignote naturellement le ratio par sa croissance
+  // (croissance réelle + inflation) — pas de refinancement artificiel (étape
+  // 03C : la dette doit bouger avec les décisions du joueur).
+  stats.tresor = stats.tresor + solde;
+  if (stats.tresor < 0) {
+    stats.dette = stats.dette - stats.tresor;
+    stats.tresor = 0;
+  }
   const reservesMax = pibNominal * TRESOR_PART_PIB_MAX;
   if (stats.tresor > reservesMax && stats.dette > 0) {
     const remboursement = Math.min(stats.tresor - reservesMax, stats.dette);
@@ -208,9 +204,9 @@ export function majEconomie(
   );
 
   // PIB NOMINAL : il est indexé mensuellement sur la croissance réelle +
-  // inflation (même rythme que le refinancement de la dette), ce qui sert de
-  // base aux ratios publics et maintient le ratio dette/PIB nominal stable
-  // (étape 03C).
+  // inflation (croissance nominale). Il sert de base aux ratios publics : sa
+  // croissance grignote naturellement le ratio dette/PIB nominal (étape 03C).
+  const croissanceNominaleMensuelle = (stats.croissance + stats.inflation) / 100 / 12;
   stats.pibNominal = Math.max(pibNominal * (1 + croissanceNominaleMensuelle), 0.001);
 
   return {

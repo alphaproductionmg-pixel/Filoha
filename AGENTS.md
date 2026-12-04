@@ -634,6 +634,13 @@ Quand le propriétaire signale un problème :
 5. Ajoute une ligne dans `JOURNAL.md`.
 6. Explique simplement ce qui n'allait pas et comment vérifier que c'est corrigé.
 
+**Règle absolue :** on ne fait **jamais** passer un test en neutralisant le
+mécanisme qu'il vérifie. Le test doit s'exécuter sur le vrai mécanisme : si
+le code est inactivé, temporisé ou contourné pour faire passer le test, le
+test est invalide (il ne protège plus contre le bug). Pour adapter un test
+existant après une correction, redimensionne ses bornes pour refléter le
+comportement corrigé, sans désactiver la logique sous test.
+
 Si un workflow GitHub Actions échoue (croix rouge ❌), c'est **à toi** de lire l'erreur et de corriger.
 
 ---

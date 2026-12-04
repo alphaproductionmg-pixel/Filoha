@@ -52,12 +52,61 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
 - **Système politique** (feuille de route §2.3) : type `SystemePolitique` complet dans `types.ts` (scrutin, limites de mandats, délais, contre-pouvoirs) ; les données sont dans les profils pays et les scénarios.
 - **Variables §2.4** : `profils_pays.json` enrichi avec les indicateurs de réalisme (électricité, eau, prix aliments, carburant, pauvreté, secteurs, confiance justice, loyauté police, liberté presse, bailleurs, capacité État) — chaque valeur avec sa source, sa date de vérification et son statut (format §1.4).
 - **Capacité de l'État + effets différés** (feuille de route §2.5) : `society.ts` prend `capaciteEtat` et modulation `facteurCapacité` (annoncer ≠ réaliser) ; `simulation.ts` gère `effets_differes` (court 0–1 an, moyen 1–3 ans, long 3–8 ans) via `programmerEffet` / `appliquerEffetsDifferes`.
-- **PIB nominal** (correction moteur) : `economy.ts` utilise `stats.pibNominal` pour dette, recettes, intérêts, budgets et ratios ; le PIB nominal est indexé mensuellement sur la croissance réelle + inflation (même rythme que le **refinancement de la dette**) → le ratio dette/PIB nominal reste stable sur 10 ans (test : dette de l'Inde stable, comme dans les projections du FMI).
+- **PIB nominal** (correction moteur) : `economy.ts` utilise `stats.pibNominal` pour dette, recettes, intérêts, budgets et ratios ; le PIB nominal est indexé mensuellement sur la croissance réelle + inflation. Le ratio dette/PIB nominal est donc « grignoté » naturellement par la croissance du dénominateur (voir correction de la dette en « suite 2 »).
 - **Séparation difficulté du pays / niveau de jeu** (feuille de route §2.2) : `politics.ts` `appliquerDifficulte(delta, difficulte, niveauDeJeu)` avec `MULTIPLICATEURS_NIVEAU_JEU` (découverte → variations atténuées, impitoyable → amplifiées) ; `gameStore.ts` gère le niveau de jeu de la partie (`VERSION_ETAT` 3).
 - **Usure progressive** : `POPULARITE_CONVERGENCE` 0,12 → 0,07 — la popularité converge plus progressivement, pas de chute brutale (test : ZAF ne chute pas 56 → 45 en 6 mois).
 - **Tests** : `realisme_03C.test.ts` étendu (sections 5–8 : PIB nominal, usure ZAF, capacité État + effets différés, niveau de jeu) ; nouveau `scenarios_realisme.test.ts` (moteur scénarios + indicateurs §2.4 + système politique §2.3). **118/118 tests verts, tsc propre.**
 - **03C terminée** : README mis à jour (03C coché [x]). Fichiers principaux : `src/engine/scenarios.ts`, `src/engine/economy.ts`, `src/engine/society.ts`, `src/engine/politics.ts`, `src/engine/simulation.ts`, `src/engine/types.ts`, `src/engine/constants.ts`, `src/data/scenarios/`, `src/data/scenarios.json`, `src/data/profils_pays.json`, `src/store/gameStore.ts`, `src/engine/__tests__/realisme_03C.test.ts`, `src/engine/__tests__/scenarios_realisme.test.ts`.
 - Points à surveiller : l'étape 04 (tableau de bord) est la suivante.
+
+### Étape 03C — corrections des 4 points signalés (pas d'étape 04) — 2026-12-04
+- **1. Dette figée** (`economy.ts`) : **problème grave** — la dette était multipliée chaque mois
+  par la croissance nominale (refinancement artificiel), l'éloignant des décisions du joueur.
+  **Correction :** suppression de la multiplication. Nouvelle règle : le **déficit** s'ajoute à la
+  dette quand le trésor est vide (`tresor < 0 → dette +=`, trésor à 0) ; un **excédent** au-delà
+  des réserves (`reservesMax`) **rembourse** la dette. Le ratio = dette / **PIB NOMINAL**, qui est
+  indexé mensuellement sur (croissance réelle + inflation) : la croissance du dénominateur
+  « grignote » naturellement le ratio. **Vérifié** : Inde sans action 81 → 61,9 % (excédent réduit
+  la dette) ; +15 pts de dépenses sur 10 ans → ratio en hausse nette ; excédent durable → ratio en
+  baisse ; les 15 pays ont des ratios plausibles. Tests §5 (4 nouveaux tests : dette a-d).
+- **2. Popularité Afrique du Sud** (`politics.ts`/`constants.ts`) : sans action, 56 → 49 en 6
+  mois (−7 pts) contre 0,5 à 2,6 pts pour les autres. **Cause exacte identifiée** : le
+  **chômage structurel de l'Afrique du Sud (32,5 %)**, le plus élevé des 15 pays (Maroc 11 %),
+  avec une **sensibilité au chômage de 95**, produisait un frein `(32,5 − 8) × 0,3 × 1,9 ≈ 14
+  pts` sur la cible de popularité ; la **confiance dans les institutions (25)** amplifiait l'usure
+  ×1,25. **Correction :** `POPULARITE_EFFET_CHOMAGE` 0,3 → **0,1** (frein ≈ 4,7 pts, usure
+  progressive). **Vérifié :** ZAF sans action 56 → **53,0 en 6 mois (−3,0 pts**, seuil max demandé)
+  et 43,6 après 10 ans ; les autres pays entre −0,6 et −2,6 pts. Test §6.
+- **3. Effets différés** (`simulation.ts`/`types.ts`) — **3 bugs corrigés** :
+  (a) **échéance absolue** : `programmerEffet` stocke `echeanceMois = tour actuel + délai` (type
+  `EffetDiffere` avec nouveau champ obligatoire `echeanceMois`) ; l'effet se produit quand
+  `tour ≥ echeanceMois`. (b) **état fourni non modifié** : `appliquerEffetsDifferes` travaille sur
+  une **copie** `{ ...stats }` et retourne les nouvelles statistiques (nouveaux objets) ;
+  `nextTurn` stocke les effets restants dans le nouvel état. (c) **identifiant déterministe** :
+  `id = \`effet_${tour}_${len}_${cle}\`` (tour + compteur), pas `Math.random`. La valeur après
+  effet est **bornée** (bornes `BORNES`). Tests §7 (3 nouveaux tests : échéance, non-mutation,
+  déterminisme).
+- **4. Données de recherche** (`profils_pays.json`/`countries.json` + rapport) :
+  - **Liberté de la presse** : édition **RSF 2026** pour les 15 pays (Inde 31,96 ; ZAF 77,95 ;
+    MDG 50,95 ; Japon 62,90…). Les anciennes estimations remplacées par des valeurs `verifie`.
+  - **Corruption** : **CPI 2025** (Transparency International, février 2026) pour les 15 pays
+    y compris Madagascar ; `corruption` (0–100, plus haut = plus corrompu) = **100 − CPI**.
+  - **WJP 2025** : valeurs publiques pour 14 pays (Japon, Maroc, Argentine, Madagascar inclus).
+    **SAU non mesuré** → estimation conservée, raison dans `a_verifier.md`.
+  - **V-Dem 2025** : LDI pour les 15 pays.
+  - **« ADB » pour Madagascar (et Nigéria) = Banque africaine de développement (BAD/AfDB)**,
+    corrigé en `BAD` dans `relations_bailleurs` (l'Inde garde `ADB` = Banque asiatique).
+  - **Cohérence rapport ↔ `profils_pays.json`** : les valeurs `liberte_presse` (RSF 2026) et
+    `confiance_justice` (WJP 2025) du rapport identiques au JSON (§8 du rapport).
+- **Règle ajoutée dans `AGENTS.md`** (section 6) : on ne fait **jamais** passer un test en
+  neutralisant le mécanisme qu'il vérifie.
+- **Tests** : `realisme_03C.test.ts` étendu (sections 5, 6, 7) — **124/124 tests verts**,
+  **tsc 0 erreur**. Fichiers principaux : `src/engine/economy.ts`, `src/engine/politics.ts`,
+  `src/engine/simulation.ts`, `src/engine/types.ts`, `src/engine/constants.ts`,
+  `src/data/countries.json`, `src/data/profils_pays.json`, `AGENTS.md`,
+  `docs/recherches/etape-03C.md`, `docs/recherches/a_verifier.md`,
+  `src/engine/__tests__/realisme_03C.test.ts`.
+- **Étape 03C définitivement terminée** (corrections des 4 points uniquement, pas d'étape 04).
 
 ## Organisation — documents de conception et plan d'étapes — 2026-12-04
 - Fait : deux nouveaux documents de conception ajoutés par le propriétaire, récupérés depuis `main`, lus en entier et intégrés : `docs/feuille_de_route.md` (tout le contenu du jeu, sa répartition dans les étapes, le protocole de recherche obligatoire — document qui prime en cas de contradiction avec le cahier des charges) et `docs/gameplay_et_scenarios.md` (vision du gameplay et scénarios « Situation réelle 2026 » des 15 pays).

@@ -484,12 +484,15 @@ export interface ReperesPays {
  * court = 0–1 an, moyen = 1–3 ans, long = 3–8 ans.
  */
 export interface EffetDiffere {
-  /** Identifiant unique de l'effet. */
+  /** Identifiant unique de l'effet (déterministe : tour + compteur). */
   id: string;
   /** Valeur de l'effet à appliquer (delta sur une statistique). */
   effet: { cle: string; delta: number };
-  /** Délai en mois avant que l'effet se produise. */
+  /** Délai en mois avant que l'effet se produise (relatif au programmement). */
   delaiMois: number;
+  /** Échéance absolue (tour de programmation + délai) : l'effet se produit
+   *  quand le tour courant atteint cette valeur. */
+  echeanceMois: number;
   /**true si l'effet a déjà été appliqué. */
   applique: boolean;
 }

@@ -260,10 +260,10 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 25,
-        "source": "estimation WJP/synthèse",
+        "valeur": 43.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "loyaute_police": {
         "valeur": 35,
@@ -272,16 +272,16 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 35,
-        "source": "estimation RSF",
+        "valeur": 50.95,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
         "Banque mondiale",
         "UE",
-        "ADB"
+        "BAD"
       ],
       "capacite_etat": {
         "valeur": 25,
@@ -532,8 +532,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 72,
-        "source": "WJP 2025",
+        "valeur": 72.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -544,8 +544,8 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 76.6,
-        "source": "RSF 2025",
+        "valeur": 76.68,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -806,8 +806,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 68,
-        "source": "WJP 2025",
+        "valeur": 68.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -818,8 +818,8 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 62.4,
-        "source": "RSF 2025",
+        "valeur": 62.61,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -1066,8 +1066,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 48,
-        "source": "WJP 2025",
+        "valeur": 48.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -1078,10 +1078,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 25,
-        "source": "estimation RSF",
+        "valeur": 13.85,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -1342,8 +1342,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 41,
-        "source": "WJP 2025",
+        "valeur": 41.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -1354,10 +1354,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 30,
-        "source": "estimation RSF",
+        "valeur": 23.15,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI"
@@ -1607,8 +1607,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 50,
-        "source": "WJP 2025",
+        "valeur": 50.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -1619,10 +1619,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 60,
-        "source": "estimation RSF",
+        "valeur": 66.37,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -1901,8 +1901,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 41,
-        "source": "WJP 2025",
+        "valeur": 41.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -1913,15 +1913,15 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 45,
-        "source": "estimation RSF",
+        "valeur": 48.11,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
         "Banque mondiale",
-        "ADB"
+        "BAD"
       ],
       "capacite_etat": {
         "valeur": 35,
@@ -2174,8 +2174,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 49,
-        "source": "WJP 2025",
+        "valeur": 49.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -2186,10 +2186,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 55,
-        "source": "estimation RSF",
+        "valeur": 31.96,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -2434,8 +2434,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 83,
-        "source": "WJP 2025",
+        "valeur": 83.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -2446,8 +2446,8 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 84.9,
-        "source": "RSF 2025",
+        "valeur": 82.17,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -2718,10 +2718,10 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 75,
-        "source": "estimation WJP",
+        "valeur": 78.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "loyaute_police": {
         "valeur": 85,
@@ -2730,10 +2730,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 75,
-        "source": "estimation RSF",
+        "valeur": 62.9,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -2979,8 +2979,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 56,
-        "source": "WJP 2025",
+        "valeur": 56.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -2991,10 +2991,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 55,
-        "source": "estimation RSF",
+        "valeur": 77.95,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -3253,10 +3253,10 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 60,
-        "source": "estimation WJP",
+        "valeur": 48.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "loyaute_police": {
         "valeur": 75,
@@ -3265,10 +3265,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 50,
-        "source": "estimation RSF",
+        "valeur": 50.55,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -3532,8 +3532,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 35,
-        "source": "WJP 2025",
+        "valeur": 35.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -3544,10 +3544,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 35,
-        "source": "estimation RSF",
+        "valeur": 24.92,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -3822,10 +3822,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 30,
-        "source": "estimation RSF",
+        "valeur": 19.11,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI"
@@ -4091,10 +4091,10 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 45,
-        "source": "estimation WJP",
+        "valeur": 54.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "loyaute_police": {
         "valeur": 55,
@@ -4103,10 +4103,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 55,
-        "source": "estimation RSF",
+        "valeur": 52.44,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",

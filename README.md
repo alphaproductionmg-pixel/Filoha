@@ -76,7 +76,7 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 - [x] **Étape 02** — Choix du pays et création du président
 - [x] **Étape 03** — Moteur de simulation
 - [x] **Étape 03B** — Réalisme : profils des pays
-- [x] **Étape 03C** — Fondations du réalisme (recherche FMI ✅, architecture scénarios ✅, système politique §2.3 ✅, variables §2.4 ✅, capacité de l'État + effets différés ✅, PIB nominal ✅, séparation difficulté du pays / niveau de jeu ✅, lune de miel + usure ✅, tensions sociales ✅, soldes budgétaires réels ✅, réaction fiscale ✅)
+- [x] **Étape 03C** — Fondations du réalisme (recherche FMI ✅, architecture scénarios ✅, système politique §2.3 ✅, variables §2.4 ✅, capacité de l'État + effets différés ✅, PIB nominal ✅, séparation difficulté du pays / niveau de jeu ✅, lune de miel + usure ✅, tensions sociales ✅, soldes budgétaires réels ✅, réaction fiscale ✅, **corrections : dette détachée de la croissance nominale ✅, popularité ZAF ✅, 3 bugs effets différés ✅, données recherche actualisées (RSF 2026 / CPI 2025 / WJP 2025) ✅**)
 - [ ] **Étape 04** — Tableau de bord et rapport mensuel
 - [ ] **Étape 05** — Budget et impôts
 - [ ] **Étape 06** — Sauvegarde
