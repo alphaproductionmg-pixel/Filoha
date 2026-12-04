@@ -2,26 +2,23 @@
  * Société du pays : santé, éducation, infrastructures, environnement,
  * criminalité et population (cahier des charges, parties 2.2 et 2.3).
  * Module pur TypeScript : aucun import React, testable seul.
+ *
+ * Équilibrage : les cibles des indices sociaux sont RELATIVES aux valeurs de
+ * départ du pays (repères) — sans action du joueur, chaque pays garde son
+ * niveau propre (riche ou pauvre) au lieu de converger vers une moyenne.
  */
 
 import {
   BORNES,
-  CIBLE_CRIMINALITE_BASE,
   CIBLE_CRIMINALITE_EFFET_CHOMAGE,
   CIBLE_CRIMINALITE_EFFET_CORRUPTION,
   CIBLE_CRIMINALITE_EFFET_EDUCATION,
-  CIBLE_CRIMINALITE_SEUIL_CHOMAGE,
-  CIBLE_EDUCATION_BONUS,
-  CIBLE_ENVIRONNEMENT_BASE,
   CIBLE_ENVIRONNEMENT_BONUS_BUDGET_FAIBLE,
   CIBLE_ENVIRONNEMENT_EFFET_CORRUPTION,
   CIBLE_ENVIRONNEMENT_EFFET_CROISSANCE,
-  CIBLE_ENVIRONNEMENT_SEUIL_CROISSANCE,
   CIBLE_ENVIRONNEMENT_SEUIL_DEPENSES,
-  CIBLE_INFRASTRUCTURES_BASE,
   CIBLE_INFRASTRUCTURES_EFFET_CORRUPTION,
   CIBLE_INFRASTRUCTURES_EFFET_DEPENSES,
-  CIBLE_SANTE_BASE,
   CIBLE_SANTE_EFFET_CORRUPTION,
   CIBLE_SANTE_EFFET_DEPENSES,
   CRIMINALITE_CONVERGENCE,
@@ -34,56 +31,62 @@ import {
 } from './constants';
 import { borne, bruit, variationLimitee } from './helpers';
 import type { GenerateurNombre } from './random';
-import type { Statistiques } from './types';
+import type { PolitiqueFiscale, ReperesPays, Statistiques } from './types';
 
 /**
  * Avance la société du pays d'un mois (modifie `stats`, copie préparée par le
- * module de simulation). Les indices sociaux convergent lentement vers une
- * cible qui dépend des dépenses publiques et de la corruption : sans action,
- * ils bougent doucement, jamais de saut brutal.
+ * module de simulation). Les indices convergent lentement vers une cible qui
+ * part des repères du pays et ne bouge qu'avec les décisions (dépenses publiques,
+ * corruption) et la conjoncture : jamais de convergence vers une moyenne commune.
  */
 export function majSociete(
   stats: Statistiques,
-  depensesPubliquesPourcentPib: number,
+  fiscale: PolitiqueFiscale,
+  reperes: ReperesPays,
   gen: GenerateurNombre,
 ): void {
-  // 1. Cibles du mois (calculées avec les valeurs actuelles).
+  // Écarts de politique budgétaire et de corruption par rapport au départ du pays.
+  const ecartDepenses = fiscale.depensesPubliquesPourcentPib - reperes.depensesPubliques;
+  const ecartCorruption = stats.corruption - reperes.corruption;
+
+  // 1. Cibles du mois : niveau de départ du pays + effet des décisions et de la conjoncture.
   const cibleSante = borne(
-    CIBLE_SANTE_BASE +
-      depensesPubliquesPourcentPib * CIBLE_SANTE_EFFET_DEPENSES -
-      stats.corruption * CIBLE_SANTE_EFFET_CORRUPTION,
+    reperes.sante +
+      ecartDepenses * CIBLE_SANTE_EFFET_DEPENSES -
+      ecartCorruption * CIBLE_SANTE_EFFET_CORRUPTION,
     BORNES.sante.min,
     BORNES.sante.max,
   );
   const cibleEducation = borne(
-    cibleSante + CIBLE_EDUCATION_BONUS,
+    reperes.education +
+      ecartDepenses * CIBLE_SANTE_EFFET_DEPENSES -
+      ecartCorruption * CIBLE_SANTE_EFFET_CORRUPTION,
     BORNES.education.min,
     BORNES.education.max,
   );
   const cibleInfrastructures = borne(
-    CIBLE_INFRASTRUCTURES_BASE +
-      depensesPubliquesPourcentPib * CIBLE_INFRASTRUCTURES_EFFET_DEPENSES -
-      stats.corruption * CIBLE_INFRASTRUCTURES_EFFET_CORRUPTION,
+    reperes.infrastructures +
+      ecartDepenses * CIBLE_INFRASTRUCTURES_EFFET_DEPENSES -
+      ecartCorruption * CIBLE_INFRASTRUCTURES_EFFET_CORRUPTION,
     BORNES.infrastructures.min,
     BORNES.infrastructures.max,
   );
   const cibleEnvironnement = borne(
-    CIBLE_ENVIRONNEMENT_BASE -
-      stats.corruption * CIBLE_ENVIRONNEMENT_EFFET_CORRUPTION -
-      Math.max(stats.croissance - CIBLE_ENVIRONNEMENT_SEUIL_CROISSANCE, 0) *
-        CIBLE_ENVIRONNEMENT_EFFET_CROISSANCE +
-      (depensesPubliquesPourcentPib < CIBLE_ENVIRONNEMENT_SEUIL_DEPENSES
+    reperes.environnement -
+      (stats.croissance - reperes.croissanceInitiale) * CIBLE_ENVIRONNEMENT_EFFET_CROISSANCE -
+      ecartCorruption * CIBLE_ENVIRONNEMENT_EFFET_CORRUPTION +
+      (fiscale.depensesPubliquesPourcentPib < CIBLE_ENVIRONNEMENT_SEUIL_DEPENSES
         ? CIBLE_ENVIRONNEMENT_BONUS_BUDGET_FAIBLE
         : 0),
     BORNES.environnement.min,
     BORNES.environnement.max,
   );
   const cibleCriminalite = borne(
-    CIBLE_CRIMINALITE_BASE +
-      stats.corruption * CIBLE_CRIMINALITE_EFFET_CORRUPTION +
-      Math.max(stats.chomage - CIBLE_CRIMINALITE_SEUIL_CHOMAGE, 0) *
+    reperes.criminalite +
+      ecartCorruption * CIBLE_CRIMINALITE_EFFET_CORRUPTION +
+      (Math.max(stats.chomage - 8, 0) - Math.max(reperes.chomage - 8, 0)) *
         CIBLE_CRIMINALITE_EFFET_CHOMAGE -
-      (stats.education - 50) * CIBLE_CRIMINALITE_EFFET_EDUCATION,
+      (stats.education - reperes.education) * CIBLE_CRIMINALITE_EFFET_EDUCATION,
     BORNES.criminalite.min,
     BORNES.criminalite.max,
   );

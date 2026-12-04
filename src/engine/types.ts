@@ -76,6 +76,12 @@ export interface Country {
   /** Identifiants des pays alliés au départ. */
   allies: string[];
   difficulte: Difficulte;
+  /**
+   * Croissance annuelle de long terme du pays, en % (champ optionnel) :
+   * elle reflète la démographie, l'émergence économique… Si absent, le moteur
+   * la calcule à partir du niveau de développement (rattrapage).
+   */
+  croissance_potentielle?: number;
 }
 
 /** Le président incarné par le joueur. */
@@ -147,6 +153,43 @@ export interface PolitiqueFiscale {
 }
 
 /**
+ * Repères du pays au début de la partie : l'« identité » du pays pour cette
+ * partie. Les formules du moteur comparent la situation actuelle à ces repères
+ * (ex. impôts au-dessus du repère → popularité en baisse), et les équilibres
+ * (chômage structurel, stabilité de référence, soutien de l'armée) y sont
+ * ancrés : chaque pays garde sa personnalité au fil des ans.
+ * Les décisions du joueur (étapes 05 et suivantes) pourront les faire bouger.
+ */
+export interface ReperesPays {
+  /** Pression fiscale de départ, en % du PIB (point neutre de popularité et de croissance). */
+  tauxImpots: number;
+  /** Dépenses publiques de départ, en % du PIB (repère des indices sociaux). */
+  depensesPubliques: number;
+  /** Croissance annuelle de long terme du pays, en %. */
+  croissancePotentielle: number;
+  /** Croissance du pays au début de la partie, en %. */
+  croissanceInitiale: number;
+  /** Dette de départ, en % du PIB (repère du frein à la croissance). */
+  dettePourcent: number;
+  /** Corruption de départ. */
+  corruption: number;
+  /** Chômage structurel = chômage de départ du pays. */
+  chomage: number;
+  /** Stabilité de référence du pays (régime, corruption, historique). */
+  stabilite: number;
+  /** Équilibre du soutien de l'armée pour ce pays. */
+  soutienArmee: number;
+  /** Indices sociaux de départ (repères des cibles). */
+  sante: number;
+  education: number;
+  infrastructures: number;
+  environnement: number;
+  criminalite: number;
+  /** Liberté de départ (repère de la stabilité). */
+  liberte: number;
+}
+
+/**
  * État complet d'une partie en cours : le pays gouverné, le président,
  * la date du jeu et toutes les statistiques calculées par le moteur.
  */
@@ -167,6 +210,8 @@ export interface GameState {
   tour: number;
   /** Choix fiscaux en vigueur. */
   politiqueFiscale: PolitiqueFiscale;
+  /** Repères du pays au début de la partie (identité du pays). */
+  reperes: ReperesPays;
   /** Statistiques du pays. */
   statistiques: Statistiques;
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PAYS, paysParId } from '../../data/countries';
 import { recettesMensuelles, tauxInteretAnnuel } from '../economy';
 import { risquesRenversement } from '../politics';
-import { nextTurn, statistiquesInitiales } from '../simulation';
+import { nextTurn, statistiquesInitiales, initialiserPartie } from '../simulation';
 import { etatPour } from './helpers';
 
 describe('Formules économiques (cahier des charges, 2.3)', () => {
@@ -208,6 +208,26 @@ describe('Cycle de jeu', () => {
       for (const [cle, valeur] of Object.entries(stats)) {
         expect(Number.isFinite(valeur), `${pays.id}.${cle}`).toBe(true);
       }
+    }
+  });
+
+  it('initialise des repères propres à chaque pays (identité)', () => {
+    for (const pays of PAYS) {
+      const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays);
+      // Le chômage structurel est ancré sur la valeur de départ du pays.
+      expect(reperes.chomage).toBe(pays.chomage);
+      // Croissance potentielle positive et cohérente avec le champ du JSON.
+      if (pays.croissance_potentielle !== undefined) {
+        expect(reperes.croissancePotentielle).toBe(pays.croissance_potentielle);
+      }
+      expect(reperes.croissancePotentielle).toBeGreaterThan(0);
+      // Les repères reprennent la situation de départ du pays.
+      expect(reperes.tauxImpots).toBe(politiqueFiscale.tauxImpots);
+      expect(reperes.depensesPubliques).toBe(politiqueFiscale.depensesPubliquesPourcentPib);
+      expect(reperes.dettePourcent).toBe(pays.dette_pourcent_pib);
+      expect(reperes.corruption).toBe(pays.corruption);
+      expect(reperes.stabilite).toBe(statistiques.stabilite);
+      expect(reperes.soutienArmee).toBe(statistiques.soutienArmee);
     }
   });
 });

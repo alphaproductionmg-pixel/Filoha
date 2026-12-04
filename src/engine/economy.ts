@@ -2,6 +2,11 @@
  * Économie du pays : recettes, dépenses, trésor, dette, intérêts,
  * croissance, inflation et chômage (cahier des charges, partie 2.3).
  * Module pur TypeScript : aucun import React, testable seul.
+ *
+ * Équilibrage : la croissance de long terme et le chômage structurel sont
+ * propres à chaque pays (repères de départ) — les formules ne mesurent que
+ * les ÉCARTS à cette situation de départ. Ainsi chaque pays garde son
+ * identité économique au fil des années.
  */
 
 import {
@@ -9,11 +14,8 @@ import {
   CHARGE_INTERETS_MAX_PIB,
   CHOMAGE_CONVERGENCE,
   CHOMAGE_CROISSANCE_REPERE,
-  CHOMAGE_EFFET_CORRUPTION,
   CHOMAGE_EFFET_CROISSANCE,
-  CHOMAGE_EFFET_EDUCATION,
   CHOMAGE_VARIATION_MAX,
-  CROISSANCE_BASE,
   CROISSANCE_BRUIT,
   CROISSANCE_CONVERGENCE,
   CROISSANCE_EFFET_CORRUPTION,
@@ -24,10 +26,7 @@ import {
   CROISSANCE_EFFET_INFLATION,
   CROISSANCE_EFFET_INFLATION_MAX,
   CROISSANCE_EFFET_STABILITE,
-  CROISSANCE_RATTRAPAGE_MAX,
-  CROISSANCE_SEUIL_DETTE,
   CROISSANCE_SEUIL_INFLATION,
-  CROISSANCE_SEUIL_PPC_RATTRAPAGE,
   CROISSANCE_VARIATION_MAX,
   INFLATION_CIBLE,
   INFLATION_CONVERGENCE,
@@ -42,7 +41,7 @@ import {
 } from './constants';
 import { arrondi, borne, bruit, variationLimitee } from './helpers';
 import type { GenerateurNombre } from './random';
-import type { PolitiqueFiscale, Statistiques } from './types';
+import type { PolitiqueFiscale, ReperesPays, Statistiques } from './types';
 
 /** Taux d'intérêt annuel de l'État : il monte quand la dette dépasse 90 % du PIB. */
 export function tauxInteretAnnuel(dettePourcentPib: number): number {
@@ -66,32 +65,16 @@ export function recettesMensuelles(
   return ((pib * tauxImpots) / 100 / 12) * (1 - corruption / 200);
 }
 
-/** Chômage structurel du pays : plus haut si corruption forte ou éducation faible. */
-export function chomageStructurel(corruption: number, education: number): number {
-  return (
-    4 +
-    corruption * CHOMAGE_EFFET_CORRUPTION +
-    Math.max(0, 55 - education) * CHOMAGE_EFFET_EDUCATION
-  );
-}
-
-/** Résultat financier du mois, pour le rapport mensuel. */
-export interface ResultatEconomie {
-  recettes: number;
-  depenses: number;
-  solde: number;
-  tauxInteret: number;
-  dettePourcentPib: number;
-}
-
 /**
- * Avance l'économie du pays d'un mois (modifie `stats`, qui est une copie
- * préparée par le module de simulation) : finances, croissance, PIB,
- * inflation et chômage. Toutes les valeurs restent bornées et progressives.
+ * Avance l'économie du pays d'un mois (modifie `stats`, copie préparée par le
+ * module de simulation) : finances, croissance, PIB, inflation, chômage.
+ * `reperes` contient la situation de départ du pays : les formules mesurent
+ * les écarts à cette référence, jamais des valeurs absolues.
  */
 export function majEconomie(
   stats: Statistiques,
   fiscale: PolitiqueFiscale,
+  reperes: ReperesPays,
   gen: GenerateurNombre,
 ): ResultatEconomie {
   const dettePourcentPibAvant = (stats.dette / stats.pib) * 100;
@@ -122,27 +105,24 @@ export function majEconomie(
     stats.tresor -= remboursement;
   }
 
-  // 2. Croissance : cible selon impôts, infrastructures, éducation, stabilité,
-  //    corruption (−), inflation (−), dette (−) et rattrapage des pays pauvres (+).
-  const pibParHab = (stats.pib * 1e9) / Math.max(stats.population, 1);
-  const rattrapage =
-    Math.max(0, (CROISSANCE_SEUIL_PPC_RATTRAPAGE - pibParHab) / CROISSANCE_SEUIL_PPC_RATTRAPAGE) *
-    CROISSANCE_RATTRAPAGE_MAX;
+  // 2. Croissance : la croissance POTENTIELLE du pays, corrigée par les écarts
+  //    du joueur (impôts au-dessus du repère → moins de croissance) et par la
+  //    conjoncture (inflation forte, dette qui augmente → frein).
   const freinInflation = Math.min(
     Math.max(stats.inflation - CROISSANCE_SEUIL_INFLATION, 0) * CROISSANCE_EFFET_INFLATION,
     CROISSANCE_EFFET_INFLATION_MAX,
   );
-  const freinDette = Math.max(dettePourcentPibAvant - CROISSANCE_SEUIL_DETTE, 0) * CROISSANCE_EFFET_DETTE;
+  // Frein relatif : ce qui compte est la dette en PLUS de celle de départ du pays.
+  const freinDette = Math.max(dettePourcentPibAvant - reperes.dettePourcent, 0) * CROISSANCE_EFFET_DETTE;
   const cibleCroissance =
-    CROISSANCE_BASE +
-    (18 - fiscale.tauxImpots) * CROISSANCE_EFFET_IMPOTS +
-    (stats.infrastructures - 50) * CROISSANCE_EFFET_INFRASTRUCTURES +
-    (stats.education - 50) * CROISSANCE_EFFET_EDUCATION +
-    (stats.stabilite - 50) * CROISSANCE_EFFET_STABILITE -
-    stats.corruption * CROISSANCE_EFFET_CORRUPTION -
+    reperes.croissancePotentielle -
+    (fiscale.tauxImpots - reperes.tauxImpots) * CROISSANCE_EFFET_IMPOTS +
+    (stats.infrastructures - reperes.infrastructures) * CROISSANCE_EFFET_INFRASTRUCTURES +
+    (stats.education - reperes.education) * CROISSANCE_EFFET_EDUCATION +
+    (stats.stabilite - reperes.stabilite) * CROISSANCE_EFFET_STABILITE -
+    (stats.corruption - reperes.corruption) * CROISSANCE_EFFET_CORRUPTION -
     freinInflation -
     freinDette +
-    rattrapage +
     bruit(gen, CROISSANCE_BRUIT);
   stats.croissance = borne(
     stats.croissance +
@@ -175,10 +155,11 @@ export function majEconomie(
     BORNES.inflation.max,
   );
 
-  // 5. Chômage : revient lentement vers son niveau structurel, aggravé par une croissance faible.
-  const structurel = chomageStructurel(stats.corruption, stats.education);
+  // 5. Chômage : ancré sur le niveau structurel du pays (chômage de départ) ;
+  //    il ne bouge que avec la conjoncture (croissance) — les décisions du
+  //    joueur (budget, lois) déplaceront ce point d'ancrage aux étapes suivantes.
   const variationChomage =
-    (structurel - stats.chomage) * CHOMAGE_CONVERGENCE +
+    (reperes.chomage - stats.chomage) * CHOMAGE_CONVERGENCE +
     (CHOMAGE_CROISSANCE_REPERE - Math.max(stats.croissance, 0)) * CHOMAGE_EFFET_CROISSANCE +
     bruit(gen, 0.05);
   stats.chomage = borne(
@@ -194,4 +175,13 @@ export function majEconomie(
     tauxInteret: arrondi(tauxInteret, 2),
     dettePourcentPib: arrondi((stats.dette / stats.pib) * 100, 1),
   };
+}
+
+/** Résultat financier du mois, pour le rapport mensuel. */
+export interface ResultatEconomie {
+  recettes: number;
+  depenses: number;
+  solde: number;
+  tauxInteret: number;
+  dettePourcentPib: number;
 }
