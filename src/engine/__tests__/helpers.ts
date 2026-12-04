@@ -1,0 +1,30 @@
+import { paysParId } from '../../data/countries';
+import { politiqueFiscaleInitiale, statistiquesInitiales } from '../simulation';
+import type { GameState, President } from '../types';
+
+/** Président fictif pour les tests du moteur. */
+const PRESIDENT_TEST: President = {
+  nom: 'Test',
+  genre: 'masculin',
+  avatar: 'couronne',
+  parti: 'Parti Test',
+  ideologie: 'centre',
+};
+
+/** Crée un état de partie complet pour un pays, avec des modifications optionnelles. */
+export function etatPour(idPays: string, modifications: Partial<GameState> = {}): GameState {
+  const pays = paysParId(idPays);
+  if (!pays) throw new Error(`Pays inconnu : ${idPays}`);
+  return {
+    version: 1,
+    pays,
+    president: PRESIDENT_TEST,
+    date: { mois: 1, annee: 2026 },
+    difficulte: pays.difficulte,
+    seed: 42,
+    tour: 0,
+    politiqueFiscale: politiqueFiscaleInitiale(pays),
+    statistiques: statistiquesInitiales(pays),
+    ...modifications,
+  };
+}
