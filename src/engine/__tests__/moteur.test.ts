@@ -1,0 +1,213 @@
+import { describe, expect, it } from 'vitest';
+import { PAYS, paysParId } from '../../data/countries';
+import { recettesMensuelles, tauxInteretAnnuel } from '../economy';
+import { risquesRenversement } from '../politics';
+import { nextTurn, statistiquesInitiales } from '../simulation';
+import { etatPour } from './helpers';
+
+describe('Formules économiques (cahier des charges, 2.3)', () => {
+  it('calcule les recettes : PIB × impôts ÷ 12, réduites par la corruption', () => {
+    expect(recettesMensuelles(100, 18, 0)).toBeCloseTo(1.5, 3); // 100 × 18 % ÷ 12
+    expect(recettesMensuelles(100, 18, 60)).toBeCloseTo(1.05, 3); // × (1 − 60/200)
+  });
+
+  it('donne plus de recettes quand les impôts sont plus élevés', () => {
+    expect(recettesMensuelles(100, 30, 20)).toBeGreaterThan(recettesMensuelles(100, 18, 20));
+  });
+
+  it('donne moins de recettes quand la corruption est élevée', () => {
+    expect(recettesMensuelles(100, 18, 80)).toBeLessThan(recettesMensuelles(100, 18, 20));
+  });
+
+  it('augmente le taux d’intérêt quand la dette dépasse 90 % du PIB', () => {
+    expect(tauxInteretAnnuel(50)).toBeCloseTo(2, 2);
+    expect(tauxInteretAnnuel(120)).toBeGreaterThan(tauxInteretAnnuel(50));
+    expect(tauxInteretAnnuel(150)).toBeCloseTo(6, 2); // plafond atteint
+    expect(tauxInteretAnnuel(255)).toBeLessThanOrEqual(6);
+  });
+
+  it('fait baisser la popularité quand les impôts montent', () => {
+    const fiscale = etatPour('USA').politiqueFiscale;
+    const etatImpotsBas = etatPour('USA', {
+      politiqueFiscale: { ...fiscale, tauxImpots: 20 },
+    });
+    const etatImpotsHauts = etatPour('USA', {
+      politiqueFiscale: { ...fiscale, tauxImpots: 36 },
+    });
+
+    let apresImpotsBas = etatImpotsBas;
+    let apresImpotsHauts = etatImpotsHauts;
+    for (let i = 0; i < 8; i++) {
+      apresImpotsBas = nextTurn(apresImpotsBas).etat;
+      apresImpotsHauts = nextTurn(apresImpotsHauts).etat;
+    }
+
+    expect(apresImpotsHauts.statistiques.popularite).toBeLessThan(
+      apresImpotsBas.statistiques.popularite,
+    );
+  });
+
+  it('affiche un taux d’intérêt plus élevé dans le rapport quand la dette dépasse 90 % du PIB', () => {
+    const madagascar = etatPour('MDG');
+    const endette = etatPour('MDG', {
+      statistiques: { ...statistiquesInitiales(madagascar.pays), dette: madagascar.statistiques.pib * 1.2 },
+    });
+
+    const rapportNormal = nextTurn(madagascar).rapport;
+    const rapportEndette = nextTurn(endette).rapport;
+
+    expect(rapportEndette.finances.tauxInteret).toBeGreaterThan(rapportNormal.finances.tauxInteret);
+  });
+});
+
+describe('Risques de renversement (cahier des charges, 2.3)', () => {
+  it('signale un coup d’État quand le soutien de l’armée et la stabilité sont très bas', () => {
+    const etat = etatPour('MDG', {
+      statistiques: { ...statistiquesInitiales(paysParId('MDG')!), soutienArmee: 10, stabilite: 10 },
+    });
+    const risques = risquesRenversement(etat.statistiques, etat.difficulte);
+    expect(risques.coupDetat).toBe(true);
+    expect(risques.probaCoupDetat).toBeGreaterThan(0);
+  });
+
+  it('signale une révolution quand la popularité et la stabilité sont très basses', () => {
+    const etat = etatPour('MDG', {
+      statistiques: { ...statistiquesInitiales(paysParId('MDG')!), popularite: 5, stabilite: 10 },
+    });
+    const risques = risquesRenversement(etat.statistiques, etat.difficulte);
+    expect(risques.revolution).toBe(true);
+    expect(risques.probaRevolution).toBeGreaterThan(0);
+  });
+
+  it('ne signale aucun risque dans un pays sain', () => {
+    const risques = risquesRenversement(etatPour('DEU').statistiques, 'normal');
+    expect(risques.coupDetat).toBe(false);
+    expect(risques.revolution).toBe(false);
+    expect(risques.probaCoupDetat).toBe(0);
+    expect(risques.probaRevolution).toBe(0);
+  });
+});
+
+describe('Déterminisme (générateur avec seed)', () => {
+  it('donne exactement le même résultat avec la même seed', () => {
+    const etat1 = etatPour('MDG');
+    const etat2 = etatPour('MDG');
+
+    let parcours1 = etat1;
+    let parcours2 = etat2;
+    for (let i = 0; i < 24; i++) {
+      parcours1 = nextTurn(parcours1).etat;
+      parcours2 = nextTurn(parcours2).etat;
+    }
+
+    expect(JSON.stringify(parcours1)).toBe(JSON.stringify(parcours2));
+  });
+
+  it('donne des résultats différents avec des seeds différentes', () => {
+    const etat1 = etatPour('MDG', { seed: 42 });
+    const etat2 = etatPour('MDG', { seed: 9999 });
+
+    let parcours1 = etat1;
+    let parcours2 = etat2;
+    for (let i = 0; i < 24; i++) {
+      parcours1 = nextTurn(parcours1).etat;
+      parcours2 = nextTurn(parcours2).etat;
+    }
+
+    expect(JSON.stringify(parcours1.statistiques)).not.toBe(JSON.stringify(parcours2.statistiques));
+  });
+});
+
+describe('Difficultés et variations', () => {
+  it('fait baisser la popularité plus vite en difficulté qu’en facilité', () => {
+    const etatFacile = etatPour('MDG', { difficulte: 'facile' });
+    const etatDifficile = etatPour('MDG', { difficulte: 'difficile' });
+
+    let parcoursFacile = etatFacile;
+    let parcoursDifficile = etatDifficile;
+    for (let i = 0; i < 24; i++) {
+      parcoursFacile = nextTurn(parcoursFacile).etat;
+      parcoursDifficile = nextTurn(parcoursDifficile).etat;
+    }
+
+    expect(parcoursDifficile.statistiques.popularite).toBeLessThan(parcoursFacile.statistiques.popularite);
+  });
+
+  it('limite les variations mensuelles (jamais de saut brutal)', () => {
+    let etat = etatPour('MDG');
+    for (let i = 0; i < 60; i++) {
+      const avant = etat.statistiques;
+      const resultat = nextTurn(etat);
+      const apres = resultat.etat.statistiques;
+
+      expect(Math.abs(apres.popularite - avant.popularite)).toBeLessThanOrEqual(3.01);
+      expect(Math.abs(apres.stabilite - avant.stabilite)).toBeLessThanOrEqual(3.01);
+      expect(Math.abs(apres.inflation - avant.inflation)).toBeLessThanOrEqual(4.01);
+      expect(Math.abs(apres.croissance - avant.croissance)).toBeLessThanOrEqual(0.51);
+      expect(Math.abs(apres.chomage - avant.chomage)).toBeLessThanOrEqual(0.31);
+      expect(Math.abs(apres.sante - avant.sante)).toBeLessThanOrEqual(0.31);
+
+      etat = resultat.etat;
+    }
+  });
+
+  it('fait évoluer la population doucement et réalistement', () => {
+    let etat = etatPour('MDG');
+    const populationInitiale = etat.statistiques.population;
+
+    for (let i = 0; i < 120; i++) {
+      const avant = etat.statistiques.population;
+      etat = nextTurn(etat).etat;
+      const apres = etat.statistiques.population;
+      // Moins de 0,5 % de variation par mois.
+      expect(Math.abs(apres - avant) / avant).toBeLessThanOrEqual(0.005);
+    }
+
+    // Entre −10 % et +50 % en 10 ans : jamais d'explosion ni d'effondrement.
+    const ratio = etat.statistiques.population / populationInitiale;
+    expect(ratio).toBeGreaterThanOrEqual(0.9);
+    expect(ratio).toBeLessThanOrEqual(1.5);
+  });
+});
+
+describe('Cycle de jeu', () => {
+  it('avance la date d’un mois à chaque tour', () => {
+    let etat = etatPour('FRA');
+    expect(etat.date).toEqual({ mois: 1, annee: 2026 });
+
+    for (let i = 0; i < 14; i++) etat = nextTurn(etat).etat;
+
+    expect(etat.date).toEqual({ mois: 3, annee: 2027 });
+    expect(etat.tour).toBe(14);
+  });
+
+  it('produit un rapport mensuel complet et exploitable', () => {
+    const { rapport } = nextTurn(etatPour('MDG'));
+
+    expect(rapport.finances.recettes).toBeGreaterThan(0);
+    expect(rapport.finances.depenses).toBeGreaterThan(0);
+    expect(rapport.finances.dettePourcentPib).toBeCloseTo(55, 0); // dette de départ de Madagascar
+    expect(rapport.changements.map((c) => c.cle)).toContain('pib');
+    expect(rapport.changements.map((c) => c.cle)).toContain('popularite');
+    expect(rapport.risques.coupDetat).toBe(false);
+    expect(rapport.risques.revolution).toBe(false);
+  });
+
+  it('initialise des statistiques réalistes pour les 15 pays', () => {
+    for (const pays of PAYS) {
+      const stats = statistiquesInitiales(pays);
+      expect(stats.population).toBe(pays.population);
+      expect(stats.pib).toBe(pays.pib_milliards);
+      expect(stats.corruption).toBe(pays.corruption);
+      expect(stats.inflation).toBe(pays.inflation);
+      expect(stats.chomage).toBe(pays.chomage);
+      expect(stats.croissance).toBe(pays.croissance);
+      expect(stats.puissanceMilitaire).toBe(pays.puissance_militaire);
+      // Dette de départ = dette_pourcent_pib du pays.
+      expect((stats.dette / stats.pib) * 100).toBeCloseTo(pays.dette_pourcent_pib, 0);
+      for (const [cle, valeur] of Object.entries(stats)) {
+        expect(Number.isFinite(valeur), `${pays.id}.${cle}`).toBe(true);
+      }
+    }
+  });
+});

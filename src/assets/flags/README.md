@@ -1,7 +1,7 @@
 # Drapeaux des pays
 
 Drapeaux issus de la bibliothèque libre de droits **country-flag-icons** (licence MIT,
-https://github.com/entity-framework/country-flag-icons), convertis en fichiers SVG 3:2
+https://github.com/catamphetamine/country-flag-icons), convertis en fichiers SVG 3:2
 et stockés ici en local pour que le jeu fonctionne **hors-ligne**.
 
 Chaque fichier est nommé avec le code du pays du jeu, en minuscules :

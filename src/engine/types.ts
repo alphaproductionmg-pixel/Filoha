@@ -1,6 +1,6 @@
 /**
  * Types du moteur de simulation (pure TypeScript, aucun import React).
- * Ces types sont la base de toutes les données du jeu (voir cahier des charges, partie 4.5).
+ * Ces types sont la base de toutes les données du jeu (voir cahier des charges, parties 2.2 et 2.3).
  */
 
 /** Langues du jeu (le malgache sera ajouté à l'étape 19). */
@@ -90,9 +90,65 @@ export interface President {
 }
 
 /**
- * État complet d'une partie en cours.
- * Les statistiques du pays (économie, popularité, stabilité…) seront ajoutées
- * au moteur de simulation à l'étape 03.
+ * Toutes les statistiques du pays (cahier des charges, partie 2.2).
+ * Elles évoluent chaque mois avec le moteur de simulation.
+ */
+export interface Statistiques {
+  /** Opinion du peuple sur le président, 0–100 %. */
+  popularite: number;
+  /** Risque de révolte ou de coup d'État si la valeur est basse, 0–100. */
+  stabilite: number;
+  /** Produit intérieur brut, en milliards de dollars. */
+  pib: number;
+  /** Évolution annuelle du PIB, en pourcentage. */
+  croissance: number;
+  /** Argent disponible dans les caisses de l'État, en milliards de dollars. */
+  tresor: number;
+  /** Dette publique, en milliards de dollars. */
+  dette: number;
+  /** Hausse des prix, en pourcentage. */
+  inflation: number;
+  /** Chômage, en pourcentage. */
+  chomage: number;
+  /** Corruption, 0 (faible) à 100 (très élevée). */
+  corruption: number;
+  /** Sécurité / criminalité, 0 à 100 (100 = criminalité très forte). */
+  criminalite: number;
+  /** Qualité du système de santé, 0–100. */
+  sante: number;
+  /** Qualité du système éducatif, 0–100. */
+  education: number;
+  /** Routes, électricité, internet… 0–100. */
+  infrastructures: number;
+  /** Qualité de l'environnement, 0–100. */
+  environnement: number;
+  /** Score militaire, 0–100. */
+  puissanceMilitaire: number;
+  /** Liberté / démocratie, 0–100. */
+  liberte: number;
+  /** Soutien de l'armée, 0–100 (si bas → risque de coup d'État). */
+  soutienArmee: number;
+  /** Soutien du parlement, 0–100 (nécessaire pour voter les lois). */
+  soutienParlement: number;
+  /** Nombre d'habitants. */
+  population: number;
+}
+
+/**
+ * Choix fiscaux de l'État.
+ * À l'étape 03 : deux valeurs globales ; l'écran Budget et l'écran Impôts
+ * (étape 05) les remplaceront par le détail des impôts et des 16 ministères.
+ */
+export interface PolitiqueFiscale {
+  /** Recettes publiques annuelles (pression fiscale totale), en % du PIB. */
+  tauxImpots: number;
+  /** Dépenses publiques annuelles hors intérêts de la dette, en % du PIB. */
+  depensesPubliquesPourcentPib: number;
+}
+
+/**
+ * État complet d'une partie en cours : le pays gouverné, le président,
+ * la date du jeu et toutes les statistiques calculées par le moteur.
  */
 export interface GameState {
   /** Version du format de l'état (pour les migrations de sauvegarde, étape 06). */
@@ -103,4 +159,62 @@ export interface GameState {
   president: President;
   /** Date actuelle du jeu (1 tour = 1 mois). */
   date: DateJeu;
+  /** Difficulté de la partie (celle du pays choisi). */
+  difficulte: Difficulte;
+  /** Graine du générateur aléatoire : même graine → même partie reproduite. */
+  seed: number;
+  /** Nombre de tours déjà joués depuis le début de la partie. */
+  tour: number;
+  /** Choix fiscaux en vigueur. */
+  politiqueFiscale: PolitiqueFiscale;
+  /** Statistiques du pays. */
+  statistiques: Statistiques;
+}
+
+/** Un changement d'une statistique, pour le rapport mensuel. */
+export interface ChangementStat {
+  /** Clé de la statistique (ex. « pib », « popularite »). */
+  cle: string;
+  ancien: number;
+  nouveau: number;
+  /** Nouveau − ancien (arrondi) : négatif = baisse, positif = hausse. */
+  delta: number;
+}
+
+/** Situation financière du mois, pour le rapport mensuel. */
+export interface FinancesMois {
+  /** Recettes publiques du mois, en milliards de dollars. */
+  recettes: number;
+  /** Dépenses publiques du mois (ministères + intérêts), en milliards de dollars. */
+  depenses: number;
+  /** Recettes − dépenses (négatif = déficit), en milliards de dollars. */
+  solde: number;
+  /** Taux d'intérêt annuel payé sur la dette, en pourcentage. */
+  tauxInteret: number;
+  /** Dette du mois, en pourcentage du PIB. */
+  dettePourcentPib: number;
+}
+
+/** Risques de renversement calculés ce mois-ci (les fins de partie arrivent à l'étape 13). */
+export interface RisquesMois {
+  /** true si un coup d'État est possible ce mois-ci (soutien armée et stabilité très bas). */
+  coupDetat: boolean;
+  /** true si une révolution est possible ce mois-ci (popularité et stabilité très basses). */
+  revolution: boolean;
+  /** Probabilité mensuelle du coup d'État, entre 0 et 1. */
+  probaCoupDetat: number;
+  /** Probabilité mensuelle de révolution, entre 0 et 1. */
+  probaRevolution: number;
+}
+
+/** Rapport affiché au joueur après chaque tour (fenêtre « Rapport mensuel », étape 04). */
+export interface RapportMensuel {
+  /** Nouvelle date après le tour. */
+  date: DateJeu;
+  /** Finances du mois. */
+  finances: FinancesMois;
+  /** Liste des changements des statistiques. */
+  changements: ChangementStat[];
+  /** Risques de renversement du mois. */
+  risques: RisquesMois;
 }

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { politiqueFiscaleInitiale, statistiquesInitiales } from '../engine/simulation';
 import type { Country, GameState, President } from '../engine/types';
 
 /** État de la partie au démarrage : janvier 2026, 1 tour = 1 mois. */
@@ -18,7 +19,8 @@ interface EtatJeu {
 }
 
 /**
- * Store du jeu : mémorise la partie en cours.
+ * Store du jeu : mémorise la partie en cours, initialisée par le moteur de
+ * simulation (statistiques réalistes à partir des données du pays).
  * La sauvegarde automatique dans le navigateur arrivera à l'étape 06.
  */
 export const useJeuStore = create<EtatJeu>()((set) => ({
@@ -30,6 +32,12 @@ export const useJeuStore = create<EtatJeu>()((set) => ({
         pays,
         president,
         date: { ...DATE_DEBUT },
+        difficulte: pays.difficulte,
+        // Graine aléatoire unique pour cette partie : le joueur peut la reproduire.
+        seed: Math.floor(Math.random() * 2147483647) + 1,
+        tour: 0,
+        politiqueFiscale: politiqueFiscaleInitiale(pays),
+        statistiques: statistiquesInitiales(pays),
       },
     });
   },
