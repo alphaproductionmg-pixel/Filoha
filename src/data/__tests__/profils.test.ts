@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AJUSTEMENTS_MODE_REEL } from '../../engine/constants';
 import { PAYS } from '../countries';
 import { PROFILS, profilPaysParId } from '../profils';
+import { chargerScenario } from '../../engine/scenarios';
 import type { EconomieStructurelle, Mentalite } from '../../engine/types';
 
 /** Clés attendues de la mentalité (docs/profils_pays.md, section 2). */
@@ -59,10 +60,11 @@ describe('profils_pays.json : les 15 profils sont complets et plausibles', () =>
       // Système politique décrit (utilisé à l'étape 07).
       expect(profil.systeme_politique.type, contexte).toBeTruthy();
       expect(profil.systeme_politique, contexte).toBeTruthy();
-      // Scénario réel 2026 : régime actuel + description.
-      expect(profil.scenario_reel_2026.regime_actuel, contexte).toBeTruthy();
-      expect(profil.scenario_reel_2026.description.fr, contexte).toBeTruthy();
-      expect(profil.scenario_reel_2026.description.en, contexte).toBeTruthy();
+      // Scénario (pays + époque, §2.7) : régime actuel + description.
+      const scenario = chargerScenario(`${profil.id}_2026`);
+      expect(scenario.regime_actuel, contexte).toBeTruthy();
+      expect(scenario.description.fr, contexte).toBeTruthy();
+      expect(scenario.description.en, contexte).toBeTruthy();
       // Économie structurelle : toutes les clés.
       for (const cle of CLES_ECONOMIE) {
         expect(profil.economie_structurelle[cle], `${contexte}.${cle}`).toBeDefined();
@@ -156,10 +158,8 @@ describe('profils_pays.json : les 15 profils sont complets et plausibles', () =>
 
   it('chaque régime actuel a une entrée dans les ajustements du mode réel 2026', () => {
     for (const profil of PROFILS) {
-      expect(
-        AJUSTEMENTS_MODE_REEL[profil.scenario_reel_2026.regime_actuel],
-        `régime ${profil.scenario_reel_2026.regime_actuel} (${profil.id})`,
-      ).toBeDefined();
+      const regime = chargerScenario(`${profil.id}_2026`).regime_actuel;
+      expect(AJUSTEMENTS_MODE_REEL[regime], `régime ${regime} (${profil.id})`).toBeDefined();
     }
   });
 

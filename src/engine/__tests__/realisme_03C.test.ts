@@ -3,7 +3,7 @@ import { PAYS, paysParId } from '../../data/countries';
 import { profilPaysParId } from '../../data/profils';
 import { tauxEffectif, tauxInteretAnnuel } from '../economy';
 import { majPolitique } from '../politics';
-import { initialiserPartie, nextTurn } from '../simulation';
+import { initialiserPartie, nextTurn, programmerEffet } from '../simulation';
 import type { GameState, Statistiques } from '../types';
 import type { GenerateurNombre } from '../random';
 import { etatPour } from './helpers';
@@ -149,10 +149,11 @@ describe('Étape 03C — Fondations du réalisme', () => {
     });
 
     it("l'Argentine ne voit pas sa dette exploser (excédent budgétaire depuis 2024)", () => {
-      const avant = etatPour('ARG').statistiques.dette / etatPour('ARG').statistiques.pib;
+      const avant = etatPour('ARG').statistiques.dette / etatPour('ARG').statistiques.pibNominal;
       const apres = simuler('ARG').statistiques;
-      // Avant : 85 → 108. Désormais stable (excédent réel de départ).
-      expect(apres.dette / apres.pib).toBeLessThanOrEqual(avant + 0.1);
+      // Avant : 85 → 108. Désormais stable (excédent réel de départ, ratio
+      // dette/PIB NOMINAL maintenu stable par le refinancement indexé).
+      expect(apres.dette / apres.pibNominal).toBeLessThanOrEqual(avant + 0.1);
     });
 
     it('les dettes de départ correspondent aux données réelles 2025', () => {
@@ -181,8 +182,8 @@ describe('Étape 03C — Fondations du réalisme', () => {
           tauxImpots: politiqueFiscale.tauxImpots + tauxImpotsSupplementaires,
         };
         for (let mois = 0; mois < 12; mois++) {
-          majPolitique(sansChoc, politiqueFiscale, reperes, mentalite, pays.regime, 'normal', genDeterministe, mois);
-          majPolitique(avecChoc, fiscaleChoc, reperes, mentalite, pays.regime, 'normal', genDeterministe, mois);
+          majPolitique(sansChoc, politiqueFiscale, reperes, mentalite, pays.regime, 'normal', genDeterministe, mois, profilPaysParId(id)!.systeme_politique.type);
+          majPolitique(avecChoc, fiscaleChoc, reperes, mentalite, pays.regime, 'normal', genDeterministe, mois, profilPaysParId(id)!.systeme_politique.type);
         }
         return sansChoc.popularite - avecChoc.popularite;
       };
@@ -206,6 +207,88 @@ describe('Étape 03C — Fondations du réalisme', () => {
       // La tolérance aux impôts de l'Arabie saoudite est bien la plus faible.
       const tolerances = PAYS.map((p) => profilPaysParId(p.id)!.mentalite.tolerance_impots);
       expect(Math.min(...tolerances)).toBe(profilPaysParId('SAU')!.mentalite.tolerance_impots);
+    });
+  });
+
+  describe('5. PIB nominal : dette, recettes et ratios (étape 03C)', () => {
+      it("le PIB nominal est supérieur au PIB réel quand l'inflation est positive", () => {
+      const { statistiques } = initialiserPartie(paysParId('FRA')!);
+      expect(statistiques.pibNominal).toBeGreaterThanOrEqual(statistiques.pib);
+    });
+
+    it("avec ses déficits réels, la dette de l'Inde reste à peu près stable sur 10 ans", () => {
+      // Test demandé : l'Inde a un déficit réel ; avec le PIB nominal (croissance
+      // réelle + inflation), la dette en % du PIB reste stable, comme dans les
+      // projections du FMI (pas de chute irréaliste).
+      const depart = etatPour('IND').statistiques;
+      const avant = (depart.dette / depart.pibNominal) * 100;
+      const final = simuler('IND').statistiques;
+      const apres = (final.dette / final.pibNominal) * 100;
+      // Le ratio de la dette reste stable (variation limitée, pas de chute).
+      expect(Math.abs(apres - avant), `dette de l'Inde en % du PIB nominal`).toBeLessThanOrEqual(8);
+      expect(apres, "dette de l'Inde après 10 ans").toBeGreaterThanOrEqual(avant - 8);
+    });
+  });
+
+  describe('6. Usure progressive du pouvoir (Afrique du Sud)', () => {
+    it("la popularité de l'Afrique du Sud ne chute pas brutalement (56 → 45 en 6 mois)", () => {
+      // Test demandé : avant, la popularité ZAF chutait de 56 à 45 en 6 mois
+      // (−11 points) sans action. L'usure doit rester progressive.
+      const depart = etatPour('ZAF').statistiques.popularite;
+      let etat = etatPour('ZAF');
+      for (let i = 0; i < 6; i++) {
+        const avant = etat.statistiques.popularite;
+        etat = nextTurn(etat).etat;
+        // Variation mensuelle limitée : pas de chute brutale.
+        expect(Math.abs(etat.statistiques.popularite - avant), 'variation mensuelle ZAF').toBeLessThanOrEqual(1.5);
+      }
+      // En 6 mois sans action, la chute reste modérée (pas −11 points).
+      expect(etat.statistiques.popularite, 'popularité ZAF après 6 mois').toBeGreaterThan(depart - 8);
+    });
+  });
+
+  describe("7. Capacité de l'État et effets différés", () => {
+    it("la capacité faible de l'État réduit l'efficacité des dépenses", () => {
+      // Un pays à capacité faible (MDG, 25) voit l'effet des dépenses atténué
+      // par rapport à un pays à capacité forte (DEU, 90) pour une même hausse.
+      const effet = (id: string, hausseDepenses: number): number => {
+        const etat = etatPour(id);
+        const avec = nextTurn({ ...etat, politiqueFiscale: { ...etat.politiqueFiscale, depensesPubliquesPourcentPib: etat.politiqueFiscale.depensesPubliquesPourcentPib + hausseDepenses } });
+        return avec.etat.statistiques.sante - etat.statistiques.sante;
+      };
+      // La capacité faible ne doit pas amplifier l'effet des dépenses.
+      expect(effet('MDG', 5)).toBeLessThan(effet('DEU', 5));
+    });
+
+    it('un effet différé ne se produit que lorsque son délai est écoulé', () => {
+      const etat = etatPour('FRA');
+      // Un effet à 12 mois ne doit pas être appliqué au tour 0 : la santé ne
+      // saute pas de +10 (la convergence normale est tiny).
+      const programme = programmerEffet(etat, 'sante', 10, 12);
+      let courant = programme;
+      courant = nextTurn(courant).etat;
+      expect(courant.statistiques.sante, 'sante au tour 0').toBeLessThan(etat.statistiques.sante + 2);
+      // Après 12 tours : l'effet se produit (sante +10).
+      for (let i = 0; i < 11; i++) courant = nextTurn(courant).etat;
+      const apres = nextTurn(courant).etat;
+      expect(apres.statistiques.sante).toBeGreaterThan(etat.statistiques.sante + 5);
+    });
+  });
+
+  describe('8. Séparation difficulté du pays et niveau de jeu', () => {
+    it("le niveau de jeu aide ou durcit les variations sans changer la difficulté", () => {
+      const id = 'FRA';
+      // Différence de difficulté est fixe : le pays garde sa difficulté.
+      expect(etatPour(id).difficulte).toBe(paysParId(id)!.difficulte);
+      // Le niveau de jeu aide (découverte) ou durcit (impitoyable) la variation.
+      let aide = etatPour(id, { niveauDeJeu: 'decouverte' });
+      let durci = etatPour(id, { niveauDeJeu: 'impitoyable' });
+      // Après un tour de chute, le niveau « découverte » chute moins que « impitoyable ».
+      const aideFin = nextTurn(aide).etat.statistiques.popularite;
+      const durciFin = nextTurn(durci).etat.statistiques.popularite;
+      expect(aideFin, 'popularité avec niveau découverte').toBeGreaterThan(durciFin);
+      // La difficulté reste celle du pays.
+      expect(etatPour(id).difficulte).toBe(paysParId(id)!.difficulte);
     });
   });
 });

@@ -140,11 +140,49 @@ export const REACTION_IMPOTS_DIVISEUR = 20;
 /** Bonus de popularité de départ au début du mandat (effet « lune de miel »). */
 export const HONEYMOON_DEPART = 6;
 /** Durée de décroissance du bonus de lune de miel, en mois (exponentielle). */
-export const HONEYMOON_DECROISSANCE_MOIS = 5;
+export const HONEYMOON_DECROISSANCE_MOIS = 10;
 /** Usure mensuelle de base de la popularité sans aucune action, en points. */
-export const USURE_MOIS_BASE = 0.05;
+export const USURE_MOIS_BASE = 0.06;
 /** Modulation de l'usure par la confiance dans les institutions (0 = pas d'effet). */
 export const USURE_EFFET_CONFIANCE = 1;
+/**
+ * Modulation de l'usure par le type de système : un dirigeant élu par le
+ * parlement dépend moins directement de la popularité (usure plus faible)
+ * qu'un président au suffrage direct (étape 03C, ZAF : usure progressive).
+ */
+export const USURE_MODULATION_PARLEMENTAIRE = 0.6;
+/** Durée de décroissance de l'usure (l'usure ralentit avec le temps). */
+export const USURE_DECROISSANCE_MOIS = 12;
+
+/* ------------------- Niveaux de jeu (choix du joueur) -------------------- */
+
+/**
+ * Multiplicateurs de niveau de jeu : aide et sévérité du hasard
+ * (séparation difficulté du pays — réalité — / niveau de jeu — choix).
+ * « decouverte » = aide, « impitoyable » = sévérité, « réaliste » = neutre.
+ */
+export const MULTIPLICATEURS_NIVEAU_JEU = {
+  decouverte: { negatif: 0.8, positif: 1.2 },
+  réaliste: { negatif: 1, positif: 1 },
+  impitoyable: { negatif: 1.2, positif: 0.8 },
+} as const;
+
+/* --------------------------- Effets différés ------------------------------ */
+
+/** Durées typiques des effets différés (feuille de route §2.5), en mois. */
+export const DELAI_COURT_MOIS = 12; // 0–1 an
+export const DELAI_MOYEN_MOIS = 36; // 1–3 ans
+export const DELAI_LONG_MOIS = 96; // 3–8 ans
+
+/* ------------------------ Capacité de l'État ------------------------------ */
+
+/**
+ * Capacité de l'État (« annoncer ≠ réaliser ») : une capacité faible réduit
+ * l'efficacité des dépenses publiques sur les indices sociaux (feuille de route §2.5).
+ * Effet maximal à capacité 0 et nul à capacité 100.
+ */
+export const CAPACITE_ETAT_EFFET_MAX = 0.5;
+export const CAPACITE_ETAT_REFERENCE = 100;
 
 /* --------------------------- Tensions sociales ----------------------------- */
 
@@ -167,7 +205,7 @@ export const TENSIONS_VARIATION_MAX = 0.4;
 /* ------------------------- Politique ------------------------------ */
 
 export const POPULARITE_REPERE = 50;
-export const POPULARITE_CONVERGENCE = 0.12;
+export const POPULARITE_CONVERGENCE = 0.07;
 export const POPULARITE_VARIATION_MAX = 3;
 export const POPULARITE_BRUIT = 1;
 export const POPULARITE_SEUIL_INFLATION = 4;

@@ -1,0 +1,23 @@
+{
+  "id": "ZAF_2026",
+  "pays": "ZAF",
+  "annee": 2026,
+  "regime_actuel": "gouvernement_unite_nationale",
+  "description": {
+    "fr": "Depuis 2024, un gouvernement d'unité nationale (coalition) gouverne après la perte de majorité du parti historique ; chômage record, délestages et services publics dégradés.",
+    "en": "Since 2024 a government of national unity (coalition) governs after the historic party lost its majority; record unemployment, load-shedding and degraded public services."
+  },
+  "evenements_programmes": [
+    {
+      "date": "2029-05",
+      "type": "election_legislative"
+    }
+  ],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "Stats SA 2025",
+    "Banque mondiale 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}

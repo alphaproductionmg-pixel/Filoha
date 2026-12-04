@@ -1,22 +1,30 @@
 import { create } from 'zustand';
 import { initialiserPartie } from '../engine/simulation';
-import type { Country, GameState, ModeDepart, President } from '../engine/types';
+import type { Country, GameState, ModeDepart, NiveauDeJeu, President } from '../engine/types';
 
 /** État de la partie au démarrage : janvier 2026, 1 tour = 1 mois. */
 const DATE_DEBUT = { mois: 1, annee: 2026 } as const;
 
 /**
  * Version du format de l'état de partie (pour les migrations de sauvegarde,
- * étape 06). Passée à 2 à l'étape 03C : ajout de la statistique `tensions`.
+ * étape 06). Passée à 3 à l'étape 03C : ajout de `pibNominal`, des effets
+ * différés et du `niveauDeJeu`.
  */
-const VERSION_ETAT = 2;
+const VERSION_ETAT = 3;
 
 /** État global du jeu (Zustand). */
 interface EtatJeu {
   /** Partie en cours, ou null si aucune partie n'a été lancée. */
   partie: GameState | null;
   /** Lance une nouvelle partie avec le pays choisi, le président créé et le mode de départ. */
-  demarrerPartie: (pays: Country, president: President, modeDepart?: ModeDepart) => void;
+  demarrerPartie: (
+    pays: Country,
+    president: President,
+    modeDepart?: ModeDepart,
+    niveauDeJeu?: NiveauDeJeu,
+  ) => void;
+  /** Change le niveau de jeu (aide / réaliste / impitoyable) en cours de partie. */
+  changerNiveauDeJeu: (niveauDeJeu: NiveauDeJeu) => void;
   /** Remet l'état à zéro (retour au menu, « Rejouer »…). */
   quitterPartie: () => void;
 }
@@ -28,7 +36,7 @@ interface EtatJeu {
  */
 export const useJeuStore = create<EtatJeu>()((set) => ({
   partie: null,
-  demarrerPartie: (pays, president, modeDepart: ModeDepart = 'classique') => {
+  demarrerPartie: (pays, president, modeDepart: ModeDepart = 'classique', niveauDeJeu: NiveauDeJeu = 'réaliste') => {
     const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays, modeDepart);
     set({
       partie: {
@@ -37,6 +45,7 @@ export const useJeuStore = create<EtatJeu>()((set) => ({
         president,
         date: { ...DATE_DEBUT },
         difficulte: pays.difficulte,
+        niveauDeJeu,
         // Graine aléatoire unique pour cette partie : le joueur peut la reproduire.
         seed: Math.floor(Math.random() * 2147483647) + 1,
         tour: 0,
@@ -44,9 +53,14 @@ export const useJeuStore = create<EtatJeu>()((set) => ({
         politiqueFiscale,
         reperes,
         statistiques,
+        effetsDifferes: [],
       },
     });
   },
+  changerNiveauDeJeu: (niveauDeJeu) =>
+    set((etat) => ({
+      partie: etat.partie ? { ...etat.partie, niveauDeJeu } : etat.partie,
+    })),
   quitterPartie: () => {
     set({ partie: null });
   },

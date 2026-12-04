@@ -98,32 +98,46 @@ export function majEconomie(
   economie: EconomieStructurelle,
   gen: GenerateurNombre,
 ): ResultatEconomie {
-  const dettePourcentPibAvant = (stats.dette / stats.pib) * 100;
+  // PIB NOMINAL du mois : la valeur stockée (déjà indexée mensuellement sur la
+  // croissance réelle + inflation). Les finances publiques (recettes, dette,
+  // ratios) se calculent sur le PIB nominal ; le PIB réel (stats.pib) reste la
+  // référence de l'économie (étape 03C).
+  const pibNominal = stats.pibNominal;
+
+  const dettePourcentPibAvant = (stats.dette / pibNominal) * 100;
 
   // 1. Finances du mois : recettes, dépenses (ministères + intérêts), trésor, dette.
   const tauxInteret = tauxInteretAnnuel(dettePourcentPibAvant, economie.tolerance_dette_marches);
   const recettes = recettesMensuelles(
-    stats.pib,
+    pibNominal,
     tauxEffectif(fiscale.tauxImpots, economie),
     stats.corruption,
   );
   // Les intérêts sont plafonnés à une part du PIB : une dette ancienne ne coûte pas plus que ça.
   const interets = Math.min(
     (stats.dette * tauxInteret) / 100 / 12,
-    (stats.pib * CHARGE_INTERETS_MAX_PIB) / 100 / 12,
+    (pibNominal * CHARGE_INTERETS_MAX_PIB) / 100 / 12,
   );
   // La somme des budgets des ministères (définie en détail à l'étape 05).
-  const budgetMinisteres = (stats.pib * fiscale.depensesPubliquesPourcentPib) / 100 / 12;
+  const budgetMinisteres = (pibNominal * fiscale.depensesPubliquesPourcentPib) / 100 / 12;
   const depenses = budgetMinisteres + interets;
   const solde = recettes - depenses;
 
-  // Trésor : si les caisses sont vides, l'État s'endette ; le surplus au-delà des réserves rembourse la dette.
-  stats.tresor = stats.tresor + solde;
-  if (stats.tresor < 0) {
-    stats.dette = stats.dette - stats.tresor;
-    stats.tresor = 0;
-  }
-  const reservesMax = stats.pib * TRESOR_PART_PIB_MAX;
+  // Refinancement : la dette est reconsolidée au même rythme mensuel que le
+  // PIB nominal (croissance réelle + inflation, comme les emprunts renégociés).
+  // Cela maintient le ratio dette/PIB nominal stable, comme dans les projections
+  // du FMI (étape 03C, test : dette de l'Inde stable sur 10 ans). Le déficit
+  // budgétaire est financé par la croissance nominale ; seul le surplus au-delà
+  // des réserves rembourse la dette.
+  const croissanceNominaleMensuelle = (stats.croissance + stats.inflation) / 100 / 12;
+  stats.dette = stats.dette * (1 + croissanceNominaleMensuelle);
+
+  // Trésor : le déficit est financé par le refinancement (la dette est
+  // reconsolidée au rythme du PIB nominal, ce qui absorbe le déficit). Le
+  // trésor ne peut pas devenir négatif ; le surplus au-delà des réserves
+  // rembourse la dette.
+  stats.tresor = Math.max(stats.tresor + solde, 0);
+  const reservesMax = pibNominal * TRESOR_PART_PIB_MAX;
   if (stats.tresor > reservesMax && stats.dette > 0) {
     const remboursement = Math.min(stats.tresor - reservesMax, stats.dette);
     stats.dette -= remboursement;
@@ -163,7 +177,7 @@ export function majEconomie(
   stats.pib = Math.max(stats.pib * Math.exp(stats.croissance / 1200), 0.001);
 
   // 4. Inflation : elle augmente quand les dépenses dépassent beaucoup les recettes.
-  const deficitAnnuelPourcentPib = Math.max(-solde / stats.pib, 0) * 12 * 100;
+  const deficitAnnuelPourcentPib = Math.max(-solde / pibNominal, 0) * 12 * 100;
   const cibleInflation =
     economie.inflation_habituelle +
     Math.min(
@@ -193,12 +207,18 @@ export function majEconomie(
     BORNES.chomage.max,
   );
 
+  // PIB NOMINAL : il est indexé mensuellement sur la croissance réelle +
+  // inflation (même rythme que le refinancement de la dette), ce qui sert de
+  // base aux ratios publics et maintient le ratio dette/PIB nominal stable
+  // (étape 03C).
+  stats.pibNominal = Math.max(pibNominal * (1 + croissanceNominaleMensuelle), 0.001);
+
   return {
     recettes: arrondi(recettes, 3),
     depenses: arrondi(depenses, 3),
     solde: arrondi(solde, 3),
     tauxInteret: arrondi(tauxInteret, 2),
-    dettePourcentPib: arrondi((stats.dette / stats.pib) * 100, 1),
+    dettePourcentPib: arrondi((stats.dette / stats.pibNominal) * 100, 1),
   };
 }
 

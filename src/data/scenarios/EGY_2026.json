@@ -1,0 +1,18 @@
+{
+  "id": "EGY_2026",
+  "pays": "EGY",
+  "annee": 2026,
+  "regime_actuel": "domination_militaire_crise_economique",
+  "description": {
+    "fr": "L'armée est un pilier économique et politique ; désinflation progressive après les dévaluations, programmes du FMI, revenus du canal de Suez touchés par la crise en mer Rouge.",
+    "en": "The army is both an economic and political pillar; inflation is slowly declining after devaluations, with IMF programmes and Suez Canal revenues hit by the Red Sea crisis."
+  },
+  "evenements_programmes": [],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "CAPMAS 2025",
+    "Banque mondiale 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}

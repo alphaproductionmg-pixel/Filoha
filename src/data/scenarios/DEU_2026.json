@@ -1,0 +1,17 @@
+{
+  "id": "DEU_2026",
+  "pays": "DEU",
+  "annee": 2026,
+  "regime_actuel": "coalition_rearmement",
+  "description": {
+    "fr": "Industrie exportatrice en difficulté, énergie chère depuis la fin du gaz russe, réarmement financé en assouplissant le frein à l'endettement ; coalitions instables.",
+    "en": "Export industry is struggling, energy is costly since the end of Russian gas, rearmament is financed by loosening the constitutional debt brake; coalitions are unstable."
+  },
+  "evenements_programmes": [],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "Destatis 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}

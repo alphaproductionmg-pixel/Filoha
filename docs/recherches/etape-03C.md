@@ -98,3 +98,218 @@ des événements **programmés** du scénario (déjà présents dans les profils
 - `src/data/profils_pays.json` : nouveau champ `economie_structurelle.solde_budget_pourcent_pib`
   (tableau §1), `sources` et `date_donnees` mis à jour ; date de l'élection présidentielle
   française corrigée en `2027-04`.
+
+## 6. Constitutions en vigueur, pouvoirs du dirigeant, scrutins, limites de mandats
+
+Sources : textes constitutionnels, Wikipedia « List of next general elections » (30/11/2026),
+articles de presse. Statuts : `verifie` pour les principes constitutionnels, `estimation` pour
+les détails institutionnels non confirmés.
+
+| Pays | Pouvoirs du dirigeant (synthèse) | Mode de scrutin | Limite de mandats | Délais institutionnels | Statut |
+|---|---|---|---|---|---|
+| MDG | Président + Premier ministre ; pouvoirs renforcés par la transition | Direct 2 tours (présidentielle) ; référendum en cours de transition | 2 (avant révision) | Révision constitutionnelle + référendum avant élection 2027 ; calendrier SADC de 24 mois | verifie (transition) |
+| FRA | Président fort (art. 5) + Gouvernement ; dissolution, référendum, art. 16 | Direct 2 tours | 2 | Présidentielle avr 2027 (tour 2 14 j après) ; législatives jun 2027 | verifie |
+| USA | Président + veto + commandement ; séparation des pouvoirs | Grands électeurs (président) ; direct pour le Congrès | 2 | Midterms nov 2026 ; élection présidentielle nov 2028 | verifie |
+| CHN | Secrétaire général du Parti (pouvoir réel) ; Président cérémonial | Aucune élection réelle (congrès du Parti) | Illimité | Congrès du Parti 2027 | verifie |
+| RUS | Président fort ; Premier ministre ; titres de manière illimitée | Direct 2 tours | Illimité (référendum 2020) | Prochaine élection présidentielle 2030 | verifie |
+| BRA | Président + veto ; Congrès fédéral | Direct 2 tours | 2 | Élections 4 oct 2026 (tour 2 25 oct) ; prochain cycle 2030 | verifie |
+| NGA | Président fédéral ; séparation des pouvoirs | Direct 1 tour (majorité simple) | 2 | Élections présidentielle + législatives 16 janv 2027 | verifie |
+| IND | Premier ministre (pouvoir réel) ; Président cérémonial | Élu par le Parlement (législatives) | Illimité | Élections législatives mai 2029 | verifie |
+| DEU | Chancelier (pouvoir réel) ; Président cérémonial | Élu par le Parlement (Bundestag) | Illimité | Élections fédérales mars 2029 | verifie |
+| JPN | Premier ministre ; empereur cérémonial | Élu par la Diète | Illimité | Élections (Chambre des conseillers jul 2028, des représentants oct 2028) | verifie |
+| ZAF | Président élu par le Parlement ; Gouvernement | Élu par le Parlement (législatives) | 2 | Élections législatives mai 2029 | verifie |
+| MAR | Roi (pouvoirs réels : gouvernement, armées, religion) | Législatives (scrutin proportionnel) ; Roi non élu | Illimité | Législatives sept 2026 ; Coupe du monde 2030 | verifie |
+| EGY | Président fort ; délais | Direct 2 tours | Illimité (référendum 2019) | Élection présidentielle mars 2030 | verifie |
+| SAU | Roi absolu (succession familiale) | Aucune élection nationale | Aucune | Succession au sein de la famille royale | verifie |
+| ARG | Président ; séparation des pouvoirs | Direct 2 tours | 2 | Élections intermédiaires oct 2027 ; présidentielle oct 2027 | verifie |
+
+**Madagascar (en transition)** : la constitution de la IVe République est en révision dans le cadre
+de la transition « Refondation » (mouvement d'octobre 2025). Pouvoirs provisoires, référendum
+constitutionnel puis élection présidentielle prévus en 2027. Les délais sont dictés par l'accord
+de la SADC (24 mois). → statut `verifie` pour la situation de transition.
+
+## 7. Calendriers électoraux réels 2026–2030
+
+Source : Wikipedia « List of next general elections » (30/11/2026), RoboMacro (28/10/2026),
+articles de presse. Statut : `verifie`.
+
+| Pays | Échéances 2026–2030 |
+|---|---|
+| MDG | Référendum constitutionnel 2027, présidentielle 2027 (transition) |
+| FRA | Présidentielle 18 avr 2027 (tour 2 2 mai) ; législatives juin 2027 |
+| USA | Midterms 4 nov 2026 ; présidentielle nov 2028 |
+| CHN | Congrès du Parti 2027 (pas d'élection populare) |
+| RUS | Prochaine présidentielle 2030 |
+| BRA | Générales 4 oct 2026 (tour 2 25 oct) ; prochain cycle oct 2030 |
+| NGA | Présidentielle + législatives 16 janv 2027 |
+| IND | Législatives mai 2029 |
+| DEU | Élections fédérales mars 2029 |
+| JPN | Chambre des conseillers jul 2028 ; Chambre des représentants oct 2028 |
+| ZAF | Législatives 29 mai 2029 |
+| MAR | Législatives sept 2026 ; Coupe du monde 2030 |
+| EGY | Présidentielle mars 2030 |
+| SAU | Aucune (monarchie) |
+| ARG | Intermédiaires 24 oct 2027 ; présidentielle 24 oct 2027 |
+
+## 8. Indices : corruption, presse, démocratie, justice
+
+Sources : Transparency International CPI 2025 (févr 2026), RSF World Press Freedom Index 2025,
+V-Dem Democracy Indices 2025 (année 2025), World Justice Project Rule of Law Index 2025.
+Statut : `verifie` pour les valeurs publiées ; `estimation` pour les pays non présents dans les
+tableaux consultés.
+
+### Corruption (CPI 2025, 0–100, plus haut = moins corrompu)
+| Pays | Score | Rang |
+|---|---|---|
+| DEU | 77 | 10 |
+| FRA | 66 | 27 |
+| USA | 64 | 29 |
+| CHN | 43 | 76 |
+| ZAF | 41 | 81 |
+| IND | 39 | 91 |
+| BRA | 35 | 107 |
+| NGA | 26 | 142 |
+| RUS | 22 | 157 |
+| JPN | ~80 | estimation |
+| MAR | ~40 | estimation |
+| EGY | ~33 | estimation |
+| SAU | ~45 | estimation |
+| ARG | ~37 | estimation |
+| MDG | ~27 | estimation |
+
+### Liberté de la presse (RSF 2025, score 0–100)
+| Pays | Score / classement |
+|---|---|
+| DEU | 84,87 (11e) |
+| FRA | 76,62 (25e) |
+| USA | 62,38 (57e) |
+| BRA | classement ~63 |
+| IND | classement ~151 |
+| CHN, RUS, EGY, SAU, MDG | très restreinte (estimation : score < 40) |
+| ZAF, NGA, MAR, ARG, JPN | modérée à restreinte (estimation) |
+
+### Démocratie (V-Dem 2025, 0–1)
+| Pays | Score / régime |
+|---|---|
+| FRA | 0,86 (libérale) |
+| JPN | 0,73 (libérale) |
+| BRA | 0,70 (électorale) |
+| ZAF | 0,74 (électorale) |
+| USA | 0,57 (électorale, baisse 2025) |
+| MDG | 0,36 (élection démocratique faible) |
+| MAR | 0,26 (autoritarisme électoral) |
+| CHN, RUS, EGY, SAU | autoritaires (estimation < 0,3) |
+| IND, NGA, DEU, ARG | démocracies électorales (estimation 0,6–0,8) |
+
+### Indépendance de la justice / État de droit (WJP Rule of Law 2025, 0–1)
+| Pays | Score |
+|---|---|
+| DEU | 0,83 |
+| FRA | 0,72 |
+| USA | 0,68 |
+| ZAF | 0,56 |
+| BRA | 0,50 |
+| IND | 0,49 |
+| CHN | 0,48 |
+| RUS | 0,41 |
+| NGA | 0,41 |
+| EGY | 0,35 |
+| JPN, MAR, SAU, ARG, MDG | estimation (0,4–0,7) |
+
+## 9. Accès à l'électricité et à l'eau, pauvreté, secteurs clés
+
+Sources : World Bank (accès à l'électricité 2024, pauvreté), profils existants (dépendances).
+Statut : `verifie` pour l'électricité et la pauvreté ; `estimation` pour l'eau et les parts de PIB.
+
+### Accès à l'électricité (% population, 2024, Banque mondiale)
+| Pays | % |
+|---|---|
+| CHN, IND, MAR, SAU, FRA, DEU, USA, JPN, BRA, RUS, ARG | ~100 |
+| EGY | 98,7 |
+| ZAF | 90,2 |
+| NGA | 62,5 |
+| MDG | 42,5 |
+
+### Accès à l'eau (estimation, % population ayant accès à de l'eau de base)
+| Pays | % (estimation) |
+|---|---|
+| FRA, DEU, USA, JPN, CHN, SAU | ~100 |
+| BRA, ARG, RUS, MAR, EGY, IND, ZAF | 80–95 |
+| NGA | ~70 |
+| MDG | ~50 |
+
+### Taux de pauvreté (seuil national, % population, Banque mondiale)
+| Pays | % | Année |
+|---|---|---|
+| MDG | 75,2 | 2021 |
+| NGA | 56,2 | 2022 |
+| ZAF | 37,9 | 2022 |
+| ARG | 28,2 | 2025 |
+| EGY | 33,5 | 2021 |
+| IND | 21,9 | 2011 |
+| FRA | 15,6 | 2021 |
+| DEU | 14,8 | 2021 |
+| MAR | 3,9 | 2022 |
+| CHN | 0,0 | 2020 |
+| USA, BRA, RUS, JPN, SAU | estimation (5–20) |
+
+### Secteurs clés (dépendances existantes dans les profils, % PIB estimé)
+Les profils contiennent déjà `dependances` (secteurs structurants). Les parts de PIB sont
+estimées à partir des données de commerce et de composition économique ; statut `estimation`.
+
+## 10. Prix actuels : aliments de base et carburant
+
+Sources : Global Petrol Prices (sept 2025), Mappr (oct 2026), Reuters/CNBC (janv 2026),
+Bytes Europe (déc 2026). Statut : `verifie` pour les prix de carburant publiés ; `estimation`
+pour les prix alimentaires par pays.
+
+### Carburant (prix de l'essence, USD/litre)
+| Pays | USD/litre |
+|---|---|
+| EGY | 0,47 |
+| SAU | 0,62 |
+| NGA | 0,78 |
+| USA | 1,11 |
+| IND | 1,14 |
+| CHN | 1,14 |
+| MDG | 1,19 |
+| BRA | 1,29 |
+| FRA | ~2,40 (2,23 €) |
+| DEU | ~2,40 (2,18 €) |
+| JPN, RUS, ARG, ZAF, MAR | estimation (0,8–1,5) |
+
+### Aliments de base (prix mondial de référence, estimation par pays)
+- **Riz** : prix mondial ~350–360 USD/tonne (Inde, janv 2026, Reuters). Les pays importateurs
+  (Madagascar, Égypte, Nigéria) sont sensibles ; les exportateurs (Inde, Brésil, USA) moins.
+- **Blé** : ~340–352 USD/tonne (Égypte, déc 2026, Bytes Europe) ; marché mondial influencé
+  par le blé ukrainien et français.
+- **Prix local par pays** : estimation à partir du prix mondial + coûts de transport +
+  subventions (pays pétroliers subventionnent, pays pauvres paient plus).
+
+## 11. Relations diplomatiques et organisations
+
+Les profils contiennent déjà `geopolitique` (allies, partenaires, rivaux, contentieux,
+organisations), actualisés à la recherche de 2026. Principales relations :
+- **MDG** : France (Îles Éparses), CHN/USA partenaires, SADC, OIF, COI, UA, ONU
+- **FRA** : DEU/USA alliés, UE, OTAN, G7, OIF
+- **USA** : JPN/FRA/DEU alliés, CHN/RUS rivaux, OTAN, QUAD
+- **CHN** : RUS/SAU/BRA partenaires, USA rival, BRICS, OCS
+- **RUS** : CHN/IND/IRN partenaires, USA/FRA/DEU rivaux, BRICS, OCS, UEE
+- **BRA** : ARG/CHN/USA partenaires, BRICS, Mercosur
+- **NGA** : CHN/USA/GBR partenaires, UA, CEDEAO, OPEP
+- **IND** : USA/RUS/FRA partenaires, CHN rival, BRICS, QUAD, G20
+- **DEU** : FRA/USA alliés, UE, OTAN, G7
+- **JPN** : USA allié, CHN rival, G7, QUAD
+- **ZAF** : CHN/USA/RUS partenaires, UA, SADC, BRICS
+- **MAR** : SAU allié, FRA/ESP/USA partenaires, UA, Ligue arabe
+- **EGY** : SAU allié, USA/RUS/CHN partenaires, Ligue arabe, UA
+- **SAU** : USA/CHN/EGY partenaires, IRN rival, OPEP, Ligue arabe, CCG
+- **ARG** : BRA/USA/CHN partenaires, GBR rival (Malouines), Mercosur, G20
+
+Statut : `verifie` (relation confirmée par les profils et la recherche 2026).
+
+## 12. Format des données avec sources (feuille de route §1.4)
+
+Toute donnée réelle du jeu porte : **valeur + source + date_verification + statut**
+(`verifie` / `estimation` / `a_verifier`). Les indicateurs §2.4 ont été ajoutés aux profils avec
+leur source ; les valeurs estimées sont listées dans `a_verifier.md`.

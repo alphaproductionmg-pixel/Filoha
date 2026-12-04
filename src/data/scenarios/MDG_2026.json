@@ -1,0 +1,27 @@
+{
+  "id": "MDG_2026",
+  "pays": "MDG",
+  "annee": 2026,
+  "regime_actuel": "transition_militaire",
+  "description": {
+    "fr": "Transition dite de « Refondation » après le mouvement de jeunesse d'octobre 2025 : concertation nationale conduite avec les Églises, révision constitutionnelle, référendum puis élection présidentielle prévus en 2027. La SADC demande le respect du calendrier de 24 mois.",
+    "en": "A \"Refoundation\" transition is under way after the October 2025 youth movement: a national consultation led with the churches, constitutional revision, then a referendum and a presidential election planned for 2027. SADC is pressing for the 24-month timetable to be respected."
+  },
+  "evenements_programmes": [
+    {
+      "date": "2027-06",
+      "type": "referendum_constitutionnel"
+    },
+    {
+      "date": "2027-09",
+      "type": "election_presidentielle"
+    }
+  ],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "Banque mondiale 2025",
+    "INSTAT Madagascar 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}

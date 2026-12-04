@@ -45,6 +45,20 @@ export type TypeSystemePolitique =
   | 'monarchie_absolue'
   | 'parti_unique';
 
+/** Mode de scrutin pour l'élection du dirigeant (feuille de route §2.3). */
+export type ModeScrutin =
+  | 'direct_1_tour'
+  | 'direct_2_tours'
+  | 'grands_electeurs'
+  | 'elu_par_parlement'
+  | 'aucune_election';
+
+/** Limite de mandats du dirigeant (feuille de route §2.3). */
+export type LimiteMandats = '2_consecutifs' | '2_a_vie' | '1_unique' | 'illimite';
+
+/** Niveaux de jeu (choix du joueur) : aide et sévérité du hasard (feuille de route §2.2). */
+export type NiveauDeJeu = 'decouverte' | 'réaliste' | 'impitoyable';
+
 /** Comment le joueur peut perdre le pouvoir dans ce pays. */
 export type ModePertePouvoir =
   | 'election'
@@ -144,8 +158,14 @@ export interface Statistiques {
    * pas forcément au bord de l'effondrement (étape 03C, docs/feuille_de_route.md).
    */
   tensions: number;
-  /** Produit intérieur brut, en milliards de dollars. */
+  /** Produit intérieur brut RÉEL, en milliards de dollars (croissance réelle). */
   pib: number;
+  /**
+   * Produit intérieur brut NOMINAL, en milliards de dollars
+   * (croissance réelle + inflation). Utilisé pour la dette, les recettes
+   * et les ratios (étape 03C : l'inflation grignote la dette en % du PIB).
+   */
+  pibNominal: number;
   /** Évolution annuelle du PIB, en pourcentage. */
   croissance: number;
   /** Argent disponible dans les caisses de l'État, en milliards de dollars. */
@@ -203,8 +223,16 @@ export interface SystemePolitique {
   titre_dirigeant: NomTraduit;
   /** Durée d'un mandat en années ; 0 = pas d'élections. */
   duree_mandat: number;
-  /** Nombre maximum de mandats ; 0 = illimité. */
-  limite_mandats: number;
+  /** Limite de mandats (feuille de route §2.3). */
+  limite_mandats: LimiteMandats;
+  /** Mode de scrutin du dirigeant (feuille de route §2.3). */
+  mode_scrutin: ModeScrutin;
+  /** Pouvoirs du dirigeant (décrets, budget, nominations, armées…). */
+  pouvoirs_dirigeant: string[];
+  /** Délais institutionnels (temps de traitement, dissolution, référendum…). */
+  delais_institutionnels: string[];
+  /** Contre-pouvoirs (parlement, justice, médias, armée…). */
+  contre_pouvoirs: string[];
   mode_perte_pouvoir: ModePertePouvoir[];
   /** true si des élections intermédiaires existent (mi-mandat USA/ARG, législatives anticipées…). */
   elections_intermediaires: boolean;
@@ -214,19 +242,74 @@ export interface SystemePolitique {
   coalitions_necessaires: boolean;
 }
 
-/** Un événement politique programmé dans le scénario réel du pays. */
+/** Un événement politique programmé dans le scénario du pays. */
 export interface EvenementProgramme {
   /** Date au format « AAAA-MM ». */
   date: string;
   type: string;
 }
 
-/** Situation politique réelle du pays au 1er janvier 2026. */
-export interface ScenarioReel2026 {
+/**
+ * Un scénario de jeu = un pays + une époque (feuille de route §2.7).
+ * La donnée réside dans src/data/scenarios/<PAYS>_<ANNE>.json ; le moteur est
+ * générique : ajouter un pays ou une époque = ajouter un fichier.
+ */
+export interface Scenario {
+  /** Identifiant unique, ex. « MDG_2026 ». */
+  id: string;
+  /** Code ISO du pays. */
+  pays: string;
+  /** Année de départ du scénario. */
+  annee: number;
   /** Identifiant du régime actuel (ex. « transition_militaire »). */
   regime_actuel: string;
   description: NomTraduit;
   evenements_programmes: EvenementProgramme[];
+  /** Sources des données du scénario (feuille de route §1.4). */
+  sources: string[];
+  /** Date de vérification des données du scénario. */
+  date_verification: string;
+}
+
+/**
+ * Indicateurs de réalisme du pays (feuille de route §2.4).
+ * Chaque valeur porte sa source, sa date de vérification et son statut.
+ */
+export interface IndicateurRealiste {
+  /** Valeur numérique ou texte. */
+  valeur: number | string;
+  /** Source de la donnée. */
+  source: string;
+  /** Date de vérification (AAAA-MM). */
+  date_verification: string;
+  /** Statut : verifie / estimation / a_verifier. */
+  statut: 'verifie' | 'estimation' | 'a_verifier';
+}
+
+/** Indicateurs de réalisme du pays (feuille de route §2.4). */
+export interface IndicateursRealisme {
+  /** Accès à l'électricité, % de la population. */
+  accès_électricité: IndicateurRealiste;
+  /** Accès à l'eau, % de la population. */
+  accès_eau: IndicateurRealiste;
+  /** Prix des aliments de base (indice ou prix de référence). */
+  prix_aliments: IndicateurRealiste;
+  /** Prix du carburant, USD par litre. */
+  prix_carburant: IndicateurRealiste;
+  /** Taux de pauvreté, % de la population. */
+  pauvreté: IndicateurRealiste;
+  /** Secteurs clés de l'économie, avec part de PIB estimée. */
+  secteurs_cles: { nom: string; part_pib: number }[];
+  /** Confiance dans la justice, 0–100. */
+  confiance_justice: IndicateurRealiste;
+  /** Loyauté de la police, 0–100. */
+  loyaute_police: IndicateurRealiste;
+  /** Liberté de la presse, 0–100. */
+  liberte_presse: IndicateurRealiste;
+  /** Relations avec les bailleurs (FMI, Banque mondiale…). */
+  relations_bailleurs: string[];
+  /** Capacité de l'État, 0–100 (« annoncer ≠ réaliser »). */
+  capacite_etat: IndicateurRealiste;
 }
 
 /** Monnaie du pays (réalisme économique, étape 11 et suivantes). */
@@ -335,13 +418,15 @@ export interface EvenementRecurrent {
 /**
  * Profil complet d'un pays (fichier src/data/profils_pays.json).
  * Structure définie par docs/profils_pays.md, section 2.
+ * Le scénario (pays + époque) réside dans src/data/scenarios/.
  */
 export interface ProfilPays {
   id: string;
   systeme_politique: SystemePolitique;
-  scenario_reel_2026: ScenarioReel2026;
   economie_structurelle: EconomieStructurelle;
   mentalite: Mentalite;
+  /** Indicateurs de réalisme (feuille de route §2.4). */
+  indicateurs_realisme: IndicateursRealisme;
   /** Grandes lignes de fracture de la société. */
   clivages: string[];
   memoires_historiques: MemoireHistorique[];
@@ -394,6 +479,22 @@ export interface ReperesPays {
 }
 
 /**
+ * Effet différé : une décision dont les conséquences se produisent plus tard
+ * (système d'effets différés, feuille de route §2.5).
+ * court = 0–1 an, moyen = 1–3 ans, long = 3–8 ans.
+ */
+export interface EffetDiffere {
+  /** Identifiant unique de l'effet. */
+  id: string;
+  /** Valeur de l'effet à appliquer (delta sur une statistique). */
+  effet: { cle: string; delta: number };
+  /** Délai en mois avant que l'effet se produise. */
+  delaiMois: number;
+  /**true si l'effet a déjà été appliqué. */
+  applique: boolean;
+}
+
+/**
  * État complet d'une partie en cours : le pays gouverné, le président,
  * la date du jeu et toutes les statistiques calculées par le moteur.
  */
@@ -406,8 +507,10 @@ export interface GameState {
   president: President;
   /** Date actuelle du jeu (1 tour = 1 mois). */
   date: DateJeu;
-  /** Difficulté de la partie (celle du pays choisi). */
+  /** Difficulté de la partie (celle du pays choisi — réalité, ne change jamais). */
   difficulte: Difficulte;
+  /** Niveau de jeu choisi par le joueur (aide et sévérité du hasard). */
+  niveauDeJeu: NiveauDeJeu;
   /** Mode de départ : « Situation réelle 2026 » ou « Classique ». */
   modeDepart: ModeDepart;
   /** Graine du générateur aléatoire : même graine → même partie reproduite. */
@@ -420,6 +523,8 @@ export interface GameState {
   reperes: ReperesPays;
   /** Statistiques du pays. */
   statistiques: Statistiques;
+  /** Effets différés en attente d'application. */
+  effetsDifferes: EffetDiffere[];
 }
 
 /** Un changement d'une statistique, pour le rapport mensuel. */

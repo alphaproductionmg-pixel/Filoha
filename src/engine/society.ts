@@ -10,6 +10,7 @@
 
 import {
   BORNES,
+  CAPACITE_ETAT_EFFET_MAX,
   CIBLE_CRIMINALITE_EFFET_CHOMAGE,
   CIBLE_CRIMINALITE_EFFET_CORRUPTION,
   CIBLE_CRIMINALITE_EFFET_EDUCATION,
@@ -49,29 +50,35 @@ export function majSociete(
   reperes: ReperesPays,
   economie: EconomieStructurelle,
   gen: GenerateurNombre,
+  capaciteEtat = 100,
 ): void {
   // Écarts de politique budgétaire et de corruption par rapport au départ du pays.
   const ecartDepenses = fiscale.depensesPubliquesPourcentPib - reperes.depensesPubliques;
   const ecartCorruption = stats.corruption - reperes.corruption;
 
+  // Capacité de l'État (« annoncer ≠ réaliser ») : une capacité faible réduit
+  // l'efficacité des dépenses publiques sur les indices sociaux (étape 03C,
+  // feuille de route §2.5). Effet maximal à capacité 0, nul à capacité 100.
+  const facteurCapacité = 1 - (CAPACITE_ETAT_EFFET_MAX * (1 - capaciteEtat / 100));
+
   // 1. Cibles du mois : niveau de départ du pays + effet des décisions et de la conjoncture.
   const cibleSante = borne(
     reperes.sante +
-      ecartDepenses * CIBLE_SANTE_EFFET_DEPENSES -
+      ecartDepenses * CIBLE_SANTE_EFFET_DEPENSES * facteurCapacité -
       ecartCorruption * CIBLE_SANTE_EFFET_CORRUPTION,
     BORNES.sante.min,
     BORNES.sante.max,
   );
   const cibleEducation = borne(
     reperes.education +
-      ecartDepenses * CIBLE_SANTE_EFFET_DEPENSES -
+      ecartDepenses * CIBLE_SANTE_EFFET_DEPENSES * facteurCapacité -
       ecartCorruption * CIBLE_SANTE_EFFET_CORRUPTION,
     BORNES.education.min,
     BORNES.education.max,
   );
   const cibleInfrastructures = borne(
     reperes.infrastructures +
-      ecartDepenses * CIBLE_INFRASTRUCTURES_EFFET_DEPENSES -
+      ecartDepenses * CIBLE_INFRASTRUCTURES_EFFET_DEPENSES * facteurCapacité -
       ecartCorruption * CIBLE_INFRASTRUCTURES_EFFET_CORRUPTION,
     BORNES.infrastructures.min,
     BORNES.infrastructures.max,

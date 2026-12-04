@@ -47,10 +47,12 @@ import { arrondi, borne } from './helpers';
 import { majPolitique, risquesRenversement } from './politics';
 import { creerGenerateur, type GenerateurNombre } from './random';
 import { majSociete } from './society';
+import { chargerScenario } from './scenarios';
 import type {
   ChangementStat,
   Country,
   DateJeu,
+  EffetDiffere,
   GameState,
   ModeDepart,
   PolitiqueFiscale,
@@ -132,7 +134,8 @@ function stabiliteInitiale(
 
 /** Ajustements du mode « Situation réelle 2026 » selon le régime actuel du pays. */
 function ajustementsModeReel(profil: ProfilPays): Partial<Record<keyof Statistiques, number>> {
-  return AJUSTEMENTS_MODE_REEL[profil.scenario_reel_2026.regime_actuel] ?? {};
+  const scenario = chargerScenario(`${profil.id}_2026`);
+  return AJUSTEMENTS_MODE_REEL[scenario.regime_actuel] ?? {};
 }
 
 /** Mentalité et économie de repli si un profil manque (ne devrait pas arriver). */
@@ -222,6 +225,7 @@ export function statistiquesInitiales(
     stabilite,
     tensions,
     pib: pays.pib_milliards,
+    pibNominal: pays.pib_milliards,
     croissance: pays.croissance,
     tresor: arrondi(pays.pib_milliards * TRESOR_PART_PIB_INITIALE, 4),
     dette: arrondi((pays.pib_milliards * pays.dette_pourcent_pib) / 100, 4),
@@ -384,10 +388,13 @@ export function nextTurn(
   //    chômage (ancré sur le structurel du pays).
   const finances = majEconomie(stats, etat.politiqueFiscale, etat.reperes, economie, gen);
   // 2. Société : santé, éducation, infrastructures, environnement, criminalité,
-  //    population (démographie propre au pays).
-  majSociete(stats, etat.politiqueFiscale, etat.reperes, economie, gen);
+  //    population (démographie propre au pays). L'efficacité des dépenses est
+  //    modulée par la capacité de l'État (étape 03C, « annoncer ≠ réaliser »).
+  const capaciteEtat = profilPaysParId(etat.pays.id)?.indicateurs_realisme.capacite_etat.valeur as number ?? 100;
+  majSociete(stats, etat.politiqueFiscale, etat.reperes, economie, gen, capaciteEtat);
   // 3. Politique : popularité (sensibilités du pays, lune de miel et usure du
-  //    pouvoir), stabilité, soutiens, tensions sociales.
+  //    pouvoir), stabilité, soutiens, tensions sociales. Le type de système
+  //    et le niveau de jeu modulent la vitesse de convergence et l'usure.
   majPolitique(
     stats,
     etat.politiqueFiscale,
@@ -397,9 +404,15 @@ export function nextTurn(
     etat.difficulte,
     gen,
     etat.tour,
+    profilPaysParId(etat.pays.id)?.systeme_politique.type,
+    etat.niveauDeJeu,
   );
   // 4. Risques de renversement : seuils propres au rôle politique de l'armée du pays.
   const risques = risquesRenversement(stats, etat.difficulte, mentalite.role_politique_armee);
+
+  // 5. Effets différés : les décisions dont le délai est écoulé se produisent
+  //    aujourd'hui (système d'effets différés, feuille de route §2.5).
+  appliquerEffetsDifferes(stats, etat.effetsDifferes, etat.tour);
 
   arrondirStatistiques(stats);
 
@@ -438,4 +451,49 @@ export function nextTurn(
       risques,
     },
   };
+}
+
+/**
+ * Applique les effets différés dont le délai est écoulé (système d'effets
+ * différés, feuille de route §2.5 : court 0–1 an, moyen 1–3 ans, long 3–8 ans).
+ * Une décision annoncée se produit plus tard, pas immédiatement.
+ */
+export function appliquerEffetsDifferes(
+  stats: Statistiques,
+  effetsDifferes: EffetDiffere[],
+  tour: number,
+): { appliques: EffetDiffere[]; restants: EffetDiffere[] } {
+  const appliques: EffetDiffere[] = [];
+  const restants: EffetDiffere[] = [];
+  for (const effet of effetsDifferes) {
+    if (effet.applique || effet.delaiMois > tour) continue;
+    const { cle, delta } = effet.effet;
+    if (cle in stats && typeof stats[cle as keyof Statistiques] === 'number') {
+      stats[cle as keyof Statistiques] = (stats[cle as keyof Statistiques] as number) + delta;
+      effet.applique = true;
+      appliques.push(effet);
+    } else {
+      restants.push(effet);
+    }
+  }
+  return { appliques, restants };
+}
+
+/**
+ * Programme un effet différé (la décision est prise aujourd'hui, l'effet se
+ * produit à l'échéance). Retourne le nouvel état avec l'effet en attente.
+ */
+export function programmerEffet(
+  etat: GameState,
+  cle: string,
+  delta: number,
+  delaiMois: number,
+): GameState {
+  const effet: EffetDiffere = {
+    id: `effet_${etat.tour}_${cle}_${Math.random().toString(36).slice(2, 7)}`,
+    effet: { cle, delta },
+    delaiMois,
+    applique: false,
+  };
+  return { ...etat, effetsDifferes: [...etat.effetsDifferes, effet] };
 }

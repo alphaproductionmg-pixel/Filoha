@@ -312,16 +312,19 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
   change jamais ; le niveau de jeu (Découverte, Réaliste, Impitoyable — à confirmer par le
   propriétaire) change l'aide et la sévérité du hasard.
 
-✔️ **Fait (2026-12-04) :** phase de recherche terminée (rapport `docs/recherches/etape-03C.md`,
-points à vérifier dans `docs/recherches/a_verifier.md`) ; nouvelle statistique **tensions sociales**
-(contestation séparée de la stabilité) ; effet **« lune de miel »** + **usure du pouvoir** ;
-**solde budgétaire réel** (FMI) comme point de départ des dépenses et recettes + dettes 2025
-réelles ; **réaction fiscale** par pays (Arabie saoudite réagit le plus fort). Les données portent
-sources, dates et statuts · tests (101/101).
-⏳ **Reste pour cette étape (à faire ultérieurement) :** architecture par scénarios
-(`src/data/scenarios/`), variables §2.4 restantes (électricité, eau, prix des aliments, carburant,
-pauvreté, secteurs, confiance dans la justice, loyauté police, presse, bailleurs, capacité de
-l'État), **effets différés**, séparation complet difficile/niveau de jeu.
+✔️ **Fait (2026-12-04) :** **Étape 03C terminée.** Phase de recherche terminée (rapport
+`docs/recherches/etape-03C.md`, points à vérifier dans `docs/recherches/a_verifier.md`) ; nouvelle
+statistique **tensions sociales** (contestation séparée de la stabilité) ; effet **« lune de
+miel »** + **usure du pouvoir** ; **solde budgétaire réel** (FMI) comme point de départ des dépenses
+et recettes + dettes 2025 réelles ; **réaction fiscale** par pays (Arabie saoudite réagit le plus
+fort). **Architecture par scénarios** (`src/data/scenarios/` + moteur générique `scenarios.ts`) ;
+**système politique** complet (§2.3) ; **variables §2.4** (électricité, eau, prix aliments,
+carburant, pauvreté, secteurs, confiance justice, loyauté police, presse, bailleurs, capacité
+État — avec sources, dates et statuts, format §1.4) ; **capacité de l'État** + **effets différés**
+(court/moyen/long terme) ; **PIB nominal** indexé mensuellement + refinancement de la dette pour
+des ratios stables ; **séparation difficulté du pays / niveau de jeu** (Découverte/Réaliste/
+Impitoyable). Tests : `realisme_03C.test.ts` (17 tests) + `scenarios_realisme.test.ts` — **118/118
+verts**, tsc propre.
 
 ---
 

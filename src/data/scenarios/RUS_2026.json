@@ -1,0 +1,18 @@
+{
+  "id": "RUS_2026",
+  "pays": "RUS",
+  "annee": 2026,
+  "regime_actuel": "guerre_sanctions",
+  "description": {
+    "fr": "Conflit en Ukraine en cours depuis 2022, négociations intermittentes, sanctions occidentales étendues et économie tournée vers la guerre ; dépendance au pétrole et au gaz.",
+    "en": "The conflict in Ukraine has continued since 2022, with intermittent negotiations, broad Western sanctions and a war-oriented economy; dependence on oil and gas remains high."
+  },
+  "evenements_programmes": [],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "Rosstat 2025",
+    "SIPRI 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}

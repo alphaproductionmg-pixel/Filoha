@@ -1,0 +1,23 @@
+{
+  "id": "FRA_2026",
+  "pays": "FRA",
+  "annee": 2026,
+  "regime_actuel": "instabilite_gouvernementale",
+  "description": {
+    "fr": "Assemblée nationale sans majorité depuis 2024 : gouvernements fragiles, motions de censure fréquentes, incertitude budgétaire et surveillance accrue des marchés de la dette.",
+    "en": "The National Assembly has had no majority since 2024: fragile governments, frequent censure motions, budget uncertainty and closer scrutiny from debt markets."
+  },
+  "evenements_programmes": [
+    {
+      "date": "2027-04",
+      "type": "election_presidentielle"
+    }
+  ],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "INSEE 2025",
+    "Banque mondiale 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}

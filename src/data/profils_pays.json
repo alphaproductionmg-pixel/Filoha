@@ -8,7 +8,7 @@
         "en": "President of the Republic"
       },
       "duree_mandat": 5,
-      "limite_mandats": 2,
+      "limite_mandats": "2_consecutifs",
       "mode_perte_pouvoir": [
         "election",
         "revolution",
@@ -17,23 +17,27 @@
       ],
       "elections_intermediaires": false,
       "parlement_peut_renverser": false,
-      "coalitions_necessaires": false
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "transition_militaire",
-      "description": {
-        "fr": "Transition dite de « Refondation » après le mouvement de jeunesse d'octobre 2025 : concertation nationale conduite avec les Églises, révision constitutionnelle, référendum puis élection présidentielle prévus en 2027. La SADC demande le respect du calendrier de 24 mois.",
-        "en": "A \"Refoundation\" transition is under way after the October 2025 youth movement: a national consultation led with the churches, constitutional revision, then a referendum and a presidential election planned for 2027. SADC is pressing for the 24-month timetable to be respected."
-      },
-      "evenements_programmes": [
-        {
-          "date": "2027-06",
-          "type": "referendum_constitutionnel"
-        },
-        {
-          "date": "2027-09",
-          "type": "election_presidentielle"
-        }
+      "coalitions_necessaires": false,
+      "mode_scrutin": "direct_2_tours",
+      "pouvoirs_dirigeant": [
+        "décrets",
+        "budget",
+        "nominations ministérielles",
+        "commandement des armées",
+        "référendum",
+        "dissolution"
+      ],
+      "delais_institutionnels": [
+        "révision constitutionnelle + référendum avant élection 2027",
+        "calendrier SADC de 24 mois",
+        "délai de formation du gouvernement"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "justice",
+        "armée (rôle politique élevé)",
+        "médias",
+        "rue"
       ]
     },
     "economie_structurelle": {
@@ -201,7 +205,91 @@
       "INSTAT Madagascar 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 42.5,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 50,
+        "source": "estimation régionale",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "sensibilité élevée (importations)",
+        "source": "prix mondial riz/blé 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.19,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 75.2,
+        "source": "Banque mondiale 2021",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "vanille",
+          "part_pib": 8
+        },
+        {
+          "nom": "nickel_cobalt",
+          "part_pib": 5
+        },
+        {
+          "nom": "textile",
+          "part_pib": 12
+        },
+        {
+          "nom": "tourisme",
+          "part_pib": 7
+        },
+        {
+          "nom": "agriculture",
+          "part_pib": 25
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 25,
+        "source": "estimation WJP/synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "loyaute_police": {
+        "valeur": 35,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 35,
+        "source": "estimation RSF",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale",
+        "UE",
+        "ADB"
+      ],
+      "capacite_etat": {
+        "valeur": 25,
+        "source": "synthèse accès/corruption",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "FRA",
@@ -212,7 +300,7 @@
         "en": "President of the Republic"
       },
       "duree_mandat": 5,
-      "limite_mandats": 2,
+      "limite_mandats": "2_consecutifs",
       "mode_perte_pouvoir": [
         "election",
         "motion_censure",
@@ -221,19 +309,28 @@
       ],
       "elections_intermediaires": true,
       "parlement_peut_renverser": true,
-      "coalitions_necessaires": true
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "instabilite_gouvernementale",
-      "description": {
-        "fr": "Assemblée nationale sans majorité depuis 2024 : gouvernements fragiles, motions de censure fréquentes, incertitude budgétaire et surveillance accrue des marchés de la dette.",
-        "en": "The National Assembly has had no majority since 2024: fragile governments, frequent censure motions, budget uncertainty and closer scrutiny from debt markets."
-      },
-      "evenements_programmes": [
-        {
-          "date": "2027-04",
-          "type": "election_presidentielle"
-        }
+      "coalitions_necessaires": true,
+      "mode_scrutin": "direct_2_tours",
+      "pouvoirs_dirigeant": [
+        "décrets",
+        "budget",
+        "nominations",
+        "commandement des armées",
+        "dissolution",
+        "référendum",
+        "art. 16"
+      ],
+      "delais_institutionnels": [
+        "présidentielle 18 avr 2027 (tour 2 14 j après)",
+        "législatives juin 2027",
+        "délai de formation du gouvernement"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "Conseil constitutionnel",
+        "justice",
+        "médias",
+        "rue"
       ]
     },
     "economie_structurelle": {
@@ -380,7 +477,89 @@
       "Banque mondiale 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "modéré",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 2.4,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 15.6,
+        "source": "Banque mondiale 2021",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "aeronautique",
+          "part_pib": 2
+        },
+        {
+          "nom": "luxe",
+          "part_pib": 2
+        },
+        {
+          "nom": "nucleaire_civil",
+          "part_pib": 4
+        },
+        {
+          "nom": "tourisme",
+          "part_pib": 7
+        },
+        {
+          "nom": "agriculture",
+          "part_pib": 2
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 72,
+        "source": "WJP 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 75,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 76.6,
+        "source": "RSF 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "UE",
+        "FMI ( historique)"
+      ],
+      "capacite_etat": {
+        "valeur": 85,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "USA",
@@ -391,26 +570,33 @@
         "en": "President of the United States"
       },
       "duree_mandat": 4,
-      "limite_mandats": 2,
+      "limite_mandats": "2_consecutifs",
       "mode_perte_pouvoir": [
         "election",
         "destitution"
       ],
       "elections_intermediaires": true,
       "parlement_peut_renverser": false,
-      "coalitions_necessaires": false
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "polarisation_bipartisane",
-      "description": {
-        "fr": "Polarisation très forte entre les deux grands partis ; le Congrès est divisé, rendant les budgets et le plafond de la dette conflictuels.",
-        "en": "Very strong polarisation between the two major parties; a divided Congress makes budgets and the debt ceiling contentious."
-      },
-      "evenements_programmes": [
-        {
-          "date": "2026-11",
-          "type": "election_intermediaire"
-        }
+      "coalitions_necessaires": false,
+      "mode_scrutin": "grands_electeurs",
+      "pouvoirs_dirigeant": [
+        "veto",
+        "budget",
+        "nominations",
+        "commandement des armées",
+        "décrets"
+      ],
+      "delais_institutionnels": [
+        "midterms 4 nov 2026",
+        "présidentielle nov 2028",
+        "délai de ratification"
+      ],
+      "contre_pouvoirs": [
+        "Congrès",
+        "Cour suprême",
+        "justice",
+        "médias",
+        "États"
       ]
     },
     "economie_structurelle": {
@@ -569,7 +755,85 @@
       "Banque mondiale 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "bas (producteur)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.11,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 12,
+        "source": "estimation Banque mondiale",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "technologies",
+          "part_pib": 10
+        },
+        {
+          "nom": "finance",
+          "part_pib": 7
+        },
+        {
+          "nom": "defense",
+          "part_pib": 3
+        },
+        {
+          "nom": "petrole_gaz",
+          "part_pib": 8
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 68,
+        "source": "WJP 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 65,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 62.4,
+        "source": "RSF 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale"
+      ],
+      "capacite_etat": {
+        "valeur": 80,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "CHN",
@@ -580,7 +844,7 @@
         "en": "General Secretary of the Party"
       },
       "duree_mandat": 5,
-      "limite_mandats": 0,
+      "limite_mandats": "illimite",
       "mode_perte_pouvoir": [
         "congres_parti",
         "instabilite_sociale",
@@ -588,19 +852,23 @@
       ],
       "elections_intermediaires": false,
       "parlement_peut_renverser": false,
-      "coalitions_necessaires": false
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "parti_unique_crise_immobiliere",
-      "description": {
-        "fr": "Le Parti fait face à la crise immobilière, au vieillissement démographique et aux tensions commerciales avec les États-Unis ; priorité à la stabilité et au redressement de la demande intérieure.",
-        "en": "The Party faces the property crisis, demographic ageing and trade tensions with the United States; priority is given to stability and to boosting domestic demand."
-      },
-      "evenements_programmes": [
-        {
-          "date": "2027-10",
-          "type": "congres_parti"
-        }
+      "coalitions_necessaires": false,
+      "mode_scrutin": "aucune_election",
+      "pouvoirs_dirigeant": [
+        "pouvoir réel du Secrétaire général",
+        "décrets",
+        "budget",
+        "commandement des armées",
+        "nominations"
+      ],
+      "delais_institutionnels": [
+        "congrès du Parti 2027",
+        "délais du Parti"
+      ],
+      "contre_pouvoirs": [
+        "Commission centrale de discipline",
+        "parlement (cérémonial)",
+        "médias contrôlés"
       ]
     },
     "economie_structurelle": {
@@ -747,7 +1015,85 @@
       "NBS Chine 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "bas (producteur)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.14,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 0.0,
+        "source": "Banque mondiale 2020",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "industrie",
+          "part_pib": 35
+        },
+        {
+          "nom": "technologies_vertes",
+          "part_pib": 8
+        },
+        {
+          "nom": "terres_rares",
+          "part_pib": 60
+        },
+        {
+          "nom": "exportations",
+          "part_pib": 20
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 48,
+        "source": "WJP 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 85,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 25,
+        "source": "estimation RSF",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale"
+      ],
+      "capacite_etat": {
+        "valeur": 80,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "RUS",
@@ -758,7 +1104,7 @@
         "en": "President of the Russian Federation"
       },
       "duree_mandat": 6,
-      "limite_mandats": 0,
+      "limite_mandats": "illimite",
       "mode_perte_pouvoir": [
         "election",
         "coup_etat",
@@ -767,15 +1113,25 @@
       ],
       "elections_intermediaires": false,
       "parlement_peut_renverser": false,
-      "coalitions_necessaires": false
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "guerre_sanctions",
-      "description": {
-        "fr": "Conflit en Ukraine en cours depuis 2022, négociations intermittentes, sanctions occidentales étendues et économie tournée vers la guerre ; dépendance au pétrole et au gaz.",
-        "en": "The conflict in Ukraine has continued since 2022, with intermittent negotiations, broad Western sanctions and a war-oriented economy; dependence on oil and gas remains high."
-      },
-      "evenements_programmes": []
+      "coalitions_necessaires": false,
+      "mode_scrutin": "direct_2_tours",
+      "pouvoirs_dirigeant": [
+        "décrets",
+        "budget",
+        "nominations",
+        "commandement des armées",
+        "référendum"
+      ],
+      "delais_institutionnels": [
+        "prochaine présidentielle 2030",
+        "délais de formation"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "justice",
+        "médias contrôlés",
+        "administration"
+      ]
     },
     "economie_structurelle": {
       "croissance_potentielle": 1.5,
@@ -935,7 +1291,84 @@
       "SIPRI 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "modéré (producteur céréales)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.0,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "pauvreté": {
+        "valeur": 15,
+        "source": "estimation Banque mondiale",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "petrole",
+          "part_pib": 20
+        },
+        {
+          "nom": "gaz",
+          "part_pib": 15
+        },
+        {
+          "nom": "armement",
+          "part_pib": 5
+        },
+        {
+          "nom": "cereales",
+          "part_pib": 4
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 41,
+        "source": "WJP 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 80,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 30,
+        "source": "estimation RSF",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "relations_bailleurs": [
+        "FMI"
+      ],
+      "capacite_etat": {
+        "valeur": 65,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "BRA",
@@ -946,7 +1379,7 @@
         "en": "President of the Federative Republic of Brazil"
       },
       "duree_mandat": 4,
-      "limite_mandats": 2,
+      "limite_mandats": "2_consecutifs",
       "mode_perte_pouvoir": [
         "election",
         "destitution",
@@ -954,19 +1387,26 @@
       ],
       "elections_intermediaires": false,
       "parlement_peut_renverser": false,
-      "coalitions_necessaires": true
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "polarisation_pre_election",
-      "description": {
-        "fr": "Campagne présidentielle de 2026 dans un pays polarisé : Congrès fragmenté, coalitions nécessaires, débats sur l'économie, l'Amazonie et la sécurité.",
-        "en": "The 2026 presidential campaign is under way in a polarised country: a fragmented Congress, coalition-building, debates over the economy, the Amazon and security."
-      },
-      "evenements_programmes": [
-        {
-          "date": "2026-10",
-          "type": "election_presidentielle"
-        }
+      "coalitions_necessaires": true,
+      "mode_scrutin": "direct_2_tours",
+      "pouvoirs_dirigeant": [
+        "veto",
+        "budget",
+        "nominations",
+        "commandement des armées",
+        "décrets"
+      ],
+      "delais_institutionnels": [
+        "élections 4 oct 2026 (tour 2 25 oct)",
+        "prochain cycle 2030",
+        "délai de formation"
+      ],
+      "contre_pouvoirs": [
+        "Congrès fédéral",
+        "Suprême",
+        "justice",
+        "médias",
+        "rue"
       ]
     },
     "economie_structurelle": {
@@ -1120,7 +1560,81 @@
       "SIPRI 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 99.8,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 92,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "modéré (producteur)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.29,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 18,
+        "source": "estimation Banque mondiale",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "agroindustrie",
+          "part_pib": 25
+        },
+        {
+          "nom": "petrole_offshore",
+          "part_pib": 10
+        },
+        {
+          "nom": "minerais",
+          "part_pib": 8
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 50,
+        "source": "WJP 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 45,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 60,
+        "source": "estimation RSF",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale"
+      ],
+      "capacite_etat": {
+        "valeur": 55,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "NGA",
@@ -1131,7 +1645,7 @@
         "en": "President of the Federal Republic of Nigeria"
       },
       "duree_mandat": 4,
-      "limite_mandats": 2,
+      "limite_mandats": "2_consecutifs",
       "mode_perte_pouvoir": [
         "election",
         "coup_etat",
@@ -1139,19 +1653,24 @@
       ],
       "elections_intermediaires": false,
       "parlement_peut_renverser": false,
-      "coalitions_necessaires": false
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "reformes_et_insecurite",
-      "description": {
-        "fr": "Réformes économiques douloureuses (fin de la subvention au carburant, libéralisation du naira) et insécurité persistante dans le Nord-Est et le Nord-Ouest ; désinflation progressive.",
-        "en": "Painful economic reforms (end of the fuel subsidy, liberalisation of the naira) and persistent insecurity in the North-East and North-West; inflation is slowly declining."
-      },
-      "evenements_programmes": [
-        {
-          "date": "2027-02",
-          "type": "election_presidentielle"
-        }
+      "coalitions_necessaires": false,
+      "mode_scrutin": "direct_1_tour",
+      "pouvoirs_dirigeant": [
+        "décrets",
+        "budget",
+        "nominations",
+        "commandement des armées"
+      ],
+      "delais_institutionnels": [
+        "présidentielle + législatives 16 janv 2027",
+        "délai de formation"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "justice",
+        "armée",
+        "médias",
+        "rue"
       ]
     },
     "economie_structurelle": {
@@ -1335,7 +1854,82 @@
       "Banque mondiale 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 62.5,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 70,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "sensible (importateur)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 0.78,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 56.2,
+        "source": "Banque mondiale 2022",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "petrole",
+          "part_pib": 20
+        },
+        {
+          "nom": "agriculture",
+          "part_pib": 25
+        },
+        {
+          "nom": "transferts_diaspora",
+          "part_pib": 6
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 41,
+        "source": "WJP 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 40,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 45,
+        "source": "estimation RSF",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale",
+        "ADB"
+      ],
+      "capacite_etat": {
+        "valeur": 35,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "IND",
@@ -1346,7 +1940,7 @@
         "en": "Prime Minister of India"
       },
       "duree_mandat": 5,
-      "limite_mandats": 0,
+      "limite_mandats": "illimite",
       "mode_perte_pouvoir": [
         "election",
         "motion_censure",
@@ -1354,19 +1948,24 @@
       ],
       "elections_intermediaires": false,
       "parlement_peut_renverser": true,
-      "coalitions_necessaires": true
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "coalition_dominante",
-      "description": {
-        "fr": "Croissance forte malgré les tensions avec la Chine à la frontière ; multi-alignement entre États-Unis, Russie et BRICS ; emploi des jeunes et prix alimentaires au cœur du débat.",
-        "en": "Strong growth despite border tensions with China; multi-alignment between the United States, Russia and the BRICS; youth employment and food prices dominate the debate."
-      },
-      "evenements_programmes": [
-        {
-          "date": "2029-04",
-          "type": "election_legislative"
-        }
+      "coalitions_necessaires": true,
+      "mode_scrutin": "elu_par_parlement",
+      "pouvoirs_dirigeant": [
+        "pouvoir réel du Premier ministre",
+        "budget",
+        "nominations",
+        "commandement des armées"
+      ],
+      "delais_institutionnels": [
+        "législatives mai 2029",
+        "délai de formation"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "Cour suprême",
+        "justice",
+        "médias",
+        "États"
       ]
     },
     "economie_structurelle": {
@@ -1524,7 +2123,86 @@
       "MOSPI 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 99.9,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 90,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "sensible (beaucoup de pauvres)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.14,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 21.9,
+        "source": "Banque mondiale 2011",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "services_informatiques",
+          "part_pib": 8
+        },
+        {
+          "nom": "agriculture",
+          "part_pib": 18
+        },
+        {
+          "nom": "charbon",
+          "part_pib": 5
+        },
+        {
+          "nom": "textile",
+          "part_pib": 5
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 49,
+        "source": "WJP 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 55,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 55,
+        "source": "estimation RSF",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale",
+        "ADB"
+      ],
+      "capacite_etat": {
+        "valeur": 60,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "DEU",
@@ -1535,7 +2213,7 @@
         "en": "Federal Chancellor"
       },
       "duree_mandat": 4,
-      "limite_mandats": 0,
+      "limite_mandats": "illimite",
       "mode_perte_pouvoir": [
         "election",
         "motion_censure",
@@ -1543,15 +2221,25 @@
       ],
       "elections_intermediaires": false,
       "parlement_peut_renverser": true,
-      "coalitions_necessaires": true
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "coalition_rearmement",
-      "description": {
-        "fr": "Industrie exportatrice en difficulté, énergie chère depuis la fin du gaz russe, réarmement financé en assouplissant le frein à l'endettement ; coalitions instables.",
-        "en": "Export industry is struggling, energy is costly since the end of Russian gas, rearmament is financed by loosening the constitutional debt brake; coalitions are unstable."
-      },
-      "evenements_programmes": []
+      "coalitions_necessaires": true,
+      "mode_scrutin": "elu_par_parlement",
+      "pouvoirs_dirigeant": [
+        "pouvoir réel du Chancelier",
+        "budget",
+        "nominations",
+        "commandement des armées"
+      ],
+      "delais_institutionnels": [
+        "élections fédérales mars 2029",
+        "délai de formation de coalition"
+      ],
+      "contre_pouvoirs": [
+        "Bundestag",
+        "Cour constitutionnelle",
+        "justice",
+        "médias",
+        "Länder"
+      ]
     },
     "economie_structurelle": {
       "croissance_potentielle": 1.1,
@@ -1695,7 +2383,85 @@
       "Destatis 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "modéré",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 2.4,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 14.8,
+        "source": "Banque mondiale 2021",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "automobile",
+          "part_pib": 5
+        },
+        {
+          "nom": "chimie",
+          "part_pib": 3
+        },
+        {
+          "nom": "machines",
+          "part_pib": 4
+        },
+        {
+          "nom": "exportations",
+          "part_pib": 45
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 83,
+        "source": "WJP 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 85,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 84.9,
+        "source": "RSF 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "UE",
+        "FMI"
+      ],
+      "capacite_etat": {
+        "valeur": 90,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "JPN",
@@ -1706,7 +2472,7 @@
         "en": "Prime Minister of Japan"
       },
       "duree_mandat": 4,
-      "limite_mandats": 0,
+      "limite_mandats": "illimite",
       "mode_perte_pouvoir": [
         "election",
         "motion_censure",
@@ -1714,15 +2480,25 @@
       ],
       "elections_intermediaires": false,
       "parlement_peut_renverser": true,
-      "coalitions_necessaires": true
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "parti_dominant_vieillissement",
-      "description": {
-        "fr": "Parti dominant depuis 1955 mais Premiers ministres remplacés fréquemment ; inflation modérée après des décennies de prix stables, dette colossale détenue en grande partie à l'intérieur du pays.",
-        "en": "A dominant party since 1955 but frequently replaced premiers; moderate inflation after decades of stable prices, and colossal debt largely held domestically."
-      },
-      "evenements_programmes": []
+      "coalitions_necessaires": true,
+      "mode_scrutin": "elu_par_parlement",
+      "pouvoirs_dirigeant": [
+        "pouvoir réel du Premier ministre",
+        "budget",
+        "nominations",
+        "commandement des armées"
+      ],
+      "delais_institutionnels": [
+        "chambre des conseillers jul 2028",
+        "chambre des représentants oct 2028",
+        "délai de formation"
+      ],
+      "contre_pouvoirs": [
+        "Diète",
+        "justice",
+        "médias",
+        "empereur (cérémonial)"
+      ]
     },
     "economie_structurelle": {
       "croissance_potentielle": 0.7,
@@ -1895,7 +2671,81 @@
       "Statistique Japon 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "sensible (haute inflation après 1990)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.4,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "pauvreté": {
+        "valeur": 12,
+        "source": "estimation Banque mondiale",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "automobile",
+          "part_pib": 5
+        },
+        {
+          "nom": "electronique",
+          "part_pib": 8
+        },
+        {
+          "nom": "robotique",
+          "part_pib": 4
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 75,
+        "source": "estimation WJP",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "loyaute_police": {
+        "valeur": 85,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 75,
+        "source": "estimation RSF",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale"
+      ],
+      "capacite_etat": {
+        "valeur": 85,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "ZAF",
@@ -1906,7 +2756,7 @@
         "en": "President of South Africa (elected by Parliament)"
       },
       "duree_mandat": 5,
-      "limite_mandats": 2,
+      "limite_mandats": "2_consecutifs",
       "mode_perte_pouvoir": [
         "election",
         "motion_censure",
@@ -1915,19 +2765,24 @@
       ],
       "elections_intermediaires": false,
       "parlement_peut_renverser": true,
-      "coalitions_necessaires": true
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "gouvernement_unite_nationale",
-      "description": {
-        "fr": "Depuis 2024, un gouvernement d'unité nationale (coalition) gouverne après la perte de majorité du parti historique ; chômage record, délestages et services publics dégradés.",
-        "en": "Since 2024 a government of national unity (coalition) governs after the historic party lost its majority; record unemployment, load-shedding and degraded public services."
-      },
-      "evenements_programmes": [
-        {
-          "date": "2029-05",
-          "type": "election_legislative"
-        }
+      "coalitions_necessaires": true,
+      "mode_scrutin": "elu_par_parlement",
+      "pouvoirs_dirigeant": [
+        "président élu par le parlement",
+        "budget",
+        "nominations",
+        "commandement des armées"
+      ],
+      "delais_institutionnels": [
+        "législatives 29 mai 2029",
+        "délai de formation de coalition"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "Constitutionnelle",
+        "justice",
+        "médias",
+        "rue"
       ]
     },
     "economie_structurelle": {
@@ -2077,7 +2932,81 @@
       "Banque mondiale 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 90.2,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 85,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "sensible",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.2,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "pauvreté": {
+        "valeur": 37.9,
+        "source": "Banque mondiale 2022",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "mines_platine_or_charbon",
+          "part_pib": 8
+        },
+        {
+          "nom": "finance",
+          "part_pib": 20
+        },
+        {
+          "nom": "tourisme",
+          "part_pib": 8
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 56,
+        "source": "WJP 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 50,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 55,
+        "source": "estimation RSF",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale"
+      ],
+      "capacite_etat": {
+        "valeur": 55,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "MAR",
@@ -2088,7 +3017,7 @@
         "en": "King of Morocco"
       },
       "duree_mandat": 5,
-      "limite_mandats": 0,
+      "limite_mandats": "illimite",
       "mode_perte_pouvoir": [
         "election_legislative",
         "revolution",
@@ -2096,23 +3025,23 @@
       ],
       "elections_intermediaires": false,
       "parlement_peut_renverser": false,
-      "coalitions_necessaires": true
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "monarchie_stable_investissements",
-      "description": {
-        "fr": "La monarchie prépare les législatives de 2026 et la Coupe du monde 2030 ; consensus national sur le Sahara, pression sociale sur la santé, l'éducation et l'emploi des jeunes.",
-        "en": "The monarchy is preparing the 2026 legislative elections and the 2030 World Cup; national consensus on the Sahara, social pressure over health, education and youth employment."
-      },
-      "evenements_programmes": [
-        {
-          "date": "2026-09",
-          "type": "election_legislative"
-        },
-        {
-          "date": "2030-06",
-          "type": "coupe_du_monde"
-        }
+      "coalitions_necessaires": true,
+      "mode_scrutin": "elu_par_parlement",
+      "pouvoirs_dirigeant": [
+        "pouvoirs réels du Roi",
+        "gouvernement",
+        "armées",
+        " religion (contre-garde)"
+      ],
+      "delais_institutionnels": [
+        "législatives sept 2026",
+        "Coupe du monde 2030"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "justice",
+        "médias",
+        "consensus national Sahara"
       ]
     },
     "economie_structurelle": {
@@ -2273,7 +3202,86 @@
       "HCP Maroc 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 85,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "sensible (dépendance pluie)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.2,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "pauvreté": {
+        "valeur": 3.9,
+        "source": "Banque mondiale 2022",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "phosphates",
+          "part_pib": 10
+        },
+        {
+          "nom": "tourisme",
+          "part_pib": 12
+        },
+        {
+          "nom": "automobile",
+          "part_pib": 10
+        },
+        {
+          "nom": "agriculture",
+          "part_pib": 12
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 60,
+        "source": "estimation WJP",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "loyaute_police": {
+        "valeur": 75,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 50,
+        "source": "estimation RSF",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale",
+        "UE"
+      ],
+      "capacite_etat": {
+        "valeur": 70,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "EGY",
@@ -2284,7 +3292,7 @@
         "en": "President of the Arab Republic of Egypt"
       },
       "duree_mandat": 6,
-      "limite_mandats": 0,
+      "limite_mandats": "illimite",
       "mode_perte_pouvoir": [
         "election",
         "coup_etat",
@@ -2292,15 +3300,24 @@
       ],
       "elections_intermediaires": false,
       "parlement_peut_renverser": false,
-      "coalitions_necessaires": false
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "domination_militaire_crise_economique",
-      "description": {
-        "fr": "L'armée est un pilier économique et politique ; désinflation progressive après les dévaluations, programmes du FMI, revenus du canal de Suez touchés par la crise en mer Rouge.",
-        "en": "The army is both an economic and political pillar; inflation is slowly declining after devaluations, with IMF programmes and Suez Canal revenues hit by the Red Sea crisis."
-      },
-      "evenements_programmes": []
+      "coalitions_necessaires": false,
+      "mode_scrutin": "direct_2_tours",
+      "pouvoirs_dirigeant": [
+        "président fort",
+        "décrets",
+        "budget",
+        "commandement des armées"
+      ],
+      "delais_institutionnels": [
+        "présidentielle mars 2030",
+        "délais de candidature"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "justice",
+        "armée (arbitre)",
+        "médias"
+      ]
     },
     "economie_structurelle": {
       "croissance_potentielle": 4.0,
@@ -2468,7 +3485,82 @@
       "Banque mondiale 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 98.7,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 90,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "très sensible (blé subventionné)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 0.47,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 33.5,
+        "source": "Banque mondiale 2021",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "canal_suez",
+          "part_pib": 12
+        },
+        {
+          "nom": "tourisme",
+          "part_pib": 12
+        },
+        {
+          "nom": "gaz",
+          "part_pib": 5
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 35,
+        "source": "WJP 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 70,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 35,
+        "source": "estimation RSF",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale",
+        "Banque arabe"
+      ],
+      "capacite_etat": {
+        "valeur": 55,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "SAU",
@@ -2479,7 +3571,7 @@
         "en": "King of Saudi Arabia"
       },
       "duree_mandat": 0,
-      "limite_mandats": 0,
+      "limite_mandats": "illimite",
       "mode_perte_pouvoir": [
         "succession_familiale",
         "coup_etat_palais",
@@ -2487,15 +3579,23 @@
       ],
       "elections_intermediaires": false,
       "parlement_peut_renverser": false,
-      "coalitions_necessaires": false
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "vision_2030_diversification",
-      "description": {
-        "fr": "Réformes sociales et mégaprojets de la Vision 2030, diversification hors du pétrole, prix du baril au cœur des équilibres budgétaires ; presse sociale sur l'emploi des nationaux.",
-        "en": "Vision 2030 social reforms and mega-projects, diversification away from oil, with the barrel price central to budget balance; social pressure over jobs for nationals."
-      },
-      "evenements_programmes": []
+      "coalitions_necessaires": false,
+      "mode_scrutin": "aucune_election",
+      "pouvoirs_dirigeant": [
+        "pouvoirs absolus du Roi",
+        "gouvernement",
+        "armées",
+        "succession familiale"
+      ],
+      "delais_institutionnels": [
+        "succession au sein de la famille royale",
+        "consultation de la famille"
+      ],
+      "contre_pouvoirs": [
+        "Conseil des ministres",
+        "médias contrôlés",
+        "conseils religieux"
+      ]
     },
     "economie_structurelle": {
       "croissance_potentielle": 2.7,
@@ -2663,7 +3763,80 @@
       "OPEP 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "subventionné",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 0.62,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 5,
+        "source": "estimation Banque mondiale",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "petrole",
+          "part_pib": 40
+        },
+        {
+          "nom": "gaz",
+          "part_pib": 10
+        },
+        {
+          "nom": "investissements_souverains",
+          "part_pib": 10
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 50,
+        "source": "estimation WJP",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "loyaute_police": {
+        "valeur": 85,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 30,
+        "source": "estimation RSF",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "relations_bailleurs": [
+        "FMI"
+      ],
+      "capacite_etat": {
+        "valeur": 80,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   },
   {
     "id": "ARG",
@@ -2674,7 +3847,7 @@
         "en": "President of the Argentine Nation"
       },
       "duree_mandat": 4,
-      "limite_mandats": 2,
+      "limite_mandats": "2_consecutifs",
       "mode_perte_pouvoir": [
         "election",
         "destitution",
@@ -2682,19 +3855,26 @@
       ],
       "elections_intermediaires": true,
       "parlement_peut_renverser": false,
-      "coalitions_necessaires": false
-    },
-    "scenario_reel_2026": {
-      "regime_actuel": "ajustement_et_desinflation",
-      "description": {
-        "fr": "Thérapie de choc libérale engagée fin 2023 : désinflation progressive, récession puis reprise, méfiance persistante envers la dette et le FMI ; clivage péronisme / anti-péronisme.",
-        "en": "A shock-therapy liberal programme started in late 2023: gradual disinflation, recession then recovery, lasting distrust of debt and the IMF; a Peronist / anti-Peronist divide."
-      },
-      "evenements_programmes": [
-        {
-          "date": "2027-10",
-          "type": "election_intermediaire"
-        }
+      "coalitions_necessaires": false,
+      "mode_scrutin": "direct_2_tours",
+      "pouvoirs_dirigeant": [
+        "veto",
+        "budget",
+        "nominations",
+        "commandement des armées",
+        "décrets"
+      ],
+      "delais_institutionnels": [
+        "intermédiaires 24 oct 2027",
+        "présidentielle 24 oct 2027",
+        "délai de formation"
+      ],
+      "contre_pouvoirs": [
+        "Congrès",
+        "Suprême",
+        "justice",
+        "médias",
+        "rue"
       ]
     },
     "economie_structurelle": {
@@ -2864,6 +4044,80 @@
       "INDEC 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-12"
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 95,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "très sensible (hyperinflation passée)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.3,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "pauvreté": {
+        "valeur": 28.2,
+        "source": "Banque mondiale 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "agroexportations",
+          "part_pib": 15
+        },
+        {
+          "nom": "petrole_gaz_schiste",
+          "part_pib": 5
+        },
+        {
+          "nom": "lithium",
+          "part_pib": 2
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 45,
+        "source": "estimation WJP",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "loyaute_police": {
+        "valeur": 55,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 55,
+        "source": "estimation RSF",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale"
+      ],
+      "capacite_etat": {
+        "valeur": 60,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      }
+    }
   }
 ]

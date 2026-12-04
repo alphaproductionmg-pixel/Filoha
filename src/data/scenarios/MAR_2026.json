@@ -1,0 +1,26 @@
+{
+  "id": "MAR_2026",
+  "pays": "MAR",
+  "annee": 2026,
+  "regime_actuel": "monarchie_stable_investissements",
+  "description": {
+    "fr": "La monarchie prépare les législatives de 2026 et la Coupe du monde 2030 ; consensus national sur le Sahara, pression sociale sur la santé, l'éducation et l'emploi des jeunes.",
+    "en": "The monarchy is preparing the 2026 legislative elections and the 2030 World Cup; national consensus on the Sahara, social pressure over health, education and youth employment."
+  },
+  "evenements_programmes": [
+    {
+      "date": "2026-09",
+      "type": "election_legislative"
+    },
+    {
+      "date": "2030-06",
+      "type": "coupe_du_monde"
+    }
+  ],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "HCP Maroc 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}
