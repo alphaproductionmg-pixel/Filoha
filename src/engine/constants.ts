@@ -69,11 +69,13 @@ export const CROISSANCE_EFFET_CORRUPTION = 0.02;
 export const CROISSANCE_SEUIL_INFLATION = 5;
 export const CROISSANCE_EFFET_INFLATION = 0.02;
 export const CROISSANCE_EFFET_INFLATION_MAX = 2.5;
-export const CROISSANCE_SEUIL_DETTE = 100;
+/** Le frein de la dette est relatif au repère du pays : ce qui compte, c'est l'endettement NOUVEAU. */
 export const CROISSANCE_EFFET_DETTE = 0.005;
-/** Rattrapage : les pays pauvres peuvent croître plus vite (convergence économique). */
-export const CROISSANCE_RATTRAPAGE_MAX = 2;
+/** Rattrapage (pays sans croissance_potentielle dans le JSON) : les pays pauvres croissent plus vite. */
+export const CROISSANCE_RATTRAPAGE_MAX = 3;
 export const CROISSANCE_SEUIL_PPC_RATTRAPAGE = 3000;
+/** Croissance de long terme par défaut d'un pays développé, en % par an. */
+export const CROISSANCE_POTENTIELLE_DEFAUT = 1.5;
 
 /* ------------------------- Inflation ------------------------------ */
 
@@ -88,7 +90,7 @@ export const INFLATION_VARIATION_MAX = 4;
 /* -------------------------- Chômage ------------------------------- */
 
 export const CHOMAGE_CONVERGENCE = 0.02;
-export const CHOMAGE_EFFET_CROISSANCE = 0.02;
+export const CHOMAGE_EFFET_CROISSANCE = 0.01;
 export const CHOMAGE_CROISSANCE_REPERE = 2.5;
 export const CHOMAGE_VARIATION_MAX = 0.3;
 /** Chômage structurel : 4 % de base, augmenté par la corruption et une éducation faible. */
@@ -156,13 +158,42 @@ export const STABILITE_EFFET_ARMEE = 0.25;
 export const STABILITE_EFFET_LIBERTE = 0.1;
 export const STABILITE_EFFET_CRIMINALITE = 0.15;
 
-export const SOUTIEN_ARMEE_CIBLE = 52;
+/**
+ * Soutien de l'armée : l'équilibre est propre à chaque pays (puissance
+ * militaire, corruption, régime) et reste stable sans action du joueur.
+ */
+export const SOUTIEN_ARMEE_BASE = 45;
+export const SOUTIEN_ARMEE_EFFET_PUISSANCE = 0.2;
+export const SOUTIEN_ARMEE_CORRUPTION_SEUIL = 60;
+export const SOUTIEN_ARMEE_EFFET_CORRUPTION = 0.1;
 export const SOUTIEN_ARMEE_CONVERGENCE = 0.02;
 export const SOUTIEN_ARMEE_VARIATION_MAX = 0.3;
 export const SOUTIEN_ARMEE_BRUIT = 0.3;
-export const SOUTIEN_PARLEMENT_BASE = 25;
+/** Bonus de soutien de l'armée selon le régime (régimes où l'armée est au cœur du pouvoir). */
+export const REGIME_BONUS_ARMEE = {
+  republique_presidentielle: 0,
+  republique_parlementaire: 0,
+  republique_semi_presidentielle: 0,
+  monarchie_parlementaire: 0,
+  monarchie_constitutionnelle: 3,
+  monarchie_absolue: 5,
+  parti_unique: 5,
+} as const;
+
+/** Soutien du parlement : dépend du pays (corruption, régime) et de la popularité. */
+export const SOUTIEN_PARLEMENT_BASE = 20;
 export const SOUTIEN_PARLEMENT_EFFET_POPULARITE = 0.5;
-export const SOUTIEN_PARLEMENT_BONUS_PARTI_UNIQUE = 25;
+export const SOUTIEN_PARLEMENT_EFFET_CORRUPTION = 0.15;
+/** Bonus selon le régime : parlements plus dociles dans les régimes forts. */
+export const REGIME_BONUS_PARLEMENT = {
+  republique_presidentielle: 0,
+  republique_parlementaire: 0,
+  republique_semi_presidentielle: 0,
+  monarchie_parlementaire: 3,
+  monarchie_constitutionnelle: 5,
+  monarchie_absolue: 10,
+  parti_unique: 15,
+} as const;
 export const SOUTIEN_PARLEMENT_CONVERGENCE = 0.1;
 export const SOUTIEN_PARLEMENT_VARIATION_MAX = 2;
 
@@ -186,6 +217,17 @@ export const MULTIPLICATEURS_DIFFICULTE = {
   facile: { negatif: 0.75, positif: 1.15 },
   normal: { negatif: 1, positif: 1 },
   difficile: { negatif: 1.25, positif: 0.9 },
+} as const;
+
+/** Bonus de stabilité selon le régime : les régimes forts contrôlent mieux les crises. */
+export const REGIME_BONUS_STABILITE = {
+  republique_presidentielle: 0,
+  republique_parlementaire: 0,
+  republique_semi_presidentielle: 0,
+  monarchie_parlementaire: 5,
+  monarchie_constitutionnelle: 2,
+  monarchie_absolue: 8,
+  parti_unique: 10,
 } as const;
 
 /** Liberté de départ selon le régime politique (coefficient d'équilibrage, pas une donnée de pays). */

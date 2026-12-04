@@ -1,7 +1,10 @@
 [
   {
     "id": "MDG",
-    "nom": { "fr": "Madagascar", "en": "Madagascar" },
+    "nom": {
+      "fr": "Madagascar",
+      "en": "Madagascar"
+    },
     "drapeau": "flags/mdg.svg",
     "continent": "afrique",
     "population": 30000000,
@@ -14,13 +17,22 @@
     "regime": "republique_semi_presidentielle",
     "duree_mandat": 5,
     "puissance_militaire": 15,
-    "ressources": ["vanille", "nickel", "graphite", "tourisme"],
+    "ressources": [
+      "vanille",
+      "nickel",
+      "graphite",
+      "tourisme"
+    ],
     "allies": [],
-    "difficulte": "difficile"
+    "difficulte": "difficile",
+    "croissance_potentielle": 4.0
   },
   {
     "id": "FRA",
-    "nom": { "fr": "France", "en": "France" },
+    "nom": {
+      "fr": "France",
+      "en": "France"
+    },
     "drapeau": "flags/fra.svg",
     "continent": "europe",
     "population": 68000000,
@@ -33,13 +45,25 @@
     "regime": "republique_semi_presidentielle",
     "duree_mandat": 5,
     "puissance_militaire": 45,
-    "ressources": ["tourisme", "aeronautique", "agriculture", "nucleaire"],
-    "allies": ["DEU", "USA"],
-    "difficulte": "normal"
+    "ressources": [
+      "tourisme",
+      "aeronautique",
+      "agriculture",
+      "nucleaire"
+    ],
+    "allies": [
+      "DEU",
+      "USA"
+    ],
+    "difficulte": "normal",
+    "croissance_potentielle": 1.3
   },
   {
     "id": "USA",
-    "nom": { "fr": "États-Unis", "en": "United States" },
+    "nom": {
+      "fr": "États-Unis",
+      "en": "United States"
+    },
     "drapeau": "flags/usa.svg",
     "continent": "amerique_nord",
     "population": 335000000,
@@ -52,13 +76,26 @@
     "regime": "republique_presidentielle",
     "duree_mandat": 4,
     "puissance_militaire": 100,
-    "ressources": ["technologies", "petrole", "agriculture", "finance"],
-    "allies": ["FRA", "DEU", "JPN"],
-    "difficulte": "facile"
+    "ressources": [
+      "technologies",
+      "petrole",
+      "agriculture",
+      "finance"
+    ],
+    "allies": [
+      "FRA",
+      "DEU",
+      "JPN"
+    ],
+    "difficulte": "facile",
+    "croissance_potentielle": 2.0
   },
   {
     "id": "CHN",
-    "nom": { "fr": "Chine", "en": "China" },
+    "nom": {
+      "fr": "Chine",
+      "en": "China"
+    },
     "drapeau": "flags/chn.svg",
     "continent": "asie",
     "population": 1410000000,
@@ -71,13 +108,22 @@
     "regime": "parti_unique",
     "duree_mandat": 0,
     "puissance_militaire": 95,
-    "ressources": ["industrie", "terres_rares", "technologies", "agriculture"],
+    "ressources": [
+      "industrie",
+      "terres_rares",
+      "technologies",
+      "agriculture"
+    ],
     "allies": [],
-    "difficulte": "normal"
+    "difficulte": "normal",
+    "croissance_potentielle": 4.2
   },
   {
     "id": "RUS",
-    "nom": { "fr": "Russie", "en": "Russia" },
+    "nom": {
+      "fr": "Russie",
+      "en": "Russia"
+    },
     "drapeau": "flags/rus.svg",
     "continent": "europe",
     "population": 144000000,
@@ -90,13 +136,22 @@
     "regime": "republique_presidentielle",
     "duree_mandat": 6,
     "puissance_militaire": 90,
-    "ressources": ["petrole", "gaz", "armement", "cereales"],
+    "ressources": [
+      "petrole",
+      "gaz",
+      "armement",
+      "cereales"
+    ],
     "allies": [],
-    "difficulte": "difficile"
+    "difficulte": "difficile",
+    "croissance_potentielle": 1.5
   },
   {
     "id": "BRA",
-    "nom": { "fr": "Brésil", "en": "Brazil" },
+    "nom": {
+      "fr": "Brésil",
+      "en": "Brazil"
+    },
     "drapeau": "flags/bra.svg",
     "continent": "amerique_sud",
     "population": 216000000,
@@ -109,13 +164,22 @@
     "regime": "republique_presidentielle",
     "duree_mandat": 4,
     "puissance_militaire": 40,
-    "ressources": ["agriculture", "petrole", "minerai_de_fer", "ethanol"],
+    "ressources": [
+      "agriculture",
+      "petrole",
+      "minerai_de_fer",
+      "ethanol"
+    ],
     "allies": [],
-    "difficulte": "normal"
+    "difficulte": "normal",
+    "croissance_potentielle": 2.0
   },
   {
     "id": "NGA",
-    "nom": { "fr": "Nigéria", "en": "Nigeria" },
+    "nom": {
+      "fr": "Nigéria",
+      "en": "Nigeria"
+    },
     "drapeau": "flags/nga.svg",
     "continent": "afrique",
     "population": 224000000,
@@ -128,13 +192,21 @@
     "regime": "republique_presidentielle",
     "duree_mandat": 4,
     "puissance_militaire": 30,
-    "ressources": ["petrole", "gaz_naturel", "agriculture"],
+    "ressources": [
+      "petrole",
+      "gaz_naturel",
+      "agriculture"
+    ],
     "allies": [],
-    "difficulte": "difficile"
+    "difficulte": "difficile",
+    "croissance_potentielle": 3.2
   },
   {
     "id": "IND",
-    "nom": { "fr": "Inde", "en": "India" },
+    "nom": {
+      "fr": "Inde",
+      "en": "India"
+    },
     "drapeau": "flags/ind.svg",
     "continent": "asie",
     "population": 1430000000,
@@ -147,13 +219,22 @@
     "regime": "republique_parlementaire",
     "duree_mandat": 5,
     "puissance_militaire": 85,
-    "ressources": ["technologies", "agriculture", "charbon", "textile"],
+    "ressources": [
+      "technologies",
+      "agriculture",
+      "charbon",
+      "textile"
+    ],
     "allies": [],
-    "difficulte": "normal"
+    "difficulte": "normal",
+    "croissance_potentielle": 5.8
   },
   {
     "id": "DEU",
-    "nom": { "fr": "Allemagne", "en": "Germany" },
+    "nom": {
+      "fr": "Allemagne",
+      "en": "Germany"
+    },
     "drapeau": "flags/deu.svg",
     "continent": "europe",
     "population": 84000000,
@@ -166,13 +247,25 @@
     "regime": "republique_parlementaire",
     "duree_mandat": 4,
     "puissance_militaire": 35,
-    "ressources": ["automobile", "industrie", "chimie", "energies_renouvelables"],
-    "allies": ["FRA", "USA"],
-    "difficulte": "facile"
+    "ressources": [
+      "automobile",
+      "industrie",
+      "chimie",
+      "energies_renouvelables"
+    ],
+    "allies": [
+      "FRA",
+      "USA"
+    ],
+    "difficulte": "facile",
+    "croissance_potentielle": 1.1
   },
   {
     "id": "JPN",
-    "nom": { "fr": "Japon", "en": "Japan" },
+    "nom": {
+      "fr": "Japon",
+      "en": "Japan"
+    },
     "drapeau": "flags/jpn.svg",
     "continent": "asie",
     "population": 124000000,
@@ -185,13 +278,23 @@
     "regime": "monarchie_parlementaire",
     "duree_mandat": 0,
     "puissance_militaire": 50,
-    "ressources": ["technologies", "robotique", "automobile"],
-    "allies": ["USA"],
-    "difficulte": "normal"
+    "ressources": [
+      "technologies",
+      "robotique",
+      "automobile"
+    ],
+    "allies": [
+      "USA"
+    ],
+    "difficulte": "normal",
+    "croissance_potentielle": 0.7
   },
   {
     "id": "ZAF",
-    "nom": { "fr": "Afrique du Sud", "en": "South Africa" },
+    "nom": {
+      "fr": "Afrique du Sud",
+      "en": "South Africa"
+    },
     "drapeau": "flags/zaf.svg",
     "continent": "afrique",
     "population": 61000000,
@@ -204,13 +307,22 @@
     "regime": "republique_parlementaire",
     "duree_mandat": 5,
     "puissance_militaire": 30,
-    "ressources": ["or", "platine", "charbon", "minerai_de_fer"],
+    "ressources": [
+      "or",
+      "platine",
+      "charbon",
+      "minerai_de_fer"
+    ],
     "allies": [],
-    "difficulte": "difficile"
+    "difficulte": "difficile",
+    "croissance_potentielle": 1.5
   },
   {
     "id": "MAR",
-    "nom": { "fr": "Maroc", "en": "Morocco" },
+    "nom": {
+      "fr": "Maroc",
+      "en": "Morocco"
+    },
     "drapeau": "flags/mar.svg",
     "continent": "afrique",
     "population": 37500000,
@@ -223,13 +335,22 @@
     "regime": "monarchie_constitutionnelle",
     "duree_mandat": 0,
     "puissance_militaire": 30,
-    "ressources": ["phosphates", "tourisme", "textile", "agriculture"],
+    "ressources": [
+      "phosphates",
+      "tourisme",
+      "textile",
+      "agriculture"
+    ],
     "allies": [],
-    "difficulte": "normal"
+    "difficulte": "normal",
+    "croissance_potentielle": 3.5
   },
   {
     "id": "EGY",
-    "nom": { "fr": "Égypte", "en": "Egypt" },
+    "nom": {
+      "fr": "Égypte",
+      "en": "Egypt"
+    },
     "drapeau": "flags/egy.svg",
     "continent": "afrique",
     "population": 112000000,
@@ -242,13 +363,22 @@
     "regime": "republique_presidentielle",
     "duree_mandat": 6,
     "puissance_militaire": 55,
-    "ressources": ["tourisme", "canal_de_suez", "petrole", "gaz"],
+    "ressources": [
+      "tourisme",
+      "canal_de_suez",
+      "petrole",
+      "gaz"
+    ],
     "allies": [],
-    "difficulte": "difficile"
+    "difficulte": "difficile",
+    "croissance_potentielle": 4.0
   },
   {
     "id": "SAU",
-    "nom": { "fr": "Arabie Saoudite", "en": "Saudi Arabia" },
+    "nom": {
+      "fr": "Arabie Saoudite",
+      "en": "Saudi Arabia"
+    },
     "drapeau": "flags/sau.svg",
     "continent": "asie",
     "population": 36000000,
@@ -261,13 +391,22 @@
     "regime": "monarchie_absolue",
     "duree_mandat": 0,
     "puissance_militaire": 65,
-    "ressources": ["petrole", "gaz", "investissements", "tourisme_religieux"],
+    "ressources": [
+      "petrole",
+      "gaz",
+      "investissements",
+      "tourisme_religieux"
+    ],
     "allies": [],
-    "difficulte": "facile"
+    "difficulte": "facile",
+    "croissance_potentielle": 2.7
   },
   {
     "id": "ARG",
-    "nom": { "fr": "Argentine", "en": "Argentina" },
+    "nom": {
+      "fr": "Argentine",
+      "en": "Argentina"
+    },
     "drapeau": "flags/arg.svg",
     "continent": "amerique_sud",
     "population": 46000000,
@@ -280,8 +419,14 @@
     "regime": "republique_presidentielle",
     "duree_mandat": 4,
     "puissance_militaire": 25,
-    "ressources": ["soja", "petrole", "lithium", "agriculture"],
+    "ressources": [
+      "soja",
+      "petrole",
+      "lithium",
+      "agriculture"
+    ],
     "allies": [],
-    "difficulte": "difficile"
+    "difficulte": "difficile",
+    "croissance_potentielle": 1.8
   }
 ]

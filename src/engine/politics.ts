@@ -2,6 +2,10 @@
  * Politique du pays : popularité, stabilité, soutien de l'armée et du
  * parlement, risques de coup d'État et de révolution (cahier des charges, 2.3).
  * Module pur TypeScript : aucun import React, testable seul.
+ *
+ * Équilibrage : la stabilité de référence et les équilibres de l'armée et du
+ * parlement sont propres à chaque pays (régime, corruption, historique) via
+ * les repères de départ — chaque pays garde sa personnalité politique.
  */
 
 import {
@@ -25,20 +29,19 @@ import {
   POPULARITE_SEUIL_CRIMINALITE,
   POPULARITE_SEUIL_INFLATION,
   POPULARITE_VARIATION_MAX,
+  REGIME_BONUS_PARLEMENT,
   REVOLUTION_PROBA,
   REVOLUTION_SEUIL_POPULARITE,
   REVOLUTION_SEUIL_STABILITE,
   RISQUE_PROBA_ALERTE,
   SOUTIEN_ARMEE_BRUIT,
-  SOUTIEN_ARMEE_CIBLE,
   SOUTIEN_ARMEE_CONVERGENCE,
   SOUTIEN_ARMEE_VARIATION_MAX,
   SOUTIEN_PARLEMENT_BASE,
-  SOUTIEN_PARLEMENT_BONUS_PARTI_UNIQUE,
   SOUTIEN_PARLEMENT_CONVERGENCE,
+  SOUTIEN_PARLEMENT_EFFET_CORRUPTION,
   SOUTIEN_PARLEMENT_EFFET_POPULARITE,
   SOUTIEN_PARLEMENT_VARIATION_MAX,
-  STABILITE_BASE,
   STABILITE_BRUIT,
   STABILITE_CONVERGENCE,
   STABILITE_EFFET_ARMEE,
@@ -46,13 +49,17 @@ import {
   STABILITE_EFFET_CRIMINALITE,
   STABILITE_EFFET_LIBERTE,
   STABILITE_EFFET_POPULARITE,
-  STABILITE_SEUIL_CHOMAGE,
   STABILITE_VARIATION_MAX,
-  TAUX_IMPOTS_REPERE,
 } from './constants';
 import { borne, bruit, variationLimitee } from './helpers';
 import type { GenerateurNombre } from './random';
-import type { Difficulte, PolitiqueFiscale, Regime, Statistiques } from './types';
+import type {
+  Difficulte,
+  PolitiqueFiscale,
+  ReperesPays,
+  Regime,
+  Statistiques,
+} from './types';
 
 /** Applique les multiplicateurs de difficulté à une variation. */
 function appliquerDifficulte(delta: number, difficulte: Difficulte): number {
@@ -60,24 +67,29 @@ function appliquerDifficulte(delta: number, difficulte: Difficulte): number {
   return delta < 0 ? delta * multiplicateurs.negatif : delta * multiplicateurs.positif;
 }
 
-/** Cible de stabilité : dépend de la popularité, du chômage, de l'armée, de la liberté et de la criminalité. */
-export function stabiliteCible(stats: Statistiques): number {
+/**
+ * Cible de stabilité : la référence du pays (régime, corruption, historique),
+ * corrigée par les écarts conjoncturels (popularité, chômage au-dessus du
+ * niveau structurel, armée mécontente, criminalité en hausse, libertés).
+ */
+export function stabiliteCible(stats: Statistiques, reperes: ReperesPays): number {
   return (
-    STABILITE_BASE +
+    reperes.stabilite +
     (stats.popularite - POPULARITE_REPERE) * STABILITE_EFFET_POPULARITE -
-    Math.max(stats.chomage - STABILITE_SEUIL_CHOMAGE, 0) * STABILITE_EFFET_CHOMAGE +
-    (stats.soutienArmee - POPULARITE_REPERE) * STABILITE_EFFET_ARMEE +
-    (stats.liberte - POPULARITE_REPERE) * STABILITE_EFFET_LIBERTE -
-    Math.max(stats.criminalite - POPULARITE_REPERE, 0) * STABILITE_EFFET_CRIMINALITE
+    Math.max(stats.chomage - reperes.chomage, 0) * STABILITE_EFFET_CHOMAGE +
+    (stats.soutienArmee - reperes.soutienArmee) * STABILITE_EFFET_ARMEE +
+    (stats.liberte - reperes.liberte) * STABILITE_EFFET_LIBERTE -
+    Math.max(stats.criminalite - reperes.criminalite, 0) * STABILITE_EFFET_CRIMINALITE
   );
 }
 
-/** Cible de soutien du parlement : suit la popularité ; un régime à parti unique est plus docile. */
-export function soutienParlementCible(popularite: number, regime: Regime): number {
+/** Cible de soutien du parlement : popularité + identité du pays (corruption, régime). */
+export function soutienParlementCible(popularite: number, corruption: number, regime: Regime): number {
   return (
     SOUTIEN_PARLEMENT_BASE +
     popularite * SOUTIEN_PARLEMENT_EFFET_POPULARITE +
-    (regime === 'parti_unique' ? SOUTIEN_PARLEMENT_BONUS_PARTI_UNIQUE : 0)
+    corruption * SOUTIEN_PARLEMENT_EFFET_CORRUPTION +
+    REGIME_BONUS_PARLEMENT[regime]
   );
 }
 
@@ -88,6 +100,7 @@ export function soutienParlementCible(popularite: number, regime: Regime): numbe
 export function majPolitique(
   stats: Statistiques,
   fiscale: PolitiqueFiscale,
+  reperes: ReperesPays,
   regime: Regime,
   difficulte: Difficulte,
   gen: GenerateurNombre,
@@ -99,16 +112,16 @@ export function majPolitique(
   );
   const freinChomage =
     Math.max(stats.chomage - POPULARITE_SEUIL_CHOMAGE, 0) * POPULARITE_EFFET_CHOMAGE;
-  // Impôts élevés → pénalité ; impôts bas → bonus (effet symétrique, plafonné).
+  // Impôts au-dessus du repère du pays → pénalité ; en dessous → bonus (plafonné).
   const effetImpots = borne(
-    -(fiscale.tauxImpots - TAUX_IMPOTS_REPERE) * POPULARITE_EFFET_IMPOTS,
+    -(fiscale.tauxImpots - reperes.tauxImpots) * POPULARITE_EFFET_IMPOTS,
     -POPULARITE_EFFET_IMPOTS_MAX,
     POPULARITE_EFFET_IMPOTS_MAX,
   );
   const ciblePopularite = borne(
     POPULARITE_REPERE +
-      (stats.sante - POPULARITE_REPERE) * POPULARITE_EFFET_SANTE +
-      (stats.education - POPULARITE_REPERE) * POPULARITE_EFFET_EDUCATION -
+      (stats.sante - reperes.sante) * POPULARITE_EFFET_SANTE +
+      (stats.education - reperes.education) * POPULARITE_EFFET_EDUCATION -
       Math.max(stats.criminalite - POPULARITE_SEUIL_CRIMINALITE, 0) * POPULARITE_EFFET_CRIMINALITE -
       freinInflation -
       freinChomage +
@@ -127,8 +140,12 @@ export function majPolitique(
     BORNES.popularite.max,
   );
 
-  // 2. Stabilité : dépend de la popularité, du chômage, de l'armée, de la liberté, de la criminalité.
-  const cibleStabilite = borne(stabiliteCible(stats) + bruit(gen, STABILITE_BRUIT), 0, 100);
+  // 2. Stabilité : référence du pays, corrigée par la conjoncture politique.
+  const cibleStabilite = borne(
+    stabiliteCible(stats, reperes) + bruit(gen, STABILITE_BRUIT),
+    0,
+    100,
+  );
   const deltaStabilite = appliquerDifficulte(
     (cibleStabilite - stats.stabilite) * STABILITE_CONVERGENCE,
     difficulte,
@@ -139,11 +156,11 @@ export function majPolitique(
     BORNES.stabilite.max,
   );
 
-  // 3. Soutien de l'armée : revient très lentement vers son niveau d'équilibre.
+  // 3. Soutien de l'armée : revient très lentement vers l'équilibre du pays.
   stats.soutienArmee = borne(
     stats.soutienArmee +
       variationLimitee(
-        (SOUTIEN_ARMEE_CIBLE - stats.soutienArmee) * SOUTIEN_ARMEE_CONVERGENCE +
+        (reperes.soutienArmee - stats.soutienArmee) * SOUTIEN_ARMEE_CONVERGENCE +
           bruit(gen, SOUTIEN_ARMEE_BRUIT),
         SOUTIEN_ARMEE_VARIATION_MAX,
       ),
@@ -151,11 +168,12 @@ export function majPolitique(
     BORNES.soutienArmee.max,
   );
 
-  // 4. Soutien du parlement : suit la popularité du président.
+  // 4. Soutien du parlement : suit la popularité, teinté par le pays (corruption, régime).
   stats.soutienParlement = borne(
     stats.soutienParlement +
       variationLimitee(
-        (soutienParlementCible(stats.popularite, regime) - stats.soutienParlement) *
+        (soutienParlementCible(stats.popularite, stats.corruption, regime) -
+          stats.soutienParlement) *
           SOUTIEN_PARLEMENT_CONVERGENCE,
         SOUTIEN_PARLEMENT_VARIATION_MAX,
       ),
