@@ -36,6 +36,20 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
 - Fichiers principaux : `src/engine/constants.ts`, `src/engine/economy.ts`, `src/engine/society.ts`, `src/engine/politics.ts`, `src/engine/simulation.ts`, `src/engine/types.ts`, `src/data/countries.json`, `src/store/gameStore.ts`, `src/engine/__tests__/equilibre.test.ts`, `src/engine/__tests__/moteur.test.ts`, `src/engine/__tests__/helpers.ts`
 - Points à surveiller : les repères (`reperes`) devront être mis à jour par les décisions du joueur aux étapes suivantes (budget → santé/éducation/infrastructures, lois → liberté, armée → soutienArmee) ; les valeurs de `croissance_potentielle` sont des choix d'équilibrage, à ajuster si le jeu est trop facile ou trop dur.
 
+## Organisation — documents de conception et plan d'étapes — 2026-12-04
+- Fait : deux nouveaux documents de conception ajoutés par le propriétaire, récupérés depuis `main`, lus en entier et intégrés : `docs/feuille_de_route.md` (tout le contenu du jeu, sa répartition dans les étapes, le protocole de recherche obligatoire — document qui prime en cas de contradiction avec le cahier des charges) et `docs/gameplay_et_scenarios.md` (vision du gameplay et scénarios « Situation réelle 2026 » des 15 pays).
+- `AGENTS.md` mis à jour :
+  1. Documents de référence obligatoires étendus : feuille de route (qui compte en cas de contradiction), cahier des charges, profils pays, gameplay et scénarios ; nouveau dossier `docs/recherches/` (rapports `etape-XX.md` + `a_verifier.md`) ; en-tête et méthode de travail (section 4) alignés.
+  2. Nouvelle règle obligatoire n° 17 « Recherche et vérification » : aucune information réelle (chiffre, date, institution, fait historique, situation politique) n'entre dans le jeu sans recherche à jour, au moins 2 sources croisées, date de vérification et statut (verifie / estimation / a_verifier) ; ne jamais inventer ; information non trouvée → statut `a_verifier` + ligne dans `docs/recherches/a_verifier.md`.
+  3. Répartition de la feuille de route (section 3) intégrée aux étapes : étape 03B « Réalisme » marquée terminée ; nouvelle étape 03C « Fondations du réalisme » (phase de recherche §2.8 d'abord, architecture par scénarios, fiche pays complète, nouvelles variables, capacité de l'État, effets différés, format des données avec sources, séparation difficulté du pays / niveau de jeu) ; ajouts aux étapes 04 à 18 ; étape 15 modifiée (contenu complet des 15 pays — 4 vitrines MDG/FRA/USA/DEU avec 15-20 événements exclusifs, 11 autres pays avec 5-8 événements, 150 événements au total — au lieu de « tous les pays du monde ») ; nouvelle étape 15B « Encyclopédie intégrée » ; étape 19 (traduction malgache) retirée du plan.
+- `docs/profils_pays.md` : section 6 « Pour les ~195 pays » supprimée (plus d'actualité).
+- `README.md` : « Près de 195 pays » → « 15 pays jouables » (liste des 15) ; feuille de route avec 03B (terminée), 03C et 15B, sans l'étape 19.
+- `docs/recherches/a_verifier.md` créé (titre + notice, vide pour l'instant).
+- Renommage dédié : `docs/feuille_de_route (2).md` → `docs/feuille_de_route.md` (nom de fichier propre).
+- Aucune fonctionnalité codée : tâche d'organisation uniquement. Build et tests inchangés et verts.
+- Fichiers principaux : `AGENTS.md`, `docs/feuille_de_route.md`, `docs/gameplay_et_scenarios.md`, `docs/profils_pays.md`, `docs/recherches/a_verifier.md`, `README.md`, `JOURNAL.md`
+- Points à surveiller : l'étape 03C démarrera par sa phase de recherche (section 2.8 de la feuille de route) avec un rapport dans `docs/recherches/etape-03C.md` ; les 3 niveaux de jeu (Découverte, Réaliste, Impitoyable) restent « à confirmer par le propriétaire » ; les scénarios « Situation réelle 2026 » seront revérifiés à l'étape 03C (situation au 1er janvier 2026 et changements de 2026 à signaler).
+
 ## Réalisme — chaque pays joue comme le vrai pays (profils de pays) — 2026-12-04
 - Demande du propriétaire : rendre le jeu le plus réaliste possible en suivant le nouveau document de référence `docs/profils_pays.md`, avant l'étape 04. Respect et neutralité : aucune caricature, aucun dirigeant réel vivant nommé.
 - Fait :
