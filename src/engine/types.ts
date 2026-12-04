@@ -3,7 +3,7 @@
  * Ces types sont la base de toutes les données du jeu (voir cahier des charges, parties 2.2 et 2.3).
  */
 
-/** Langues du jeu (le malgache sera ajouté à l'étape 19). */
+/** Langues du jeu. */
 export type Langue = 'fr' | 'en';
 
 /** Continents (clés traduites dans src/i18n). */
@@ -138,6 +138,12 @@ export interface Statistiques {
   popularite: number;
   /** Risque de révolte ou de coup d'État si la valeur est basse, 0–100. */
   stabilite: number;
+  /**
+   * Tensions sociales : grèves, manifestations, contestation (0–100).
+   * Séparée de la stabilité : une démocratie où l'on manifeste beaucoup n'est
+   * pas forcément au bord de l'effondrement (étape 03C, docs/feuille_de_route.md).
+   */
+  tensions: number;
   /** Produit intérieur brut, en milliards de dollars. */
   pib: number;
   /** Évolution annuelle du PIB, en pourcentage. */
@@ -248,6 +254,12 @@ export interface EconomieStructurelle {
   recettes_fiscales_max_pib: number;
   /** Taux de dette en % du PIB à partir duquel les marchés exigent des taux plus élevés. */
   tolerance_dette_marches: number;
+  /**
+   * Solde budgétaire réel de départ (recettes − dépenses), en % du PIB
+   * (négatif = déficit). Point de départ des dépenses et des recettes
+   * (étape 03C, recherche FMI WEO — docs/recherches/etape-03C.md).
+   */
+  solde_budget_pourcent_pib: number;
   monnaie: Monnaie;
   /** Secteurs et flux dont dépend l'économie du pays. */
   dependances: string[];
@@ -363,6 +375,10 @@ export interface ReperesPays {
   corruption: number;
   /** Chômage structurel = chômage de départ du pays. */
   chomage: number;
+  /** Inflation de départ du pays (repère des tensions sociales). */
+  inflation: number;
+  /** Niveau de départ des tensions sociales (culture de contestation du pays). */
+  tensions: number;
   /** Stabilité de référence du pays (régime, corruption, historique). */
   stabilite: number;
   /** Équilibre du soutien de l'armée pour ce pays. */

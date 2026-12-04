@@ -312,8 +312,16 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
   change jamais ; le niveau de jeu (Découverte, Réaliste, Impitoyable — à confirmer par le
   propriétaire) change l'aide et la sévérité du hasard.
 
-✔️ Les données portent sources, dates et statuts · les effets différés fonctionnent · la difficulté
-du pays et le niveau de jeu sont séparés · architecture par scénarios en place · tests.
+✔️ **Fait (2026-12-04) :** phase de recherche terminée (rapport `docs/recherches/etape-03C.md`,
+points à vérifier dans `docs/recherches/a_verifier.md`) ; nouvelle statistique **tensions sociales**
+(contestation séparée de la stabilité) ; effet **« lune de miel »** + **usure du pouvoir** ;
+**solde budgétaire réel** (FMI) comme point de départ des dépenses et recettes + dettes 2025
+réelles ; **réaction fiscale** par pays (Arabie saoudite réagit le plus fort). Les données portent
+sources, dates et statuts · tests (101/101).
+⏳ **Reste pour cette étape (à faire ultérieurement) :** architecture par scénarios
+(`src/data/scenarios/`), variables §2.4 restantes (électricité, eau, prix des aliments, carburant,
+pauvreté, secteurs, confiance dans la justice, loyauté police, presse, bailleurs, capacité de
+l'État), **effets différés**, séparation complet difficile/niveau de jeu.
 
 ---
 

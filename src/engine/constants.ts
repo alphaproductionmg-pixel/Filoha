@@ -21,6 +21,8 @@ export const BORNES = {
   liberte: { min: 5, max: 90 },
   soutienArmee: { min: 5, max: 95 },
   soutienParlement: { min: 5, max: 95 },
+  /** Tensions sociales : grèves, manifestations, contestation (0 = calme, 100 = très forte). */
+  tensions: { min: 0, max: 100 },
 } as const;
 
 /** Niveau de richesse de référence (500 $ de PIB par habitant) pour les formules. */
@@ -124,8 +126,42 @@ export const POPULATION_CROISSANCE_MAX = 4;
 export const SENSIBILITE_REFERENCE = 50;
 /** Le secteur informel réduit le taux réellement collecté : facteur de division (200 = moitié à 100 % d'informel). */
 export const INFORMEL_DIVISEUR = 200;
-/** Multiplicateur de la réaction à une hausse d'impôts : (100 − tolérance) ÷ 50. */
+/**
+ * Réaction à une hausse d'impôts : plus la tolérance aux impôts est faible,
+ * plus la population sanctionne vite et fort. Formule super-linéaire pour que
+ * les pays à très faible tolérance (Arabie saoudite, 10/100) réagissent
+ * nettement plus fort que les autres : (100 − tolérance) ÷ (tolérance + 20).
+ */
 export const REACTION_IMPOTS_BASE = 100;
+export const REACTION_IMPOTS_DIVISEUR = 20;
+
+/* --------------------- Usure du pouvoir et lune de miel -------------------- */
+
+/** Bonus de popularité de départ au début du mandat (effet « lune de miel »). */
+export const HONEYMOON_DEPART = 6;
+/** Durée de décroissance du bonus de lune de miel, en mois (exponentielle). */
+export const HONEYMOON_DECROISSANCE_MOIS = 5;
+/** Usure mensuelle de base de la popularité sans aucune action, en points. */
+export const USURE_MOIS_BASE = 0.05;
+/** Modulation de l'usure par la confiance dans les institutions (0 = pas d'effet). */
+export const USURE_EFFET_CONFIANCE = 1;
+
+/* --------------------------- Tensions sociales ----------------------------- */
+
+/** Niveau de départ minimal des tensions sociales (pays très calmes). */
+export const TENSIONS_BASE_MIN = 10;
+/** Effet de la culture de contestation du pays sur le niveau de départ des tensions. */
+export const TENSIONS_EFFET_CONTESTATION = 0.6;
+/** Les tensions augmentent avec le chômage au-dessus du niveau structurel. */
+export const TENSIONS_EFFET_CHOMAGE = 0.5;
+/** Les tensions augmentent avec l'inflation au-dessus du niveau de départ. */
+export const TENSIONS_EFFET_INFLATION = 0.1;
+/** Les tensions diminuent quand la popularité est au-dessus de 50. */
+export const TENSIONS_EFFET_POPULARITE = 0.1;
+/** Vitesse de convergence des tensions (comme la criminalité). */
+export const TENSIONS_CONVERGENCE = 0.05;
+/** Variation maximale mensuelle des tensions. */
+export const TENSIONS_VARIATION_MAX = 0.4;
 
 
 /* ------------------------- Politique ------------------------------ */
@@ -151,8 +187,6 @@ export const STABILITE_CONVERGENCE = 0.1;
 export const STABILITE_VARIATION_MAX = 3;
 export const STABILITE_BRUIT = 0.5;
 export const STABILITE_EFFET_POPULARITE = 0.25;
-export const STABILITE_SEUIL_CHOMAGE = 10;
-export const STABILITE_EFFET_CHOMAGE = 0.5;
 export const STABILITE_EFFET_ARMEE = 0.25;
 export const STABILITE_EFFET_LIBERTE = 0.1;
 export const STABILITE_EFFET_CRIMINALITE = 0.15;
@@ -286,6 +320,7 @@ export const CLES_RAPPORT = [
   'chomage',
   'popularite',
   'stabilite',
+  'tensions',
   'sante',
   'education',
   'infrastructures',

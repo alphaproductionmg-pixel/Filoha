@@ -17,6 +17,7 @@ import {
   CROISSANCE_POTENTIELLE_DEFAUT,
   CROISSANCE_RATTRAPAGE_MAX,
   CROISSANCE_SEUIL_PPC_RATTRAPAGE,
+  HONEYMOON_DEPART,
   PIB_HAB_REFERENCE,
   POPULARITE_REPERE,
   REGIME_BONUS_ARMEE,
@@ -32,16 +33,16 @@ import {
   SOUTIEN_PARLEMENT_EFFET_POPULARITE,
   STABILITE_BASE,
   STABILITE_EFFET_ARMEE,
-  STABILITE_EFFET_CHOMAGE,
   STABILITE_EFFET_CRIMINALITE,
   STABILITE_EFFET_LIBERTE,
-  STABILITE_SEUIL_CHOMAGE,
+  TENSIONS_BASE_MIN,
+  TENSIONS_EFFET_CONTESTATION,
   TAUX_IMPOTS_EFFET_RICHESSE,
   TAUX_IMPOTS_MAX,
   TAUX_IMPOTS_MIN,
   TRESOR_PART_PIB_INITIALE,
 } from './constants';
-import { majEconomie, tauxEffectif } from './economy';
+import { majEconomie, tauxEffectif, tauxInteretAnnuel } from './economy';
 import { arrondi, borne } from './helpers';
 import { majPolitique, risquesRenversement } from './politics';
 import { creerGenerateur, type GenerateurNombre } from './random';
@@ -104,23 +105,25 @@ function soutienArmeeInitiale(pays: Country, roleArmee: number): number {
   return borne(valeur, BORNES.soutienArmee.min, BORNES.soutienArmee.max);
 }
 
-/** Stabilité de référence du pays : régime, confiance, contestation, armée, liberté, chômage, criminalité. */
+/**
+ * Stabilité de référence du pays : régime, confiance, armée, liberté,
+ * criminalité. Le chômage et la culture de contestation ne font PAS partie de
+ * la stabilité : ils relevaient de la nouvelle variable « tensions sociales »
+ * (étape 03C) — la stabilité mesure la solidité du régime et des institutions.
+ */
 function stabiliteInitiale(
   pays: Country,
   soutienArmee: number,
   liberte: number,
   criminalite: number,
   confiance: number,
-  contestation: number,
 ): number {
   return borne(
     STABILITE_BASE +
       REGIME_BONUS_STABILITE[pays.regime] +
       (confiance - POPULARITE_REPERE) * 0.15 +
-      (contestation - POPULARITE_REPERE) * -0.1 +
       (soutienArmee - POPULARITE_REPERE) * STABILITE_EFFET_ARMEE +
       (liberte - POPULARITE_REPERE) * STABILITE_EFFET_LIBERTE -
-      Math.max(pays.chomage - STABILITE_SEUIL_CHOMAGE, 0) * STABILITE_EFFET_CHOMAGE -
       Math.max(criminalite - POPULARITE_REPERE, 0) * STABILITE_EFFET_CRIMINALITE,
     10,
     90,
@@ -141,6 +144,7 @@ const ECONOMIE_REPLI = {
   part_informel: 30,
   recettes_fiscales_max_pib: 35,
   tolerance_dette_marches: 90,
+  solde_budget_pourcent_pib: -3,
   monnaie: { nom: '', reserve_mondiale: false, arrimee: false, volatilite: 30 },
   dependances: [],
 } satisfies ProfilPays['economie_structurelle'];
@@ -202,12 +206,21 @@ export function statistiquesInitiales(
     liberte,
     criminalite,
     mentalite.confiance_institutions,
-    mentalite.culture_contestation,
+  );
+  // Niveau de départ des tensions sociales : culture de contestation du pays
+  // (grèves, manifestations) — séparé de la stabilité (étape 03C).
+  const tensions = borne(
+    TENSIONS_BASE_MIN + mentalite.culture_contestation * TENSIONS_EFFET_CONTESTATION,
+    BORNES.tensions.min,
+    BORNES.tensions.max,
   );
 
   const stats: Statistiques = {
-    popularite: POPULARITE_REPERE,
+    // Effet « lune de miel » : la popularité démarre au-dessus de 50 au début
+    // du mandat, puis s'use progressivement (étape 03C).
+    popularite: POPULARITE_REPERE + HONEYMOON_DEPART,
     stabilite,
+    tensions,
     pib: pays.pib_milliards,
     croissance: pays.croissance,
     tresor: arrondi(pays.pib_milliards * TRESOR_PART_PIB_INITIALE, 4),
@@ -258,9 +271,10 @@ export function statistiquesInitiales(
 
 /**
  * Choix fiscaux de départ : pression fiscale selon la richesse du pays
- * (les pays pauvres collectent peu), dépenses publiques au niveau équilibré
- * (budget à l'équilibre au démarrage, hors intérêts de la dette), en tenant
- * compte du secteur informel et de la capacité fiscale du pays (profil).
+ * (les pays pauvres collectent peu), et dépenses publiques ancrées sur le
+ * solde budgétaire RÉEL du pays (recherche FMI WEO, étape 03C —
+ * docs/recherches/etape-03C.md) : le pays démarre avec son déficit (ou son
+ * excédent) réel, hors intérêts de la dette.
  */
 export function politiqueFiscaleInitiale(pays: Country): PolitiqueFiscale {
   const tauxImpots = borne(
@@ -269,11 +283,20 @@ export function politiqueFiscaleInitiale(pays: Country): PolitiqueFiscale {
     TAUX_IMPOTS_MAX,
   );
   // Taux réellement collectable : informel + capacité de l'État (profil).
-  const tauxCollectable = tauxEffectif(tauxImpots, economieDe(pays));
+  const economie = economieDe(pays);
+  const tauxCollectable = tauxEffectif(tauxImpots, economie);
+  // Recettes effectives de départ : la corruption réduit ce qui est collecté
+  // (comme dans recettesMensuelles — facteur appliqué des deux côtés).
+  const recettesPourcentPib = tauxCollectable * (1 - pays.corruption / 200);
+  // Intérêts annuels de la dette de départ, en % du PIB (dépenses hors ministères).
+  const tauxInteret = tauxInteretAnnuel(pays.dette_pourcent_pib, economie.tolerance_dette_marches);
+  const interetsPourcentPib = (pays.dette_pourcent_pib * tauxInteret) / 100;
+  // Dépenses = recettes − solde réel − intérêts : le solde budgétaire de départ
+  // est exactement celui du pays en réalité (déficit = dépenses > recettes).
+  const depenses = recettesPourcentPib - economie.solde_budget_pourcent_pib - interetsPourcentPib;
   return {
     tauxImpots: arrondi(tauxImpots, 2),
-    // Dépenses = recettes réelles : le pays démarre à l'équilibre budgétaire.
-    depensesPubliquesPourcentPib: arrondi(tauxCollectable * (1 - pays.corruption / 200), 2),
+    depensesPubliquesPourcentPib: arrondi(depenses, 2),
   };
 }
 
@@ -303,6 +326,9 @@ export function initialiserPartie(
     corruption: pays.corruption,
     // Chômage structurel : celui du profil (identité du pays).
     chomage: economie.chomage_structurel,
+    // Inflation et tensions de départ (repères des cibles, étape 03C).
+    inflation: statistiques.inflation,
+    tensions: statistiques.tensions,
     stabilite: statistiques.stabilite,
     soutienArmee: statistiques.soutienArmee,
     sante: statistiques.sante,
@@ -360,7 +386,8 @@ export function nextTurn(
   // 2. Société : santé, éducation, infrastructures, environnement, criminalité,
   //    population (démographie propre au pays).
   majSociete(stats, etat.politiqueFiscale, etat.reperes, economie, gen);
-  // 3. Politique : popularité (sensibilités du pays), stabilité, soutiens.
+  // 3. Politique : popularité (sensibilités du pays, lune de miel et usure du
+  //    pouvoir), stabilité, soutiens, tensions sociales.
   majPolitique(
     stats,
     etat.politiqueFiscale,
@@ -369,6 +396,7 @@ export function nextTurn(
     etat.pays.regime,
     etat.difficulte,
     gen,
+    etat.tour,
   );
   // 4. Risques de renversement : seuils propres au rôle politique de l'armée du pays.
   const risques = risquesRenversement(stats, etat.difficulte, mentalite.role_politique_armee);

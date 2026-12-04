@@ -5,8 +5,11 @@ import type { Country, GameState, ModeDepart, President } from '../engine/types'
 /** État de la partie au démarrage : janvier 2026, 1 tour = 1 mois. */
 const DATE_DEBUT = { mois: 1, annee: 2026 } as const;
 
-/** Version du format de l'état de partie (pour les migrations de sauvegarde, étape 06). */
-const VERSION_ETAT = 1;
+/**
+ * Version du format de l'état de partie (pour les migrations de sauvegarde,
+ * étape 06). Passée à 2 à l'étape 03C : ajout de la statistique `tensions`.
+ */
+const VERSION_ETAT = 2;
 
 /** État global du jeu (Zustand). */
 interface EtatJeu {
