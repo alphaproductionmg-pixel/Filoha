@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import i18n from 'i18next';
 import '../../i18n/i18n'; // initialise les traductions pour les tests
@@ -12,7 +12,7 @@ beforeEach(async () => {
   await i18n.changeLanguage('fr');
 });
 
-describe('Écran Menu principal (étape 01)', () => {
+describe('Écran Menu principal (étapes 01–02)', () => {
   it('affiche le logo FILOHA et les trois boutons du menu', () => {
     render(<MainMenu onNouvellePartie={() => {}} onOuvrirParametres={() => {}} />);
 
@@ -21,7 +21,7 @@ describe('Écran Menu principal (étape 01)', () => {
     expect(screen.getByRole('button', { name: 'Paramètres' })).toBeInTheDocument();
   });
 
-  it('grise le bouton « Continuer » tant qu\'aucune sauvegarde n\'existe', () => {
+  it('grise le bouton « Continuer » tant qu’aucune sauvegarde n’existe', () => {
     render(<MainMenu onNouvellePartie={() => {}} onOuvrirParametres={() => {}} />);
 
     const boutonContinuer = screen.getByRole('button', { name: 'Continuer' });
@@ -37,25 +37,21 @@ describe('Écran Menu principal (étape 01)', () => {
     expect(screen.getByRole('button', { name: 'Continuer' })).toBeEnabled();
   });
 
-  it('affiche le message « bientôt disponible » au clic sur Nouvelle partie', () => {
-    render(<MainMenu onNouvellePartie={() => {}} onOuvrirParametres={() => {}} />);
+  it('ouvre le choix du pays au clic sur « Nouvelle partie »', () => {
+    const gererNouvellePartie = vi.fn();
+    render(
+      <MainMenu onNouvellePartie={gererNouvellePartie} onOuvrirParametres={() => {}} />,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
-    expect(screen.getByRole('status')).toHaveTextContent('étape suivante');
+    expect(gererNouvellePartie).toHaveBeenCalledTimes(1);
   });
 
   it('ouvre les paramètres au clic sur le bouton Paramètres', () => {
-    let parametresOuverts = false;
-    render(
-      <MainMenu
-        onNouvellePartie={() => {}}
-        onOuvrirParametres={() => {
-          parametresOuverts = true;
-        }}
-      />,
-    );
+    const gererParametres = vi.fn();
+    render(<MainMenu onNouvellePartie={() => {}} onOuvrirParametres={gererParametres} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Paramètres' }));
-    expect(parametresOuverts).toBe(true);
+    expect(gererParametres).toHaveBeenCalledTimes(1);
   });
 });

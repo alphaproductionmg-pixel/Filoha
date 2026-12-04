@@ -5,7 +5,7 @@ import Button from '../components/Button';
 import { possedeSauvegarde } from '../utils/storage';
 
 interface ProprietesMenu {
-  /** Action quand le joueur lance une nouvelle partie (étape 02). */
+  /** Action quand le joueur lance une nouvelle partie (choix du pays, étape 02). */
   onNouvellePartie: () => void;
   /** Action quand le joueur ouvre les paramètres. */
   onOuvrirParametres: () => void;
@@ -20,14 +20,6 @@ export default function MainMenu({ onNouvellePartie, onOuvrirParametres }: Propr
   const { t } = useTranslation();
   // Vérifié une seule fois à l'affichage de l'écran.
   const [sauvegardePresente] = useState<boolean>(possedeSauvegarde);
-  // Petit message « bientôt disponible » affiché après un clic sur Nouvelle partie.
-  const [annonce, setAnnonce] = useState(false);
-
-  const gererNouvellePartie = () => {
-    onNouvellePartie();
-    setAnnonce(true);
-    window.setTimeout(() => setAnnonce(false), 3000);
-  };
 
   return (
     <section className="flex w-full max-w-sm flex-col items-center gap-8 text-center">
@@ -43,7 +35,7 @@ export default function MainMenu({ onNouvellePartie, onOuvrirParametres }: Propr
 
       {/* Boutons principaux */}
       <div className="flex w-full flex-col gap-3">
-        <Button onClick={gererNouvellePartie} icone={<Play size={20} aria-hidden />}>
+        <Button onClick={onNouvellePartie} icone={<Play size={20} aria-hidden />}>
           {t('menu.nouvelle_partie')}
         </Button>
         <Button
@@ -63,13 +55,7 @@ export default function MainMenu({ onNouvellePartie, onOuvrirParametres }: Propr
         </Button>
       </div>
 
-      {/* Messages sous les boutons */}
-      {annonce && (
-        <p className="text-sm text-gold" role="status">
-          {t('menu.bientot')}
-        </p>
-      )}
-      {!annonce && !sauvegardePresente && (
+      {!sauvegardePresente && (
         <p className="text-xs text-slate-400">{t('menu.aucune_sauvegarde')}</p>
       )}
     </section>
