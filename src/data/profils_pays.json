@@ -68,7 +68,11 @@
         "Banque mondiale 2025",
         "INSTAT Madagascar 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 86,
+      "part_dette_concessionnelle": 82.6,
+      "interets_pourcent_pib_depart": 0.9,
+      "duree_moyenne_dette_ans": 11.2
     },
     "mentalite": {
       "sensibilite_inflation": 75,
@@ -260,10 +264,10 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 25,
-        "source": "estimation WJP/synthèse",
+        "valeur": 43.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "loyaute_police": {
         "valeur": 35,
@@ -272,16 +276,16 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 35,
-        "source": "estimation RSF",
+        "valeur": 50.95,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
         "Banque mondiale",
         "UE",
-        "ADB"
+        "BAD"
       ],
       "capacite_etat": {
         "valeur": 25,
@@ -360,7 +364,10 @@
         "INSEE 2025",
         "Banque mondiale 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 2.1,
+      "duree_moyenne_dette_ans": 8.1
     },
     "mentalite": {
       "sensibilite_inflation": 65,
@@ -532,8 +539,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 72,
-        "source": "WJP 2025",
+        "valeur": 72.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -544,8 +551,8 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 76.6,
-        "source": "RSF 2025",
+        "valeur": 76.68,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -625,7 +632,10 @@
         "BLS 2025",
         "Banque mondiale 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 4.0,
+      "duree_moyenne_dette_ans": 5.8
     },
     "mentalite": {
       "sensibilite_inflation": 70,
@@ -806,8 +816,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 68,
-        "source": "WJP 2025",
+        "valeur": 68.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -818,8 +828,8 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 62.4,
-        "source": "RSF 2025",
+        "valeur": 62.61,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -896,7 +906,10 @@
         "FMI WEO octobre 2025",
         "NBS Chine 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 1.0,
+      "duree_moyenne_dette_ans": 6.2
     },
     "mentalite": {
       "sensibilite_inflation": 45,
@@ -1066,8 +1079,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 48,
-        "source": "WJP 2025",
+        "valeur": 48.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -1078,10 +1091,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 25,
-        "source": "estimation RSF",
+        "valeur": 13.85,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -1159,7 +1172,10 @@
         "Rosstat 2025",
         "SIPRI 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 18,
+      "interets_pourcent_pib_depart": 1.2,
+      "duree_moyenne_dette_ans": 7.2
     },
     "mentalite": {
       "sensibilite_inflation": 75,
@@ -1342,8 +1358,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 41,
-        "source": "WJP 2025",
+        "valeur": 41.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -1354,10 +1370,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 30,
-        "source": "estimation RSF",
+        "valeur": 23.15,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI"
@@ -1434,7 +1450,10 @@
         "IBGE 2025",
         "SIPRI 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 5,
+      "interets_pourcent_pib_depart": 8.3,
+      "duree_moyenne_dette_ans": 5.5
     },
     "mentalite": {
       "sensibilite_inflation": 75,
@@ -1607,8 +1626,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 50,
-        "source": "WJP 2025",
+        "valeur": 50.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -1619,10 +1638,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 60,
-        "source": "estimation RSF",
+        "valeur": 66.37,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -1676,7 +1695,7 @@
     "economie_structurelle": {
       "croissance_potentielle": 3.2,
       "chomage_structurel": 5,
-      "inflation_habituelle": 20,
+      "inflation_habituelle": 20.0,
       "croissance_population": 2.4,
       "part_informel": 65,
       "recettes_fiscales_max_pib": 12,
@@ -1699,7 +1718,10 @@
         "NBS Nigeria 2025",
         "Banque mondiale 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 49,
+      "interets_pourcent_pib_depart": 2.5,
+      "duree_moyenne_dette_ans": 8.7
     },
     "mentalite": {
       "sensibilite_inflation": 85,
@@ -1901,8 +1923,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 41,
-        "source": "WJP 2025",
+        "valeur": 41.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -1913,15 +1935,15 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 45,
-        "source": "estimation RSF",
+        "valeur": 48.11,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
         "Banque mondiale",
-        "ADB"
+        "BAD"
       ],
       "capacite_etat": {
         "valeur": 35,
@@ -1993,7 +2015,10 @@
         "FMI WEO octobre 2025",
         "MOSPI 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 5,
+      "interets_pourcent_pib_depart": 5.1,
+      "duree_moyenne_dette_ans": 11.9
     },
     "mentalite": {
       "sensibilite_inflation": 60,
@@ -2174,8 +2199,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 49,
-        "source": "WJP 2025",
+        "valeur": 49.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -2186,10 +2211,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 55,
-        "source": "estimation RSF",
+        "valeur": 31.96,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -2267,7 +2292,10 @@
         "FMI WEO octobre 2025",
         "Destatis 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 1.1,
+      "duree_moyenne_dette_ans": 6.9
     },
     "mentalite": {
       "sensibilite_inflation": 95,
@@ -2434,8 +2462,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 83,
-        "source": "WJP 2025",
+        "valeur": 83.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -2446,8 +2474,8 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 84.9,
-        "source": "RSF 2025",
+        "valeur": 82.17,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -2525,7 +2553,10 @@
         "FMI WEO octobre 2025",
         "Statistique Japon 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 1.5,
+      "duree_moyenne_dette_ans": 8.6
     },
     "mentalite": {
       "sensibilite_inflation": 70,
@@ -2718,10 +2749,10 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 75,
-        "source": "estimation WJP",
+        "valeur": 78.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "loyaute_police": {
         "valeur": 85,
@@ -2730,10 +2761,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 75,
-        "source": "estimation RSF",
+        "valeur": 62.9,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -2810,7 +2841,10 @@
         "Stats SA 2025",
         "Banque mondiale 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 9,
+      "interets_pourcent_pib_depart": 5.3,
+      "duree_moyenne_dette_ans": 10.7
     },
     "mentalite": {
       "sensibilite_inflation": 55,
@@ -2979,8 +3013,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 56,
-        "source": "WJP 2025",
+        "valeur": 56.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -2991,10 +3025,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 55,
-        "source": "estimation RSF",
+        "valeur": 77.95,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -3070,7 +3104,10 @@
         "FMI WEO octobre 2025",
         "HCP Maroc 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 25,
+      "interets_pourcent_pib_depart": 2.1,
+      "duree_moyenne_dette_ans": 8.7
     },
     "mentalite": {
       "sensibilite_inflation": 55,
@@ -3253,10 +3290,10 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 60,
-        "source": "estimation WJP",
+        "valeur": 48.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "loyaute_police": {
         "valeur": 75,
@@ -3265,10 +3302,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 50,
-        "source": "estimation RSF",
+        "valeur": 50.55,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -3346,7 +3383,10 @@
         "CAPMAS 2025",
         "Banque mondiale 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 25,
+      "interets_pourcent_pib_depart": 9.8,
+      "duree_moyenne_dette_ans": 4.7
     },
     "mentalite": {
       "sensibilite_inflation": 90,
@@ -3532,8 +3572,8 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 35,
-        "source": "WJP 2025",
+        "valeur": 35.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
         "statut": "verifie"
       },
@@ -3544,10 +3584,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 35,
-        "source": "estimation RSF",
+        "valeur": 24.92,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",
@@ -3623,7 +3663,10 @@
         "GASTAT 2025",
         "OPEP 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 39,
+      "interets_pourcent_pib_depart": 1.0,
+      "duree_moyenne_dette_ans": 9.4
     },
     "mentalite": {
       "sensibilite_inflation": 45,
@@ -3822,10 +3865,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 30,
-        "source": "estimation RSF",
+        "valeur": 19.11,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI"
@@ -3880,7 +3923,7 @@
     "economie_structurelle": {
       "croissance_potentielle": 1.8,
       "chomage_structurel": 7.1,
-      "inflation_habituelle": 25,
+      "inflation_habituelle": 25.0,
       "croissance_population": 0.9,
       "part_informel": 45,
       "recettes_fiscales_max_pib": 32,
@@ -3901,7 +3944,10 @@
         "FMI WEO octobre 2025",
         "INDEC 2025",
         "ONU DAES 2024"
-      ]
+      ],
+      "part_dette_devises": 55,
+      "interets_pourcent_pib_depart": 1.7,
+      "duree_moyenne_dette_ans": 5.6
     },
     "mentalite": {
       "sensibilite_inflation": 100,
@@ -4091,10 +4137,10 @@
         }
       ],
       "confiance_justice": {
-        "valeur": 45,
-        "source": "estimation WJP",
+        "valeur": 54.0,
+        "source": "WJP Rule of Law Index 2025",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "loyaute_police": {
         "valeur": 55,
@@ -4103,10 +4149,10 @@
         "statut": "estimation"
       },
       "liberte_presse": {
-        "valeur": 55,
-        "source": "estimation RSF",
+        "valeur": 52.44,
+        "source": "RSF Index 2026",
         "date_verification": "2026-12",
-        "statut": "estimation"
+        "statut": "verifie"
       },
       "relations_bailleurs": [
         "FMI",

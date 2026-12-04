@@ -22,7 +22,6 @@ import {
   POPULARITE_REPERE,
   REGIME_BONUS_ARMEE,
   REGIME_BONUS_PARLEMENT,
-  REGIME_BONUS_STABILITE,
   REGIME_LIBERTE_BASE,
   SOUTIEN_ARMEE_BASE,
   SOUTIEN_ARMEE_CORRUPTION_SEUIL,
@@ -31,18 +30,20 @@ import {
   SOUTIEN_PARLEMENT_BASE,
   SOUTIEN_PARLEMENT_EFFET_CORRUPTION,
   SOUTIEN_PARLEMENT_EFFET_POPULARITE,
-  STABILITE_BASE,
-  STABILITE_EFFET_ARMEE,
-  STABILITE_EFFET_CRIMINALITE,
-  STABILITE_EFFET_LIBERTE,
   TENSIONS_BASE_MIN,
   TENSIONS_EFFET_CONTESTATION,
   TAUX_IMPOTS_EFFET_RICHESSE,
   TAUX_IMPOTS_MAX,
   TAUX_IMPOTS_MIN,
+  TAUX_INTERET_MONTANT,
   TRESOR_PART_PIB_INITIALE,
 } from './constants';
-import { majEconomie, tauxEffectif, tauxInteretAnnuel } from './economy';
+import { majEconomie } from './economy';
+import {
+  DONNEE_FISCALES,
+  SCORES_STABILITE_WGI,
+  TRAJECTOIRES_FMI,
+} from '../data/recherche_economique';
 import { arrondi, borne } from './helpers';
 import { majPolitique, risquesRenversement } from './politics';
 import { creerGenerateur, type GenerateurNombre } from './random';
@@ -107,31 +108,6 @@ function soutienArmeeInitiale(pays: Country, roleArmee: number): number {
   return borne(valeur, BORNES.soutienArmee.min, BORNES.soutienArmee.max);
 }
 
-/**
- * Stabilité de référence du pays : régime, confiance, armée, liberté,
- * criminalité. Le chômage et la culture de contestation ne font PAS partie de
- * la stabilité : ils relevaient de la nouvelle variable « tensions sociales »
- * (étape 03C) — la stabilité mesure la solidité du régime et des institutions.
- */
-function stabiliteInitiale(
-  pays: Country,
-  soutienArmee: number,
-  liberte: number,
-  criminalite: number,
-  confiance: number,
-): number {
-  return borne(
-    STABILITE_BASE +
-      REGIME_BONUS_STABILITE[pays.regime] +
-      (confiance - POPULARITE_REPERE) * 0.15 +
-      (soutienArmee - POPULARITE_REPERE) * STABILITE_EFFET_ARMEE +
-      (liberte - POPULARITE_REPERE) * STABILITE_EFFET_LIBERTE -
-      Math.max(criminalite - POPULARITE_REPERE, 0) * STABILITE_EFFET_CRIMINALITE,
-    10,
-    90,
-  );
-}
-
 /** Ajustements du mode « Situation réelle 2026 » selon le régime actuel du pays. */
 function ajustementsModeReel(profil: ProfilPays): Partial<Record<keyof Statistiques, number>> {
   const scenario = chargerScenario(`${profil.id}_2026`);
@@ -147,6 +123,9 @@ const ECONOMIE_REPLI = {
   part_informel: 30,
   recettes_fiscales_max_pib: 35,
   tolerance_dette_marches: 90,
+  interets_pourcent_pib_depart: 2,
+  duree_moyenne_dette_ans: 7,
+  part_dette_devises: 10,
   solde_budget_pourcent_pib: -3,
   monnaie: { nom: '', reserve_mondiale: false, arrimee: false, volatilite: 30 },
   dependances: [],
@@ -192,6 +171,7 @@ export function statistiquesInitiales(
 ): Statistiques {
   const profil = profilPaysParId(pays.id);
   const mentalite = mentaliteDe(pays);
+  const economie = economieDe(pays);
   const richesse = richesseRelative(pays);
   // Indice de développement (santé, éducation, infrastructures) selon la richesse.
   const developpement = 20 + 9 * richesse;
@@ -203,13 +183,13 @@ export function statistiquesInitiales(
     BORNES.criminalite.min,
     BORNES.criminalite.max,
   );
-  const stabilite = stabiliteInitiale(
-    pays,
-    soutienArmee,
-    liberte,
-    criminalite,
-    mentalite.confiance_institutions,
-  );
+  // Stabilité de départ (problème 4) : score WGI « Political Stability and
+  // Absence of Violence » 2024 (Banque mondiale, 0–100). Madagascar : le
+  // score 2024 date d'avant la prise de pouvoir militaire d'octobre 2025,
+  // applique une baisse de départ estimée (statut « estimation »).
+  const stabiliteScoreWgi = SCORES_STABILITE_WGI[pays.id] ?? 50;
+  const abatStabiliteMDG = pays.id === 'MDG' ? 8 : 0;
+  const stabilite = borne(stabiliteScoreWgi - abatStabiliteMDG, BORNES.stabilite.min, BORNES.stabilite.max);
   // Niveau de départ des tensions sociales : culture de contestation du pays
   // (grèves, manifestations) — séparé de la stabilité (étape 03C).
   const tensions = borne(
@@ -226,11 +206,23 @@ export function statistiquesInitiales(
     tensions,
     pib: pays.pib_milliards,
     pibNominal: pays.pib_milliards,
-    croissance: pays.croissance,
+    croissance: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
     tresor: arrondi(pays.pib_milliards * TRESOR_PART_PIB_INITIALE, 4),
     dette: arrondi((pays.pib_milliards * pays.dette_pourcent_pib) / 100, 4),
-    inflation: pays.inflation,
+    // Dette en devises : part de la dette en devises étrangères, en milliards
+    // de dollars (valuation locale). Départ = dette × part_dette_devises %.
+    detteDevises: arrondi(
+      (pays.pib_milliards * pays.dette_pourcent_pib / 100) * (economie.part_dette_devises / 100),
+      4,
+    ),
+    // Taux d'intérêt effectif de départ = taux implicite du tableau
+    // (intérêts 2024 ÷ dette 2024). Le taux du marché est calculé à chaque
+    // mois dans majEconomie (taux de départ + prime de risque).
+    tauxInteretEfficace: (economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100,
+    inflation: TRAJECTOIRES_FMI[pays.id]?.inflation['2026'] ?? pays.inflation,
     chomage: pays.chomage,
+    reponseDepensesBudget: 0,
+    reponseImpotsBudget: 0,
     corruption: pays.corruption,
     criminalite,
     sante: borne(developpement, BORNES.sante.min, BORNES.sante.max),
@@ -274,11 +266,13 @@ export function statistiquesInitiales(
 }
 
 /**
- * Choix fiscaux de départ : pression fiscale selon la richesse du pays
- * (les pays pauvres collectent peu), et dépenses publiques ancrées sur le
- * solde budgétaire RÉEL du pays (recherche FMI WEO, étape 03C —
- * docs/recherches/etape-03C.md) : le pays démarre avec son déficit (ou son
- * excédent) réel, hors intérêts de la dette.
+ * Choix fiscaux de départ (problème 1, règle 20). La pression fiscale nominale
+ * est un levier du joueur (popularité, variations) ; les RECETTES de départ
+ * viennent des données RÉELLES (FMI Fiscal Monitor 2026). Les dépenses des
+ * ministères (hors intérêts) = recettes − solde réel − intérêts de départ : le
+ * pays démarre avec son déficit (ou excédent) réel. L'informel, la corruption
+ * et la capacité de l'État sont DÉJÀ inclus dans les chiffres réels : ils ne
+ * réduisent plus le niveau de départ, seulement l'efficacité d'une variation.
  */
 export function politiqueFiscaleInitiale(pays: Country): PolitiqueFiscale {
   const tauxImpots = borne(
@@ -286,17 +280,13 @@ export function politiqueFiscaleInitiale(pays: Country): PolitiqueFiscale {
     TAUX_IMPOTS_MIN,
     TAUX_IMPOTS_MAX,
   );
-  // Taux réellement collectable : informel + capacité de l'État (profil).
   const economie = economieDe(pays);
-  const tauxCollectable = tauxEffectif(tauxImpots, economie);
-  // Recettes effectives de départ : la corruption réduit ce qui est collecté
-  // (comme dans recettesMensuelles — facteur appliqué des deux côtés).
-  const recettesPourcentPib = tauxCollectable * (1 - pays.corruption / 200);
-  // Intérêts annuels de la dette de départ, en % du PIB (dépenses hors ministères).
-  const tauxInteret = tauxInteretAnnuel(pays.dette_pourcent_pib, economie.tolerance_dette_marches);
-  const interetsPourcentPib = (pays.dette_pourcent_pib * tauxInteret) / 100;
-  // Dépenses = recettes − solde réel − intérêts : le solde budgétaire de départ
-  // est exactement celui du pays en réalité (déficit = dépenses > recettes).
+  // Recettes de départ RÉELLES (FMI Fiscal Monitor 2026, % PIB).
+  const recettesPourcentPib = DONNEE_FISCALES[pays.id]?.recettes ?? 20;
+  // Intérêts annuels de la dette de départ, en % du PIB : les intérêts RÉELS
+  // payés en 2024 (recherche FMI PFMH / sources par pays, étape 03C point 2).
+  const interetsPourcentPib = economie.interets_pourcent_pib_depart;
+  // Dépenses des ministères (hors intérêts) = recettes − solde réel − intérêts.
   const depenses = recettesPourcentPib - economie.solde_budget_pourcent_pib - interetsPourcentPib;
   return {
     tauxImpots: arrondi(tauxImpots, 2),
@@ -322,11 +312,27 @@ export function initialiserPartie(
   const economie = economieDe(pays);
 
   const reperes: ReperesPays = {
+    // Recettes de départ RÉELLES (FMI) : point de départ des variations.
+    recettesPourcent: DONNEE_FISCALES[pays.id]?.recettes ?? 20,
     tauxImpots: politiqueFiscale.tauxImpots,
     depensesPubliques: politiqueFiscale.depensesPubliquesPourcentPib,
-    croissancePotentielle: croissancePotentielle(pays, profilPaysParId(pays.id)),
-    croissanceInitiale: pays.croissance,
+    // Croissance potentielle = valeur 2030 de la trajectoire FMI (ancre de
+    // long terme ; la trajectoire annuelle est dans recherche_economique).
+    croissancePotentielle: TRAJECTOIRES_FMI[pays.id]?.croissance['2030'] ?? pays.croissance,
+    croissanceInitiale: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
     dettePourcent: pays.dette_pourcent_pib,
+    // Intérêts de départ et taux implicite (étape 03C, point 2).
+    interetsDepartPourcent: economie.interets_pourcent_pib_depart,
+    tauxInteretDepart: (economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100,
+    dureeMoyenneDette: economie.duree_moyenne_dette_ans,
+    partDetteDevises: economie.part_dette_devises,
+    // Excès de dette au départ (normalisé 0–1) : pour le calcul de la
+    // variation de la prime de risque depuis le départ (étape 03C, correction 1).
+    excesDetreDepart: borne(
+      (pays.dette_pourcent_pib - economie.tolerance_dette_marches) / TAUX_INTERET_MONTANT,
+      0,
+      1,
+    ),
     corruption: pays.corruption,
     // Chômage structurel : celui du profil (identité du pays).
     chomage: economie.chomage_structurel,
@@ -380,13 +386,21 @@ export function nextTurn(
   const mentalite = mentaliteDe(pays);
 
   // Copie de travail : l'état fourni n'est jamais modifié.
-  const stats: Statistiques = { ...etat.statistiques };
+  let stats: Statistiques = { ...etat.statistiques };
   const avant: Statistiques = { ...etat.statistiques };
 
   // 1. Économie : finances (informel + capacité fiscale, tolérance dette du
   //    pays), croissance (potentielle du pays), PIB, inflation (ancre du pays),
   //    chômage (ancré sur le structurel du pays).
-  const finances = majEconomie(stats, etat.politiqueFiscale, etat.reperes, economie, gen);
+  const finances = majEconomie(
+    stats,
+    etat.politiqueFiscale,
+    etat.reperes,
+    economie,
+    gen,
+    etat.pays.id,
+    etat.date.annee,
+  );
   // 2. Société : santé, éducation, infrastructures, environnement, criminalité,
   //    population (démographie propre au pays). L'efficacité des dépenses est
   //    modulée par la capacité de l'État (étape 03C, « annoncer ≠ réaliser »).
@@ -411,8 +425,14 @@ export function nextTurn(
   const risques = risquesRenversement(stats, etat.difficulte, mentalite.role_politique_armee);
 
   // 5. Effets différés : les décisions dont le délai est écoulé se produisent
-  //    aujourd'hui (système d'effets différés, feuille de route §2.5).
-  appliquerEffetsDifferes(stats, etat.effetsDifferes, etat.tour);
+  //    aujourd'hui (système d'effets différés, feuille de route §2.5). La liste
+  //    est mise à jour : les effets appliqués ne restent pas en attente.
+  const { stats: statsApresEffets, restants: effetsRestants } = appliquerEffetsDifferes(
+    stats,
+    etat.effetsDifferes,
+    etat.tour,
+  );
+  stats = statsApresEffets;
 
   arrondirStatistiques(stats);
 
@@ -434,6 +454,7 @@ export function nextTurn(
     statistiques: stats,
     date,
     tour: etat.tour + 1,
+    effetsDifferes: effetsRestants,
   };
 
   return {
@@ -462,26 +483,50 @@ export function appliquerEffetsDifferes(
   stats: Statistiques,
   effetsDifferes: EffetDiffere[],
   tour: number,
-): { appliques: EffetDiffere[]; restants: EffetDiffere[] } {
+): { stats: Statistiques; appliques: EffetDiffere[]; restants: EffetDiffere[] } {
+  // Nouvelle copie des statistiques : l'état fourni n'est jamais modifié.
+  const nouvellesStats: Statistiques = { ...stats };
   const appliques: EffetDiffere[] = [];
   const restants: EffetDiffere[] = [];
   for (const effet of effetsDifferes) {
-    if (effet.applique || effet.delaiMois > tour) continue;
+    // Règle d'échéance (étape 03C, point 3b) : « délai 12 = visible dans le
+    // rapport 12 mois plus tard ». L'échéance est absolue (tour de programmation
+    // + délai) : l'effet se produit dans le rapport du tour `echeanceMois`. Le
+    // rapport du tour T est produit par nextTurn quand etat.tour = T − 1, donc
+    // l'effet se produit quand etat.tour = echeanceMois − 1 (condition
+    // echeanceMois > etat.tour + 1 pour rester en attente).
+    if (effet.applique || effet.echeanceMois > tour + 1) {
+      restants.push(effet);
+      continue;
+    }
     const { cle, delta } = effet.effet;
-    if (cle in stats && typeof stats[cle as keyof Statistiques] === 'number') {
-      stats[cle as keyof Statistiques] = (stats[cle as keyof Statistiques] as number) + delta;
-      effet.applique = true;
-      appliques.push(effet);
+    if (cle in nouvellesStats && typeof nouvellesStats[cle as keyof Statistiques] === 'number') {
+      const cible = (nouvellesStats[cle as keyof Statistiques] as number) + delta;
+      // Bornes (étape 03C, point 3a) : on ne borne que les statistiques qui
+      // ont des bornes (popularite, sante, etc.). Les statistiques sans bornes
+      // (tresor, dette, pib…) ne sont pas bornées en max, seulement à 0 (l'argent
+      // ne peut pas être négatif). Un effet de +5 sur le trésor ne le trunque
+      // pas à 100.
+      if (cle in BORNES) {
+        const b = BORNES[cle as keyof typeof BORNES];
+        nouvellesStats[cle as keyof Statistiques] = borne(cible, b.min, b.max);
+      } else {
+        nouvellesStats[cle as keyof Statistiques] = Math.max(cible, 0);
+      }
+      // Nouveau objet (l'état fourni n'est jamais modifié).
+      appliques.push({ ...effet, applique: true });
     } else {
       restants.push(effet);
     }
   }
-  return { appliques, restants };
+  return { stats: nouvellesStats, appliques, restants };
 }
 
 /**
  * Programme un effet différé (la décision est prise aujourd'hui, l'effet se
  * produit à l'échéance). Retourne le nouvel état avec l'effet en attente.
+ * L'identifiant est déterministe (tour + compteur) : le jeu reste
+ * reproductible avec la même seed.
  */
 export function programmerEffet(
   etat: GameState,
@@ -490,9 +535,10 @@ export function programmerEffet(
   delaiMois: number,
 ): GameState {
   const effet: EffetDiffere = {
-    id: `effet_${etat.tour}_${cle}_${Math.random().toString(36).slice(2, 7)}`,
+    id: `effet_${etat.tour}_${etat.effetsDifferes.length}_${cle}`,
     effet: { cle, delta },
     delaiMois,
+    echeanceMois: etat.tour + delaiMois,
     applique: false,
   };
   return { ...etat, effetsDifferes: [...etat.effetsDifferes, effet] };

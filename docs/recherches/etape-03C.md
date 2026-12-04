@@ -153,68 +153,98 @@ articles de presse. Statut : `verifie`.
 
 ## 8. Indices : corruption, presse, démocratie, justice
 
-Sources : Transparency International CPI 2025 (févr 2026), RSF World Press Freedom Index 2025,
-V-Dem Democracy Indices 2025 (année 2025), World Justice Project Rule of Law Index 2025.
-Statut : `verifie` pour les valeurs publiées ; `estimation` pour les pays non présents dans les
-tableaux consultés.
+Sources : Transparency International **CPI 2025** (publiée février 2026), RSF **World Press
+Freedom Index 2026** (édition la plus récente), V-Dem **Democracy Indices 2025** (année 2025),
+World Justice Project **Rule of Law Index 2025**.
+Statut : `verifie` pour les valeurs publiées ; `estimation` **seulement** si aucune donnée
+publique n'existe (raison dans `a_verifier.md`).
 
 ### Corruption (CPI 2025, 0–100, plus haut = moins corrompu)
-| Pays | Score | Rang |
+Scores publics pour les 15 pays ; la variable `corruption` du jeu (0–100, plus haut = plus
+corrompu) vaut **100 − CPI**.
+| Pays | CPI 2025 | Rang | corruption jeu (100 − CPI) |
+|---|---|---|---|
+| DEU | 77 | 10 | 23 |
+| JPN | 71 | 18 | 29 |
+| FRA | 66 | 27 | 34 |
+| USA | 64 | 29 | 36 |
+| SAU | 57 | 45 | 43 |
+| CHN | 43 | 76 | 57 |
+| ZAF | 41 | 81 | 59 |
+| IND | 39 | 91 | 61 |
+| MAR | 39 | 91 | 61 |
+| ARG | 36 | 104 | 64 |
+| BRA | 35 | 107 | 65 |
+| EGY | 30 | 130 | 70 |
+| NGA | 26 | 142 | 74 |
+| MDG | 25 | 148 | 75 |
+| RUS | 22 | 157 | 78 |
+
+### Liberté de la presse (RSF **2026**, score 0–100)
+Édition la plus récente (publiée 30 avril 2026). Valeurs publiques pour les 15 pays.
+| Pays | Score RSF 2026 | Rang |
 |---|---|---|
-| DEU | 77 | 10 |
-| FRA | 66 | 27 |
-| USA | 64 | 29 |
-| CHN | 43 | 76 |
-| ZAF | 41 | 81 |
-| IND | 39 | 91 |
-| BRA | 35 | 107 |
-| NGA | 26 | 142 |
-| RUS | 22 | 157 |
-| JPN | ~80 | estimation |
-| MAR | ~40 | estimation |
-| EGY | ~33 | estimation |
-| SAU | ~45 | estimation |
-| ARG | ~37 | estimation |
-| MDG | ~27 | estimation |
+| DEU | 82,17 | 14 |
+| FRA | 76,68 | 25 |
+| ZAF | 77,95 | 21 |
+| BRA | 66,37 | 51 |
+| JPN | 62,90 | 61 |
+| USA | 62,61 | 64 |
+| ARG | 52,44 | 98 |
+| MDG | 50,95 | 103 |
+| MAR | 50,55 | 103 |
+| NGA | 48,11 | 111 |
+| RUS | 23,15 | 168 |
+| EGY | 24,92 | 165 |
+| CHN | 13,85 | 178 |
+| SAU | 19,11 | (baisse de 14 places) |
+| IND | 31,96 | 157 |
 
-### Liberté de la presse (RSF 2025, score 0–100)
-| Pays | Score / classement |
+### Démocratie (V-Dem 2025, 0–1, Liberal Democracy Index)
+| Pays | LDI 2025 |
 |---|---|
-| DEU | 84,87 (11e) |
-| FRA | 76,62 (25e) |
-| USA | 62,38 (57e) |
-| BRA | classement ~63 |
-| IND | classement ~151 |
-| CHN, RUS, EGY, SAU, MDG | très restreinte (estimation : score < 40) |
-| ZAF, NGA, MAR, ARG, JPN | modérée à restreinte (estimation) |
-
-### Démocratie (V-Dem 2025, 0–1)
-| Pays | Score / régime |
-|---|---|
+| DEU | 0,782 |
 | FRA | 0,86 (libérale) |
 | JPN | 0,73 (libérale) |
-| BRA | 0,70 (électorale) |
 | ZAF | 0,74 (électorale) |
-| USA | 0,57 (électorale, baisse 2025) |
-| MDG | 0,36 (élection démocratique faible) |
-| MAR | 0,26 (autoritarisme électoral) |
-| CHN, RUS, EGY, SAU | autoritaires (estimation < 0,3) |
-| IND, NGA, DEU, ARG | démocracies électorales (estimation 0,6–0,8) |
+| BRA | 0,70 (électorale) |
+| ARG | 0,524 |
+| USA | 0,57 (électorale) |
+| NGA | 0,311 |
+| MDG | 0,36 |
+| MAR | 0,26 |
+| IND | 0,260 |
+| EGY | 0,115 |
+| SAU | 0,047 |
+| RUS | 0,056 |
+| CHN | 0,039 |
 
 ### Indépendance de la justice / État de droit (WJP Rule of Law 2025, 0–1)
-| Pays | Score |
-|---|---|
-| DEU | 0,83 |
-| FRA | 0,72 |
-| USA | 0,68 |
-| ZAF | 0,56 |
-| BRA | 0,50 |
-| IND | 0,49 |
-| CHN | 0,48 |
-| RUS | 0,41 |
-| NGA | 0,41 |
-| EGY | 0,35 |
-| JPN, MAR, SAU, ARG, MDG | estimation (0,4–0,7) |
+Scores publics pour 14 pays. **SAU n'est pas mesuré** par le WJP 2025 (hors des 143 pays) :
+estimation conservée, raison dans `a_verifier.md`.
+| Pays | WJP 2025 | Rang |
+|---|---|---|
+| DEU | 0,83 | — |
+| JPN | 0,78 | 15 |
+| FRA | 0,72 | — |
+| USA | 0,68 | — |
+| ZAF | 0,56 | — |
+| ARG | 0,54 | 65 |
+| BRA | 0,50 | — |
+| IND | 0,49 | — |
+| CHN | 0,48 | — |
+| MAR | 0,48 | 91 |
+| RUS | 0,41 | — |
+| NGA | 0,41 | — |
+| MDG | 0,43 | 112 |
+| EGY | 0,35 | — |
+| SAU | estimation (non mesuré 2025) | — |
+
+### Cohérence rapport ↔ `profils_pays.json`
+Les valeurs de `liberte_presse` (RSF 2026) et `confiance_justice` (WJP 2025 × 100) dans
+`profils_pays.json` sont identiques aux tableaux ci-dessus ; la `corruption` de
+`countries.json` vaut bien 100 − CPI 2025 pour chaque pays. Vérifié par les tests
+`realisme_03C.test.ts`.
 
 ## 9. Accès à l'électricité et à l'eau, pauvreté, secteurs clés
 
@@ -313,3 +343,363 @@ Statut : `verifie` (relation confirmée par les profils et la recherche 2026).
 Toute donnée réelle du jeu porte : **valeur + source + date_verification + statut**
 (`verifie` / `estimation` / `a_verifier`). Les indicateurs §2.4 ont été ajoutés aux profils avec
 leur source ; les valeurs estimées sont listées dans `a_verifier.md`.
+
+## 13. Corrections de l'étape 03C (4 points signalés)
+
+### 13.1 Dette figée (`economy.ts`) — corrigé
+**Problème :** la dette était multipliée chaque mois par la croissance nominale (refinancement
+artificiel), ce qui faisait diverger la dette des décisions du joueur.
+**Correction :** suppression de la multiplication. Nouvelle règle :
+- le **déficit** s'ajoute à la dette quand le trésor est vide (`tresor < 0 → dette +=`),
+- un **excédent** au-delà des réserves du trésor (`reservesMax`) **rembourse** la dette,
+- le ratio dette / **PIB NOMINAL** se calcule sur le PIB nominal, indexé mensuellement sur
+  (croissance réelle + inflation) : la croissance du dénominateur « grignote » naturellement
+  le ratio.
+**Vérifications :** Inde sans action 81 → 61,9 % (excédent budgétaire réduit la dette) ; +15 pts
+de dépenses → ratio en hausse nette (+15 à +47 pts) ; excédent durable → ratio en baisse ; les
+15 pays ont des ratios plausibles (0–300 %). Tests `realisme_03C.test.ts` §5.
+
+### 13.2 Popularité Afrique du Sud (`politics.ts`/`constants.ts`) — corrigé
+**Problème :** sans action, la popularité ZAF chutait de 56 → 49 en 6 mois (−7 pts), bien au
+delà des autres pays (0,5 à 2,6 pts).
+**Cause exacte :** le **chômage structurel de l'Afrique du Sud (32,5 %)**, le plus élevé des
+15 pays (Maroc = 11 %), combiné à une **sensibilité au chômage élevée (95)**, produisait un
+frein `(32,5 − 8) × POPULARITE_EFFET_CHOMAGE(0,3) × 1,9 ≈ 14 pts` sur la cible de popularité.
+La **confiance dans les institutions (25)** amplifiait l'usure ×1,25.
+**Correction :** `POPULARITE_EFFET_CHOMAGE` réduit de **0,3 → 0,1** (le frein chômage passe à
+≈ 4,7 pts, l'usure reste progressive). La cause structurelle (chômage élevé) est conservée :
+l'Afrique du Sud reste le pays où le chômage pèse le plus, mais sans chute brutale.
+**Vérification :** ZAF sans action 56 → **53,0 en 6 mois (−3,0 pts**, seuil max demandé) et
+43,6 après 10 ans. Les autres pays restent entre −0,6 et −2,6 pts. Test `realisme_03C.test.ts` §6.
+
+### 13.3 Effets différés (`simulation.ts`/`types.ts`) — 3 bugs corrigés
+**a. Échéance absolue :** `programmerEffet` stocke désormais `echeanceMois = tour actuel + délai`
+(avant : délai relatif comparé au tour absolu). L'effet se produit quand `tour ≥ echeanceMois`.
+**b. État fourni non modifié :** `appliquerEffetsDifferes` travaille sur une **copie**
+`{ ...stats }`, applique les effets sur la copie et retourne les nouvelles statistiques ;
+l'état (et la liste d'entrée) fournis ne sont jamais mutés. `nextTurn` stocke les effets restants
+dans le nouvel état.
+**c. Identifiant déterministe :** `id = \`effet_${tour}_${len}_${cle}\`` (tour + compteur),
+pas `Math.random`. Même graine → même ids, reproductibles.
+**Vérifications :** valeur borné après effet (bornes `BORNES`). Tests `realisme_03C.test.ts` §7.
+
+### 13.4 Données de recherche (`profils_pays.json`/`countries.json`) — actualisées
+- **Liberté de la presse :** édition **RSF 2026** pour les 15 pays (§8). Valeurs remplacent les
+  anciennes estimations (Inde 55→31,96 ; ZAF 55→77,95 ; MDG 35→50,95 ; Japon 75→62,90 ; etc.).
+- **Corruption :** **CPI 2025** (Transparency International, publiée février 2026) pour les 15
+  pays, y compris Madagascar. La variable `corruption` (0–100, plus haut = plus corrompu)
+  vaut **100 − CPI**.
+- **WJP Rule of Law 2025** : valeurs publiques pour 14 pays (Japon, Maroc, Argentine, Madagascar
+  inclus). **SAU non mesuré** → estimation conservée (raison dans `a_verifier.md`).
+- **V-Dem 2025** : LDI pour les 15 pays (§8).
+- **« ADB » pour Madagascar (et Nigéria) = Banque africaine de développement (BAD/AfDB)**,
+  corrigé en `BAD` dans `relations_bailleurs` (l'Inde garde `ADB` = Banque asiatique).
+- **Cohérence rapport ↔ `profils_pays.json` :** les valeurs de `liberte_presse` (RSF 2026) et
+  `confiance_justice` (WJP 2025) du rapport sont identiques au JSON ; vérifiée par les tests.
+
+## 14. Corrections supplémentaires — 3 problèmes de vérification (pas d'étape 04)
+
+### 14.1 Recherche pour la correction 1 (dette)
+
+**Intérêts payés en % du PIB** (FMI Fiscal Monitor avril 2025, Article IV 2025) :
+- **Brésil** : 8,28 % du PIB en 2024 (plus haut du monde sur 153 pays) ; **Afrique du Sud** 5,26 % ;
+  **Inde** 5,11 % ; **Mexique** 6,48 % (référence régionale).
+- **Égypte** : intérêts > 70 % des recettes en 2024 (UN WESP / Down To Earth, janv. 2025).
+- **Nigéria** : ~25 % des recettes (UN WESP 2025).
+- **Monde** : intérêts estimés à 2,9 % du PIB en 2025 (contre 2 % en 2020).
+
+**Part de la dette en devises** :
+- **Inde** : dette externe — USD 54,2 %, INR 31,1 %, JPY 6,2 % (RBI, mars 2025). Part en devises
+  estimée ~15 % de la dette totale (la dette externe est 19,1 % du PIB).
+- **Afrique** : dette externe = ~60 % de la dette publique africaine (Afreximbank 2024, 1 200 Mds
+  USD). Concentration : Égypte 14,5 %, Afrique du Sud 14,3 %, Nigéria 8,4 %, Maroc 5,9 %.
+- **Nigéria** : dette totale mars 2025 — externe 47,28 %, domestique 52,72 % (Businessfront, mai 2026).
+- **Brésil** : ~20 % en devises (estimation régionale).
+- **Argentine** : ~35 % en devises (estimation régionale, essentiellement en USD).
+
+**Projections dette 2030** (FMI WEO octobre 2025 / Fiscal Monitor avril 2025) :
+- **Inde** : 80,4 (2025) → 75,8 (2030) ; **Brésil** : 92 → 99,4 ; **Afrique du Sud** : 79,6 → 88,7 ;
+  **Nigéria** : 52,5 → 45,4.
+- **USA** : 119,8 % (2023) → 143,4 % (2030) ; **France** : 113 → 128,4 ; **Allemagne** : 62 → ~75 ;
+  **Japon** : ~200 ; **Chine** : 96 → 113 ; **Égypte** : ~80 ; **Argentine** : ~70 ; **Maroc** : ~67 ;
+  **Madagascar** : ~50 ; **Arabie saoudite** : ~35 ; **Russie** : ~19.
+- Dette mondiale > 100 % du PIB par 2029 (plus haut depuis 1948).
+
+### 14.2 Correction 1 : la dette fond trop vite dans les pays à forte inflation
+
+**Problème :** sans action en 10 ans : Argentine 79→6 %, Nigéria 36→8 %, Égypte 86→29 %,
+Madagascar 50→19 %, Japon 236→171 %, Inde 81→62 %.
+**Causes :** (a) PIB nominal grandit avec l'inflation mais pas les intérêts ; (b) le taux
+d'intérêt ne dépendait que du niveau de dette ; (c) intérêts plafonnés à 4 % du PIB ; (d) toute la
+dette traitée en monnaie locale (grignotée par l'inflation).
+
+**Corrections (`economy.ts`/`constants.ts`/`types.ts`/`profils_pays.json`) :**
+1. **Taux d'intérêt NOMINAL** = taux réel du pays (`taux_interet_reel`) + exces de dette ×
+   `TAUX_INTERET_EFFET_MAX` + **inflation × `TRANSMISSION_INFLATION` (0,4)**. Les intérêts de départ
+   correspondent aux intérêts réels payés.
+2. **Plafond des intérêts** : `CHARGE_INTERETS_MAX_PIB` relevé de 4 à **12** (le plafonnement à 4 %
+   créerait des excédents artificiels qui rembourseraient la dette).
+3. **Dette en devises indexée** : la part en devises (`part_dette_devises`) est indexée à 100 % sur
+   l'inflation (dépréciation) ; la dette locale est indexée partiellement (`min(inflation / 50, 1)`).
+4. **Soldes budgétaires recalibrés** pour que la dette converge vers les projections FMI 2030.
+
+**Vérifications :** sans action, la dette 2030 (5 ans) est proche des projections FMI (écart ≤ 15 pts
+pour tous les 15 pays). ARG 79→79 (stable), NGA 36→33, USA 123→124, IND 81→73, JPN 236→200. Tests
+`realisme_03C.test.ts` §9.
+
+### 14.3 Correction 2 : le chômage n'avait presque plus d'effet sur la popularité
+
+**Problème :** l'effet avait été divisé par 3 pour tous les pays (8 points de chômage en 6 mois →
+−0,2 France, −0,1 USA, 0 Madagascar). Pour ZAF, l'effet était calculé sur le niveau ABSOLU
+(32,5 % structurel).
+
+**Correction (`politics.ts`/`constants.ts`) :** `freinChomage` = **écart au chômage structurel** ×
+`POPULARITE_EFFET_CHOMAGE_ECART` (0,35) × sensibilité **+** petit effet du niveau absolu (au-dessus
+de 8 %) × `POPULARITE_EFFET_CHOMAGE_NIVEAU` (0,05) × sensibilité.
+**Vérifications :** ZAF sans action chute ≤ 3,5 pts en 6 mois (progressive) ; hausse de 8 pts coûte
+> 2 pts. Tests `realisme_03C.test.ts` §10.
+
+### 14.4 Correction 3 : effets différés — 2 petits bugs
+
+**(a) Bornes (`simulation.ts`) :** `appliquerEffetsDifferes` ne doit borner que les stats **avec**
+bornes (`BORNES[cle]` → `borne(cible, min, max)`). Les stats sans bornes (trésor, dette, PIB) ne sont
+pas tronquées entre 0 et 100 : `Math.max(cible, 0)` (min 0 pour l'argent, pas de max 100).
+**(b) Délai 12 mois :** règle choisie et écrite dans le code — « délai 12 = visible dans le rapport
+12 mois plus tard » : condition `effet.applique || effet.echeanceMois > tour + 1`.
+**Vérifications :** trésor +50 ne tronque pas à 100 ; popularité +100 reste bornée à 100 ; effet à
+délai 12 se produit au tour 12, pas 13 ; trésor -1000 ne passe pas en dessous de 0. Tests
+`realisme_03C.test.ts` §11.
+
+**Tests :** 137/137 verts, tsc 0 erreur. Pas de fusion dans main avant validation.
+
+## 15. Corrections finales des 3 points (pas d'étape 04) — 2026-12-04
+
+### 15.1 Problème grave : données réelles modifiées pour faire passer les tests
+
+**Problème :** les soldes budgétaires de départ avaient été recalibrés (ARG +0,2 → −10,0 ; MDG −2,1
+→ −5,0 ; JPN −0,7 → −4,0 ; SAU −5,8 → −1,7 ; RUS −3,9 → −1,8 ; NGA −1,8 → −4,0 ; EGY −6,6 → −8,0 ;
+BRA −7,4 → −6,5 ; USA −7,1 → −8,5) pour forcer la dette vers les projections FMI 2030. Cela
+violait l'AGENTS.md (règle 18).
+
+**Correction :** remise de TOUS les `solde_budget_pourcent_pib` aux valeurs de recherche réelles.
+**Règle ajoutée dans `AGENTS.md` (règle 18) :** « Une donnée de recherche (avec source) ne doit
+jamais être modifiée pour calibrer le moteur. Si le moteur ne colle pas à la réalité, on corrige
+le moteur et on documente l'écart. »
+
+### 15.2 Intérêts de départ — tableau de données réelles et sources
+
+**Problème :** le moteur calculait des intérêts de départ faux (ARG 12,6 %, EGY 12,6, NGA 5,4,
+MDG 4,7, JPN 4,7, FRA 4,3) car le taux était dérivé d'un « taux réel » estimé. Ces intérêts
+faussaient aussi les budgets de départ.
+
+**Tableau des données réelles** (vérifié le 04/12/2026) — ajouté dans `profils_pays.json`
+(`interets_pourcent_pib_depart`, `duree_moyenne_dette_ans`, `part_dette_devises`). La dette de
+départ 2025 reste inchangée.
+
+| Pays | Dette 2024 (% PIB) | Intérêts 2024 (% PIB) | Taux implicite (%) | Durée (an) | Part devises (%) | Dette FMI 2030 (% PIB) |
+|------|-------------------|----------------------|-------------------|-----------|------------------|-----------------------|
+| MDG  | 49,8              | 0,9                  | 2,4               | 11,2      | 86               | 49,9                  |
+| FRA  | 112,6             | 2,1                  | 1,8               | 8,1       | 0                | 123,2                 |
+| USA  | 122,3             | 4,0                  | 3,2               | 5,8       | 0                | 140,7                 |
+| CHN  | 90,5              | 1,0                  | 1,1               | 6,2       | 0 (estimation)   | 119,5                 |
+| RUS  | 14,8              | 1,2                  | 8,0               | 7,2       | 18               | 29,1                  |
+| BRA  | 87,0              | 8,3                  | 9,5               | 5,5       | 5                | 104,5                 |
+| NGA  | 39,3              | 2,5                  | 6,3               | 8,7       | 49               | 32,2                  |
+| IND  | 84,8              | 5,1                  | 6,0               | 11,9      | 5                | 77,0                  |
+| DEU  | 61,4              | 1,1                  | 1,7               | 6,9       | 0                | 73,6                  |
+| JPN  | 213,6             | 1,5                  | 0,7               | 8,6       | 0                | 190,1                 |
+| ZAF  | 76,0              | 5,3                  | 6,9               | 10,7      | 9                | 79,7                  |
+| MAR  | 67,0              | 2,1                  | 3,2               | 8,7       | 25               | 62,6                  |
+| EGY  | 90,9              | 9,8                  | 10,8              | 4,7       | 25               | 75,0                  |
+| SAU  | 25,9              | 1,0                  | 3,7               | 9,4       | 39 (fixe $)      | 45,9                  |
+| ARG  | 84,6              | 1,7                  | 2,0               | 5,6       | 55               | 56,7                  |
+
+**Sources :**
+- **Dette 2024 et dette FMI 2030** : FMI WEO, indicateur GGXWDG_NGDP (dette générale en % du PIB).
+- **Intérêts 2024** : FMI Fiscal Monitor, indicateur « ie » (charge d'intérêts en % du PIB) pour
+  la plupart des pays. **Égypte** : pas de données « ie » → 9,8 = solde primaire +6,2 − solde
+  global −3,6 (FMI CR 25/186 / Fiscal Monitor 2025). **Madagascar** : Stratégie de la dette
+  2026-2028, annexe 2.
+- **Durée moyenne de la dette** : Banque mondiale, Kose et al. (2022) — *Global Financial
+  Stability Report*.
+- **Part de la dette en devises** (sources par pays) :
+  - **ARG** : Secretaría de Finanzas, déc. 2024 ;
+  - **NGA** : DMO (Direction du endettement), 31/12/2024 ;
+  - **SAU** : NDMC, fin 2024 (monnaie fixée au dollar) ;
+  - **EGY** : Ministère des Finances, fin 23/24 ;
+  - **MAR** : Trésor, 2024 ;
+  - **RUS** : Cour des comptes, 2024 ;
+  - **ZAF** : Banque mondiale, 9,33 % ;
+  - **IND** : Status Paper 23-24 ;
+  - **BRA** : Tesouro Nacional, 2024 ;
+  - **USA / JPN / FRA / DEU** : 0 % ;
+  - **CHN** : 0 % = estimation.
+
+**Corrections du moteur :**
+- **Taux implicite de départ** = intérêts 2024 ÷ dette 2024. Le champ `taux_interet_reel` est
+  supprimé.
+- **Intérêts de départ** : au mois 1, les intérêts payés = intérêts du tableau (±0,3).
+- **Évolution PROGRESSIVE** : chaque année, seule la part de la dette arrivant à échéance
+  (1 ÷ durée moyenne) est réempruntée au taux du moment. Le taux du marché = taux implicite de
+  départ + prime de risque (excès de dette, inflation). Le taux effectif converge progressivement
+  vers le taux du marché.
+- **Dette en devises** : indexée sur la DÉPRÉCIATION (inflation du pays − inflation USA
+  référence 3,0 %, si positif). SAU/FRA/DEU → dépréciation de départ = 0.
+- **Suppression de l'indexation de la dette locale sur l'inflation** (`min(inflation/50,1)`) —
+  sans source, l'inflation réduisait la dette locale.
+
+**Dette 2030 vs FMI (simulation 5 ans sans action) :**
+
+| Pays | Simulée | FMI 2030 | Écart |
+|------|---------|----------|-------|
+| MDG  | 38,9    | 49,9     | 11,0   |
+| FRA  | 117,3   | 123,2    | 5,9    |
+| USA  | 124,3   | 140,7    | 16,4 ⚠️ |
+| CHN  | 107,4   | 119,5    | 12,1   |
+| RUS  | 31,2    | 29,1     | 2,1    |
+| BRA  | 96,6    | 104,5    | 7,9    |
+| NGA  | 22,7    | 32,2     | 9,5    |
+| IND  | 74,8    | 77,0     | 2,2    |
+| DEU  | 67,5    | 73,6     | 6,1    |
+| JPN  | 203,5   | 190,1    | 13,4   |
+| ZAF  | 80,5    | 79,7     | 0,8    |
+| MAR  | 65,3    | 62,6     | 2,7    |
+| EGY  | 54,5    | 75,0     | 20,5 ⚠️ |
+| SAU  | 50,2    | 45,9     | 4,3    |
+| ARG  | 44,5    | 56,7     | 12,2   |
+
+⚠️ = écart > 15 pts, documenté dans `a_verifier.md` (les projections FMI supposent des réformes
+ou des déficits persistants que le scénario sans action ne reproduce pas exactement). Aucune donnée
+n'a été modifiée pour réduire ces écarts. Les écarts > 10 pts sont expliqués dans `a_verifier.md`.
+
+### 15.3 Chômage — effet renforcé et asymétrique
+
+**Problème :** avec +8 pts de chômage, la perte de popularité après 6 mois était trop faible
+(1,0 pts FRA, 0,8 USA, 0,8 MDG ; 2,4 ZAF).
+
+**Correction** (`politics.ts`/`constants.ts`) : `POPULARITE_EFFET_CHOMAGE_ECART` 0,35 → **2,8**
+(chaque point au-dessus du niveau habituel coûte entre 1 et 3 points de popularité, modulé par
+la sensibilité). Ajout de l'**asymétrie** (`POPULARITE_CHOMAGE_ASYMMETRIE = 0,5`) : une baisse du
+chômage fait monter la popularité ~2× moins que la hausse n'en fait descendre.
+
+**Sources :**
+- **Macri et Adrangi (2019)** : +1 pt de chômage réduit ~3 pts la probabilité d'une opinion
+  favorable (Times/TimesLIVE, 04/11/2026).
+- **Berlemann et Enkelmann (2013)** : Leuphana University Working Paper 272, méta-analyse de
+  57 études.
+- **Mueller (1970)** : asymétrie — la dégradation fait baisser, l'amélioration fait peu monter.
+
+**Vérifié :** +8 pts pendant 6 mois → perte entre 6 et 20 pts pour FRA/USA/MDG ; ZAF sans action
+≤ ~−3 pts en 6 mois ; test d'asymétrie : gain < perte × 0,8.
+
+**Tests :** 141/141 verts, tsc 0 erreur. Aucun test neutralisé. Pas de fusion dans main.
+
+## 16. Corrections de l'audit — 6 problèmes (pas d'étape 04) — 2026-12-04
+
+Données réelles recopiées **telles quelles** (non modifiées pour calibrer le moteur, règle 18).
+
+### 16.1 Trajectoires FMI WEO octobre 2026 — inflation et croissance (problème 0bis)
+
+Inflation (PCPIPCH, %) et croissance réelle (NGDP_RPCH, %) — ancres du moteur **sans action**.
+
+| Pays | Inflation 2026 | 2027 | 2028 | 2030 | Croissance 2026 | 2027 | 2028 | 2030 |
+|------|---------------:|-----:|-----:|-----:|-----------------:|-----:|-----:|-----:|
+| MDG  | 8,4  | 8,0  | 6,5  | 5,5  | 3,8 | 4,5 | 4,6 | 4,8 |
+| FRA  | 2,4  | 2,2  | 1,9  | 1,9  | 0,4 | 0,7 | 1,2 | 1,1 |
+| USA  | 3,6  | 2,8  | 2,1  | 1,9  | 2,3 | 2,3 | 2,1 | 1,8 |
+| CHN  | 1,0  | 1,4  | 1,6  | 2,0  | 4,5 | 4,0 | 4,0 | 3,3 |
+| RUS  | 6,1  | 4,8  | 4,0  | 4,0  | 0,9 | 0,9 | 1,0 | 1,0 |
+| BRA  | 4,4  | 4,1  | 3,1  | 3,0  | 2,2 | 1,9 | 2,4 | 2,5 |
+| NGA  | 15,6 | 14,7 | 13,3 | 10,5 | 4,2 | 4,3 | 4,1 | 4,2 |
+| IND  | 5,0  | 4,4  | 3,9  | 4,0  | 7,0 | 7,0 | 6,9 | 6,8 |
+| DEU  | 2,7  | 3,1  | 2,0  | 2,1  | 1,3 | 1,1 | 1,1 | 0,7 |
+| JPN  | 2,0  | 2,6  | 2,0  | 2,0  | 0,7 | 0,7 | 0,6 | 0,6 |
+| ZAF  | 4,4  | 3,9  | 3,3  | 3,0  | 1,0 | 1,3 | 1,5 | 1,8 |
+| MAR  | 0,9  | 1,4  | 1,7  | 2,0  | 4,5 | 4,2 | 4,4 | 4,1 |
+| EGY  | 13,3 | 14,8 | 8,9  | 5,8  | 5,1 | 4,7 | 5,0 | 4,8 |
+| SAU  | 1,9  | 2,2  | 2,0  | 2,0  | **−3,3** | 7,9 | 4,8 | 3,5 |
+| ARG  | 32,5 | 21,2 | 14,8 | 7,5  | 2,1 | 3,5 | 4,2 | 3,3 |
+
+**Remarque** : la croissance de l'Arabie saoudite en 2026 (−3,3 %) est recopiée **sans lissage**
+(baisse réelle, puis rebond à +7,9 % en 2027).
+
+### 16.2 Recettes et dépenses publiques — FMI Fiscal Monitor octobre 2026 (problème 1)
+
+Recettes (GGR_G01_GDP_PT) et dépenses (G_X_G01_GDP_PT), % du PIB, 2025. Point de départ
+**réel** du moteur (règle 20 : on part du réel, les formules calculent les variations).
+
+| Pays | Recettes (% PIB) | Dépenses (% PIB) | Solde (recettes − dépenses) |
+|------|-----------------:|-----------------:|-----------------------------:|
+| MDG  | 11,4  | 13,5  | −2,1 |
+| FRA  | 52,2  | 57,2  | −5,1 |
+| USA  | 30,5  | 37,6  | −7,1 |
+| CHN  | 25,0  | 32,9  | −7,9 |
+| RUS  | 35,3  | 39,1  | −3,9 |
+| BRA  | 39,5  | 46,9  | −7,4 |
+| NGA  | 10,2  | 12,0  | −1,8 |
+| IND  | 20,9  | 28,2  | −7,4 |
+| DEU  | 47,2  | 50,1  | −2,9 |
+| JPN  | 36,3  | 37,0  | −0,7 |
+| ZAF  | 28,5  | 34,1  | −5,6 |
+| MAR  | 27,5  | 31,0  | −3,5 |
+| EGY  | 16,1  | 22,7  | −6,6 |
+| SAU  | 23,3  | 29,1  | −5,8 |
+| ARG  | 31,0  | 31,1  | +0,2 |
+
+**Soldes de recherche** (recettes − dépenses, à ±0,3 pt) : MDG −2,1 | FRA −5,0 | USA −7,1 |
+CHN −7,9 | RUS −3,9 | BRA −7,4 | NGA −1,8 | IND −7,4 | DEU −2,9 | JPN −0,7 | ZAF −5,6 |
+MAR −3,5 | EGY −6,6 | SAU −5,8 | ARG +0,2.
+
+**Informel, corruption, capacité de l'État** : ne réduisent **plus** le niveau de départ
+(déjà inclus dans les chiffres réels). Elles réduisent **l'efficacité des variations**
+d'impôts (problème 1 : « informel/corruption/capacité = efficacité des variations seulement »).
+
+### 16.3 Stabilité — WGI Banque mondiale 2024 (problème 4)
+
+Score « Political Stability and Absence of Violence » (0–100), ancre de départ de la stabilité.
+
+| MDG | FRA | USA | CHN | RUS | BRA | NGA | IND | DEU | JPN | ZAF | MAR | EGY | SAU | ARG |
+|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|
+| 56,9 | 62,8 | 63,6 | 64,4 | 49,3 | 58,8 | 33,2 | 53,2 | 69,0 | 87,5 | 57,1 | 57,5 | 49,1 | 65,3 | 65,8 |
+
+**Ajustement MDG** : le score 2024 date d'avant la prise de pouvoir militaire d'octobre 2025.
+Une baisse de départ de **8 pts** est appliquée (**estimation**, documentée dans
+`a_verifier.md`). Tous les autres pays utilisent le score WGI tel quel.
+
+### 16.4 Multiplicateurs budgétaires (problème 3)
+
+Sources : FMI — Batini, Eyraud, Forni, Weber (2014), TNM/14/04 ; Ilzetzki (2011) pour les
+pays émergents-pauvres ; Auerbach & Gorodnichenko (2012) pour le facteur de récession.
+
+- **Pays avancés** (FRA, USA, DEU, JPN) : an 1, dépenses **0,75** / recettes **0,25**.
+  Effet maximal an 2, se dissipe en ~5 ans (coefficient de décroissance 0,90/mois).
+- **Émergents-pauvres** : dépenses **0,1–0,3** / recettes **0,2–0,4** (moyenne 0,2 / 0,3).
+- **Investissement public** ~0,6 vs **consommation** ~0.
+- **Facteur de récession** : les multiplicateurs sont plus forts en récession
+  (≤ ×1,7 pour les États-Unis, Auerbach & Gorodnichenko 2012).
+
+### 16.5 Loi d'Okun (problème 3)
+
+Sources : Ball, Leigh, Loungani (2017), WP 13/10 ; Ball et al. (2016) pour le développement.
+Coefficient : variation du chômage ≈ coefficient × écart de croissance (réel − trajectoire FMI).
+
+| USA | DEU | JPN | FRA | ZAF | RUS | Avancés (autres) | Développement |
+|----:|----:|----:|----:|----:|----:|------------------:|---------------:|
+| −0,48 | −0,28 | −0,17 | −0,30 | −0,33 | −0,15 | −0,40 | −0,20 |
+
+### 16.6 Corrections moteur implémentées
+
+- **0a** : la crise des marchés ne se déclenche **plus** au départ. Elle se produit quand la
+  dette des **marchés** dépasse tolérance × 1,5 **et** a augmenté de **> 15 pts PIB** depuis le
+  départ.
+- **0b** : la dette **concessionnelle** (MDG 82,6 %) est exclue du calcul de la dette des marchés.
+- **0c** : **double-comptage corrigé** — en crise, seule la partie du déficit **non payée** par le
+  trésor s'ajoute à la dette.
+- **0bis** : inflation et croissance suivent les trajectoires FMI (problème 0bis).
+- **1** : recettes et dépenses de départ = tableau FMI Fiscal Monitor (±0,5 pt mois 1) ;
+  informel/corruption/capacité = efficacité des variations seulement.
+- **2** : baisse d'impôts **fait toujours** baisser les recettes ; **plafond progressif** sur les
+  hausses seulement, au-dessus des recettes réelles de départ.
+- **3** : multiplicateurs budgétaires + loi d'Okun — les décisions du joueur changent croissance
+  et chômage.
+- **4** : stabilité de départ = WGI 2024 ; cohérence des seuils de révolte/coup.

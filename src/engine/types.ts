@@ -170,12 +170,33 @@ export interface Statistiques {
   croissance: number;
   /** Argent disponible dans les caisses de l'État, en milliards de dollars. */
   tresor: number;
-  /** Dette publique, en milliards de dollars. */
+  /** Dette publique, en milliards de dollars (locale + devises en monnaie locale). */
   dette: number;
+  /** Dette en devises étrangères, en milliards de dollars (valuation locale). Grandit avec la dépréciation. */
+  detteDevises: number;
+  /**
+   * Taux d'intérêt EFFECTIF sur l'ensemble de la dette, en % par an.
+   * Départ = taux implicite (intérêts 2024 ÷ dette 2024). Évolue progressivement :
+   * chaque année, la part arrivant à échéance (1/durée) est réempruntée au
+   * taux du moment (taux de départ + prime de risque) (étape 03C, point 2).
+   */
+  tauxInteretEfficace: number;
   /** Hausse des prix, en pourcentage. */
   inflation: number;
   /** Chômage, en pourcentage. */
   chomage: number;
+  /**
+   * Réponse de la croissance au choc budgétaire DEPENSES (écart à la
+   * trajectoire FMI), en points de croissance. Réponse IIR qui décroît en
+   * ~5 ans après la fin du choc (multiplicateurs budgétaires, FMI TNM/14/04).
+   */
+  reponseDepensesBudget: number;
+  /**
+   * Réponse de la croissance au choc budgétaire IMPOTS (écart à la
+   * trajectoire FMI), en points de croissance. Réponse IIR qui décroît en
+   * ~5 ans après la fin du choc.
+   */
+  reponseImpotsBudget: number;
   /** Corruption, 0 (faible) à 100 (très élevée). */
   corruption: number;
   /** Sécurité / criminalité, 0 à 100 (100 = criminalité très forte). */
@@ -338,6 +359,33 @@ export interface EconomieStructurelle {
   /** Taux de dette en % du PIB à partir duquel les marchés exigent des taux plus élevés. */
   tolerance_dette_marches: number;
   /**
+   * Intérêts de départ payés sur la dette, en % du PIB (2024, FMI PFMH « ie »
+   * pour la plupart ; EGY et MDG ont des sources spécifiques). La charge d'intérêts
+   * mensuelle est calibrée sur cette valeur (étape 03C, point 2).
+   */
+  interets_pourcent_pib_depart: number;
+  /**
+   * Durée moyenne de la dette, en années (Banque mondiale, Kose et al. 2022).
+   * Chaque année, la part arrivée à échéance (1 ÷ durée) est réempruntée au
+   * taux du moment : le coût de la dette évolue progressivement (étape 03C, point 2).
+   */
+  duree_moyenne_dette_ans: number;
+  /**
+   * Part de la dette publique en DEVINESSES ÉTRANGÈRES, 0–100 (étape 03C,
+   * point 2). En monnaie locale, cette part grandit avec la DÉPRÉCIATION
+   * (inflation du pays − inflation USA, si positive) : l'inflation locale ne
+   * réduit pas la dette locale (indexation supprimée, point 2e).
+   */
+  part_dette_devises: number;
+  /**
+   * Part de la dette extérieure CONCÉSSIONNELLE (bailleurs publics, pas les
+   * marchés), 0–100. Pour un pays comme Madagascar (82,6 % concessionnelle,
+   * Stratégie de la dette 2026-2028), la crise des marchés touche surtout la
+   * dette intérieure : cette part n'est pas comptée dans l'excès de dette
+   * des marchés (problème 0b). Par défaut 0 (aucune dette concessionnelle).
+   */
+  part_dette_concessionnelle?: number;
+  /**
    * Solde budgétaire réel de départ (recettes − dépenses), en % du PIB
    * (négatif = déficit). Point de départ des dépenses et des recettes
    * (étape 03C, recherche FMI WEO — docs/recherches/etape-03C.md).
@@ -446,6 +494,13 @@ export interface ProfilPays {
  * Les décisions du joueur (étapes 05 et suivantes) pourront les faire bouger.
  */
 export interface ReperesPays {
+  /**
+   * Recettes publiques de départ, en % du PIB (FMI Fiscal Monitor 2026).
+   * Point de départ RÉEL : les variations du joueur (impôts) s'ajoutent à
+   * cette valeur (règle 20 : on part du réel, les formules calculent les
+   * variations).
+   */
+  recettesPourcent: number;
   /** Pression fiscale de départ, en % du PIB (point neutre de popularité et de croissance). */
   tauxImpots: number;
   /** Dépenses publiques de départ, en % du PIB (repère des indices sociaux). */
@@ -456,6 +511,16 @@ export interface ReperesPays {
   croissanceInitiale: number;
   /** Dette de départ, en % du PIB (repère du frein à la croissance). */
   dettePourcent: number;
+  /** Intérêts de départ (% PIB, 2024) — charge de départ de la dette. */
+  interetsDepartPourcent: number;
+  /** Taux d'intérêt implicite de départ (% = intérêts ÷ dette 2024). */
+  tauxInteretDepart: number;
+  /** Durée moyenne de la dette (années) : part réempruntée chaque année = 1/durée. */
+  dureeMoyenneDette: number;
+  /** Part de la dette en devises (0–100). */
+  partDetteDevises: number;
+  /** Excès de dette au départ (normalisé 0–1 = (dette − tolérance) ÷ TAUX_INTERET_MONTANT). Pour le calcul de la variation de prime. */
+  excesDetreDepart: number;
   /** Corruption de départ. */
   corruption: number;
   /** Chômage structurel = chômage de départ du pays. */
@@ -484,12 +549,15 @@ export interface ReperesPays {
  * court = 0–1 an, moyen = 1–3 ans, long = 3–8 ans.
  */
 export interface EffetDiffere {
-  /** Identifiant unique de l'effet. */
+  /** Identifiant unique de l'effet (déterministe : tour + compteur). */
   id: string;
   /** Valeur de l'effet à appliquer (delta sur une statistique). */
   effet: { cle: string; delta: number };
-  /** Délai en mois avant que l'effet se produise. */
+  /** Délai en mois avant que l'effet se produise (relatif au programmement). */
   delaiMois: number;
+  /** Échéance absolue (tour de programmation + délai) : l'effet se produit
+   *  quand le tour courant atteint cette valeur. */
+  echeanceMois: number;
   /**true si l'effet a déjà été appliqué. */
   applique: boolean;
 }

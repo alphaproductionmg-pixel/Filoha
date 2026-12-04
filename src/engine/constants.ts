@@ -42,13 +42,55 @@ export const TAUX_IMPOTS_MIN = 8;
 export const TAUX_IMPOTS_MAX = 40;
 export const TAUX_IMPOTS_EFFET_RICHESSE = 7;
 
-/** Taux d'intérêt annuel sur la dette : de 2 % (dette faible) jusqu'à 6 % (dette très élevée). */
-export const TAUX_INTERET_BASE = 2;
+/**
+ * Taux d'intérêt annuel sur la dette : de 2 % (dette faible) jusqu'à 6 % (dette très élevée).
+ * Taux d'intérêt : la prime de risque peut ajouter jusqu'à TAUX_INTERET_EFFET_MAX
+ * points au taux implicite de départ (étape 03C, point 2).
+ */
 export const TAUX_INTERET_EFFET_MAX = 4;
 /** Points de dette (en % du PIB) au-delà de la tolérance des marchés pour atteindre le taux maximal. */
 export const TAUX_INTERET_MONTANT = 60;
-/** Intérêts plafonnées à 4 % du PIB par an (une dette très ancienne ne coûte pas plus que ça). */
-export const CHARGE_INTERETS_MAX_PIB = 4;
+/**
+ * Transmission de l'inflation au coût nominal de la dette : le taux nominal
+ * versé par l'État inclut une part de l'inflation du pays (les obligations
+ * nominales rémunèrent l'inflation attendue). 0,4 = transmission progressive
+ * (40 % de l'inflation se transmet au coût de la dette). Valeur calibrée pour
+ * éviter un cercle vicieux inflation→intérêts→déficit→inflation (étape 03C,
+ * point 1 : la dette reste proche des projections FMI).
+ */
+export const TRANSMISSION_INFLATION = 0.4;
+/** Inflation de référence des États-Unis, pour le calcul de la dépréciation de la dette en devises. */
+export const INFLATION_USA_REFERENCE = 3.0;
+/**
+ * Multiplicateur de crise des marchés : plafond théorique absolu de la dette
+ * (tolérance × ce facteur). La crise ne se déclenche PLUS à ce seuil dès le
+ * départ (problème 0a : aucun pays ne démarre en crise). Elle se déclenche
+ * quand l'EXCÈS de dette augmente fortement depuis le départ (voir
+ * CRISE_MARCHES_SEUIL_ECART).
+ */
+export const CRISE_MARCHES_MULTIPLICATEUR = 1.5;
+/**
+ * Seuil d'écart de l'excès de dette (normalisé 0–1) qui déclenche la crise
+ * des marchés : la crise se produit quand l'excès de dette AUGMENTE de plus
+ * de ce seuil par rapport au départ (règle 20 : on part du réel, la crise
+ * est une variation, pas une situation de départ).
+ */
+export const CRISE_MARCHES_SEUIL_ECART = 0.25;
+/**
+ * Seuil (en points de PIB) d'augmentation de la dette des MARCHÉS par
+ * rapport au départ qui déclenche la crise. La crise ne se déclenche que si
+ * la dette des marchés (hors dette concessionnelle) dépasse aussi
+ * tolérance × CRISE_MARCHES_MULTIPLICATEUR. Ainsi aucun pays ne démarre en
+ * crise (problème 0a), même si sa dette de départ est déjà au-dessus de la
+ * tolérance (Argentine, Égypte).
+ */
+export const CRISE_MARCHES_SEUIL_DETTE = 15;
+/**
+ * Plafond des intérêts en % du PIB : relevé de 4 à 12 pour laisser le réalisme
+ * (Brésil ~8 %, Égypte > 10 %, Argentine élevé). Indispensable : un plafond trop
+ * bas fait fondre la dette dans les pays à forte inflation (étape 03C).
+ */
+export const CHARGE_INTERETS_MAX_PIB = 12;
 
 /* ------------------------- Croissance ----------------------------- */
 
@@ -61,11 +103,32 @@ export const CROISSANCE_VARIATION_MAX = 0.5;
 /** Bruit aléatoire de la croissance (±), en points. */
 export const CROISSANCE_BRUIT = 0.4;
 /** Effets sur la cible de croissance (par point ou par niveau). */
-export const CROISSANCE_EFFET_IMPOTS = 0.04;
 export const CROISSANCE_EFFET_INFRASTRUCTURES = 0.02;
 export const CROISSANCE_EFFET_EDUCATION = 0.015;
 export const CROISSANCE_EFFET_STABILITE = 0.02;
 export const CROISSANCE_EFFET_CORRUPTION = 0.02;
+
+/**
+ * Multiplicateurs budgétaires (problème 3, FMI TNM/14/04) : une variation des
+ * dépenses ou des impôts change la croissance par rapport à la trajectoire
+ * FMI. Les multiplicateurs valent pour la 1re année ; l'effet se renforce
+ * légèrement la 2e année puis disparaît en ~5 ans (décroissance IIR,
+ * BUDGET_DECROISSANCE).
+ * Les valeurs par groupe (avancés / émergents-pauvres) sont dans
+ * src/data/recherche_economique.ts (données de recherche, règle 18).
+ */
+/** Décroissance mensuelle de la réponse au choc budgétaire (IIR). 0,90 → l'effet disparaît en ~5 ans. */
+export const BUDGET_DECROISSANCE = 0.90;
+/**
+ * Facteur de récession des multiplicateurs : plus fort quand la croissance
+ * est en dessous de la trajectoire (jusqu'à ×1,7 aux États-Unis, Auerbach et
+ * Gorodnichenko 2012).
+ */
+export const RECESSION_EFFET_MAX = 0.7;
+/** Écart de croissance (en points) qui sature le facteur de récession au maximum. */
+export const RECESSION_SEUIL = 3;
+
+/** Effet de l'inflation forte sur la croissance (déjà présent, réutilisé). */
 export const CROISSANCE_SEUIL_INFLATION = 5;
 export const CROISSANCE_EFFET_INFLATION = 0.02;
 export const CROISSANCE_EFFET_INFLATION_MAX = 2.5;
@@ -80,8 +143,8 @@ export const CROISSANCE_POTENTIELLE_DEFAUT = 1.5;
 /* ------------------------- Inflation ------------------------------ */
 
 /** L'inflation augmente quand les dépenses dépassent beaucoup les recettes (cahier des charges, 2.3). */
-export const INFLATION_EFFET_DEFICIT = 0.3;
-export const INFLATION_EFFET_DEFICIT_MAX = 10;
+export const INFLATION_EFFET_DEFICIT = 0.1;
+export const INFLATION_EFFET_DEFICIT_MAX = 3;
 export const INFLATION_CONVERGENCE = 0.08;
 /** Variation maximale de l'inflation d'un mois au suivant, en points. */
 export const INFLATION_VARIATION_MAX = 4;
@@ -92,6 +155,15 @@ export const CHOMAGE_CONVERGENCE = 0.02;
 export const CHOMAGE_EFFET_CROISSANCE = 0.01;
 export const CHOMAGE_CROISSANCE_REPERE = 2.5;
 export const CHOMAGE_VARIATION_MAX = 0.3;
+/**
+ * Loi d'Okun (problème 3, Ball, Leigh, Loungani 2017 ; Ball et al. 2016) :
+ * la variation du chômage ≈ coefficient × écart de croissance (réel −
+ * trajectoire FMI). Le coefficient propre à chaque pays est dans
+ * src/data/recherche_economique.ts (données de recherche). CHOMAGE_OKUN_ECART
+ * est l'échelle de transmission (1,0 = la variation annuelle du chômage
+ * égale le coefficient × l'écart de croissance).
+ */
+export const CHOMAGE_OKUN_ECART = 1.0;
 
 /* --------------------- Société et population ----------------------- */
 
@@ -212,7 +284,22 @@ export const POPULARITE_SEUIL_INFLATION = 4;
 export const POPULARITE_EFFET_INFLATION = 0.15;
 export const POPULARITE_EFFET_INFLATION_MAX = 8;
 export const POPULARITE_SEUIL_CHOMAGE = 8;
-export const POPULARITE_EFFET_CHOMAGE = 0.3;
+export const POPULARITE_EFFET_CHOMAGE = 0.1;
+/**
+ * Effet du chômage sur la popularité — révisé (étape 03C, point 3) :
+ * chaque point de chômage AU-DESSUS du niveau habituel coûte entre 1 et 3
+ * points de popularité, modulé par la sensibilité du pays (Macri & Adrangi
+ * 2019, Berlemann & Enkelmann 2013). L'effet s'installe progressivement sur
+ * 6–12 mois (convergence de la popularité vers sa cible) et est ASYMÉTRIQUE :
+ * une baisse du chômage fait monter la popularité ~2× moins que la hausse
+ * n'en fait descendre (Mueller 1970).
+ */
+/** Coefficient de l'écart (chômage − chômage structurel) sur la popularité. */
+export const POPULARITE_EFFET_CHOMAGE_ECART = 2.8;
+/** Coefficient du niveau absolu du chômage (au-dessus du seuil) sur la popularité. */
+export const POPULARITE_EFFET_CHOMAGE_NIVEAU = 0.05;
+/** Asymétrie : une baisse du chômage (écart négatif) fait monter la popularité × ce facteur (0,5 = 2× moins). */
+export const POPULARITE_CHOMAGE_ASYMMETRIE = 0.5;
 export const POPULARITE_EFFET_IMPOTS = 0.4;
 export const POPULARITE_EFFET_IMPOTS_MAX = 8;
 export const POPULARITE_EFFET_SANTE = 0.1;
