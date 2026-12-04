@@ -4,7 +4,7 @@ import { ArrowLeft, Briefcase, Gavel, Scale, Users, type LucideIcon } from 'luci
 import Avatar, { AVATARS } from '../components/Avatar';
 import Button from '../components/Button';
 import Flag from '../components/Flag';
-import type { Country, Genre, Ideologie, President } from '../engine/types';
+import type { Country, Genre, Ideologie, ModeDepart, President } from '../engine/types';
 import { nomPays } from '../utils/format';
 
 /** Icône de chaque idéologie. */
@@ -18,8 +18,8 @@ const ICONES_IDEOLOGIE: Record<Ideologie, LucideIcon> = {
 interface ProprietesCreation {
   /** Pays choisi à l'écran précédent (affiché pour confirmation). */
   pays: Country;
-  /** Action quand le joueur termine la création du président. */
-  onCreer: (president: President) => void;
+  /** Action quand le joueur termine la création du président (mode de départ inclus). */
+  onCreer: (president: President, modeDepart: ModeDepart) => void;
   /** Action quand le joueur revient au choix du pays. */
   onRetour: () => void;
 }
@@ -37,6 +37,8 @@ export default function PresidentCreate({ pays, onCreer, onRetour }: ProprietesC
   const [avatar, setAvatar] = useState<string>('couronne');
   const [parti, setParti] = useState('');
   const [ideologie, setIdeologie] = useState<Ideologie>('centre');
+  // Situation de départ : classique (équilibrée) ou situation réelle de 2026.
+  const [modeDepart, setModeDepart] = useState<ModeDepart>('classique');
 
   const formulaireValide = nom.trim().length > 0 && parti.trim().length > 0;
 
@@ -165,19 +167,44 @@ export default function PresidentCreate({ pays, onCreer, onRetour }: ProprietesC
         </div>
       </div>
 
+      {/* Mode de départ : classique ou situation réelle du pays en 2026 */}
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-semibold text-light">{t('president.mode_depart')}</span>
+        <div className="flex flex-col gap-3">
+          {([
+            { id: 'reel_2026', titre: 'president.mode_depart_reel', description: 'president.mode_depart_reel_desc' },
+            { id: 'classique', titre: 'president.mode_depart_classique', description: 'president.mode_depart_classique_desc' },
+          ] as const).map((choix) => (
+            <button
+              key={choix.id}
+              type="button"
+              aria-pressed={modeDepart === choix.id}
+              onClick={() => setModeDepart(choix.id)}
+              className={classesChoix(modeDepart === choix.id)}
+            >
+              <span className="font-semibold">{t(choix.titre)}</span>
+              <span className="mt-1 block text-xs text-slate-400">{t(choix.description)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Bouton de validation */}
       {!formulaireValide && <p className="text-xs text-slate-400">{t('president.champs_requis')}</p>}
       <Button
         disabled={!formulaireValide}
         onClick={() => {
           if (!formulaireValide) return;
-          onCreer({
-            nom: nom.trim(),
-            genre,
-            avatar,
-            parti: parti.trim(),
-            ideologie,
-          });
+          onCreer(
+            {
+              nom: nom.trim(),
+              genre,
+              avatar,
+              parti: parti.trim(),
+              ideologie,
+            },
+            modeDepart,
+          );
         }}
       >
         {t('president.commencer')}

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { PAYS } from '../../data/countries';
+import { paysParId, PAYS } from '../../data/countries';
+import { profilPaysParId } from '../../data/profils';
 import { BORNES } from '../constants';
-import { nextTurn } from '../simulation';
-import type { GameState } from '../types';
+import { majPolitique } from '../politics';
+import { initialiserPartie, nextTurn } from '../simulation';
+import type { GameState, Statistiques } from '../types';
+import type { GenerateurNombre } from '../random';
 import { etatPour } from './helpers';
 
 /**
@@ -123,6 +126,107 @@ describe('Équilibrage : 10 ans sans aucune action (120 mois), les 15 pays', () 
     expect(Object.keys(FOURCHETTES_CROISSANCE).sort()).toEqual(
       PAYS.map((pays) => pays.id).sort(),
     );
+  });
+
+  it('la population suit la démographie réelle : Japon en baisse, Nigéria et Madagascar +2 à 3 %/an', () => {
+    const croissanceAnnuelle = (id: string): number => {
+      const etatDepart = etatPour(id);
+      const populationDepart = etatDepart.statistiques.population;
+      let etat = etatDepart;
+      for (let i = 0; i < MOIS; i++) etat = nextTurn(etat).etat;
+      return (Math.pow(etat.statistiques.population / populationDepart, 12 / MOIS) - 1) * 100;
+    };
+
+    // Le Japon perd des habitants (démographie réelle, profils_pays.md).
+    expect(croissanceAnnuelle('JPN'), 'population du Japon').toBeLessThan(0);
+    // Le Nigéria et Madagascar gagnent entre 2 et 3 % d'habitants par an.
+    for (const id of ['NGA', 'MDG']) {
+      const croissance = croissanceAnnuelle(id);
+      expect(croissance, `population de ${id}`).toBeGreaterThanOrEqual(2);
+      expect(croissance, `population de ${id}`).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('personnalité : la même hausse d’impôts ne produit pas la même perte de popularité partout', () => {
+    // Générateur déterministe neutre (bruit nul) : on isole l'effet du choc.
+    // Généré déterministe neutre : bruit nul, probabilités toujours 0,5.
+    const genDeterministe: GenerateurNombre = {
+      nombre: () => 0.5,
+      entier: () => 0,
+      probabilite: () => false,
+    };
+    // On simule 12 mois avec et sans le choc, puis on compare la popularité :
+    // le bruit étant nul, l'écart final mesure bien l'effet du choc.
+    const effetPopularite = (id: string, tauxImpotsSupplementaires: number): number => {
+      const pays = paysParId(id)!;
+      const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays);
+      const mentalite = profilPaysParId(id)!.mentalite;
+
+      const sansChoc: Statistiques = { ...statistiques };
+      const avecChoc: Statistiques = { ...statistiques };
+      const fiscaleChoc = {
+        ...politiqueFiscale,
+        tauxImpots: politiqueFiscale.tauxImpots + tauxImpotsSupplementaires,
+      };
+      for (let mois = 0; mois < 12; mois++) {
+        majPolitique(sansChoc, politiqueFiscale, reperes, mentalite, pays.regime, 'normal', genDeterministe);
+        majPolitique(avecChoc, fiscaleChoc, reperes, mentalite, pays.regime, 'normal', genDeterministe);
+      }
+      return sansChoc.popularite - avecChoc.popularite;
+    };
+
+    const effets = {
+      FRA: effetPopularite('FRA', 5),
+      USA: effetPopularite('USA', 5),
+      NGA: effetPopularite('NGA', 5),
+      SAU: effetPopularite('SAU', 5),
+    };
+    // Les quatre réactions sont différentes deux à deux (personnalité du pays).
+    const valeurs = Object.values(effets);
+    expect(new Set(valeurs.map((v) => Math.round(v * 100))).size, `impôts : ${JSON.stringify(effets)}`).toBe(4);
+    // L'écart entre le pays le plus réactif et le moins réactif est net.
+    expect(Math.max(...valeurs) - Math.min(...valeurs)).toBeGreaterThan(1);
+    // Une même hausse de 5 points est trois fois plus coûteuse en Arabie
+    // saoudite (impôts quasi inexistants, tolerance 10) qu'en France (tolérance 60).
+    expect(effets.SAU / effets.FRA).toBeGreaterThan(1.5);
+  });
+
+  it('personnalité : le même choc sur le coût de la vie ne pèse pas pareil sur la popularité', () => {
+    // Généré déterministe neutre : bruit nul, probabilités toujours 0,5.
+    const genDeterministe: GenerateurNombre = {
+      nombre: () => 0.5,
+      entier: () => 0,
+      probabilite: () => false,
+    };
+    const effetPopularite = (id: string, pointsInflation: number): number => {
+      const pays = paysParId(id)!;
+      const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays);
+      const mentalite = profilPaysParId(id)!.mentalite;
+
+      const sansChoc: Statistiques = { ...statistiques };
+      const avecChoc: Statistiques = {
+        ...statistiques,
+        inflation: statistiques.inflation + pointsInflation,
+      };
+      for (let mois = 0; mois < 12; mois++) {
+        majPolitique(sansChoc, politiqueFiscale, reperes, mentalite, pays.regime, 'normal', genDeterministe);
+        majPolitique(avecChoc, politiqueFiscale, reperes, mentalite, pays.regime, 'normal', genDeterministe);
+      }
+      return sansChoc.popularite - avecChoc.popularite;
+    };
+
+    const effets = {
+      FRA: effetPopularite('FRA', 6),
+      USA: effetPopularite('USA', 6),
+      NGA: effetPopularite('NGA', 6),
+      SAU: effetPopularite('SAU', 6),
+    };
+    const valeurs = Object.values(effets);
+    // Le Nigéria (sensibilité coût de la vie la plus forte) réagit nettement
+    // plus que l'Arabie saoudite (la plus insensible).
+    expect(effets.NGA / effets.SAU).toBeGreaterThan(1.2);
+    // Les quatre réactions ne sont pas identiques.
+    expect(new Set(valeurs.map((v) => Math.round(v * 100))).size).toBeGreaterThan(1);
   });
 
   it('les pays gardent leur diversité (stabilité et soutiens différents)', () => {

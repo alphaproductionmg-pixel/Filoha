@@ -22,7 +22,6 @@ import {
   CIBLE_SANTE_EFFET_CORRUPTION,
   CIBLE_SANTE_EFFET_DEPENSES,
   CRIMINALITE_CONVERGENCE,
-  POPULATION_CROISSANCE_BASE,
   POPULATION_CROISSANCE_MAX,
   POPULATION_CROISSANCE_MIN,
   POPULATION_EFFET_SANTE,
@@ -31,7 +30,12 @@ import {
 } from './constants';
 import { borne, bruit, variationLimitee } from './helpers';
 import type { GenerateurNombre } from './random';
-import type { PolitiqueFiscale, ReperesPays, Statistiques } from './types';
+import type {
+  EconomieStructurelle,
+  PolitiqueFiscale,
+  ReperesPays,
+  Statistiques,
+} from './types';
 
 /**
  * Avance la société du pays d'un mois (modifie `stats`, copie préparée par le
@@ -43,6 +47,7 @@ export function majSociete(
   stats: Statistiques,
   fiscale: PolitiqueFiscale,
   reperes: ReperesPays,
+  economie: EconomieStructurelle,
   gen: GenerateurNombre,
 ): void {
   // Écarts de politique budgétaire et de corruption par rapport au départ du pays.
@@ -126,9 +131,13 @@ export function majSociete(
     BORNES.criminalite.max,
   );
 
-  // 3. Population : croissance naturelle plus forte dans les pays peu développés.
+  // 3. Population : croissance démographique propre à chaque pays
+  //    (docs/profils_pays.md : le Japon, la Chine et la Russie perdent des
+  //    habitants ; le Nigéria et Madagascar en gagnent beaucoup), corrigée
+  //    légèrement par l'écart de santé par rapport au départ du pays.
   const croissanceAnnuelle = borne(
-    POPULATION_CROISSANCE_BASE - POPULATION_EFFET_SANTE * (stats.sante / 100) ** 1.5,
+    economie.croissance_population +
+      (stats.sante - reperes.sante) * POPULATION_EFFET_SANTE,
     POPULATION_CROISSANCE_MIN,
     POPULATION_CROISSANCE_MAX,
   );

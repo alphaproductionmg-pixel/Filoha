@@ -118,11 +118,15 @@ npm test         # lancer les tests
 npm run build    # compiler la version finale
 ```
 
+### Réalisme
+
+Chaque pays est joué comme le vrai pays : profil complet par pays dans `src/data/profils_pays.json` (économie structurelle, mentalité, démographie, secteur informel, tolérance de dette, rôle politique de l'armée), d'après le document de référence [`docs/profils_pays.md`](docs/profils_pays.md) et des sources officielles récentes (FMI, Banque mondiale, ONU…). Sans action du joueur, chaque pays reste lui-même. Au moment de créer son président, le joueur choisit le mode de départ : **Situation réelle 2026** ou **Classique**.
+
 ### Organisation du code
 
 ```
 src/
-  data/        Données du jeu (pays, lois, événements, ministres, succès) en JSON
+  data/        Données du jeu (pays, profils, lois, événements, ministres, succès) en JSON
   i18n/        Traductions (fr.json, en.json)
   engine/      Moteur de simulation (économie, politique, diplomatie, armée, élections, IA)
   store/       État du jeu

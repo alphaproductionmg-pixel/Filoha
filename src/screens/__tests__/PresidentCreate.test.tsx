@@ -4,7 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import i18n from 'i18next';
 import '../../i18n/i18n'; // initialise les traductions pour les tests
 import { paysParId } from '../../data/countries';
-import type { President } from '../../engine/types';
+import type { ModeDepart, President } from '../../engine/types';
 import PresidentCreate from '../PresidentCreate';
 
 afterEach(cleanup);
@@ -49,6 +49,28 @@ describe('Écran Création du président (étape 02)', () => {
       parti: 'Parti du Progrès',
       ideologie: 'droite',
     });
+    // Sans choix explicite, le mode de départ est « Classique ».
+    const modeDepart: ModeDepart = gererCreation.mock.calls[0][1];
+    expect(modeDepart).toBe('classique');
+  });
+
+  it('propose le mode « Situation réelle 2026 » et le transmet à la création', () => {
+    const gererCreation = vi.fn();
+    render(<PresidentCreate pays={MADAGASCAR} onCreer={gererCreation} onRetour={() => {}} />);
+
+    // Les deux modes sont proposés, « Classique » présélectionné.
+    expect(screen.getByRole('button', { name: /Situation réelle 2026/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: /Classique/ })).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: /Situation réelle 2026/ }));
+    expect(screen.getByRole('button', { name: /Situation réelle 2026/ })).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.change(screen.getByLabelText('Nom du président'), { target: { value: 'Jean Rakoto' } });
+    fireEvent.change(screen.getByLabelText('Nom de votre parti'), { target: { value: 'Parti du Progrès' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Commencer à gouverner' }));
+
+    const modeDepart: ModeDepart = gererCreation.mock.calls[0][1];
+    expect(modeDepart).toBe('reel_2026');
   });
 
   it('retire les espaces inutiles autour du nom et du parti', () => {

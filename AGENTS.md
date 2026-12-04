@@ -37,6 +37,11 @@
 - **Défaites :** élections perdues, coup d'État, révolution, faillite, défaite militaire.
 - **Langues :** français (principal) + anglais. Malgache en option (étape 19).
 - **Cibles :** Android d'abord, puis iOS. Version web de test sur GitHub Pages.
+- **Documents de référence obligatoires :**
+  - `docs/cahier_des_charges.md` : données, formules et contenus du jeu ;
+  - `docs/profils_pays.md` : réalisme des pays — mentalité, culture politique, histoire,
+    systèmes politiques, économie structurelle. Chaque pays doit réagir comme le vrai pays.
+
 
 ---
 
@@ -59,6 +64,11 @@
 13. Pas de clés secrètes, mots de passe ou keystore dans le dépôt. Utiliser les **secrets GitHub**.
 14. Code lisible, commenté en français aux endroits importants, TypeScript **strict**.
 15. Interface **mobile d'abord** : portrait, testée sur un écran de 360 × 640 px, boutons d'au moins 44 px.
+16. **Réalisme des pays** : suivre `docs/profils_pays.md` (croissance potentielle, chômage structurel,
+    inflation habituelle, démographie, sensibilités de la population, rôle de l'armée, tolérance
+    à la dette propres à chaque pays). Respect et neutralité : décrire des faits mesurés, jamais
+    de caricature ni de jugement ; **aucun dirigeant réel vivant n'est nommé** dans le jeu.
+
 
 ---
 
@@ -87,11 +97,12 @@ Filoha/
 │   ├── deploy.yml        # publication GitHub Pages à chaque push sur main
 │   └── android.yml       # construction APK / AAB (étape 17)
 ├── docs/
-│   └── cahier_des_charges.md
+│   ├── cahier_des_charges.md
+│   └── profils_pays.md
 ├── public/
 ├── src/
-│   ├── data/             # countries.json, laws.json, events.json, ministers.json,
-│   │                     # achievements.json, names.json
+│   ├── data/             # countries.json, profils_pays.json, laws.json, events.json,
+│   │                     # ministers.json, achievements.json, names.json
 │   ├── i18n/             # fr.json, en.json (mg.json à l'étape 19)
 │   ├── engine/           # simulation.ts, economy.ts, politics.ts, society.ts,
 │   │   │                 # diplomacy.ts, military.ts, events.ts, elections.ts,

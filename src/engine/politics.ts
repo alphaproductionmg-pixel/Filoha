@@ -11,9 +11,8 @@
 import {
   BORNES,
   COUP_DETAT_PROBA,
-  COUP_DETAT_SEUIL_ARMEE,
-  COUP_DETAT_SEUIL_STABILITE,
   MULTIPLICATEURS_DIFFICULTE,
+  REACTION_IMPOTS_BASE,
   POPULARITE_BRUIT,
   POPULARITE_CONVERGENCE,
   POPULARITE_EFFET_CHOMAGE,
@@ -42,6 +41,12 @@ import {
   SOUTIEN_PARLEMENT_EFFET_CORRUPTION,
   SOUTIEN_PARLEMENT_EFFET_POPULARITE,
   SOUTIEN_PARLEMENT_VARIATION_MAX,
+  SENSIBILITE_REFERENCE,
+  SEUIL_COUP_ARMEE_BASE,
+  SEUIL_COUP_ARMEE_EFFET_ROLE,
+  SEUIL_COUP_STABILITE_BASE,
+  SEUIL_COUP_STABILITE_EFFET_ROLE,
+  PROBA_COUP_EFFET_ROLE,
   STABILITE_BRUIT,
   STABILITE_CONVERGENCE,
   STABILITE_EFFET_ARMEE,
@@ -51,10 +56,11 @@ import {
   STABILITE_EFFET_POPULARITE,
   STABILITE_VARIATION_MAX,
 } from './constants';
-import { borne, bruit, variationLimitee } from './helpers';
+import { arrondi, borne, bruit, variationLimitee } from './helpers';
 import type { GenerateurNombre } from './random';
 import type {
   Difficulte,
+  Mentalite,
   PolitiqueFiscale,
   ReperesPays,
   Regime,
@@ -101,22 +107,39 @@ export function majPolitique(
   stats: Statistiques,
   fiscale: PolitiqueFiscale,
   reperes: ReperesPays,
+  mentalite: Mentalite,
   regime: Regime,
   difficulte: Difficulte,
   gen: GenerateurNombre,
 ): void {
-  // 1. Popularité : chômage (−), inflation (−), impôts élevés (−), santé/éducation (+), sécurité (+).
-  const freinInflation = Math.min(
-    Math.max(stats.inflation - POPULARITE_SEUIL_INFLATION, 0) * POPULARITE_EFFET_INFLATION,
-    POPULARITE_EFFET_INFLATION_MAX,
-  );
+  // 1. Popularité : chômage (−), inflation (−), impôts élevés (−), santé/éducation (+),
+  //    sécurité (+). Les SENSIBILITÉS du pays (mentalité, docs/profils_pays.md)
+  //    multiplient chaque effet : une même décision n'a pas le même effet partout.
+  const sensibiliteCoutVie =
+    (mentalite.sensibilite_inflation +
+      mentalite.sensibilite_prix_alimentaires +
+      mentalite.sensibilite_energie_services) /
+    3 /
+    SENSIBILITE_REFERENCE;
+  const sensibiliteChomage = mentalite.sensibilite_chomage / SENSIBILITE_REFERENCE;
+  const freinInflation =
+    Math.min(
+      Math.max(stats.inflation - POPULARITE_SEUIL_INFLATION, 0) * POPULARITE_EFFET_INFLATION,
+      POPULARITE_EFFET_INFLATION_MAX,
+    ) * sensibiliteCoutVie;
   const freinChomage =
-    Math.max(stats.chomage - POPULARITE_SEUIL_CHOMAGE, 0) * POPULARITE_EFFET_CHOMAGE;
-  // Impôts au-dessus du repère du pays → pénalité ; en dessous → bonus (plafonné).
+    Math.max(stats.chomage - POPULARITE_SEUIL_CHOMAGE, 0) *
+    POPULARITE_EFFET_CHOMAGE *
+    sensibiliteChomage;
+  // Impôts au-dessus du repère du pays → pénalité ; en dessous → bonus. La
+  // force de la réaction dépend de la tolérance aux impôts du pays.
+  const reactionImpots =
+    (REACTION_IMPOTS_BASE - mentalite.tolerance_impots) / SENSIBILITE_REFERENCE;
+  const plafondImpots = POPULARITE_EFFET_IMPOTS_MAX * reactionImpots;
   const effetImpots = borne(
-    -(fiscale.tauxImpots - reperes.tauxImpots) * POPULARITE_EFFET_IMPOTS,
-    -POPULARITE_EFFET_IMPOTS_MAX,
-    POPULARITE_EFFET_IMPOTS_MAX,
+    -(fiscale.tauxImpots - reperes.tauxImpots) * POPULARITE_EFFET_IMPOTS * reactionImpots,
+    -plafondImpots,
+    plafondImpots,
   );
   const ciblePopularite = borne(
     POPULARITE_REPERE +
@@ -183,23 +206,39 @@ export function majPolitique(
 }
 
 /**
- * Risques de renversement du mois (cahier des charges, 2.3) :
- * coup d'État si soutien de l'armée < 30 et stabilité < 30 ;
- * révolution si popularité < 15 et stabilité < 20.
+ * Risques de renversement du mois (cahier des charges, 2.3 + profils_pays.md) :
+ * coup d'État si le soutien de l'armée et la stabilité passent sous les seuils
+ * PROPRES AU PAYS, calculés d'après son rôle politique de l'armée (Égypte ou
+ * Madagascar ≠ France ou Japon) ; révolution si popularité < 15 et stabilité < 20.
  * L'application de ces fins de partie arrive à l'étape 13.
  */
 export function risquesRenversement(
   stats: Statistiques,
   difficulte: Difficulte,
-): { coupDetat: boolean; revolution: boolean; probaCoupDetat: number; probaRevolution: number } {
+  rolePolitiqueArmee: number,
+): { coupDetat: boolean; revolution: boolean; probaCoupDetat: number; probaRevolution: number; seuils: { armee: number; stabilite: number } } {
   const facteur = MULTIPLICATEURS_DIFFICULTE[difficulte].negatif;
 
+  // Seuils propres au pays : plus le rôle politique de l'armée est fort,
+  // plus elle intervient tôt et plus sa probabilité est grande.
+  const seuilArmee = borne(
+    SEUIL_COUP_ARMEE_BASE + (rolePolitiqueArmee - 50) * SEUIL_COUP_ARMEE_EFFET_ROLE,
+    10,
+    55,
+  );
+  const seuilStabilite = borne(
+    SEUIL_COUP_STABILITE_BASE + (rolePolitiqueArmee - 50) * SEUIL_COUP_STABILITE_EFFET_ROLE,
+    10,
+    40,
+  );
+  const probaBaseCoup = COUP_DETAT_PROBA * (PROBA_COUP_EFFET_ROLE + rolePolitiqueArmee / 100);
+
   let probaCoupDetat = 0;
-  if (stats.soutienArmee < COUP_DETAT_SEUIL_ARMEE && stats.stabilite < COUP_DETAT_SEUIL_STABILITE) {
+  if (stats.soutienArmee < seuilArmee && stats.stabilite < seuilStabilite) {
     probaCoupDetat =
-      ((COUP_DETAT_SEUIL_ARMEE - stats.soutienArmee) / COUP_DETAT_SEUIL_ARMEE) *
-      ((COUP_DETAT_SEUIL_STABILITE - stats.stabilite) / COUP_DETAT_SEUIL_STABILITE) *
-      COUP_DETAT_PROBA *
+      ((seuilArmee - stats.soutienArmee) / seuilArmee) *
+      ((seuilStabilite - stats.stabilite) / seuilStabilite) *
+      probaBaseCoup *
       facteur;
   }
 
@@ -217,5 +256,6 @@ export function risquesRenversement(
     revolution: probaRevolution >= RISQUE_PROBA_ALERTE,
     probaCoupDetat: Math.min(probaCoupDetat, 0.95),
     probaRevolution: Math.min(probaRevolution, 0.95),
+    seuils: { armee: arrondi(seuilArmee, 1), stabilite: arrondi(seuilStabilite, 1) },
   };
 }

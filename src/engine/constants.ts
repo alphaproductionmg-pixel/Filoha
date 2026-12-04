@@ -43,9 +43,7 @@ export const TAUX_IMPOTS_EFFET_RICHESSE = 7;
 /** Taux d'intérêt annuel sur la dette : de 2 % (dette faible) jusqu'à 6 % (dette très élevée). */
 export const TAUX_INTERET_BASE = 2;
 export const TAUX_INTERET_EFFET_MAX = 4;
-/** La hausse du taux commence quand la dette dépasse 90 % du PIB (cahier des charges, 2.3). */
-export const TAUX_INTERET_SEUIL_DETTE = 90;
-/** Points de dette (en % du PIB) nécessaires pour atteindre le taux maximal. */
+/** Points de dette (en % du PIB) au-delà de la tolérance des marchés pour atteindre le taux maximal. */
 export const TAUX_INTERET_MONTANT = 60;
 /** Intérêts plafonnées à 4 % du PIB par an (une dette très ancienne ne coûte pas plus que ça). */
 export const CHARGE_INTERETS_MAX_PIB = 4;
@@ -79,7 +77,6 @@ export const CROISSANCE_POTENTIELLE_DEFAUT = 1.5;
 
 /* ------------------------- Inflation ------------------------------ */
 
-export const INFLATION_CIBLE = 2;
 /** L'inflation augmente quand les dépenses dépassent beaucoup les recettes (cahier des charges, 2.3). */
 export const INFLATION_EFFET_DEFICIT = 0.3;
 export const INFLATION_EFFET_DEFICIT_MAX = 10;
@@ -93,9 +90,6 @@ export const CHOMAGE_CONVERGENCE = 0.02;
 export const CHOMAGE_EFFET_CROISSANCE = 0.01;
 export const CHOMAGE_CROISSANCE_REPERE = 2.5;
 export const CHOMAGE_VARIATION_MAX = 0.3;
-/** Chômage structurel : 4 % de base, augmenté par la corruption et une éducation faible. */
-export const CHOMAGE_EFFET_CORRUPTION = 0.04;
-export const CHOMAGE_EFFET_EDUCATION = 0.04;
 
 /* --------------------- Société et population ----------------------- */
 
@@ -103,31 +97,36 @@ export const CHOMAGE_EFFET_EDUCATION = 0.04;
 export const SOCIETE_CONVERGENCE = 0.03;
 export const SOCIETE_VARIATION_MAX = 0.3;
 export const CRIMINALITE_CONVERGENCE = 0.05;
-/** Cible de santé : base + dépenses publiques − corruption. */
-export const CIBLE_SANTE_BASE = 25;
 export const CIBLE_SANTE_EFFET_DEPENSES = 1.4;
 export const CIBLE_SANTE_EFFET_CORRUPTION = 0.15;
-/** L'éducation suit la santé avec un petit avantage. */
-export const CIBLE_EDUCATION_BONUS = 4;
-export const CIBLE_INFRASTRUCTURES_BASE = 20;
 export const CIBLE_INFRASTRUCTURES_EFFET_DEPENSES = 1.5;
 export const CIBLE_INFRASTRUCTURES_EFFET_CORRUPTION = 0.1;
-export const CIBLE_ENVIRONNEMENT_BASE = 55;
 export const CIBLE_ENVIRONNEMENT_EFFET_CORRUPTION = 0.2;
-export const CIBLE_ENVIRONNEMENT_SEUIL_CROISSANCE = 3;
 export const CIBLE_ENVIRONNEMENT_EFFET_CROISSANCE = 1.5;
 export const CIBLE_ENVIRONNEMENT_BONUS_BUDGET_FAIBLE = 5;
 export const CIBLE_ENVIRONNEMENT_SEUIL_DEPENSES = 10;
-export const CIBLE_CRIMINALITE_BASE = 15;
 export const CIBLE_CRIMINALITE_EFFET_CORRUPTION = 0.35;
 export const CIBLE_CRIMINALITE_SEUIL_CHOMAGE = 8;
 export const CIBLE_CRIMINALITE_EFFET_CHOMAGE = 0.8;
 export const CIBLE_CRIMINALITE_EFFET_EDUCATION = 0.1;
-/** Croissance naturelle de la population : forte quand la santé est faible (pays jeunes), faible sinon. */
-export const POPULATION_CROISSANCE_BASE = 2.6;
-export const POPULATION_EFFET_SANTE = 2.2;
-export const POPULATION_CROISSANCE_MIN = -0.5;
-export const POPULATION_CROISSANCE_MAX = 3;
+/**
+ * Population : la croissance démographique de référence est celle du pays
+ * (profil, ex. Japon −0,5 %, Nigéria +2,4 %) ; l'écart de santé la corrige
+ * légèrement. Bornes de sécurité très larges.
+ */
+export const POPULATION_EFFET_SANTE = 0.01;
+export const POPULATION_CROISSANCE_MIN = -2;
+export const POPULATION_CROISSANCE_MAX = 4;
+
+/* ---------------- Réalisme des pays (docs/profils_pays.md) ---------------- */
+
+/** Sensibilité « moyenne mondiale » : 50 → les multiplicateurs valent ×1. */
+export const SENSIBILITE_REFERENCE = 50;
+/** Le secteur informel réduit le taux réellement collecté : facteur de division (200 = moitié à 100 % d'informel). */
+export const INFORMEL_DIVISEUR = 200;
+/** Multiplicateur de la réaction à une hausse d'impôts : (100 − tolérance) ÷ 50. */
+export const REACTION_IMPOTS_BASE = 100;
+
 
 /* ------------------------- Politique ------------------------------ */
 
@@ -151,7 +150,7 @@ export const STABILITE_BASE = 40;
 export const STABILITE_CONVERGENCE = 0.1;
 export const STABILITE_VARIATION_MAX = 3;
 export const STABILITE_BRUIT = 0.5;
-export const STABILITE_EFFET_POPULARITE = 0.35;
+export const STABILITE_EFFET_POPULARITE = 0.25;
 export const STABILITE_SEUIL_CHOMAGE = 10;
 export const STABILITE_EFFET_CHOMAGE = 0.5;
 export const STABILITE_EFFET_ARMEE = 0.25;
@@ -211,6 +210,42 @@ export const REVOLUTION_SEUIL_STABILITE = 20;
 export const REVOLUTION_PROBA = 0.35;
 /** Seuil d'alerte affiché au joueur (probabilité mensuelle). */
 export const RISQUE_PROBA_ALERTE = 0.05;
+
+/**
+ * Seuils de coup d'État propres à chaque pays selon son rôle politique de
+ * l'armée (docs/profils_pays.md) : plus l'armée pèse dans la politique, plus
+ * elle intervient tôt (seuils hauts) et avec une probabilité forte.
+ */
+export const SEUIL_COUP_ARMEE_BASE = 30;
+export const SEUIL_COUP_ARMEE_EFFET_ROLE = 0.3;
+export const SEUIL_COUP_STABILITE_BASE = 30;
+export const SEUIL_COUP_STABILITE_EFFET_ROLE = 0.15;
+export const PROBA_COUP_EFFET_ROLE = 0.5; // proba = base × (0,5 + rôle ÷ 100)
+
+/** Ajustements du mode « Situation réelle 2026 » selon le régime actuel du pays (petits écarts, neutres). */
+export const AJUSTEMENTS_MODE_REEL: Record<string, Partial<{
+  popularite: number;
+  stabilite: number;
+  soutienArmee: number;
+  soutienParlement: number;
+  liberte: number;
+}>> = {
+  transition_militaire: { soutienArmee: 10, soutienParlement: -15, liberte: -8, stabilite: 3 },
+  instabilite_gouvernementale: { popularite: -5, stabilite: -3 },
+  polarisation_bipartisane: { stabilite: -2 },
+  guerre_sanctions: { popularite: -5, stabilite: -5 },
+  polarisation_pre_election: { popularite: -3 },
+  reformes_et_insecurite: { popularite: -3, stabilite: -5 },
+  coalition_rearmement: {},
+  parti_dominant_vieillissement: { popularite: -3 },
+  gouvernement_unite_nationale: { popularite: -6, stabilite: -3 },
+  monarchie_stable_investissements: {},
+  domination_militaire_crise_economique: { stabilite: 3, popularite: -4 },
+  vision_2030_diversification: {},
+  ajustement_et_desinflation: { popularite: -8, stabilite: -4 },
+  parti_unique_crise_immobiliere: {},
+  coalition_dominante: {},
+};
 
 /** Multiplicateurs de difficulté : « negatif » aggrave les mauvais effets, « positif » freine les bons. */
 export const MULTIPLICATEURS_DIFFICULTE = {
