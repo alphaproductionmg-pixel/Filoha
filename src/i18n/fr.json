@@ -1,0 +1,23 @@
+{
+  "app": {
+    "titre": "FILOHA",
+    "sous_titre": "Simulateur de Président",
+    "slogan": "« Filoha » signifie « Président » en malgache."
+  },
+  "menu": {
+    "nouvelle_partie": "Nouvelle partie",
+    "continuer": "Continuer",
+    "parametres": "Paramètres",
+    "aucune_sauvegarde": "Aucune sauvegarde pour le moment",
+    "bientot": "Le choix du pays arrive à l'étape suivante !"
+  },
+  "parametres": {
+    "titre": "Paramètres",
+    "langue": "Langue du jeu",
+    "retour": "Retour au menu"
+  },
+  "langues": {
+    "fr": "Français",
+    "en": "English"
+  }
+}

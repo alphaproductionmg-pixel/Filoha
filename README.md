@@ -71,8 +71,8 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 
 ## 🗺️ Feuille de route
 
-- [ ] **Étape 00** — Préparation du dépôt
-- [ ] **Étape 01** — Création du projet et mise en ligne automatique
+- [x] **Étape 00** — Préparation du dépôt
+- [x] **Étape 01** — Création du projet et mise en ligne automatique
 - [ ] **Étape 02** — Choix du pays et création du président
 - [ ] **Étape 03** — Moteur de simulation
 - [ ] **Étape 04** — Tableau de bord et rapport mensuel

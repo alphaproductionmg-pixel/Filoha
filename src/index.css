@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Style de base : fond bleu nuit, texte clair, police système (voir AGENTS.md). */
+body {
+  @apply bg-night font-sans text-light antialiased;
+}
