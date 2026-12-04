@@ -2,7 +2,9 @@
 
 > **À l'agent IA :** ce fichier est ton guide de travail. Lis-le **en entier** avant chaque session.
 > Il contient les règles, la méthode de travail et **toutes les étapes** du projet, dans l'ordre.
-> Le document de référence du jeu (données, formules, contenus) est `docs/cahier_des_charges.md`.
+"> Le document de référence du jeu (données, formules, contenus) est `docs/cahier_des_charges.md`.
+> En cas de contradiction entre documents de conception, **c'est `docs/feuille_de_route.md` qui compte**
+> (voir « Documents de référence obligatoires », section 1).
 
 ---
 
@@ -11,7 +13,7 @@
 2. [Règles obligatoires](#2-règles-obligatoires)
 3. [Technologie et architecture](#3-technologie-et-architecture)
 4. [Méthode de travail pour chaque étape](#4-méthode-de-travail-pour-chaque-étape)
-5. [Les étapes du projet (00 → 19)](#5-les-étapes-du-projet)
+5. [Les étapes du projet (00 → 18, avec 03C et 15B)](#5-les-étapes-du-projet)
 6. [Gestion des bugs](#6-gestion-des-bugs)
 7. [Définition de « terminé »](#7-définition-de-terminé)
 
@@ -35,12 +37,20 @@
 - **Rythme :** tour par tour, **1 tour = 1 mois**.
 - **Objectif :** rester au pouvoir le plus longtemps possible avec un pays prospère, stable et puissant.
 - **Défaites :** élections perdues, coup d'État, révolution, faillite, défaite militaire.
-- **Langues :** français (principal) + anglais. Malgache en option (étape 19).
+- **Langues :** français (principal) + anglais. Malgache : option retirée du plan actuel.
 - **Cibles :** Android d'abord, puis iOS. Version web de test sur GitHub Pages.
 - **Documents de référence obligatoires :**
+  - `docs/feuille_de_route.md` : tout le contenu du jeu, sa répartition dans les étapes et le
+    **protocole de recherche obligatoire** (section 1). **En cas de contradiction avec
+    `docs/cahier_des_charges.md`, c'est ce document qui compte** ;
   - `docs/cahier_des_charges.md` : données, formules et contenus du jeu ;
   - `docs/profils_pays.md` : réalisme des pays — mentalité, culture politique, histoire,
-    systèmes politiques, économie structurelle. Chaque pays doit réagir comme le vrai pays.
+    systèmes politiques, économie structurelle. Chaque pays doit réagir comme le vrai pays ;
+  - `docs/gameplay_et_scenarios.md` : vision du gameplay (capital politique, effets différés,
+    piliers du pouvoir, information imparfaite…) et scénarios « Situation réelle 2026 » des 15 pays.
+
+- **Dossier de recherche :** `docs/recherches/` — rapports de recherche de chaque étape
+  (`etape-XX.md`) et points à vérifier (`a_verifier.md`).
 
 
 ---
@@ -68,6 +78,15 @@
     inflation habituelle, démographie, sensibilités de la population, rôle de l'armée, tolérance
     à la dette propres à chaque pays). Respect et neutralité : décrire des faits mesurés, jamais
     de caricature ni de jugement ; **aucun dirigeant réel vivant n'est nommé** dans le jeu.
+17. **Recherche et vérification** (obligatoire — protocole complet : `docs/feuille_de_route.md`, section 1) :
+    **aucune information réelle** (chiffre, date, institution, fait historique, situation politique)
+    n'entre dans le jeu sans **recherche à jour**, **au moins 2 sources** croisées, la **date de
+    vérification** et un **statut** (`verifie` / `estimation` / `a_verifier`). **Ne jamais inventer.**
+    Information non trouvée → statut `a_verifier` + ligne dans `docs/recherches/a_verifier.md`
+    (le propriétaire la fera vérifier par une IA ayant accès à internet). Chaque étape qui utilise
+    des informations réelles commence par sa phase de recherche et écrit un rapport dans
+    `docs/recherches/etape-XX.md` (ce qui a été vérifié, sources, écarts avec les documents de
+    conception, points incertains) et signale au propriétaire les changements importants.
 
 
 ---
@@ -98,12 +117,16 @@ Filoha/
 │   └── android.yml       # construction APK / AAB (étape 17)
 ├── docs/
 │   ├── cahier_des_charges.md
-│   └── profils_pays.md
+│   ├── feuille_de_route.md
+│   ├── gameplay_et_scenarios.md
+│   ├── profils_pays.md
+│   └── recherches/       # rapports de recherche (etape-XX.md) + a_verifier.md
 ├── public/
 ├── src/
-│   ├── data/             # countries.json, profils_pays.json, laws.json, events.json,
+│   ├── data/             # countries.json, profils_pays.json, scenarios/ (ex. MDG_2026.json),
+│   │                     # events_universels.json, events_pays/, encyclopedie/, laws.json,
 │   │                     # ministers.json, achievements.json, names.json
-│   ├── i18n/             # fr.json, en.json (mg.json à l'étape 19)
+│   ├── i18n/             # fr.json, en.json
 │   ├── engine/           # simulation.ts, economy.ts, politics.ts, society.ts,
 │   │   │                 # diplomacy.ts, military.ts, events.ts, elections.ts,
 │   │   │                 # ai.ts, random.ts, types.ts, constants.ts
@@ -139,7 +162,8 @@ Filoha/
 
 Pour **chaque** étape, suis exactement ce cycle :
 
-1. **Lire** `AGENTS.md`, `README.md`, `JOURNAL.md` et la partie concernée de `docs/cahier_des_charges.md`.
+1. **Lire** `AGENTS.md`, `README.md`, `JOURNAL.md` et les parties concernées des **documents de référence
+   obligatoires** (section 1 : feuille de route, cahier des charges, profils pays, gameplay et scénarios).
 2. **Coder** uniquement l'étape demandée.
 3. **Ajouter ou mettre à jour les tests.**
 4. **Vérifier :** `npm run build` ✅ et `npm test` ✅.
@@ -250,6 +274,49 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 
 ---
 
+### 🔹 ÉTAPE 03B — Réalisme : profils des pays (terminée)
+📖 `docs/profils_pays.md` · `docs/feuille_de_route.md` §3
+
+**Réalisé :**
+- Profils des 15 pays branchés dans le moteur (économie structurelle, mentalité, démographie,
+  secteur informel, tolérance de dette, rôle politique de l'armée), d'après `docs/profils_pays.md`.
+- Mode de départ « Situation réelle 2026 » / « Classique » sur l'écran de création du président.
+- Systèmes politiques, mémoires historiques et événements récurrents stockés (types + données).
+
+✔️ Chaque pays reste lui-même après 10 ans sans action · tests de personnalité et de démographie.
+
+---
+
+### 🔹 ÉTAPE 03C — Fondations du réalisme (nouvelle)
+📖 `docs/feuille_de_route.md` §1, §2.2, §2.3, §2.4, §2.7, §2.8 · `docs/gameplay_et_scenarios.md` §3
+
+**À faire :**
+- **Commencer par la phase de recherche** (section 2.8 de la feuille de route) : situation politique
+  réelle au 1er janvier 2026 (et changements de 2026 à signaler au propriétaire), données économiques
+  et sociales récentes (dont accès à l'électricité et à l'eau, pauvreté, secteurs clés), constitutions
+  en vigueur, calendriers électoraux 2026–2030, indices (corruption, presse, justice), relations
+  diplomatiques, prix des matières premières. Rapport dans `docs/recherches/etape-03C.md`.
+- **Architecture par scénarios** (§2.7) : un scénario = un pays + une époque, dans
+  `src/data/scenarios/` (ex. `MDG_2026.json`) ; le moteur est générique : ajouter un pays ou une
+  époque = ajouter des fichiers, sans toucher au code.
+- **Fiche pays complète** dans `profils_pays.json` → `systeme_politique` (§2.3) : pouvoirs du
+  dirigeant, élections (durée, limite de mandats, mode de scrutin), délais institutionnels,
+  contre-pouvoirs — chaque pouvoir vérifié dans la constitution en vigueur.
+- **Nouvelles variables** (§2.4) : accès à l'électricité et à l'eau, prix des aliments de base,
+  prix du carburant, pauvreté, secteurs clés, tensions sociales, confiance dans la justice,
+  loyauté de la police, liberté de la presse, relations avec les bailleurs, capacité de l'État.
+- **Capacité de l'État** (« annoncer ≠ réaliser ») et **système d'effets différés**
+  (court terme 0–1 an, moyen terme 1–3 ans, long terme 3–8 ans).
+- **Format des données avec sources** (§1.4) : valeur + source + date_verification + statut.
+- **Séparation difficulté du pays / niveau de jeu** (§2.2) : la difficulté vient de la réalité et ne
+  change jamais ; le niveau de jeu (Découverte, Réaliste, Impitoyable — à confirmer par le
+  propriétaire) change l'aide et la sévérité du hasard.
+
+✔️ Les données portent sources, dates et statuts · les effets différés fonctionnent · la difficulté
+du pays et le niveau de jeu sont séparés · architecture par scénarios en place · tests.
+
+---
+
 ### 🔹 ÉTAPE 04 — Tableau de bord et rapport mensuel
 📖 Partie 3 (écrans 5 et 15)
 
@@ -259,6 +326,13 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 - **Fenêtre Rapport mensuel** après chaque tour : liste des changements (vert = bon, rouge = mauvais).
 - **Barre de navigation en bas** : Accueil, Économie, Politique, Monde, Plus (les écrans pas encore faits affichent « Bientôt disponible »).
 - Formatage propre des nombres (milliards, %, monnaie).
+
+➕ **Ajouts (feuille de route §3) :**
+- **Briefing du chef de cabinet** en début de mois (3 à 5 points clés, alertes, sondage).
+- **Capital politique / points d'action** : affichage et dépense (chaque grande action en coûte,
+  lune de miel des 6 premiers mois puis usure du pouvoir).
+- Le rapport mensuel explique **pourquoi** les chiffres changent (« la popularité baisse à cause
+  de la hausse du prix du riz »).
 
 ✔️ On peut enchaîner les mois · le rapport est clair · tout est lisible sur un écran de 360 px.
 
@@ -274,6 +348,12 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 - Brancher ces valeurs dans le moteur : budget santé → santé, éducation → éducation, défense → armée, etc., avec un effet progressif.
 - Option « emprunter » et option « imprimer de la monnaie » (cette dernière fait monter l'inflation).
 
+➕ **Ajouts (feuille de route §3) :**
+- **Subventions** (carburant, aliments de base).
+- Effets des **mesures populistes** : popularité rapide, puis inflation et dette 1 à 2 ans après.
+- **Capacité de l'État** appliquée aux dépenses : une partie du budget « disparaît » selon la
+  corruption et l'administration.
+
 ✔️ Les choix changent réellement les tours suivants · tests du moteur mis à jour.
 
 ---
@@ -285,6 +365,9 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 - Le bouton « Continuer » recharge la dernière partie.
 - Numéro de **version de sauvegarde** avec système de migration pour les mises à jour futures.
 - Interface de stockage abstraite (`storage.ts`) pour passer facilement à Capacitor Preferences.
+
+➕ **Ajouts (feuille de route §3) :** sauvegarde du scénario, du niveau de jeu, des effets différés
+et des promesses.
 
 ✔️ Fermer puis rouvrir la page conserve la partie · les 3 emplacements fonctionnent.
 
@@ -300,6 +383,15 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 - **Fenêtre Événement :** titre, illustration ou icône, texte, 2 à 4 choix avec un aperçu des effets (optionnel selon la difficulté).
 - Maximum 1 ou 2 événements par mois.
 
+➕ **Ajouts (feuille de route §3) :**
+- **Événements en deux familles** : `events_universels.json` + `events_pays/XXX.json` (exclusifs).
+- **Chaînes d'événements** (une grève mal gérée devient une grève générale) et **crises sur
+  plusieurs mois** (cyclone : alerte → impact → urgence → distribution → reconstruction).
+- **Événements saisonniers** et **mémoires historiques** des profils de pays.
+- **Encart « Contexte historique »** dans les événements inspirés de faits réels : court, neutre,
+  avec sa source (règles : feuille de route §5).
+- **Résultats incertains** : ils dépendent de la situation (loyauté de l'armée, finances…).
+
 ✔️ Des événements apparaissent · les choix modifient les statistiques · au moins 40 événements · tests.
 
 ---
@@ -313,6 +405,11 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 - **Écran Gouvernement :** liste, fiche détaillée, renvoyer, nommer (choix entre 3 candidats générés).
 - La compétence améliore l'efficacité du ministère, la corruption réduit le budget réellement utilisé.
 - Événements liés : scandale, démission, trahison d'un ministre peu loyal.
+
+➕ **Ajouts (feuille de route §3) :**
+- **Loyauté → information imparfaite** : un ministre peu loyal présente des chiffres embellis
+  (selon le niveau de jeu).
+- **Actions d'agenda** (rencontrer un syndicat, voyager) qui coûtent du capital politique.
 
 ✔️ Les ministres ont un effet mesurable sur la simulation · tests.
 
@@ -328,6 +425,13 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 - **Écran Lois :** proposer (avec probabilité d'adoption), lois en vigueur, abroger.
 - Régimes autoritaires : décret possible, mais coût en stabilité et en relations internationales.
 
+➕ **Ajouts (feuille de route §3) :**
+- **Pouvoirs du dirigeant** issus du profil (décret, veto, dissolution, loi sans vote, état
+  d'urgence, référendum) — vérifiés dans la constitution en vigueur.
+- **Majorité / cohabitation / coalition**, **motions de censure**, **Cour constitutionnelle**
+  (elle peut annuler une loi).
+- **Délais de promulgation** et **calendrier du budget annuel** (délais institutionnels du profil).
+
 ✔️ Proposer, voter et abroger fonctionnent · au moins 40 lois en FR et EN · tests.
 
 ---
@@ -340,6 +444,13 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 - Réactions aux lois, au budget, aux impôts, aux événements.
 - Influence sur la popularité (moyenne pondérée), la stabilité, les élections, les grèves, le coup d'État (armée).
 - **Écran Société :** jauges par groupe avec la raison principale de leur humeur.
+
+➕ **Ajouts (feuille de route §3) :**
+- **Piliers du pouvoir** (peuple, armée, **police séparée de l'armée**, élites économiques,
+  religieux, parti/coalition, partenaires étrangers, famille royale) avec satisfaction et poids
+  propres au pays.
+- **Médias et scandales**, **la rue** (tensions sociales, grève générale).
+- **Promesses et crédibilité** (tenues ou non), **répression coûteuse** et au résultat incertain.
 
 ✔️ Réactions logiques et compréhensibles · tests.
 
@@ -356,6 +467,11 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 - `src/engine/ai.ts` : chaque pays IA a une personnalité (pacifique, agressif, commerçant…) et agit chaque mois (proposer un accord, sanctionner, menacer, aider).
 - **Écran Monde :** liste des pays avec recherche, fiche pays, actions. Carte du monde SVG simple si possible.
 
+➕ **Ajouts (feuille de route §3) :**
+- Relations avec les **bailleurs** (FMI, Banque mondiale : prêt simple).
+- **Blocs régionaux** (UA, SADC, UE…), voisins et grandes puissances.
+- Les autres pays du monde existent comme **partenaires diplomatiques simplifiés** (non jouables).
+
 ✔️ Les relations évoluent et ont des effets · les pays IA agissent · tests.
 
 ---
@@ -368,6 +484,8 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 - Conséquences : pertes, coûts, popularité, sanctions, réparations, fin de guerre.
 - Lien direct entre le soutien de l'armée et le risque de coup d'État.
 - **Écran Armée.**
+
+➕ **Ajouts (feuille de route §3) :** loyauté de l'armée **et** de la police (deux jauges distinctes).
 
 ✔️ Une guerre peut être gagnée ou perdue · les conséquences s'appliquent · tests.
 
@@ -382,6 +500,15 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 - **Fins de partie :** défaite électorale, coup d'État, révolution, faillite (dette ingérable), défaite militaire, démission forcée.
 - **Écran de fin :** cause, durée au pouvoir, score, meilleures et pires statistiques, bouton « Rejouer ».
 
+➕ **Ajouts (feuille de route §3) :**
+- **Modes de scrutin** et **limites de mandats** issus du profil (direct 1 ou 2 tours, grands
+  électeurs, élu par le parlement, 2 mandats consécutifs / à vie, mandat unique…).
+- **Élections de mi-mandat** (États-Unis), formation du gouvernement.
+- **Objectifs de scénario** (facultatifs), **score d'héritage** sur 5 axes (prospérité, développement
+  humain, stabilité, libertés, puissance), **épilogue** écrit comme un livre d'histoire,
+  **comparaison avec la réalité** : les résultats du joueur comparés aux vrais chiffres de la
+  période, **sans nommer ni montrer de dirigeants réels vivants ou récents**.
+
 ✔️ Les élections arrivent au bon moment · chaque fin est possible et couverte par un test.
 
 ---
@@ -392,20 +519,41 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 - **Écran Statistiques :** graphiques Recharts (PIB, croissance, chômage, inflation, dette, popularité) avec un choix de période (1 an, 5 ans, tout).
 - **Journal d'actualités :** titres générés à partir des événements, lois, élections, actions des pays IA.
 
+➕ **Ajouts (feuille de route §3) :**
+- **Sondages avec marge d'erreur** (± 3 points dans un pays riche, ± 8 dans un pays pauvre,
+  selon le niveau de jeu).
+- Le journal relaie les **scandales** (médias) et les promesses non tenues.
+
 ✔️ Les graphiques montrent l'historique · le journal se remplit au fil des tours.
 
 ---
 
-### 🔹 ÉTAPE 15 — Tous les pays, 150 événements, succès
-📖 Partie 4.8
+### 🔹 ÉTAPE 15 — Contenu complet des 15 pays : 150 événements, succès (modifiée)
+📖 Partie 4.8 · `docs/feuille_de_route.md` §2.1 et §3
 
 **À faire :**
-- Compléter `countries.json` avec **tous les pays du monde (environ 195)**, avec des données réalistes et une difficulté calculée.
-- Monter `events.json` à **150 événements**, en FR et EN.
+- **Contenu complet des 15 pays** (remplace « tous les pays du monde ») :
+  - **4 pays « vitrines »** très détaillés — Madagascar, France, États-Unis, Allemagne — avec
+    **15 à 20 événements historiques exclusifs** chacun ;
+  - les **11 autres pays** avec **5 à 8 événements exclusifs** chacun ;
+  - **150 événements au total** en FR et EN.
 - Créer `achievements.json` et le système de succès (au moins 25), avec une notification au déblocage et un écran Succès.
-- Vérifier les performances (chargement rapide, tour rapide même avec 195 pays IA).
+- Vérifier les performances (chargement rapide, tour rapide).
 
-✔️ Environ 195 pays jouables · 150 événements · les succès se débloquent · un tour prend moins de 200 ms.
+✔️ Contenu complet des 15 pays · 150 événements · les succès se débloquent · un tour prend moins de 200 ms.
+
+---
+
+### 🔹 ÉTAPE 15B — Encyclopédie intégrée (nouvelle)
+📖 `docs/feuille_de_route.md` §2.6 et §2.7
+
+**À faire :**
+- Fiches courtes et vulgarisées (3 à 5 phrases), dans `src/data/encyclopedie/` avec leurs sources :
+  pays, institutions (parlement, cour constitutionnelle…), organisations (ONU, UA, SADC, FMI…),
+  grandes dates, régions principales, ressources.
+- Accessibles depuis les écrans et les événements (lien « Encyclopédie »).
+
+✔️ Les fiches s'ouvrent depuis les écrans et les événements · chaque fiche a sa source · FR/EN.
 
 ---
 
@@ -419,6 +567,10 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 - **Écran Paramètres complet :** langue, volume de la musique et des sons, vibrations, réinitialiser.
 - **Écran Crédits.**
 - Optimisation pour petits et vieux téléphones, accessibilité (contrastes, tailles).
+
+➕ **Ajouts (feuille de route §3) :**
+- **Choix des 3 niveaux de jeu** (Découverte, Réaliste, Impitoyable).
+- **Tutoriel** sur le capital politique et les institutions.
 
 ✔️ Le tutoriel guide un débutant · le jeu est fluide · aucun texte non traduit.
 
@@ -454,17 +606,10 @@ Settings → Pages → Build and deployment → Source : **GitHub Actions**.
 - Créer `docs/fiche-google-play.md` : titre, description courte (80 caractères), description longue, mots-clés, en FR et EN.
 - Expliquer au propriétaire comment créer ses comptes AdMob et Google Play Console.
 
+➕ **Ajouts (feuille de route §3) :** **vérification finale** de toutes les données réelles —
+plus aucun statut `a_verifier` dans `docs/recherches/` et dans les données du jeu.
+
 ✔️ Les pubs de test s'affichent · l'achat de test fonctionne · les documents de publication sont prêts.
-
----
-
-### 🔹 ÉTAPE 19 (optionnelle) — Traduction en malgache
-**À faire :**
-- Ajouter `src/i18n/mg.json` et les traductions des données (pays, lois, événements).
-- Ajouter « Malagasy » dans le choix de langue.
-- Signaler au propriétaire que la traduction doit être **relue par un locuteur natif**.
-
-✔️ Tout le jeu est jouable en malgache.
 
 ---
 

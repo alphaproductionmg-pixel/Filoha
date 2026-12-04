@@ -339,8 +339,3 @@ Toutes les valeurs « 0–100 » sont des **coefficients de jeu** (50 = moyenne 
 
 ---
 
-## 6. POUR LES ~195 PAYS (ÉTAPE 15)
-
-- Chaque pays reçoit un profil complet construit avec la **même méthode et les mêmes sources**.
-- Prévoir des **profils régionaux par défaut** (Afrique de l'Ouest, Afrique australe, Golfe, Europe du Nord, Amérique latine…) que l'on affine pays par pays.
-- Les petits pays peuvent avoir un profil plus simple, mais toujours avec : système politique, croissance potentielle, mentalité principale, rôle de l'armée, événements récurrents.

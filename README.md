@@ -31,7 +31,7 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 
 | | Système | Description |
 |---|---|---|
-| 🌍 | **Près de 195 pays** | Jouez n'importe quel pays avec des données réalistes, de Madagascar aux États-Unis |
+| 🌍 | **15 pays jouables** | Des profils complets et réalistes : Madagascar, France, États-Unis, Chine, Russie, Brésil, Nigéria, Inde, Allemagne, Japon, Afrique du Sud, Maroc, Égypte, Arabie saoudite, Argentine |
 | 💰 | **Économie** | PIB, croissance, inflation, chômage, dette, budget, impôts, TVA, douanes |
 | 🏛️ | **Ministres** | Nommez et renvoyez 16 ministres selon leur compétence, leur loyauté et leur corruption |
 | 📜 | **Lois et parlement** | Plus de 40 lois à proposer et à faire voter par le parlement |
@@ -75,6 +75,8 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 - [x] **Étape 01** — Création du projet et mise en ligne automatique
 - [x] **Étape 02** — Choix du pays et création du président
 - [x] **Étape 03** — Moteur de simulation
+- [x] **Étape 03B** — Réalisme : profils des pays
+- [ ] **Étape 03C** — Fondations du réalisme (recherche, scénarios, nouveaux indicateurs)
 - [ ] **Étape 04** — Tableau de bord et rapport mensuel
 - [ ] **Étape 05** — Budget et impôts
 - [ ] **Étape 06** — Sauvegarde
@@ -86,11 +88,11 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 - [ ] **Étape 12** — Armée et guerre
 - [ ] **Étape 13** — Élections et fins de partie
 - [ ] **Étape 14** — Graphiques et journal d'actualités
-- [ ] **Étape 15** — Tous les pays, 150 événements, succès
+- [ ] **Étape 15** — Contenu complet des 15 pays : 150 événements, succès
+- [ ] **Étape 15B** — Encyclopédie intégrée
 - [ ] **Étape 16** — Sons, animations, tutoriel
 - [ ] **Étape 17** — Application Android
 - [ ] **Étape 18** — Préparation Google Play, publicités et achats
-- [ ] **Étape 19** *(optionnelle)* — Traduction en malgache
 
 ---
 
