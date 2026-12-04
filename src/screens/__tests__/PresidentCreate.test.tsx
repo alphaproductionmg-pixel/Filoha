@@ -1,0 +1,88 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '@testing-library/jest-dom/vitest';
+import i18n from 'i18next';
+import '../../i18n/i18n'; // initialise les traductions pour les tests
+import { paysParId } from '../../data/countries';
+import type { President } from '../../engine/types';
+import PresidentCreate from '../PresidentCreate';
+
+afterEach(cleanup);
+
+beforeEach(async () => {
+  localStorage.clear();
+  await i18n.changeLanguage('fr');
+});
+
+const MADAGASCAR = paysParId('MDG')!;
+
+describe('Écran Création du président (étape 02)', () => {
+  it('désactive le bouton tant que le nom et le parti sont vides', () => {
+    render(<PresidentCreate pays={MADAGASCAR} onCreer={() => {}} onRetour={() => {}} />);
+
+    expect(screen.getByRole('button', { name: 'Commencer à gouverner' })).toBeDisabled();
+    expect(screen.getByText('Donnez un nom au président et à son parti.')).toBeInTheDocument();
+  });
+
+  it('crée le président avec toutes les valeurs choisies', () => {
+    const gererCreation = vi.fn();
+    render(<PresidentCreate pays={MADAGASCAR} onCreer={gererCreation} onRetour={() => {}} />);
+
+    fireEvent.change(screen.getByLabelText('Nom du président'), {
+      target: { value: 'Jean Rakoto' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Femme' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Étoile' }));
+    fireEvent.change(screen.getByLabelText('Nom de votre parti'), {
+      target: { value: 'Parti du Progrès' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Droite/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Commencer à gouverner' }));
+
+    expect(gererCreation).toHaveBeenCalledTimes(1);
+    const president: President = gererCreation.mock.calls[0][0];
+    expect(president).toEqual({
+      nom: 'Jean Rakoto',
+      genre: 'feminin',
+      avatar: 'etoile',
+      parti: 'Parti du Progrès',
+      ideologie: 'droite',
+    });
+  });
+
+  it('retire les espaces inutiles autour du nom et du parti', () => {
+    const gererCreation = vi.fn();
+    render(<PresidentCreate pays={MADAGASCAR} onCreer={gererCreation} onRetour={() => {}} />);
+
+    fireEvent.change(screen.getByLabelText('Nom du président'), {
+      target: { value: '  Jean Rakoto  ' },
+    });
+    fireEvent.change(screen.getByLabelText('Nom de votre parti'), {
+      target: { value: '  Parti du Progrès  ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Commencer à gouverner' }));
+
+    const president: President = gererCreation.mock.calls[0][0];
+    expect(president.nom).toBe('Jean Rakoto');
+    expect(president.parti).toBe('Parti du Progrès');
+  });
+
+  it('affiche le pays choisi et revient au choix du pays', () => {
+    const gererRetour = vi.fn();
+    render(<PresidentCreate pays={MADAGASCAR} onCreer={() => {}} onRetour={gererRetour} />);
+
+    expect(screen.getByText('Madagascar')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Retour au choix du pays' }));
+    expect(gererRetour).toHaveBeenCalledTimes(1);
+  });
+
+  it('affiche les idéologies dans la langue EN', async () => {
+    await i18n.changeLanguage('en');
+    render(<PresidentCreate pays={MADAGASCAR} onCreer={() => {}} onRetour={() => {}} />);
+
+    expect(screen.getByText('Ideology')).toBeInTheDocument();
+    expect(screen.getByText('Authoritarian')).toBeInTheDocument();
+    expect(screen.getByText('Start governing')).toBeInTheDocument();
+  });
+});

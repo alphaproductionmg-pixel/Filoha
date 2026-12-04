@@ -8,8 +8,7 @@
     "nouvelle_partie": "New game",
     "continuer": "Continue",
     "parametres": "Settings",
-    "aucune_sauvegarde": "No saved game yet",
-    "bientot": "Choosing your country comes in the next step!"
+    "aucune_sauvegarde": "No saved game yet"
   },
   "parametres": {
     "titre": "Settings",
@@ -19,5 +18,86 @@
   "langues": {
     "fr": "Français",
     "en": "English"
+  },
+  "ecrans": {
+    "choix_pays": "Choose your country",
+    "creation_president": "Create your president",
+    "partie_creee": "Your game is ready!"
+  },
+  "pays": {
+    "recherche": "Search for a country…",
+    "population": "Population",
+    "pib": "GDP",
+    "unite_pib": "B $",
+    "regime": "System",
+    "difficulte": "Difficulty",
+    "retour_menu": "Back to menu"
+  },
+  "continents": {
+    "tous": "All",
+    "afrique": "Africa",
+    "europe": "Europe",
+    "asie": "Asia",
+    "amerique_nord": "North America",
+    "amerique_sud": "South America",
+    "oceanie": "Oceania"
+  },
+  "regimes": {
+    "republique_presidentielle": "Presidential republic",
+    "republique_parlementaire": "Parliamentary republic",
+    "republique_semi_presidentielle": "Semi-presidential republic",
+    "monarchie_parlementaire": "Parliamentary monarchy",
+    "monarchie_constitutionnelle": "Constitutional monarchy",
+    "monarchie_absolue": "Absolute monarchy",
+    "parti_unique": "One-party state"
+  },
+  "difficultes": {
+    "facile": "Easy",
+    "normal": "Normal",
+    "difficile": "Hard"
+  },
+  "president": {
+    "nom": "President's name",
+    "nom_placeholder": "e.g. Jean Rakoto",
+    "genre": "Gender",
+    "feminin": "Woman",
+    "masculin": "Man",
+    "avatar": "Portrait",
+    "avatars": {
+      "couronne": "Crown",
+      "etoile": "Star",
+      "globe": "Globe",
+      "palais": "Palace",
+      "bouclier": "Shield",
+      "mallette": "Briefcase"
+    },
+    "parti": "Your party's name",
+    "parti_placeholder": "e.g. Progress Party",
+    "ideologie": "Ideology",
+    "ideologies": {
+      "gauche": "Left",
+      "centre": "Centre",
+      "droite": "Right",
+      "autoritaire": "Authoritarian"
+    },
+    "descriptions": {
+      "gauche": "Social reforms, higher taxes, strong state.",
+      "centre": "Balance between economy and society.",
+      "droite": "Free economy, lower taxes.",
+      "autoritaire": "Strong control, fewer freedoms."
+    },
+    "commencer": "Start governing",
+    "champs_requis": "Give a name to the president and the party.",
+    "retour_choix_pays": "Back to country selection"
+  },
+  "partie": {
+    "titre": "Your game is ready!",
+    "pays": "Country",
+    "president": "President",
+    "parti": "Party",
+    "ideologie": "Ideology",
+    "date_debut": "Term start",
+    "bientot": "The presidential dashboard arrives in step 04.",
+    "retour_menu": "Back to menu"
   }
 }

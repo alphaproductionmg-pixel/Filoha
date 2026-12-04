@@ -8,8 +8,7 @@
     "nouvelle_partie": "Nouvelle partie",
     "continuer": "Continuer",
     "parametres": "Paramètres",
-    "aucune_sauvegarde": "Aucune sauvegarde pour le moment",
-    "bientot": "Le choix du pays arrive à l'étape suivante !"
+    "aucune_sauvegarde": "Aucune sauvegarde pour le moment"
   },
   "parametres": {
     "titre": "Paramètres",
@@ -19,5 +18,86 @@
   "langues": {
     "fr": "Français",
     "en": "English"
+  },
+  "ecrans": {
+    "choix_pays": "Choisissez votre pays",
+    "creation_president": "Créez votre président",
+    "partie_creee": "Votre partie est prête !"
+  },
+  "pays": {
+    "recherche": "Rechercher un pays…",
+    "population": "Population",
+    "pib": "PIB",
+    "unite_pib": "Md $",
+    "regime": "Régime",
+    "difficulte": "Difficulté",
+    "retour_menu": "Retour au menu"
+  },
+  "continents": {
+    "tous": "Tous",
+    "afrique": "Afrique",
+    "europe": "Europe",
+    "asie": "Asie",
+    "amerique_nord": "Amérique du Nord",
+    "amerique_sud": "Amérique du Sud",
+    "oceanie": "Océanie"
+  },
+  "regimes": {
+    "republique_presidentielle": "République présidentielle",
+    "republique_parlementaire": "République parlementaire",
+    "republique_semi_presidentielle": "République semi-présidentielle",
+    "monarchie_parlementaire": "Monarchie parlementaire",
+    "monarchie_constitutionnelle": "Monarchie constitutionnelle",
+    "monarchie_absolue": "Monarchie absolue",
+    "parti_unique": "Régime à parti unique"
+  },
+  "difficultes": {
+    "facile": "Facile",
+    "normal": "Normal",
+    "difficile": "Difficile"
+  },
+  "president": {
+    "nom": "Nom du président",
+    "nom_placeholder": "Ex. : Jean Rakoto",
+    "genre": "Genre",
+    "feminin": "Femme",
+    "masculin": "Homme",
+    "avatar": "Portrait",
+    "avatars": {
+      "couronne": "Couronne",
+      "etoile": "Étoile",
+      "globe": "Globe",
+      "palais": "Palais",
+      "bouclier": "Bouclier",
+      "mallette": "Mallette"
+    },
+    "parti": "Nom de votre parti",
+    "parti_placeholder": "Ex. : Parti du Progrès",
+    "ideologie": "Idéologie",
+    "ideologies": {
+      "gauche": "Gauche",
+      "centre": "Centre",
+      "droite": "Droite",
+      "autoritaire": "Autoritaire"
+    },
+    "descriptions": {
+      "gauche": "Réformes sociales, impôts plus élevés, État présent.",
+      "centre": "Équilibre entre l'économie et le social.",
+      "droite": "Économie libre, impôts plus bas.",
+      "autoritaire": "Contrôle fort, moins de libertés."
+    },
+    "commencer": "Commencer à gouverner",
+    "champs_requis": "Donnez un nom au président et à son parti.",
+    "retour_choix_pays": "Retour au choix du pays"
+  },
+  "partie": {
+    "titre": "Votre partie est prête !",
+    "pays": "Pays",
+    "president": "Président",
+    "parti": "Parti",
+    "ideologie": "Idéologie",
+    "date_debut": "Début du mandat",
+    "bientot": "Le tableau de bord présidentiel arrive à l'étape 04.",
+    "retour_menu": "Retour au menu"
   }
 }
