@@ -22,19 +22,22 @@ describe('Formules économiques (cahier des charges, 2.3)', () => {
   });
 
   it("lève un plafond progressif sur les hausses d'impôts seulement", () => {
-    // Hausse : rendement décroissant vers le plafond réel.
-    const h1 = recettesPourcentPib(18, 5, 1, 45);
-    const h2 = recettesPourcentPib(18, 10, 1, 45);
+    // Audit 03C, défaut 3 : plafond = recettes de départ + 10 points (marge),
+    // jamais en dessous du départ ; rendement décroissant.
+    const h1 = recettesPourcentPib(18, 5, 1);
+    const h2 = recettesPourcentPib(18, 10, 1);
     expect(h2).toBeGreaterThan(h1);
     expect(h1).toBeLessThan(23); // moins que 18 + 5
-    expect(h2).toBeLessThan(45); // sous le plafond
+    expect(h1 - 18).toBeGreaterThan(h2 - h1); // les 5 premiers points rapportent plus que les 5 suivants
+    expect(h2).toBeLessThan(28); // sous le plafond 18 + 10
+    expect(recettesPourcentPib(18, 100, 1)).toBeLessThanOrEqual(28);
     // Baisse : pas de plancher, la baisse est linéaire.
-    expect(recettesPourcentPib(18, -10, 1, 45)).toBeCloseTo(8, 3);
+    expect(recettesPourcentPib(18, -10, 1)).toBeCloseTo(8, 3);
   });
 
   it("l'efficacité réduit l'effet des variations (informel, corruption)", () => {
-    const eff1 = recettesPourcentPib(18, 5, 1, 45);
-    const eff0 = recettesPourcentPib(18, 5, 0, 45);
+    const eff1 = recettesPourcentPib(18, 5, 1);
+    const eff0 = recettesPourcentPib(18, 5, 0);
     expect(eff1).toBeGreaterThan(eff0);
     expect(eff0).toBeCloseTo(18, 3);
   });

@@ -110,6 +110,15 @@
     explicitement : valeurs **bloquées à 0/100 sans raison**, indicateurs qui **explosent**, qui
     **bougent sans raison**, ou qui **ne réagissent pas**. Un test automatique (section 13 du
     rapport `realisme_03C.test.ts`) reproduit cette vérification.
+    **Contrôles de LOGIQUE obligatoires** (aussi dans le test de la section 13) :
+    - après **2 ans**, impôts +5 et dépenses −5 donnent une dette **plus basse** que sans action ;
+      impôts −5 et dépenses +5, une dette **plus haute** ;
+    - après **6 ans**, aucune politique maintenue ne change la croissance de **plus de 1 point** ;
+    - **dette = dette locale + dette en devises**, à chaque mois ;
+    - sans action, aucun **taux d'intérêt** ne s'éloigne de **plus de 1 point** de son départ.
+    **Un résultat qui va dans le sens inverse de la logique doit toujours être signalé au
+    propriétaire, jamais expliqué après coup.** S'il reste une exception, elle est écrite
+    noir sur blanc (test, `JOURNAL.md`, `a_verifier.md`) et signalée dans le résumé.
 22. **« Terminé » seulement après l'envoi.** Une étape n'est jamais déclarée terminée avant d'avoir
     **poussant sur GitHub** avec une **PR ouverte ou mise à jour** (non fusionnée sans validation
     finale). On donne toujours le **numéro du commit** et le **lien de la PR**.

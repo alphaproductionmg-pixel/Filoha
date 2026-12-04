@@ -4,7 +4,7 @@ import { profilPaysParId } from '../../data/profils';
 import { DONNEE_FISCALES, TRAJECTOIRES_FMI, SCORES_STABILITE_WGI } from '../../data/recherche_economique';
 import { majPolitique } from '../politics';
 import { initialiserPartie, nextTurn, statistiquesInitiales, programmerEffet, appliquerEffetsDifferes } from '../simulation';
-import { recettesPourcentPib, tauxInteretMarche } from '../economy';
+import { interpolerTrajectoire, recettesPourcentPib, tauxInteretMarche } from '../economy';
 import type { GameState, Statistiques } from '../types';
 import type { GenerateurNombre } from '../random';
 import { etatPour } from './helpers';
@@ -493,16 +493,17 @@ describe('Étape 03C — Fondations du réalisme', () => {
       }
     });
 
-    it("l'Argentine garde une dette stable en valeur (pas de chute irréaliste)", () => {
-      // Test point 2 : avant la correction, l'Argentine voyait sa dette
-      // s'effondrer. Avec les trajectoires FMI (inflation 32,5 % → 7,5 %), le
-      // ratio dette/PIB nominal peut baisser (l'inflation érode la dette en
-      // pesos), mais la dette NOMINALE reste stable ou en hausse — pas de
-      // chute irréaliste de 79 → 6.
-      const depart = etatPour('ARG').statistiques.dette;
+    it("l'Argentine : la dette en devises compte dans la dette totale (pas de chute irréaliste)", () => {
+      // Audit 03C, défaut 2 : l'ancien test attendait une dette nominale
+      // « stable » (×0,8 à ×1,5) — il validait le bug (la dette en devises
+      // grandissait sans entrer dans la dette totale). En pesos, la dette en
+      // devises (55 %) suit la dépréciation : la dette nominale totale AUGMENTE
+      // nettement, et le ratio ne s'effondre plus (79 → 23 avant correction).
+      const depart = etatPour('ARG').statistiques;
       const final = simuler('ARG', 60).statistiques;
-      expect(final.dette, "dette nominale 2030 de l'Argentine").toBeGreaterThan(depart * 0.8);
-      expect(final.dette, "dette nominale 2030 de l'Argentine").toBeLessThan(depart * 1.5);
+      expect(final.dette, "dette nominale 2030 de l'Argentine").toBeGreaterThan(depart.dette * 1.5);
+      expect(final.dette, 'dette totale = locale + devises').toBeCloseTo(final.detteLocale + final.detteDevises, 3);
+      expect((final.dette / final.pibNominal) * 100, "ratio 2030 de l'Argentine").toBeGreaterThan(35);
     });
 
     it("la dette en devises n'est pas grignotée par l'inflation locale", () => {
@@ -683,15 +684,22 @@ describe('Étape 03C — Fondations du réalisme', () => {
      * la variation d'inflation soit identique pour tous les pays : seule la
      * vitesse de convergence (1/durée de la dette) fait la différence.
      */
-    function simulerInflationForcee(id: string, mois: number, inflation: number): GameState {
+    function simulerInflationForcee(id: string, mois: number, ecartInflation: number): GameState {
+      // Audit 03C, défaut 4 : la prime d'inflation se mesure par rapport à la
+      // trajectoire FMI du mois. On force donc la MÊME hausse d'inflation
+      // au-dessus de la trajectoire pour chaque pays (et la dette en % du PIB est figée) :
+      // seule la vitesse de convergence (1/durée de la dette) fait la différence.
+      // Le RATIO dette/PIB est figé (pas le montant) : sinon la forte croissance
+      // nominale de l'Égypte ferait baisser sa prime de dette et masquerait l'effet.
       let etat = etatPour(id);
-      const detteDepart = etat.statistiques.dette;
-      etat = { ...etat, reperes: { ...etat.reperes, inflation: 0 } };
+      const ratioDepart = etat.statistiques.dette / etat.statistiques.pibNominal;
       for (let i = 0; i < mois; i++) {
         etat = nextTurn(etat).etat;
+        const annee = etat.date.annee + (etat.date.mois - 1) / 12;
+        const inflation = interpolerTrajectoire(TRAJECTOIRES_FMI[id].inflation, annee) + ecartInflation;
         etat = {
           ...etat,
-          statistiques: { ...etat.statistiques, inflation, dette: detteDepart },
+          statistiques: { ...etat.statistiques, inflation, dette: ratioDepart * etat.statistiques.pibNominal },
         };
       }
       return etat;
@@ -719,8 +727,8 @@ describe('Étape 03C — Fondations du réalisme', () => {
       // plus vite que l'Inde (11,9 ans).
       const EGY_DEPART = etatPour('EGY').statistiques.tauxInteretEfficace;
       const IND_DEPART = etatPour('IND').statistiques.tauxInteretEfficace;
-      const EGY_FINAL = simulerInflationForcee('EGY', 36, 12).statistiques.tauxInteretEfficace;
-      const IND_FINAL = simulerInflationForcee('IND', 36, 12).statistiques.tauxInteretEfficace;
+      const EGY_FINAL = simulerInflationForcee('EGY', 36, 7).statistiques.tauxInteretEfficace;
+      const IND_FINAL = simulerInflationForcee('IND', 36, 7).statistiques.tauxInteretEfficace;
       const hausseEGY = EGY_FINAL - EGY_DEPART;
       const hausseIND = IND_FINAL - IND_DEPART;
       expect(
@@ -922,64 +930,61 @@ describe("12. Corrections de l'audit (problèmes 0 à 4)", () => {
     });
 
     it("hausse d'impôts respecte le plafond (rendement décroissant)", () => {
-      // Le plafond limite seulement les hausses (pas de dépassement).
+      // Audit 03C, défaut 3 : le plafond = recettes de DÉPART + 10 points
+      // (jamais en dessous du départ). Même une hausse énorme reste sous ce plafond.
       const { reperes } = initialiserPartie(paysParId('USA')!);
-      const recettesApresHausse = recettesPourcentPib(reperes.recettesPourcent, 30, 1, 40);
-      expect(recettesApresHausse).toBeLessThan(40);
+      const recettesApresHausse = recettesPourcentPib(reperes.recettesPourcent, 30, 1);
+      expect(recettesApresHausse).toBeLessThan(reperes.recettesPourcent + 10);
       expect(recettesApresHausse).toBeGreaterThan(reperes.recettesPourcent);
     });
   });
 
   describe("3. Multiplicateurs budgétaires et loi d'Okun", () => {
+    // Audit 03C, défaut 1 : l'effet budgétaire porte sur le NIVEAU du PIB. La
+    // croissance est plus forte la 1re année puis l'effet s'efface : on mesure
+    // donc la croissance de la 1re ANNÉE (PIB après 12 mois ÷ PIB de départ),
+    // pas la croissance instantanée du 24e mois (qui peut être plus faible
+    // quand l'effet s'efface — c'est voulu).
+    const croissanceAnnee1 = (etat: GameState, depart: GameState) =>
+      (etat.statistiques.pib / depart.statistiques.pib - 1) * 100;
+
     it('une hausse des dépenses augmente la croissance (multiplicateur)', () => {
-      // Problème 3 : les décisions du joueur changent la croissance.
-      const sansAction = simuler('FRA', 24).statistiques.croissance;
-      const base = etatPour('FRA').politiqueFiscale;
-      const avecDepenses = simuler(
-        'FRA',
-        24,
-        {
-          politiqueFiscale: {
-            ...base,
-            depensesPubliquesPourcentPib: base.depensesPubliquesPourcentPib + 5,
-          },
-        },
-      ).statistiques.croissance;
-      expect(avecDepenses, 'croissance après hausse des dépenses').toBeGreaterThan(sansAction);
+      const depart = etatPour('FRA');
+      const base = depart.politiqueFiscale;
+      const sansAction = croissanceAnnee1(simuler('FRA', 12), depart);
+      const avecDepenses = croissanceAnnee1(
+        simuler('FRA', 12, {
+          politiqueFiscale: { ...base, depensesPubliquesPourcentPib: base.depensesPubliquesPourcentPib + 5 },
+        }),
+        depart,
+      );
+      expect(avecDepenses, 'croissance de la 1re année après hausse des dépenses').toBeGreaterThan(sansAction);
     });
 
     it('une baisse des impôts augmente la croissance (multiplicateur recettes)', () => {
-      const base = etatPour('FRA').politiqueFiscale;
-      const sansAction = simuler('FRA', 24).statistiques.croissance;
-      const avecBaisse = simuler(
-        'FRA',
-        24,
-        {
-          politiqueFiscale: {
-            ...base,
-            tauxImpots: base.tauxImpots - 5,
-          },
-        },
-      ).statistiques.croissance;
-      expect(avecBaisse, 'croissance après baisse des impôts').toBeGreaterThan(sansAction);
+      const depart = etatPour('FRA');
+      const base = depart.politiqueFiscale;
+      const sansAction = croissanceAnnee1(simuler('FRA', 12), depart);
+      const avecBaisse = croissanceAnnee1(
+        simuler('FRA', 12, { politiqueFiscale: { ...base, tauxImpots: base.tauxImpots - 5 } }),
+        depart,
+      );
+      expect(avecBaisse, 'croissance de la 1re année après baisse des impôts').toBeGreaterThan(sansAction);
     });
 
     it("le chômage suit la loi d'Okun (croissance ↑ → chômage ↓)", () => {
-      // Problème 3 : croissance plus forte réduit le chômage (coefficient Okun).
-      const base = etatPour('USA').politiqueFiscale;
-      const sansAction = simuler('USA', 36).statistiques;
-      const avecCroissance = simuler(
-        'USA',
-        36,
-        {
-          politiqueFiscale: {
-            ...base,
-            depensesPubliquesPourcentPib: base.depensesPubliquesPourcentPib + 10,
-          },
-        },
-      ).statistiques;
-      expect(avecCroissance.croissance, 'croissance plus forte').toBeGreaterThan(sansAction.croissance);
-      expect(avecCroissance.chomage, 'chômage plus bas').toBeLessThan(sansAction.chomage);
+      const depart = etatPour('USA');
+      const base = depart.politiqueFiscale;
+      const mods = {
+        politiqueFiscale: { ...base, depensesPubliquesPourcentPib: base.depensesPubliquesPourcentPib + 10 },
+      };
+      expect(
+        croissanceAnnee1(simuler('USA', 12, mods), depart),
+        'croissance de la 1re année plus forte',
+      ).toBeGreaterThan(croissanceAnnee1(simuler('USA', 12), depart));
+      expect(simuler('USA', 24, mods).statistiques.chomage, 'chômage plus bas après 2 ans').toBeLessThan(
+        simuler('USA', 24).statistiques.chomage,
+      );
     });
   });
 
@@ -1062,5 +1067,263 @@ describe('13. Règle 21 — vérification complète 15 pays × 10 ans sans actio
         expect(Number.isFinite(valeur), `${cle} après action ${action} de ${id}`).toBe(true);
       }
     }
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Outils communs aux sections 13 (logique) et 14 (audit 03C, 5 défauts) */
+/* ------------------------------------------------------------------ */
+
+type Action = 'sans' | 'impots+5' | 'impots-5' | 'depenses+5' | 'depenses-5';
+const ACTIONS: Action[] = ['impots+5', 'impots-5', 'depenses+5', 'depenses-5'];
+
+/** Modifications de la politique fiscale pour une action maintenue du joueur. */
+function modsAction(id: string, action: Action): Partial<GameState> {
+  const base = etatPour(id).politiqueFiscale;
+  const p = { ...base };
+  if (action === 'impots+5') p.tauxImpots += 5;
+  if (action === 'impots-5') p.tauxImpots -= 5;
+  if (action === 'depenses+5') p.depensesPubliquesPourcentPib += 5;
+  if (action === 'depenses-5') p.depensesPubliquesPourcentPib -= 5;
+  return { politiqueFiscale: p };
+}
+
+interface Parcours {
+  /** États mois par mois : etats[0] = départ, etats[m] = après m mois. */
+  etats: Statistiques[];
+  /** Recettes du mois m en % du PIB nominal (m = 1…). */
+  recettesPct: number[];
+  /** Solde budgétaire du mois m (milliards). */
+  soldes: number[];
+}
+
+const cacheParcours = new Map<string, Parcours>();
+/** Simule 10 ans (120 mois) avec une action maintenue ; résultat mis en cache. */
+function parcours(id: string, action: Action): Parcours {
+  const cle = `${id}|${action}`;
+  const enCache = cacheParcours.get(cle);
+  if (enCache) return enCache;
+  let etat = etatPour(id, action === 'sans' ? {} : modsAction(id, action));
+  const res: Parcours = { etats: [etat.statistiques], recettesPct: [0], soldes: [0] };
+  for (let m = 0; m < 120; m++) {
+    const pibAvant = etat.statistiques.pibNominal;
+    const { etat: suivant, rapport } = nextTurn(etat);
+    res.recettesPct.push(((rapport.finances.recettes * 12) / pibAvant) * 100);
+    res.soldes.push(rapport.finances.solde);
+    res.etats.push(suivant.statistiques);
+    etat = suivant;
+  }
+  cacheParcours.set(cle, res);
+  return res;
+}
+
+const ratioDette = (s: Statistiques) => (s.dette / s.pibNominal) * 100;
+/** Écart de niveau du PIB réel (action vs sans action) en %, au mois m. */
+const ecartPib = (id: string, action: Action, m: number) =>
+  (parcours(id, action).etats[m].pib / parcours(id, 'sans').etats[m].pib - 1) * 100;
+/** Croissance de l'année n (1 = 1re année) en %. */
+const croissanceAnnee = (p: Parcours, n: number) => (p.etats[n * 12].pib / p.etats[(n - 1) * 12].pib - 1) * 100;
+/** Écart de croissance de l'année n (action − sans action), en points. */
+const ecartCroissance = (id: string, action: Action, n: number) =>
+  croissanceAnnee(parcours(id, action), n) - croissanceAnnee(parcours(id, 'sans'), n);
+
+/**
+ * Exceptions SIGNALÉES au propriétaire (règle 21 : signalées, pas expliquées
+ * après coup). Elles sont listées ici pour rester visibles ; voir JOURNAL.md
+ * et docs/recherches/a_verifier.md.
+ * - JPN (dépenses ±5, 2 ans) : avec 236 % de dette, l'effet de la hausse du
+ *   PIB sur le ratio (dénominateur) compense presque le déficit les 2
+ *   premières années (écart −0,6 / +0,3 pt). Le sens attendu est atteint dès
+ *   la 3e année ; on vérifie donc le JAPON à 3 ans pour les dépenses.
+ * - EGY (taux sans action) : le taux effectif baisse de ~1,7 pt en 10 ans car
+ *   la dette simulée baisse (86 → 46 % du PIB) et la prime de risque de la
+ *   dette avec elle — ce n'est PAS la prime d'inflation (corrigée, vérifiée
+ *   ci-dessous pour l'Égypte aussi).
+ */
+const EXCEPTION_DEPENSES_2_ANS = ['JPN'];
+const EXCEPTION_TAUX_10_ANS = ['EGY'];
+
+describe('13. Règle 21 (suite) — contrôles de LOGIQUE (15 pays, actions maintenues)', () => {
+  it('après 2 ans : impôts +5 et dépenses −5 → dette plus basse ; impôts −5 et dépenses +5 → dette plus haute', () => {
+    for (const p of PAYS) {
+      const base2 = ratioDette(parcours(p.id, 'sans').etats[24]);
+      const d = (a: Action, m = 24) => ratioDette(parcours(p.id, a).etats[m]) - ratioDette(parcours(p.id, 'sans').etats[m]);
+      expect(ratioDette(parcours(p.id, 'impots+5').etats[24]), `${p.id} impôts +5 (base ${base2.toFixed(1)})`).toBeLessThan(base2);
+      expect(ratioDette(parcours(p.id, 'impots-5').etats[24]), `${p.id} impôts −5 (base ${base2.toFixed(1)})`).toBeGreaterThan(base2);
+      const moisDepenses = EXCEPTION_DEPENSES_2_ANS.includes(p.id) ? 36 : 24;
+      expect(d('depenses-5', moisDepenses), `${p.id} dépenses −5 à ${moisDepenses} mois`).toBeLessThan(0);
+      expect(d('depenses+5', moisDepenses), `${p.id} dépenses +5 à ${moisDepenses} mois`).toBeGreaterThan(0);
+    }
+  });
+
+  it("après 6 ans, aucune politique maintenue ne change la croissance de plus de 1 point", () => {
+    for (const p of PAYS) {
+      for (const a of ACTIONS) {
+        for (let annee = 6; annee <= 10; annee++) {
+          expect(
+            Math.abs(ecartCroissance(p.id, a, annee)),
+            `${p.id} ${a} : écart de croissance de l'année ${annee}`,
+          ).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  });
+
+  it('dette = dette locale + dette en devises, à chaque mois, dans tous les scénarios', () => {
+    for (const p of PAYS) {
+      for (const a of ['sans', ...ACTIONS] as Action[]) {
+        for (const s of parcours(p.id, a).etats) {
+          expect(Math.abs(s.dette - (s.detteLocale + s.detteDevises)), `${p.id} ${a}`).toBeLessThan(1e-6);
+        }
+      }
+    }
+  });
+
+  it("sans action, aucun taux d'intérêt ne s'éloigne de plus de 1 point de son départ (10 ans)", () => {
+    for (const p of PAYS) {
+      const etats = parcours(p.id, 'sans').etats;
+      const ecart = etats[120].tauxInteretEfficace - etats[0].tauxInteretEfficace;
+      if (EXCEPTION_TAUX_10_ANS.includes(p.id)) {
+        // Exception signalée : on vérifie que la baisse vient de la prime de
+        // DETTE (la dette baisse), pas de l'inflation : avec la dette figée à
+        // son ratio de départ, le taux reste à ±1 point.
+        let etat = etatPour(p.id);
+        const ratio = etat.statistiques.dette / etat.statistiques.pibNominal;
+        for (let m = 0; m < 120; m++) {
+          etat = nextTurn(etat).etat;
+          etat = { ...etat, statistiques: { ...etat.statistiques, dette: ratio * etat.statistiques.pibNominal } };
+        }
+        const ecartHorsDette = etat.statistiques.tauxInteretEfficace - etats[0].tauxInteretEfficace;
+        expect(Math.abs(ecartHorsDette), `${p.id} taux à dette figée (${ecartHorsDette.toFixed(2)})`).toBeLessThanOrEqual(1);
+        expect(ratioDette(etats[120]), `${p.id} : la dette baisse (cause signalée)`).toBeLessThan(ratioDette(etats[0]));
+        continue;
+      }
+      expect(Math.abs(ecart), `${p.id} taux ${etats[0].tauxInteretEfficace.toFixed(2)} → ${etats[120].tauxInteretEfficace.toFixed(2)}`).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe('14. Audit 03C — 5 défauts du moteur', () => {
+  describe("1. L'effet des dépenses porte sur le NIVEAU du PIB et s'efface en ~5 ans", () => {
+    it('France, dépenses ±5 maintenues : écart de PIB 2,5–5 % à 1 et 2 ans, ~0 à 6 ans', () => {
+      for (const a of ['depenses+5', 'depenses-5'] as Action[]) {
+        const signe = a === 'depenses+5' ? 1 : -1;
+        for (const m of [12, 24]) {
+          const e = ecartPib('FRA', a, m) * signe;
+          expect(e, `FRA ${a} écart de PIB à ${m} mois`).toBeGreaterThanOrEqual(2.5);
+          expect(e, `FRA ${a} écart de PIB à ${m} mois`).toBeLessThanOrEqual(5);
+        }
+        // Maximum la 2e année (un peu plus que la 1re).
+        expect(ecartPib('FRA', a, 24) * signe).toBeGreaterThan(ecartPib('FRA', a, 12) * signe);
+        // À 6 ans : écart de PIB et de chômage < 1 point, écart de croissance ±0,5.
+        expect(Math.abs(ecartPib('FRA', a, 72)), `FRA ${a} écart de PIB à 6 ans`).toBeLessThan(1);
+        const chom = parcours('FRA', a).etats[72].chomage - parcours('FRA', 'sans').etats[72].chomage;
+        expect(Math.abs(chom), `FRA ${a} écart de chômage à 6 ans`).toBeLessThan(1);
+        expect(Math.abs(ecartCroissance('FRA', a, 6)), `FRA ${a} écart de croissance année 6`).toBeLessThanOrEqual(0.5);
+      }
+    });
+
+    it('Madagascar : même forme, mais plus faible', () => {
+      for (const a of ['depenses+5', 'depenses-5'] as Action[]) {
+        const signe = a === 'depenses+5' ? 1 : -1;
+        const mdg12 = ecartPib('MDG', a, 12) * signe;
+        const mdg24 = ecartPib('MDG', a, 24) * signe;
+        expect(mdg12, `MDG ${a} 1 an`).toBeGreaterThan(0);
+        expect(mdg24, `MDG ${a} 2 ans (maximum)`).toBeGreaterThan(mdg12);
+        expect(mdg24, `MDG ${a} plus faible que la France`).toBeLessThan(ecartPib('FRA', a, 24) * signe);
+        expect(Math.abs(ecartPib('MDG', a, 72)), `MDG ${a} écart de PIB à 6 ans`).toBeLessThan(1);
+        expect(Math.abs(ecartCroissance('MDG', a, 6)), `MDG ${a} écart de croissance année 6`).toBeLessThanOrEqual(0.5);
+      }
+    });
+
+    it('le chômage suit l\'écart de niveau et revient vers sa trajectoire', () => {
+      const chom = (a: Action, m: number) => parcours('FRA', a).etats[m].chomage - parcours('FRA', 'sans').etats[m].chomage;
+      expect(chom('depenses+5', 24), 'chômage plus bas à 2 ans').toBeLessThan(-0.5);
+      expect(Math.abs(chom('depenses+5', 120)), 'chômage revenu vers la trajectoire à 10 ans').toBeLessThan(1);
+      expect(chom('depenses-5', 24), 'chômage plus haut à 2 ans').toBeGreaterThan(0.5);
+      expect(Math.abs(chom('depenses-5', 120)), 'chômage revenu vers la trajectoire à 10 ans').toBeLessThan(1);
+    });
+  });
+
+  describe('2. La dette en devises compte dans la dette totale', () => {
+    it("Argentine, 1re année : la dette totale augmente d'au moins la dépréciation de sa part en devises", () => {
+      const p = parcours('ARG', 'sans');
+      // Dépréciation de la part en devises, mois par mois (même formule que le moteur).
+      let depreciation = 0;
+      let excedents = 0;
+      for (let m = 1; m <= 12; m++) {
+        const avant = p.etats[m - 1];
+        depreciation += avant.detteDevises * (Math.max(avant.inflation - 3, 0) / 100 / 12);
+        excedents += Math.max(p.soldes[m], 0);
+      }
+      const hausse = p.etats[12].dette - p.etats[0].dette;
+      expect(depreciation, 'dépréciation importante la 1re année').toBeGreaterThan(50);
+      // Seul un excédent budgétaire (remboursement) peut réduire la hausse.
+      expect(hausse, `hausse de la dette totale (${hausse.toFixed(1)})`).toBeGreaterThanOrEqual(depreciation - excedents - 1e-6);
+    });
+  });
+
+  describe('3. Augmenter les impôts rapporte, partout', () => {
+    it('le plafond se mesure à partir des recettes de départ (jamais en dessous)', () => {
+      for (const p of PAYS) {
+        const { reperes } = initialiserPartie(p);
+        for (const delta of [0.5, 5, 20, 100]) {
+          const r = recettesPourcentPib(reperes.recettesPourcent, delta, 1);
+          expect(r, `${p.id} +${delta}`).toBeGreaterThan(reperes.recettesPourcent);
+          expect(r, `${p.id} +${delta}`).toBeLessThanOrEqual(reperes.recettesPourcent + 10);
+        }
+      }
+    });
+
+    it('impôts +5 : les recettes montent de 1 à 4,5 points la 1re année (plus dans les pays avancés)', () => {
+      const hausse: Record<string, number> = {};
+      for (const p of PAYS) {
+        hausse[p.id] = parcours(p.id, 'impots+5').recettesPct[12] - parcours(p.id, 'sans').recettesPct[12];
+        expect(hausse[p.id], `${p.id} hausse des recettes 1re année`).toBeGreaterThanOrEqual(1);
+        expect(hausse[p.id], `${p.id} hausse des recettes 1re année`).toBeLessThanOrEqual(4.5);
+      }
+      for (const fort of ['FRA', 'DEU', 'JPN']) {
+        for (const faible of ['MDG', 'NGA']) {
+          expect(hausse[fort], `${fort} > ${faible}`).toBeGreaterThan(hausse[faible]);
+        }
+      }
+    });
+
+    it('impôts +5 : après 2 ans, la dette est plus basse que sans action (15 pays)', () => {
+      for (const p of PAYS) {
+        expect(ratioDette(parcours(p.id, 'impots+5').etats[24]), p.id).toBeLessThan(
+          ratioDette(parcours(p.id, 'sans').etats[24]),
+        );
+      }
+    });
+  });
+
+  describe("4. La prime d'inflation se mesure par rapport à la trajectoire FMI", () => {
+    it("sans écart d'inflation par rapport à la trajectoire, la prime d'inflation est nulle", () => {
+      // Taux de départ 5, dette = tolérance (pas de prime de dette) : si
+      // l'inflation suit la trajectoire (même valeur), le taux reste 5.
+      expect(tauxInteretMarche(5, 0, 50, 90, 7.5, 7.5)).toBeCloseTo(5, 6);
+      expect(tauxInteretMarche(5, 0, 50, 90, 9.5, 7.5)).toBeGreaterThan(5);
+    });
+
+    it("Argentine et Égypte : le taux ne s'effondre plus avec la désinflation prévue par le FMI", () => {
+      // Avant : ARG 2,2 → 0,4 % et EGY 11,4 → 6,8 % en 10 ans.
+      expect(parcours('ARG', 'sans').etats[120].tauxInteretEfficace).toBeGreaterThan(1.1);
+      expect(parcours('EGY', 'sans').etats[120].tauxInteretEfficace).toBeGreaterThan(9.5);
+    });
+  });
+
+  describe("5. Les excédents remboursent la dette au lieu de s'entasser dans le Trésor", () => {
+    it('dépenses −5 : le Trésor ne dépasse pas son niveau de départ et la dette baisse nettement', () => {
+      for (const p of PAYS) {
+        const etats = parcours(p.id, 'depenses-5').etats;
+        for (const s of etats) {
+          // 5 % du PIB (+ marge d'arrondi : le PIB du mois bouge après le remplissage).
+          expect(s.tresor / s.pibNominal, `${p.id} Trésor`).toBeLessThanOrEqual(0.0505);
+        }
+        const baisse = ratioDette(parcours(p.id, 'sans').etats[60]) - ratioDette(etats[60]);
+        expect(baisse, `${p.id} : dette 5 ans plus basse que sans action (${baisse.toFixed(1)} pts)`).toBeGreaterThan(10);
+      }
+    });
   });
 });

@@ -8,9 +8,10 @@ const DATE_DEBUT = { mois: 1, annee: 2026 } as const;
 /**
  * Version du format de l'état de partie (pour les migrations de sauvegarde,
  * étape 06). Passée à 3 à l'étape 03C : ajout de `pibNominal`, des effets
- * différés et du `niveauDeJeu`.
+ * différés et du `niveauDeJeu`. Passée à 4 (audit 03C) : ajout de `detteLocale`
+ * et de l'effet budgétaire sur le niveau du PIB (`ecartPibBudget`…).
  */
-const VERSION_ETAT = 3;
+const VERSION_ETAT = 4;
 
 /** État global du jeu (Zustand). */
 interface EtatJeu {

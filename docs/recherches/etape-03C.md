@@ -572,6 +572,9 @@ départ 2025 reste inchangée.
 ou des déficits persistants que le scénario sans action ne reproduce pas exactement). Aucune donnée
 n'a été modifiée pour réduire ces écarts. Les écarts > 10 pts sont expliqués dans `a_verifier.md`.
 
+> **Remplacé (audit 03C, 2026-12-04)** : ce tableau a été calculé avec un **bug** (la dette en
+> devises n'était plus ajoutée à la dette totale). Le tableau à jour est à la section 16.
+
 ### 15.3 Chômage — effet renforcé et asymétrique
 
 **Problème :** avec +8 pts de chômage, la perte de popularité après 6 mois était trop faible
@@ -699,7 +702,50 @@ Coefficient : variation du chômage ≈ coefficient × écart de croissance (ré
 - **1** : recettes et dépenses de départ = tableau FMI Fiscal Monitor (±0,5 pt mois 1) ;
   informel/corruption/capacité = efficacité des variations seulement.
 - **2** : baisse d'impôts **fait toujours** baisser les recettes ; **plafond progressif** sur les
-  hausses seulement, au-dessus des recettes réelles de départ.
+  hausses seulement : efficacité décroissante, nulle à **recettes réelles de départ + 10 points de
+  PIB** (choix de jeu, sans source exacte — audit 03C ; l'ancien `recettes_fiscales_max_pib` est
+  supprimé).
 - **3** : multiplicateurs budgétaires + loi d'Okun — les décisions du joueur changent croissance
   et chômage.
 - **4** : stabilité de départ = WGI 2024 ; cohérence des seuils de révolte/coup.
+
+## 16. Audit 03C — 5 défauts du moteur (2026-12-04)
+
+Aucune nouvelle donnée réelle n'a été ajoutée ni modifiée (règle 18). Corrections du moteur :
+
+1. **Effet des dépenses et des impôts = écart de NIVEAU du PIB**, pas de taux de croissance.
+   Source de la forme : FMI, Batini, Eyraud, Forni et Weber (2014), *Fiscal Multipliers: Size,
+   Determinants, and Use in Macroeconomic Projections*, Technical Notes and Manuals TNM/14/04 —
+   effet maximal en 2e année (10 à 30 % au-dessus de la 1re), puis disparition progressive. Les
+   multiplicateurs restent ceux de la section précédente. Profil obtenu, par unité de
+   « multiplicateur × variation » : 0,95 (12 mois), 1,08 (24), 0,71 (36), 0,37 (48), 0,17 (60),
+   0,07 (72), 0 (120). Réglages de forme = valeurs de jeu (`BUDGET_VITESSE_IMPULSION`,
+   `BUDGET_VITESSE_AJUSTEMENT`, `BUDGET_ECHELLE_ECART`).
+2. **Dette = dette locale + dette en devises** à chaque mois (régression corrigée).
+3. **Plafond des hausses d'impôts** = recettes de départ + 10 points de PIB (choix de jeu).
+4. **Prime d'inflation du taux** mesurée par rapport à la trajectoire FMI du mois.
+5. **Trésor plafonné** à son niveau de départ (5 % du PIB) ; au-delà, l'excédent rembourse la dette.
+
+**Dette 2030 vs FMI (simulation 5 ans sans action, après correction) :**
+
+| Pays | Départ | Simulée 2030 | FMI 2030 | Écart |
+|------|------|------|------|------|
+| MDG | 50,0 | 41,5 | 49,9 | −8,4 |
+| FRA | 113,0 | 121,8 | 123,2 | −1,4 |
+| USA | 123,0 | 128,5 | 140,7 | −12,2 ⚠️ |
+| CHN | 96,0 | 108,7 | 119,5 | −10,8 ⚠️ |
+| RUS | 23,0 | 36,1 | 29,1 | +7,0 |
+| BRA | 91,0 | 101,9 | 104,5 | −2,6 |
+| NGA | 36,0 | 24,4 | 32,2 | −7,8 |
+| IND | 81,0 | 73,2 | 77,0 | −3,8 |
+| DEU | 64,0 | 67,0 | 73,6 | −6,6 |
+| JPN | 236,0 | 208,6 | 190,1 | +18,5 ⚠️ |
+| ZAF | 76,0 | 85,3 | 79,7 | +5,6 |
+| MAR | 67,0 | 65,4 | 62,6 | +2,8 |
+| EGY | 86,0 | 60,2 | 75,0 | −14,8 ⚠️ |
+| SAU | 30,0 | 52,2 | 45,9 | +6,3 |
+| ARG | 79,0 | 43,5 | 56,7 | −13,2 ⚠️ |
+
+⚠️ = écart > 10 points, expliqué dans `a_verifier.md` (section « Écarts dette 2030 ») sans
+toucher aux données. Résultats contraires à la logique : signalés dans `a_verifier.md` (section
+« Signalés au propriétaire »).

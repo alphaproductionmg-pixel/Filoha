@@ -46,7 +46,6 @@
       "inflation_habituelle": 8,
       "croissance_population": 2.3,
       "part_informel": 85,
-      "recettes_fiscales_max_pib": 14,
       "tolerance_dette_marches": 25,
       "monnaie": {
         "nom": "ariary",
@@ -343,7 +342,6 @@
       "inflation_habituelle": 2,
       "croissance_population": 0.3,
       "part_informel": 12,
-      "recettes_fiscales_max_pib": 46,
       "tolerance_dette_marches": 100,
       "monnaie": {
         "nom": "euro",
@@ -612,7 +610,6 @@
       "inflation_habituelle": 3,
       "croissance_population": 0.5,
       "part_informel": 12,
-      "recettes_fiscales_max_pib": 33,
       "tolerance_dette_marches": 130,
       "monnaie": {
         "nom": "dollar americain",
@@ -887,7 +884,6 @@
       "inflation_habituelle": 1,
       "croissance_population": -0.2,
       "part_informel": 25,
-      "recettes_fiscales_max_pib": 30,
       "tolerance_dette_marches": 90,
       "monnaie": {
         "nom": "yuan",
@@ -1152,7 +1148,6 @@
       "inflation_habituelle": 8,
       "croissance_population": -0.3,
       "part_informel": 35,
-      "recettes_fiscales_max_pib": 40,
       "tolerance_dette_marches": 60,
       "monnaie": {
         "nom": "rouble",
@@ -1431,7 +1426,6 @@
       "inflation_habituelle": 4.5,
       "croissance_population": 0.6,
       "part_informel": 35,
-      "recettes_fiscales_max_pib": 35,
       "tolerance_dette_marches": 70,
       "monnaie": {
         "nom": "real",
@@ -1698,7 +1692,6 @@
       "inflation_habituelle": 20.0,
       "croissance_population": 2.4,
       "part_informel": 65,
-      "recettes_fiscales_max_pib": 12,
       "tolerance_dette_marches": 45,
       "monnaie": {
         "nom": "naira",
@@ -1996,7 +1989,6 @@
       "inflation_habituelle": 4.5,
       "croissance_population": 0.9,
       "part_informel": 60,
-      "recettes_fiscales_max_pib": 20,
       "tolerance_dette_marches": 75,
       "monnaie": {
         "nom": "roupie",
@@ -2272,7 +2264,6 @@
       "inflation_habituelle": 2,
       "croissance_population": -0.2,
       "part_informel": 15,
-      "recettes_fiscales_max_pib": 45,
       "tolerance_dette_marches": 70,
       "monnaie": {
         "nom": "euro",
@@ -2534,7 +2525,6 @@
       "inflation_habituelle": 2.5,
       "croissance_population": -0.5,
       "part_informel": 10,
-      "recettes_fiscales_max_pib": 38,
       "tolerance_dette_marches": 260,
       "monnaie": {
         "nom": "yen",
@@ -2822,7 +2812,6 @@
       "inflation_habituelle": 4.5,
       "croissance_population": 1.4,
       "part_informel": 30,
-      "recettes_fiscales_max_pib": 30,
       "tolerance_dette_marches": 60,
       "monnaie": {
         "nom": "rand",
@@ -3084,7 +3073,6 @@
       "inflation_habituelle": 2,
       "croissance_population": 0.9,
       "part_informel": 30,
-      "recettes_fiscales_max_pib": 30,
       "tolerance_dette_marches": 70,
       "monnaie": {
         "nom": "dirham",
@@ -3362,7 +3350,6 @@
       "inflation_habituelle": 13,
       "croissance_population": 1.7,
       "part_informel": 55,
-      "recettes_fiscales_max_pib": 18,
       "tolerance_dette_marches": 35,
       "monnaie": {
         "nom": "livre egyptienne",
@@ -3643,7 +3630,6 @@
       "inflation_habituelle": 2,
       "croissance_population": 1.6,
       "part_informel": 20,
-      "recettes_fiscales_max_pib": 26,
       "tolerance_dette_marches": 80,
       "monnaie": {
         "nom": "riyal",
@@ -3926,7 +3912,6 @@
       "inflation_habituelle": 25.0,
       "croissance_population": 0.9,
       "part_informel": 45,
-      "recettes_fiscales_max_pib": 32,
       "tolerance_dette_marches": 10,
       "monnaie": {
         "nom": "peso argentin",

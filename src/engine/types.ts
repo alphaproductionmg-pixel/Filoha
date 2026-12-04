@@ -170,9 +170,18 @@ export interface Statistiques {
   croissance: number;
   /** Argent disponible dans les caisses de l'État, en milliards de dollars. */
   tresor: number;
-  /** Dette publique, en milliards de dollars (locale + devises en monnaie locale). */
+  /**
+   * Dette publique TOTALE, en milliards de dollars (valeur en monnaie locale) :
+   * toujours égale à `detteLocale + detteDevises`, recalculée chaque mois
+   * (étape 03C, audit défaut 2).
+   */
   dette: number;
-  /** Dette en devises étrangères, en milliards de dollars (valuation locale). Grandit avec la dépréciation. */
+  /** Dette en monnaie locale, en milliards de dollars. Le déficit s'y ajoute. */
+  detteLocale: number;
+  /**
+   * Dette en devises étrangères, en milliards de dollars (valeur en monnaie
+   * locale). Grandit avec la dépréciation de la monnaie du pays.
+   */
   detteDevises: number;
   /**
    * Taux d'intérêt EFFECTIF sur l'ensemble de la dette, en % par an.
@@ -186,17 +195,28 @@ export interface Statistiques {
   /** Chômage, en pourcentage. */
   chomage: number;
   /**
-   * Réponse de la croissance au choc budgétaire DEPENSES (écart à la
-   * trajectoire FMI), en points de croissance. Réponse IIR qui décroît en
-   * ~5 ans après la fin du choc (multiplicateurs budgétaires, FMI TNM/14/04).
+   * Effet des décisions budgétaires sur le NIVEAU du PIB (étape 03C, audit
+   * défaut 1 — FMI, Batini et al. 2014, TNM/14/04 : l'effet sur la production
+   * atteint son maximum la 2e année puis disparaît en ~5 ans, même si la
+   * mesure est maintenue). Trois états internes :
+   * - `impulsionBudgetMontee` et `impulsionBudget` : la demande créée par la
+   *   décision arrive progressivement dans l'économie (~1 an) ;
+   * - `ajustementBudget` : l'économie s'ajuste lentement (prix, taux,
+   *   éviction) et efface l'effet en ~5 ans.
+   * `ecartPibBudget` = écart de NIVEAU du PIB réel dû au budget, en % (0 sans
+   * action). La croissance de l'année = croissance hors budget + variation de
+   * cet écart.
    */
-  reponseDepensesBudget: number;
+  impulsionBudgetMontee: number;
+  impulsionBudget: number;
+  ajustementBudget: number;
+  ecartPibBudget: number;
   /**
-   * Réponse de la croissance au choc budgétaire IMPOTS (écart à la
-   * trajectoire FMI), en points de croissance. Réponse IIR qui décroît en
-   * ~5 ans après la fin du choc.
+   * Croissance HORS effet de niveau budgétaire (trajectoire FMI + effets
+   * structurels + bruit), en % par an. La croissance affichée (`croissance`)
+   * = cette valeur + variation de l'écart de niveau budgétaire.
    */
-  reponseImpotsBudget: number;
+  croissanceHorsBudget: number;
   /** Corruption, 0 (faible) à 100 (très élevée). */
   corruption: number;
   /** Sécurité / criminalité, 0 à 100 (100 = criminalité très forte). */
@@ -354,8 +374,6 @@ export interface EconomieStructurelle {
   croissance_population: number;
   /** Part de l'économie informelle, 0–100 : réduit les impôts réellement collectés. */
   part_informel: number;
-  /** Recettes fiscales maximales collectables, en % du PIB (plafond de capacité de l'État). */
-  recettes_fiscales_max_pib: number;
   /** Taux de dette en % du PIB à partir duquel les marchés exigent des taux plus élevés. */
   tolerance_dette_marches: number;
   /**

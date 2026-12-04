@@ -64,7 +64,18 @@ import type {
 } from './types';
 
 /** Clés monétaires arrondies à 4 décimales pour garder la précision de la dette. */
-const CLES_MONETAIRES = ['pib', 'tresor', 'dette'];
+const CLES_MONETAIRES = ['pib', 'pibNominal', 'tresor', 'dette', 'detteLocale', 'detteDevises'];
+/**
+ * États internes du moteur arrondis à 6 décimales : un arrondi à 0,01 bloquait
+ * les petites variations mensuelles (taux effectif, effet budgétaire).
+ */
+const CLES_PRECISES = [
+  'tauxInteretEfficace',
+  'impulsionBudgetMontee',
+  'impulsionBudget',
+  'ajustementBudget',
+  'ecartPibBudget',
+];
 
 /** PIB par habitant du pays, en dollars. */
 function pibParHab(pays: Country): number {
@@ -121,7 +132,6 @@ const ECONOMIE_REPLI = {
   inflation_habituelle: 3,
   croissance_population: 0.8,
   part_informel: 30,
-  recettes_fiscales_max_pib: 35,
   tolerance_dette_marches: 90,
   interets_pourcent_pib_depart: 2,
   duree_moyenne_dette_ans: 7,
@@ -198,6 +208,9 @@ export function statistiquesInitiales(
     BORNES.tensions.max,
   );
 
+  const detteDepart = (pays.pib_milliards * pays.dette_pourcent_pib) / 100;
+  const detteDevisesDepart = detteDepart * (economie.part_dette_devises / 100);
+
   const stats: Statistiques = {
     // Effet « lune de miel » : la popularité démarre au-dessus de 50 au début
     // du mandat, puis s'use progressivement (étape 03C).
@@ -208,21 +221,24 @@ export function statistiquesInitiales(
     pibNominal: pays.pib_milliards,
     croissance: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
     tresor: arrondi(pays.pib_milliards * TRESOR_PART_PIB_INITIALE, 4),
-    dette: arrondi((pays.pib_milliards * pays.dette_pourcent_pib) / 100, 4),
+    // Dette totale = dette locale + dette en devises (audit défaut 2).
+    dette: arrondi(detteDepart, 4),
+    detteLocale: arrondi(detteDepart - detteDevisesDepart, 4),
     // Dette en devises : part de la dette en devises étrangères, en milliards
-    // de dollars (valuation locale). Départ = dette × part_dette_devises %.
-    detteDevises: arrondi(
-      (pays.pib_milliards * pays.dette_pourcent_pib / 100) * (economie.part_dette_devises / 100),
-      4,
-    ),
+    // de dollars (valeur en monnaie locale). Départ = dette × part_dette_devises %.
+    detteDevises: arrondi(detteDevisesDepart, 4),
     // Taux d'intérêt effectif de départ = taux implicite du tableau
     // (intérêts 2024 ÷ dette 2024). Le taux du marché est calculé à chaque
     // mois dans majEconomie (taux de départ + prime de risque).
     tauxInteretEfficace: (economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100,
     inflation: TRAJECTOIRES_FMI[pays.id]?.inflation['2026'] ?? pays.inflation,
     chomage: pays.chomage,
-    reponseDepensesBudget: 0,
-    reponseImpotsBudget: 0,
+    // Effet budgétaire sur le niveau du PIB : nul au départ (audit défaut 1).
+    impulsionBudgetMontee: 0,
+    impulsionBudget: 0,
+    ajustementBudget: 0,
+    ecartPibBudget: 0,
+    croissanceHorsBudget: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
     corruption: pays.corruption,
     criminalite,
     sante: borne(developpement, BORNES.sante.min, BORNES.sante.max),
@@ -366,9 +382,12 @@ function arrondirStatistiques(stats: Statistiques): void {
     if (cle === 'population') {
       stats[cle] = Math.round(valeur);
     } else {
-      stats[cle] = arrondi(valeur, CLES_MONETAIRES.includes(cle) ? 4 : 2);
+      const decimales = CLES_PRECISES.includes(cle) ? 6 : CLES_MONETAIRES.includes(cle) ? 4 : 2;
+      stats[cle] = arrondi(valeur, decimales);
     }
   }
+  // Dette totale = dette locale + dette en devises, exactement (audit défaut 2).
+  stats.dette = arrondi(stats.detteLocale + stats.detteDevises, 4);
 }
 
 /**
@@ -512,6 +531,14 @@ export function appliquerEffetsDifferes(
         nouvellesStats[cle as keyof Statistiques] = borne(cible, b.min, b.max);
       } else {
         nouvellesStats[cle as keyof Statistiques] = Math.max(cible, 0);
+      }
+      // Dette totale = dette locale + dette en devises (audit défaut 2) : un
+      // effet sur une partie de la dette met à jour la dette totale (et un
+      // effet sur la dette totale porte sur la dette locale).
+      if (cle === 'dette') {
+        nouvellesStats.detteLocale = nouvellesStats.dette - nouvellesStats.detteDevises;
+      } else if (cle === 'detteLocale' || cle === 'detteDevises') {
+        nouvellesStats.dette = nouvellesStats.detteLocale + nouvellesStats.detteDevises;
       }
       // Nouveau objet (l'état fourni n'est jamais modifié).
       appliques.push({ ...effet, applique: true });
