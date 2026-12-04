@@ -492,6 +492,8 @@ export interface ReperesPays {
   dureeMoyenneDette: number;
   /** Part de la dette en devises (0–100). */
   partDetteDevises: number;
+  /** Excès de dette au départ (normalisé 0–1 = (dette − tolérance) ÷ TAUX_INTERET_MONTANT). Pour le calcul de la variation de prime. */
+  excesDetreDepart: number;
   /** Corruption de départ. */
   corruption: number;
   /** Chômage structurel = chômage de départ du pays. */

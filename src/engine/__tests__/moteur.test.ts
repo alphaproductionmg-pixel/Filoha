@@ -22,25 +22,25 @@ describe('Formules économiques (cahier des charges, 2.3)', () => {
   });
 
   it('augmente le taux d’intérêt quand la dette dépasse la tolérance des marchés', () => {
-    // Taux de départ 0 et inflation 0 pour isoler la composante « risque ».
-    expect(tauxInteretMarche(0, 50, 90, 0)).toBeCloseTo(0, 2);
-    expect(tauxInteretMarche(0, 120, 90, 0)).toBeGreaterThan(tauxInteretMarche(0, 50, 90, 0));
-    expect(tauxInteretMarche(0, 150, 90, 0)).toBeCloseTo(4, 2); // plafond de risque atteint
-    expect(tauxInteretMarche(0, 255, 90, 0)).toBeLessThanOrEqual(4);
+    // Taux de départ 0, exces de départ 0 et inflation 0 pour isoler la composante « risque ».
+    expect(tauxInteretMarche(0, 0, 50, 90, 0, 0)).toBeCloseTo(0, 2);
+    expect(tauxInteretMarche(0, 0, 120, 90, 0, 0)).toBeGreaterThan(tauxInteretMarche(0, 0, 50, 90, 0, 0));
+    expect(tauxInteretMarche(0, 0, 150, 90, 0, 0)).toBeCloseTo(4, 2); // plafond de risque atteint
+    expect(tauxInteretMarche(0, 0, 255, 90, 0, 0)).toBeLessThanOrEqual(4);
     // Le Japon (tolérance 260) garde un taux de risque bas même avec une dette énorme.
-    expect(tauxInteretMarche(0, 250, 260, 0)).toBeCloseTo(0, 2);
+    expect(tauxInteretMarche(0, 0, 250, 260, 0, 0)).toBeCloseTo(0, 2);
     // L'Argentine (tolérance 10) paie très cher très vite en risque.
-    expect(tauxInteretMarche(0, 70, 10, 0)).toBeCloseTo(4, 2);
+    expect(tauxInteretMarche(0, 0, 70, 10, 0, 0)).toBeCloseTo(4, 2);
   });
 
   it("inclut l'inflation dans le taux d'intérêt nominal (étape 03C, point 2)", () => {
-    // Le taux du marché = taux implicite de départ + inflation transmise
-    // (partiellement, via TRANSMISSION_INFLATION) : une inflation forte fait
-    // monter le coût nominal de la dette (empêche la dette de fondre).
-    const base = tauxInteretMarche(2, 50, 90, 0);
-    expect(tauxInteretMarche(2, 50, 90, 10)).toBeCloseTo(base + TRANSMISSION_INFLATION * 10, 2);
+    // Le taux du marché = taux implicite de départ + écart d'inflation depuis
+    // le départ (partiellement, via TRANSMISSION_INFLATION) : une inflation
+    // forte fait monter le coût nominal de la dette (empêche la dette de fondre).
+    const base = tauxInteretMarche(2, 0, 50, 90, 0, 0);
+    expect(tauxInteretMarche(2, 0, 50, 90, 10, 0)).toBeCloseTo(base + TRANSMISSION_INFLATION * 10, 2);
     // Un pays à forte inflation paie un taux nominal beaucoup plus élevé.
-    expect(tauxInteretMarche(8, 70, 10, 25)).toBeGreaterThan(tauxInteretMarche(8, 70, 10, 5));
+    expect(tauxInteretMarche(8, 0, 70, 10, 25, 0)).toBeGreaterThan(tauxInteretMarche(8, 0, 70, 10, 5, 0));
   });
 
   it('fait baisser la popularité quand les impôts montent', () => {

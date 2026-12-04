@@ -23,6 +23,7 @@
 import {
   BORNES,
   CHARGE_INTERETS_MAX_PIB,
+  CRISE_MARCHES_MULTIPLICATEUR,
   CHOMAGE_CONVERGENCE,
   CHOMAGE_CROISSANCE_REPERE,
   CHOMAGE_EFFET_CROISSANCE,
@@ -61,25 +62,36 @@ import type {
 
 /**
  * Taux d'intérêt MARCHÉ (taux du moment) : taux implicite de départ +
- * prime de risque depuis le départ. La prime augmente avec l'excès de dette
- * par rapport à la tolérance des marchés et avec l'inflation (les obligations
- * nominales rémunèrent l'inflation attendue).
+ * VARIATION de la prime de risque depuis le départ. Le taux implicite de
+ * départ contient déjà l'inflation et le risque du pays : on ne les compte
+ * qu'une fois, en ajoutant seulement leur ÉCART actuel par rapport au départ.
+ *
+ * Taux du moment = taux de départ
+ *   + (excès de dette actuel − excès de dette de départ) × TAUX_INTERET_EFFET_MAX
+ *   + (inflation actuelle − inflation de départ) × TRANSMISSION_INFLATION.
+ *
  * Ce taux s'applique aux emprunts NOUVEAUX (refinancement de la part de
  * dette arrivant à échéance) ; le taux effectif sur l'ensemble du stock
- * converge progressivement vers ce taux (voir majEconomie).
+ * converge progressivement vers ce taux (voir majEconomie). Le taux ne
+ * descend jamais sous 0.
  */
 export function tauxInteretMarche(
   tauxDepart: number,
+  excesDepart: number,
   dettePourcentPib: number,
   toleranceMarches: number,
   inflation: number,
+  inflationDepart: number,
 ): number {
-  const exces = borne(
+  const excesActuel = borne(
     (dettePourcentPib - toleranceMarches) / TAUX_INTERET_MONTANT,
     0,
     1,
   );
-  return tauxDepart + exces * TAUX_INTERET_EFFET_MAX + inflation * TRANSMISSION_INFLATION;
+  const variationExces = excesActuel - excesDepart;
+  const variationInflation = inflation - inflationDepart;
+  const taux = tauxDepart + variationExces * TAUX_INTERET_EFFET_MAX + variationInflation * TRANSMISSION_INFLATION;
+  return Math.max(taux, 0);
 }
 
 /**
@@ -137,9 +149,11 @@ export function majEconomie(
   // 1 ÷ (durée × 12) : une durée de 10 ans → ~0,8 % du stock réemprunté chaque mois.
   const tauxMarche = tauxInteretMarche(
     reperes.tauxInteretDepart,
+    reperes.excesDetreDepart,
     dettePourcentPibAvant,
     economie.tolerance_dette_marches,
     stats.inflation,
+    reperes.inflation,
   );
   const fractionRefiMensuelle = 1 / (reperes.dureeMoyenneDette * 12);
   const tauxInteretEfficace =
@@ -163,21 +177,43 @@ export function majEconomie(
   const depenses = budgetMinisteres + interets;
   const solde = recettes - depenses;
 
-  // Dette : le déficit s'ajoute à la dette quand le trésor est vide ; un
-  // excédent rembourse la dette. Le ratio dette/PIB NOMINAL se calcule sur le
-  // PIB nominal, qui grignote naturellement le ratio par sa croissance
-  // (croissance réelle + inflation) — pas de refinancement artificiel (étape
-  // 03C : la dette doit bouger avec les décisions du joueur).
-  stats.tresor = stats.tresor + solde;
-  if (stats.tresor < 0) {
-    stats.dette = stats.dette - stats.tresor;
-    stats.tresor = 0;
-  }
+  // Dette et trésor (étape 03C, correction 2) :
+  // - Le déficit est financé par EMPRUNT dès le mois 1 : la dette augmente du
+  //   montant du déficit, le Trésor reste stable (réserve de trésorerie).
+  // - Les marchés ne prêtent plus assez quand la dette dépasse
+  //   tolérance × CRISE_MARCHES_MULTIPLICATEUR : le déficit non financé est
+  //   alors pris sur le Trésor (signal d'alerte). Si le Trésor atteint 0 sans
+  //   financement possible, c'est la crise de paiement (étapes suivantes).
+  // - Un excédent remplit le Trésor jusqu'au plafond, puis rembourse la dette.
   const reservesMax = pibNominal * TRESOR_PART_PIB_MAX;
-  if (stats.tresor > reservesMax && stats.dette > 0) {
-    const remboursement = Math.min(stats.tresor - reservesMax, stats.dette);
-    stats.dette -= remboursement;
-    stats.tresor -= remboursement;
+  const criseMarches = dettePourcentPibAvant > economie.tolerance_dette_marches * CRISE_MARCHES_MULTIPLICATEUR;
+
+  if (solde < 0) {
+    // Déficit : financé par emprunt (marchés prêtent) ou pris sur le Trésor
+    // (crise des marchés).
+    const deficit = -solde;
+    if (criseMarches) {
+      // Marché ne prête plus : le déficit est pris sur le Trésor.
+      stats.tresor = Math.max(stats.tresor - deficit, 0);
+      // Si le Trésor est épuisé, le déficit non financé s'ajoute à la dette
+      // (crise de paiement : emprunt forcé ou arriérés).
+      if (stats.tresor <= 0) {
+        stats.dette += deficit;
+      }
+    } else {
+      // Marché prête : la dette augmente du déficit, le Trésor reste stable.
+      stats.dette += deficit;
+    }
+  } else {
+    // Excédent : remplir le Trésor jusqu'au plafond, puis rembourser la dette.
+    const capaciteTresor = Math.max(reservesMax - stats.tresor, 0);
+    const remplissage = Math.min(solde, capaciteTresor);
+    stats.tresor += remplissage;
+    const reste = solde - remplissage;
+    if (reste > 0 && stats.dette > 0) {
+      const remboursement = Math.min(reste, stats.dette);
+      stats.dette -= remboursement;
+    }
   }
 
   // Dette en devises (étape 03C, point 2d) : en monnaie locale, cette part

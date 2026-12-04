@@ -51,15 +51,33 @@ départ. Les écarts > 10 pts sont documentés ci-dessous : on ne touche à aucu
 les réduire — les projections FMI supposent souvent des réformes ou des déficits persistants
 que le scénario « sans action » ne reproduce pas exactement.
 
-- **USA** : dette 2030 simulée ~122 % vs FMI 140,7 % (écart ~18 pts). La simulation sans action
-  maintient la dette stable (déficit budgétaire −7,1 % PIB compensé par la croissance du PIB
-  nominal), alors que les projections FMI supposent une accumulation continue du déficit.
-- **CHN** : dette 2030 simulée ~104 % vs FMI 119,5 % (écart ~16 pts). Sans action, la Chine
-  réduit légèrement son déficit (solde −7,9 % PIB) et la croissance nominale forte « grignote »
-  le ratio ; les projections FMI supposent un déficit persistant.
+- **EGY** : dette 2030 simulée **54,5 %** vs FMI 75,0 % (écart **20,5 pts**). Le FMI suppose
+  des réformes budgétaires (excédents) qui réduiraient la dette ; la simulation « sans action »
+  ne reproduce pas ces réformes, la dette reste plus basse.
+- **USA** : dette 2030 simulée **124,3 %** vs FMI 140,7 % (écart **16,4 pts**). La simulation
+  sans action voit la dette légèrement supérieure au FMI : le déficit budgétaire (−7,1 % PIB)
+  est financé par emprunt dès le mois 1, mais la croissance nominale du PIB « grignote » le
+  ratio ; les projections FMI supposent une accumulation plus rapide du déficit.
+- **JPN** : dette 2030 simulée **203,5 %** vs FMI 190,1 % (écart **13,4 pts**). Sans action, la
+  dette du Japon reste légèrement supérieure aux projections FMI : les intérêts et le déficit
+  persistent, le FMI suppose une réduction plus rapide du ratio.
+- **ARG** : dette 2030 simulée **44,5 %** vs FMI 56,7 % (écart **12,2 pts**). L'Argentine démarre
+  avec un excédent budgétaire (+0,2 % PIB) et une forte inflation (25 %) : l'excédent réduit la
+  dette et l'inflation fait croître le PIB nominal au dénominateur ; le FMI suppose une dette
+  plus élevée.
+- **CHN** : dette 2030 simulée **107,4 %** vs FMI 119,5 % (écart **12,1 pts**). Sans action, la
+  Chine réduit légèrement son déficit (solde −7,9 % PIB) et la croissance nominale forte «
+  grignote » le ratio ; les projections FMI supposent un déficit persistant.
+- **MDG** : dette 2030 simulée **38,9 %** vs FMI 49,9 % (écart **11,0 pts**). Le trésor de départ
+  (5 % PIB) et la croissance nominale réduisent le ratio ; le FMI suppose une accumulation de la
+  dette plus forte.
 
 ## À vérifier (étape 03C — corrections finales)
 
+- **`TRESOR_PART_PIB_INITIALE` (5 % PIB)** : niveau de trésorerie de départ, **estimation,
+  valeur de jeu** — pas de source officielle pour le stock initial de trésorerie de l'État.
+  Le trésor démarre à 5 % du PIB et reste stable en l'absence de crise (le déficit est financé
+  par emprunt dès le mois 1).
 - **Inflation habituelle ARG/NGA** : valeurs de départ plausibles (ARG 25 %, NGA 20 %) mais à
   confirmer avec des projections FMI à moyen terme. *Statut : estimation.*
 - **Durée moyenne de la dette** (Banque mondiale, Kose et al. 2022) : source unique mais

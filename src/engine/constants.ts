@@ -62,6 +62,12 @@ export const TRANSMISSION_INFLATION = 0.4;
 /** Inflation de référence des États-Unis, pour le calcul de la dépréciation de la dette en devises. */
 export const INFLATION_USA_REFERENCE = 3.0;
 /**
+ * Multiplicateur de crise des marchés : si la dette (en % du PIB) dépasse
+ * tolérance × ce facteur, les marchés ne prêtent plus assez. Le déficit non
+ * financé est alors pris sur le Trésor (signal d'alerte).
+ */
+export const CRISE_MARCHES_MULTIPLICATEUR = 1.5;
+/**
  * Plafond des intérêts en % du PIB : relevé de 4 à 12 pour laisser le réalisme
  * (Brésil ~8 %, Égypte > 10 %, Argentine élevé). Indispensable : un plafond trop
  * bas fait fondre la dette dans les pays à forte inflation (étape 03C).

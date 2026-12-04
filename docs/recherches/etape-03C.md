@@ -552,25 +552,25 @@ départ 2025 reste inchangée.
 
 | Pays | Simulée | FMI 2030 | Écart |
 |------|---------|----------|-------|
-| MDG  | 40,5    | 49,9     | 9,4   |
-| FRA  | 114,7   | 123,2    | 8,5   |
-| USA  | 122,4   | 140,7    | 18,3 ⚠️ |
-| CHN  | 103,8   | 119,5    | 15,8 ⚠️ |
-| RUS  | 28,4    | 29,1     | 0,7   |
-| BRA  | 95,8    | 104,5    | 8,7   |
-| NGA  | 22,5    | 32,2     | 9,7   |
-| IND  | 72,0    | 77,0     | 5,0   |
-| DEU  | 63,9    | 73,6     | 9,7   |
-| JPN  | 201,6   | 190,1    | 11,5  |
-| ZAF  | 77,7    | 79,7     | 2,0   |
-| MAR  | 61,8    | 62,6     | 0,8   |
-| EGY  | 64,6    | 75,0     | 10,4  |
-| SAU  | 46,2    | 45,9     | 0,3   |
-| ARG  | 49,5    | 56,7     | 7,2   |
+| MDG  | 38,9    | 49,9     | 11,0   |
+| FRA  | 117,3   | 123,2    | 5,9    |
+| USA  | 124,3   | 140,7    | 16,4 ⚠️ |
+| CHN  | 107,4   | 119,5    | 12,1   |
+| RUS  | 31,2    | 29,1     | 2,1    |
+| BRA  | 96,6    | 104,5    | 7,9    |
+| NGA  | 22,7    | 32,2     | 9,5    |
+| IND  | 74,8    | 77,0     | 2,2    |
+| DEU  | 67,5    | 73,6     | 6,1    |
+| JPN  | 203,5   | 190,1    | 13,4   |
+| ZAF  | 80,5    | 79,7     | 0,8    |
+| MAR  | 65,3    | 62,6     | 2,7    |
+| EGY  | 54,5    | 75,0     | 20,5 ⚠️ |
+| SAU  | 50,2    | 45,9     | 4,3    |
+| ARG  | 44,5    | 56,7     | 12,2   |
 
-⚠️ = écart > 15 pts, documenté dans `a_verifier.md` (les projections FMI supposent des déficits
-persistents que le scénario sans action ne reproduce pas exactement). Aucune donnée n'a été
-modifiée pour réduire ces écarts.
+⚠️ = écart > 15 pts, documenté dans `a_verifier.md` (les projections FMI supposent des réformes
+ou des déficits persistants que le scénario sans action ne reproduce pas exactement). Aucune donnée
+n'a été modifiée pour réduire ces écarts. Les écarts > 10 pts sont expliqués dans `a_verifier.md`.
 
 ### 15.3 Chômage — effet renforcé et asymétrique
 

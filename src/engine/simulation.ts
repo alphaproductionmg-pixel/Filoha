@@ -40,6 +40,7 @@ import {
   TAUX_IMPOTS_EFFET_RICHESSE,
   TAUX_IMPOTS_MAX,
   TAUX_IMPOTS_MIN,
+  TAUX_INTERET_MONTANT,
   TRESOR_PART_PIB_INITIALE,
 } from './constants';
 import { majEconomie, tauxEffectif } from './economy';
@@ -347,6 +348,13 @@ export function initialiserPartie(
     tauxInteretDepart: (economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100,
     dureeMoyenneDette: economie.duree_moyenne_dette_ans,
     partDetteDevises: economie.part_dette_devises,
+    // Excès de dette au départ (normalisé 0–1) : pour le calcul de la
+    // variation de la prime de risque depuis le départ (étape 03C, correction 1).
+    excesDetreDepart: borne(
+      (pays.dette_pourcent_pib - economie.tolerance_dette_marches) / TAUX_INTERET_MONTANT,
+      0,
+      1,
+    ),
     corruption: pays.corruption,
     // Chômage structurel : celui du profil (identité du pays).
     chomage: economie.chomage_structurel,
