@@ -47,8 +47,21 @@ export const TAUX_INTERET_BASE = 2;
 export const TAUX_INTERET_EFFET_MAX = 4;
 /** Points de dette (en % du PIB) au-delà de la tolérance des marchés pour atteindre le taux maximal. */
 export const TAUX_INTERET_MONTANT = 60;
-/** Intérêts plafonnées à 4 % du PIB par an (une dette très ancienne ne coûte pas plus que ça). */
-export const CHARGE_INTERETS_MAX_PIB = 4;
+/**
+ * Transmission de l'inflation au coût nominal de la dette : le taux nominal
+ * versé par l'État inclut une part de l'inflation du pays (les obligations
+ * nominales rémunèrent l'inflation attendue). 0,4 = transmission progressive
+ * (40 % de l'inflation se transmet au coût de la dette). Valeur calibrée pour
+ * éviter un cercle vicieux inflation→intérêts→déficit→inflation (étape 03C,
+ * point 1 : la dette reste proche des projections FMI).
+ */
+export const TRANSMISSION_INFLATION = 0.4;
+/**
+ * Plafond des intérêts en % du PIB : relevé de 4 à 12 pour laisser le réalisme
+ * (Brésil ~8 %, Égypte > 10 %, Argentine élevé). Indispensable : un plafond trop
+ * bas fait fondre la dette dans les pays à forte inflation (étape 03C).
+ */
+export const CHARGE_INTERETS_MAX_PIB = 12;
 
 /* ------------------------- Croissance ----------------------------- */
 
@@ -80,8 +93,8 @@ export const CROISSANCE_POTENTIELLE_DEFAUT = 1.5;
 /* ------------------------- Inflation ------------------------------ */
 
 /** L'inflation augmente quand les dépenses dépassent beaucoup les recettes (cahier des charges, 2.3). */
-export const INFLATION_EFFET_DEFICIT = 0.3;
-export const INFLATION_EFFET_DEFICIT_MAX = 10;
+export const INFLATION_EFFET_DEFICIT = 0.1;
+export const INFLATION_EFFET_DEFICIT_MAX = 3;
 export const INFLATION_CONVERGENCE = 0.08;
 /** Variation maximale de l'inflation d'un mois au suivant, en points. */
 export const INFLATION_VARIATION_MAX = 4;
@@ -213,6 +226,17 @@ export const POPULARITE_EFFET_INFLATION = 0.15;
 export const POPULARITE_EFFET_INFLATION_MAX = 8;
 export const POPULARITE_SEUIL_CHOMAGE = 8;
 export const POPULARITE_EFFET_CHOMAGE = 0.1;
+/**
+ * Effet du chômage sur la popularité — révisé (étape 03C, point 2) :
+ * l'effet principal dépend de l'ÉCART avec le niveau habituel du pays (comme
+ * les tensions sociales), plus un petit effet du niveau absolu. Une hausse de
+ * 8 points en 6 mois coûte plusieurs points de popularité, modulée par la
+ * sensibilité du pays.
+ */
+/** Coefficient de l'écart (chômage − chômage structurel) sur la popularité. */
+export const POPULARITE_EFFET_CHOMAGE_ECART = 0.35;
+/** Coefficient du niveau absolu du chômage (au-dessus du seuil) sur la popularité. */
+export const POPULARITE_EFFET_CHOMAGE_NIVEAU = 0.05;
 export const POPULARITE_EFFET_IMPOTS = 0.4;
 export const POPULARITE_EFFET_IMPOTS_MAX = 8;
 export const POPULARITE_EFFET_SANTE = 0.1;

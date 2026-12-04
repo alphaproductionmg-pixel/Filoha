@@ -147,6 +147,8 @@ const ECONOMIE_REPLI = {
   part_informel: 30,
   recettes_fiscales_max_pib: 35,
   tolerance_dette_marches: 90,
+  taux_interet_reel: 3,
+  part_dette_devises: 10,
   solde_budget_pourcent_pib: -3,
   monnaie: { nom: '', reserve_mondiale: false, arrimee: false, volatilite: 30 },
   dependances: [],
@@ -293,10 +295,17 @@ export function politiqueFiscaleInitiale(pays: Country): PolitiqueFiscale {
   // (comme dans recettesMensuelles — facteur appliqué des deux côtés).
   const recettesPourcentPib = tauxCollectable * (1 - pays.corruption / 200);
   // Intérêts annuels de la dette de départ, en % du PIB (dépenses hors ministères).
-  const tauxInteret = tauxInteretAnnuel(pays.dette_pourcent_pib, economie.tolerance_dette_marches);
+  // Taux NOMINAL = taux réel du pays + part de l'inflation transmise (étape 03C,
+  // point 1 : les intérêts de départ correspondent aux intérêts réels payés).
+  const tauxInteret = tauxInteretAnnuel(
+    pays.dette_pourcent_pib,
+    economie.tolerance_dette_marches,
+    economie.taux_interet_reel,
+    pays.inflation,
+  );
   const interetsPourcentPib = (pays.dette_pourcent_pib * tauxInteret) / 100;
-  // Dépenses = recettes − solde réel − intérêts : le solde budgétaire de départ
-  // est exactement celui du pays en réalité (déficit = dépenses > recettes).
+  // Dépenses = recettes − solde − intérêts : le solde budgétaire de départ est le
+  // solde global (incluant intérêts) — celui du pays en réalité.
   const depenses = recettesPourcentPib - economie.solde_budget_pourcent_pib - interetsPourcentPib;
   return {
     tauxImpots: arrondi(tauxImpots, 2),
@@ -475,16 +484,30 @@ export function appliquerEffetsDifferes(
   const appliques: EffetDiffere[] = [];
   const restants: EffetDiffere[] = [];
   for (const effet of effetsDifferes) {
-    // L'échéance est absolue (tour de programmation + délai) : l'effet se
-    // produit quand le tour courant atteint echeanceMois.
-    if (effet.applique || effet.echeanceMois > tour) {
+    // Règle d'échéance (étape 03C, point 3b) : « délai 12 = visible dans le
+    // rapport 12 mois plus tard ». L'échéance est absolue (tour de programmation
+    // + délai) : l'effet se produit dans le rapport du tour `echeanceMois`. Le
+    // rapport du tour T est produit par nextTurn quand etat.tour = T − 1, donc
+    // l'effet se produit quand etat.tour = echeanceMois − 1 (condition
+    // echeanceMois > etat.tour + 1 pour rester en attente).
+    if (effet.applique || effet.echeanceMois > tour + 1) {
       restants.push(effet);
       continue;
     }
     const { cle, delta } = effet.effet;
     if (cle in nouvellesStats && typeof nouvellesStats[cle as keyof Statistiques] === 'number') {
       const cible = (nouvellesStats[cle as keyof Statistiques] as number) + delta;
-      nouvellesStats[cle as keyof Statistiques] = borne(cible, BORNES[cle as keyof typeof BORNES]?.min ?? 0, BORNES[cle as keyof typeof BORNES]?.max ?? 100);
+      // Bornes (étape 03C, point 3a) : on ne borne que les statistiques qui
+      // ont des bornes (popularite, sante, etc.). Les statistiques sans bornes
+      // (tresor, dette, pib…) ne sont pas bornées en max, seulement à 0 (l'argent
+      // ne peut pas être négatif). Un effet de +5 sur le trésor ne le trunque
+      // pas à 100.
+      if (cle in BORNES) {
+        const b = BORNES[cle as keyof typeof BORNES];
+        nouvellesStats[cle as keyof Statistiques] = borne(cible, b.min, b.max);
+      } else {
+        nouvellesStats[cle as keyof Statistiques] = Math.max(cible, 0);
+      }
       // Nouveau objet (l'état fourni n'est jamais modifié).
       appliques.push({ ...effet, applique: true });
     } else {

@@ -338,6 +338,19 @@ export interface EconomieStructurelle {
   /** Taux de dette en % du PIB à partir duquel les marchés exigent des taux plus élevés. */
   tolerance_dette_marches: number;
   /**
+   * Taux d'intérêt RÉEL de base payé par le pays sur sa dette, en % par an
+   * (étape 03C, point 1 : intérêts de départ correspondant aux intérêts réels
+   * payés — recherche FMI Fiscal Monitor / Article IV). Le taux NOMINAL versé
+   * inclut une part de l'inflation (TRANSMISSION_INFLATION).
+   */
+  taux_interet_reel: number;
+  /**
+   * Part de la dette publique en DEVINESSES ÉTRANGÈRES, 0–100 (étape 03C,
+   * point 1). L'inflation locale ne « grignote » pas cette part : sa valeur en
+   * monnaie locale suit la dépréciation (indexée sur l'inflation).
+   */
+  part_dette_devises: number;
+  /**
    * Solde budgétaire réel de départ (recettes − dépenses), en % du PIB
    * (négatif = déficit). Point de départ des dépenses et des recettes
    * (étape 03C, recherche FMI WEO — docs/recherches/etape-03C.md).

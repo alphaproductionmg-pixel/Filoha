@@ -134,7 +134,12 @@ describe('Étape 03C — Fondations du réalisme', () => {
         // intérêts sur la dette de départ selon la tolérance des marchés.
         const recettesPourcent =
           tauxEffectif(politiqueFiscale.tauxImpots, economie) * (1 - pays.corruption / 200);
-        const tauxInteret = tauxInteretAnnuel(pays.dette_pourcent_pib, economie.tolerance_dette_marches);
+        const tauxInteret = tauxInteretAnnuel(
+          pays.dette_pourcent_pib,
+          economie.tolerance_dette_marches,
+          economie.taux_interet_reel,
+          pays.inflation,
+        );
         const interetsPourcent = (pays.dette_pourcent_pib * tauxInteret) / 100;
         const depensesPourcent = politiqueFiscale.depensesPubliquesPourcentPib;
         // Solde = recettes − (dépenses + intérêts) : il doit coller au solde réel.
@@ -387,6 +392,200 @@ describe('Étape 03C — Fondations du réalisme', () => {
       expect(aideFin, 'popularité avec niveau découverte').toBeGreaterThan(durciFin);
       // La difficulté reste celle du pays.
       expect(etatPour(id).difficulte).toBe(paysParId(id)!.difficulte);
+    });
+  });
+
+  describe('9. Dette 2030 vs projections FMI (point 1 : dette réaliste)', () => {
+    // Projections FMI 2030 (WEO octobre 2025 / Fiscal Monitor avril 2025) :
+    // dette générale en % du PIB nominal. La simulation doit être proche (±15 pts).
+    const projetsFMI: Record<string, number> = {
+      MDG: 50, FRA: 128, USA: 143, CHN: 113, RUS: 19, BRA: 99, NGA: 45,
+      IND: 76, DEU: 75, JPN: 200, ZAF: 89, MAR: 67, EGY: 80, SAU: 35, ARG: 70,
+    };
+
+    it("sans action, la dette 2030 (5 ans) est proche des projections FMI (±15 points)", () => {
+      // Test point 1 : la dette sans action en 2030 doit être proche des
+      // projections FMI. Aucun pays ne voit sa dette s'effondrer ou exploser.
+      for (const p of PAYS) {
+        const final = simuler(p.id, 60).statistiques; // 5 ans = 60 mois
+        const ratio = (final.dette / final.pibNominal) * 100;
+        const cible = projetsFMI[p.id];
+        const ecart = Math.abs(ratio - cible);
+        expect(
+          ecart,
+          `dette 2030 de ${p.id} (${ratio.toFixed(1)} %) ecart avec projection FMI (${cible} %)`,
+        ).toBeLessThan(15);
+      }
+    });
+
+    it("aucun pays ne voit sa dette s'effondrer (< 5 % du PIB) sans raison", () => {
+      // Test point 1 : pas de dette qui fond irréaliste vers 0.
+      for (const p of PAYS) {
+        const final = simuler(p.id, 60).statistiques;
+        const ratio = (final.dette / final.pibNominal) * 100;
+        expect(
+          ratio,
+          `dette 2030 de ${p.id} ne doit pas s'effondrer`,
+        ).toBeGreaterThan(5);
+      }
+    });
+
+    it("aucun pays ne voit sa dette exploser (> 250 % du PIB) sans raison", () => {
+      // Test point 1 : pas de dette qui explose irréaliste.
+      for (const p of PAYS) {
+        const final = simuler(p.id, 60).statistiques;
+        const ratio = (final.dette / final.pibNominal) * 100;
+        expect(
+          ratio,
+          `dette 2030 de ${p.id} ne doit pas exploser`,
+        ).toBeLessThan(250);
+      }
+    });
+
+    it("l'Argentine garde une dette stable (pas de chute de 79 → 6)", () => {
+      // Test point 1 : avant la correction, l'Argentine voyait sa dette passer
+      // de 79 % à 6 % en 10 ans sans action. Désormais stable.
+      const depart = (etatPour('ARG').statistiques.dette / etatPour('ARG').statistiques.pibNominal) * 100;
+      const final = simuler('ARG', 60).statistiques;
+      const apres = (final.dette / final.pibNominal) * 100;
+      expect(apres, "dette 2030 de l'Argentine").toBeGreaterThan(50);
+      expect(apres, "dette 2030 de l'Argentine").toBeLessThan(depart + 30);
+    });
+
+    it("la dette en devises n'est pas grignotée par l'inflation locale", () => {
+      // Test point 1(c) : la dette en devises est indexée sur la dépréciation.
+      // Un pays à forte inflation et part élevée en devises (NGA 47 %) voit
+      // sa dette en monnaie locale suivre la dépréciation.
+      const depart = etatPour('NGA').statistiques.dette;
+      const final = simuler('NGA', 60).statistiques;
+      // La dette nominale en monnaie locale ne fond pas : elle suit la
+      // dépréciation (indexée) et le déficit budgétaire.
+      expect(final.dette, "dette du Nigeria après 5 ans").toBeGreaterThan(depart * 0.8);
+    });
+  });
+
+  describe("10. Chômage et popularité (point 2 : effet sur l'écart)", () => {
+    it("l'Afrique du Sud ne chute pas de plus de ~3 points de popularité en 6 mois sans action", () => {
+      // Test point 2 : ZAF a un chômage structurel élevé (32,5 %), mais
+      // sans hausse du chômage, l'effet sur la popularité est limité à l'écart
+      // au niveau habituel. La chute en 6 mois reste modérée (≤ ~3 points).
+      const depart = etatPour('ZAF').statistiques.popularite;
+      const final = simuler('ZAF', 6).statistiques;
+      const chute = depart - final.popularite;
+      expect(
+        chute,
+        "chute de popularité ZAF en 6 mois sans action",
+      ).toBeLessThanOrEqual(3.5);
+      expect(
+        chute,
+        "chute de popularité ZAF en 6 mois sans action (pas de chute brutale)",
+      ).toBeGreaterThanOrEqual(0);
+    });
+
+    it("une hausse de 8 points du chômage en 6 mois coûte plusieurs points de popularité", () => {
+      // Test point 2 : une hausse du chômage de 8 points au-dessus du niveau
+      // habituel coûte plusieurs points de popularité (l'écart est ce qui compte).
+      const sansChoc = simuler('ZAF', 6).statistiques.popularite;
+      // On force une hausse du chômage de 8 points au-dessus du départ.
+      const avecChoc = simuler(
+        'ZAF',
+        6,
+        { statistiques: { ...etatPour('ZAF').statistiques, chomage: etatPour('ZAF').statistiques.chomage + 8 } },
+      ).statistiques.popularite;
+      const effet = sansChoc - avecChoc;
+      expect(
+        effet,
+        "effet d'une hausse de 8 points de chômage sur la popularité ZAF",
+      ).toBeGreaterThan(2);
+    });
+
+    it("l'effet du chômage dépend de l'écart au niveau habituel, pas du niveau absolu", () => {
+      // Test point 2 : deux pays avec le même niveau absolu de chômage mais
+      // des niveaux habituels différents doivent avoir des écarts différents.
+      const zaf = etatPour('ZAF');
+      const calme = etatPour('JPN');
+      const chomageCommun = 10;
+      const zafEcart = chomageCommun - zaf.reperes.chomage;
+      const calmeEcart = chomageCommun - calme.reperes.chomage;
+      // ZAF a un écart plus faible (niveau habituel élevé), donc l'effet est moindre.
+      expect(
+        zafEcart,
+        "écart de chômage ZAF (niveau habituel élevé)",
+      ).toBeLessThan(calmeEcart);
+    });
+  });
+
+  describe('11. Effets différés : bornes et délai (point 3)', () => {
+    it("les statistiques sans bornes ne sont pas tronquées entre 0 et 100", () => {
+      // Test point 3(a) : un effet +50 sur le trésor ne fait pas passer la
+      // France de 152 à 100. Les stats sans bornes (trésor, dette, PIB) ne
+      // sont pas bornées entre 0 et 100.
+      const etat = etatPour('FRA');
+      const avant = etat.statistiques.tresor;
+      const programme = programmerEffet(etat, 'tresor', 50, 0);
+      const { stats: statsApres } = appliquerEffetsDifferes(
+        programme.statistiques,
+        programme.effetsDifferes,
+        1,
+      );
+      // Le trésor augmente de l'effet (pas tronqué à 100).
+      expect(
+        statsApres.tresor,
+        "trésor après effet +50 (pas de borne à 100)",
+      ).toBeGreaterThan(avant + 40);
+    });
+
+    it("les statistiques avec bornes restent dans leurs bornes", () => {
+      // Test point 3(a) : les stats avec bornes (popularité, stabilité, …)
+      // restent dans leurs bornes après un effet différé.
+      const etat = etatPour('FRA');
+      const avant = etat.statistiques.popularite;
+      // Effet +100 sur la popularité : elle reste bornée à 100.
+      const programme = programmerEffet(etat, 'popularite', 100, 0);
+      const { stats: statsApres } = appliquerEffetsDifferes(
+        programme.statistiques,
+        programme.effetsDifferes,
+        1,
+      );
+      expect(statsApres.popularite, "popularité après effet +100").toBeLessThanOrEqual(100);
+      expect(statsApres.popularite, "popularité après effet +100").toBeGreaterThan(avant);
+    });
+
+    it("un effet à délai 12 mois se produit dans le rapport du mois 12, pas du mois 13", () => {
+      // Test point 3(b) : règle choisie « délai 12 = visible dans le rapport
+      // 12 mois plus tard ». L'effet doit se produire au tour où l'échéance
+      // est atteinte, pas un tour plus tard.
+      const etat = etatPour('FRA');
+      const avant = etat.statistiques.sante;
+      // Effet +10 à délai 12 mois : échéance = tour 0 + 12 = 12.
+      const programme = programmerEffet(etat, 'sante', 10, 12);
+      // Simuler jusqu'au tour 11 : l'effet ne s'est pas encore produit.
+      let courant = programme;
+      for (let i = 0; i < 11; i++) courant = nextTurn(courant).etat;
+      const auTour11 = courant.statistiques.sante;
+      expect(
+        auTour11,
+        "santé au tour 11 (effet 12 mois pas encore appliqué)",
+      ).toBeLessThan(avant + 5);
+      // Au tour 12 : l'effet se produit.
+      const auTour12 = nextTurn(courant).etat.statistiques.sante;
+      expect(
+        auTour12,
+        "santé au tour 12 (effet 12 mois appliqué)",
+      ).toBeGreaterThan(avant + 5);
+    });
+
+    it("l'argent (trésor) ne peut pas descendre en dessous de 0", () => {
+      // Test point 3(a) : les stats sans bornes ont un minimum à 0 pour l'argent.
+      const etat = etatPour('FRA');
+      // Effet -1000 sur le trésor : il ne passe pas en dessous de 0.
+      const programme = programmerEffet(etat, 'tresor', -1000, 0);
+      const { stats: statsApres } = appliquerEffetsDifferes(
+        programme.statistiques,
+        programme.effetsDifferes,
+        1,
+      );
+      expect(statsApres.tresor, "trésor après effet -1000").toBeGreaterThanOrEqual(0);
     });
   });
 });

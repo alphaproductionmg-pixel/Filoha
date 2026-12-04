@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PAYS, paysParId } from '../../data/countries';
 import { profilPaysParId } from '../../data/profils';
 import { recettesMensuelles, tauxInteretAnnuel } from '../economy';
+import { TRANSMISSION_INFLATION } from '../constants';
 import { risquesRenversement } from '../politics';
 import { nextTurn, statistiquesInitiales, initialiserPartie } from '../simulation';
 import { etatPour } from './helpers';
@@ -21,14 +22,25 @@ describe('Formules économiques (cahier des charges, 2.3)', () => {
   });
 
   it('augmente le taux d’intérêt quand la dette dépasse la tolérance des marchés', () => {
-    expect(tauxInteretAnnuel(50, 90)).toBeCloseTo(2, 2);
-    expect(tauxInteretAnnuel(120, 90)).toBeGreaterThan(tauxInteretAnnuel(50, 90));
-    expect(tauxInteretAnnuel(150, 90)).toBeCloseTo(6, 2); // plafond atteint
-    expect(tauxInteretAnnuel(255, 90)).toBeLessThanOrEqual(6);
-    // Le Japon (tolérance 260) garde un taux bas même avec une dette énorme.
-    expect(tauxInteretAnnuel(250, 260)).toBeCloseTo(2, 2);
-    // L'Argentine (tolérance 10) paie très cher très vite.
-    expect(tauxInteretAnnuel(70, 10)).toBeCloseTo(6, 2);
+    // Taux réel de base 0 et inflation 0 pour isoler la composante « risque ».
+    expect(tauxInteretAnnuel(50, 90, 0, 0)).toBeCloseTo(0, 2);
+    expect(tauxInteretAnnuel(120, 90, 0, 0)).toBeGreaterThan(tauxInteretAnnuel(50, 90, 0, 0));
+    expect(tauxInteretAnnuel(150, 90, 0, 0)).toBeCloseTo(4, 2); // plafond de risque atteint
+    expect(tauxInteretAnnuel(255, 90, 0, 0)).toBeLessThanOrEqual(4);
+    // Le Japon (tolérance 260) garde un taux de risque bas même avec une dette énorme.
+    expect(tauxInteretAnnuel(250, 260, 0, 0)).toBeCloseTo(0, 2);
+    // L'Argentine (tolérance 10) paie très cher très vite en risque.
+    expect(tauxInteretAnnuel(70, 10, 0, 0)).toBeCloseTo(4, 2);
+  });
+
+  it("inclut l'inflation dans le taux d'intérêt nominal (étape 03C, point 1)", () => {
+    // Le taux nominal = taux réel + inflation transmise (partiellement, via
+    // TRANSMISSION_INFLATION) : une inflation forte fait monter le coût nominal
+    // de la dette (empêche la dette de fondre).
+    const base = tauxInteretAnnuel(50, 90, 2, 0);
+    expect(tauxInteretAnnuel(50, 90, 2, 10)).toBeCloseTo(base + TRANSMISSION_INFLATION * 10, 2);
+    // Un pays à forte inflation paie un taux nominal beaucoup plus élevé.
+    expect(tauxInteretAnnuel(70, 10, 8, 25)).toBeGreaterThan(tauxInteretAnnuel(70, 10, 8, 5));
   });
 
   it('fait baisser la popularité quand les impôts montent', () => {

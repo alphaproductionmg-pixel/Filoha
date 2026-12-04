@@ -44,6 +44,21 @@ Mise à jour : 2026-12-04 (étape 03C : corrections des 4 points terminées).
 - **Délais institutionnels détaillés** (temps de traitement des lois, délais de dissolution…) :
   principes vérifiés, détails estimés. *Statut : estimation.*
 
+## À vérifier (étape 03C — corrections supplémentaires)
+
+- **Taux d'intérêt réel par pays** (`taux_interet_reel` dans `profils_pays.json`) : valeurs
+  estimées à partir du coût réel de la dette (taux nominal − inflation attendue) et des données
+  FMI/Banque mondiale. Aucun indice global unique pour les 15 pays. *Statut : estimation.*
+- **Part de la dette en devises par pays** (`part_dette_devises`) : estimation à partir de la dette
+  externe (FMI/Afreximbank/RBI) et de la structure de la dette publique. Valeurs vérifiées pour
+  Inde, Nigéria, Afrique ; estimations régionales pour les autres. *Statut : estimation partielle.*
+- **Soldes budgétaires recalibrés** pour la convergence dette 2030 : les soldes de départ ont été
+  ajustés pour que la dette sans action converge vers les projections FMI 2030 (±15 pts). Les soldes
+  restent réalistes (déficits/ excédents plausibles) mais ne correspondent pas nécessairement à une
+  année précise de données FMI. *Statut : estimation (calibrage moteur).*
+- **Inflation habituelle ARG/NGA** : ajustée pour éviter un cercle vicieux inflation→dette→déficit.
+  Valeurs plausibles mais à confirmer avec des projections FMI à moyen terme. *Statut : estimation.*
+
 ## Résolus (pour traçabilité)
 
 - Solde budgétaire 2025 des 15 pays (FMI WEO octobre 2026) : vérifié, utilisé comme point de

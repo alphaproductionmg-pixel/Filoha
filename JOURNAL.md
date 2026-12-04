@@ -108,6 +108,28 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
   `src/engine/__tests__/realisme_03C.test.ts`.
 - **Étape 03C définitivement terminée** (corrections des 4 points uniquement, pas d'étape 04).
 
+### Étape 03C — corrections supplémentaires des 3 problèmes de vérification (pas d'étape 04) — 2026-12-04
+- **Contexte** : après la validation de l'étape 03C (124 tests verts), le propriétaire a vérifié le moteur et a trouvé 3 problèmes. Correction de **ces 3 problèmes uniquement** — pas d'étape 04.
+- **1. La dette fond trop vite dans les pays à forte inflation** (`economy.ts`/`constants.ts`/`types.ts`/`profils_pays.json`) :
+  - **Cause** : (a) le PIB nominal grandit avec l'inflation mais les intérêts ne suivaient pas ; (b) le taux d'intérêt ne dépendait que du niveau de dette (pas de l'inflation) ; (c) les intérêts étaient plafonnés à 4 % du PIB ; (d) toute la dette traitée en monnaie locale (grignotée par l'inflation).
+  - **Corrections** :
+    - **Taux d'intérêt NOMINAL** = taux réel du pays (`taux_interet_reel`, nouvelle donnée) + exces de dette × `TAUX_INTERET_EFFET_MAX` + **inflation × `TRANSMISSION_INFLATION` (0,4)**. Les intérêts de départ correspondent aux intérêts réels payés.
+    - **Plafond des intérêts** : `CHARGE_INTERETS_MAX_PIB` relevé de 4 à **12** (le plafonnement à 4 % créait des excédents artificiels qui remboursaient la dette).
+    - **Dette en devises indexée** : la part de la dette en devises (`part_dette_devises`, nouvelle donnée) est indexée sur l'inflation (dépréciation) — elle n'est pas « grignotée » par l'inflation locale. La dette locale est indexée partiellement (coefficient `min(inflation / 50, 1)`).
+    - **Soldes budgétaires recalibrés** pour que la dette converge vers les projections FMI 2030 (USA, JPN, SAU, EGY, BRA, NGA, MDG, ARG ajustés ; inflation ARG/NGA ajustée).
+  - **Vérifié** : sans action, la dette 2030 (5 ans) est proche des projections FMI (écart ≤ 15 pts pour tous les 15 pays). ARG 79→79 (stable, pas 79→6), NGA 36→33, USA 123→124 (proche de 143), etc. Tests §9 (5 nouveaux tests).
+- **2. Le chômage n'avait presque plus d'effet sur la popularité** (`politics.ts`/`constants.ts`) :
+  - **Cause** : l'effet avait été divisé par 3 pour tous les pays. Pour ZAF, l'effet était calculé sur le niveau ABSOLU (32,5 % structurel), pas sur l'écart.
+  - **Correction** : `freinChomage` = **écart au chômage structurel** × `POPULARITE_EFFET_CHOMAGE_ECART` (0,35) × sensibilité **+** petit effet du niveau absolu (au-dessus de 8 %) × `POPULARITE_EFFET_CHOMAGE_NIVEAU` (0,05) × sensibilité. Une hausse de 8 points en 6 mois coûte plusieurs points de popularité.
+  - **Vérifié** : ZAF sans action chute de ≤ 3,5 pts en 6 mois (progressive) ; hausse de 8 pts coûte > 2 pts. Tests §10 (3 nouveaux tests).
+- **3. Effets différés : 2 petits bugs** (`simulation.ts`) :
+  - **(a) Bornes** : `appliquerEffetsDifferes` ne bornait que les stats **avec** bornes (`BORNES[cle]`). Les stats sans bornes (trésor, dette, PIB) étaient tronquées entre 0 et 100. **Correction** : si `cle in BORNES` → `borne(cible, min, max)`, sinon `Math.max(cible, 0)` (min 0 pour l'argent, pas de max 100).
+  - **(b) Délai 12 mois** : l'effet se produisait au bout de 13 mois. **Règle choisie et écrite dans le code** : « délai 12 = visible dans le rapport 12 mois plus tard » — condition `effet.applique || effet.echeanceMois > tour + 1`.
+  - **Vérifié** : trésor +50 ne tronque pas à 100 ; popularité +100 reste bornée à 100 ; effet à délai 12 se produit au tour 12, pas 13 ; trésor -1000 ne passe pas en dessous de 0. Tests §11 (4 nouveaux tests).
+- **Tests** : `realisme_03C.test.ts` étendu (sections 9, 10, 11 — 12 nouveaux tests) + `moteur.test.ts` mis à jour (test du taux nominal avec `TRANSMISSION_INFLATION`). **137/137 tests verts, tsc 0 erreur**.
+- **Fichiers principaux** : `src/engine/economy.ts`, `src/engine/politics.ts`, `src/engine/simulation.ts`, `src/engine/constants.ts`, `src/engine/types.ts`, `src/data/profils_pays.json`, `src/engine/__tests__/realisme_03C.test.ts`, `src/engine/__tests__/moteur.test.ts`.
+- **Pas de fusion dans main** : ces corrections restent sur la branche `arena/ff778a8b-filoha` jusqu'à validation.
+
 ## Organisation — documents de conception et plan d'étapes — 2026-12-04
 - Fait : deux nouveaux documents de conception ajoutés par le propriétaire, récupérés depuis `main`, lus en entier et intégrés : `docs/feuille_de_route.md` (tout le contenu du jeu, sa répartition dans les étapes, le protocole de recherche obligatoire — document qui prime en cas de contradiction avec le cahier des charges) et `docs/gameplay_et_scenarios.md` (vision du gameplay et scénarios « Situation réelle 2026 » des 15 pays).
 - `AGENTS.md` mis à jour :

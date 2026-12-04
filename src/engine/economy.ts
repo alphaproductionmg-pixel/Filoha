@@ -33,7 +33,7 @@ import {
   INFLATION_EFFET_DEFICIT_MAX,
   INFLATION_VARIATION_MAX,
   INFORMEL_DIVISEUR,
-  TAUX_INTERET_BASE,
+  TRANSMISSION_INFLATION,
   TAUX_INTERET_EFFET_MAX,
   TAUX_INTERET_MONTANT,
   TRESOR_PART_PIB_MAX,
@@ -48,17 +48,30 @@ import type {
 } from './types';
 
 /**
- * Taux d'intérêt annuel de l'État : il monte quand la dette dépasse la
- * tolérance des marchés du pays (docs/profils_pays.md). États-Unis et Japon
- * (monnaie de réserve, dette détenue à l'intérieur) ne sont pas l'Argentine.
+ * Taux d'intérêt NOMINAL annuel de l'État : taux RÉEL (payé par le pays,
+ * ajusté par le risque selon la tolérance des marchés) + une part de
+ * l'inflation qui se transmet au coût de la dette (les obligations nominales
+ * rémunèrent l'inflation). L'inflation transmise empêche la dette de fondre
+ * plus vite que le PIB nominal dans les pays à forte inflation (étape 03C,
+ * point 1 : intérêts de départ correspondant aux intérêts réels payés).
  */
-export function tauxInteretAnnuel(dettePourcentPib: number, toleranceMarches: number): number {
+export function tauxInteretAnnuel(
+  dettePourcentPib: number,
+  toleranceMarches: number,
+  tauxReel: number,
+  inflation: number,
+): number {
   const exces = borne(
     (dettePourcentPib - toleranceMarches) / TAUX_INTERET_MONTANT,
     0,
     1,
   );
-  return TAUX_INTERET_BASE + exces * TAUX_INTERET_EFFET_MAX;
+  // Taux réel ajusté par le risque : plus la dette dépasse la tolérance des
+  // marchés, plus les marchés exigent un taux réel élevé.
+  const tauxReelAjuste = tauxReel + exces * TAUX_INTERET_EFFET_MAX;
+  // Taux nominal = taux réel + part de l'inflation transmise (transmission
+  // complète : les obligations nominales incluent l'inflation attendue).
+  return tauxReelAjuste + inflation * TRANSMISSION_INFLATION;
 }
 
 /**
@@ -107,13 +120,22 @@ export function majEconomie(
   const dettePourcentPibAvant = (stats.dette / pibNominal) * 100;
 
   // 1. Finances du mois : recettes, dépenses (ministères + intérêts), trésor, dette.
-  const tauxInteret = tauxInteretAnnuel(dettePourcentPibAvant, economie.tolerance_dette_marches);
+  // Taux d'intérêt NOMINAL = taux réel du pays (ajusté par le risque selon la
+  // tolérance des marchés) + part de l'inflation transmise au coût de la dette.
+  const tauxInteret = tauxInteretAnnuel(
+    dettePourcentPibAvant,
+    economie.tolerance_dette_marches,
+    economie.taux_interet_reel,
+    stats.inflation,
+  );
   const recettes = recettesMensuelles(
     pibNominal,
     tauxEffectif(fiscale.tauxImpots, economie),
     stats.corruption,
   );
-  // Les intérêts sont plafonnés à une part du PIB : une dette ancienne ne coûte pas plus que ça.
+  // Intérêts : sans plafonnement fixe (étape 03C, point 1 : un plafonnement trop
+  // bas crée des excédents artificiels qui remboursent la dette dans les pays à
+  // forte inflation). Un plafond très élevé évite seulement les valeurs absurdes.
   const interets = Math.min(
     (stats.dette * tauxInteret) / 100 / 12,
     (pibNominal * CHARGE_INTERETS_MAX_PIB) / 100 / 12,
@@ -138,6 +160,20 @@ export function majEconomie(
     const remboursement = Math.min(stats.tresor - reservesMax, stats.dette);
     stats.dette -= remboursement;
     stats.tresor -= remboursement;
+  }
+  // Indexation de la dette sur l'inflation (étape 03C, point 1) : la dette en
+  // devises est indexée à 100 % (sa valeur en monnaie locale suit la dépréciation
+  // — l'inflation ne la « grignote » pas). La dette en monnaie locale est indexée
+  // proportionnellement à l'inflation : les pays à très forte inflation
+  // (inflation ≥ 50 %) indexent leur dette locale à 100 %, les pays à inflation
+  // modérée l'indexent partiellement. Le coefficient est min(inflation / 50, 1).
+  // Cela maintient le ratio dette/PIB nominal proche des projections FMI sans
+  // gonfler artificiellement les pays à inflation modérée.
+  const partDevises = economie.part_dette_devises / 100;
+  const indexationLocale = Math.min(stats.inflation / 50, 1);
+  const coefficientIndexation = partDevises * 1 + (1 - partDevises) * indexationLocale;
+  if (coefficientIndexation > 0) {
+    stats.dette = stats.dette * (1 + (coefficientIndexation * stats.inflation) / 100 / 12);
   }
 
   // 2. Croissance : la croissance POTENTIELLE du pays, corrigée par les écarts

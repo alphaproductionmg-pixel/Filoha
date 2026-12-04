@@ -396,3 +396,78 @@ pas `Math.random`. Même graine → même ids, reproductibles.
   corrigé en `BAD` dans `relations_bailleurs` (l'Inde garde `ADB` = Banque asiatique).
 - **Cohérence rapport ↔ `profils_pays.json` :** les valeurs de `liberte_presse` (RSF 2026) et
   `confiance_justice` (WJP 2025) du rapport sont identiques au JSON ; vérifiée par les tests.
+
+## 14. Corrections supplémentaires — 3 problèmes de vérification (pas d'étape 04)
+
+### 14.1 Recherche pour la correction 1 (dette)
+
+**Intérêts payés en % du PIB** (FMI Fiscal Monitor avril 2025, Article IV 2025) :
+- **Brésil** : 8,28 % du PIB en 2024 (plus haut du monde sur 153 pays) ; **Afrique du Sud** 5,26 % ;
+  **Inde** 5,11 % ; **Mexique** 6,48 % (référence régionale).
+- **Égypte** : intérêts > 70 % des recettes en 2024 (UN WESP / Down To Earth, janv. 2025).
+- **Nigéria** : ~25 % des recettes (UN WESP 2025).
+- **Monde** : intérêts estimés à 2,9 % du PIB en 2025 (contre 2 % en 2020).
+
+**Part de la dette en devises** :
+- **Inde** : dette externe — USD 54,2 %, INR 31,1 %, JPY 6,2 % (RBI, mars 2025). Part en devises
+  estimée ~15 % de la dette totale (la dette externe est 19,1 % du PIB).
+- **Afrique** : dette externe = ~60 % de la dette publique africaine (Afreximbank 2024, 1 200 Mds
+  USD). Concentration : Égypte 14,5 %, Afrique du Sud 14,3 %, Nigéria 8,4 %, Maroc 5,9 %.
+- **Nigéria** : dette totale mars 2025 — externe 47,28 %, domestique 52,72 % (Businessfront, mai 2026).
+- **Brésil** : ~20 % en devises (estimation régionale).
+- **Argentine** : ~35 % en devises (estimation régionale, essentiellement en USD).
+
+**Projections dette 2030** (FMI WEO octobre 2025 / Fiscal Monitor avril 2025) :
+- **Inde** : 80,4 (2025) → 75,8 (2030) ; **Brésil** : 92 → 99,4 ; **Afrique du Sud** : 79,6 → 88,7 ;
+  **Nigéria** : 52,5 → 45,4.
+- **USA** : 119,8 % (2023) → 143,4 % (2030) ; **France** : 113 → 128,4 ; **Allemagne** : 62 → ~75 ;
+  **Japon** : ~200 ; **Chine** : 96 → 113 ; **Égypte** : ~80 ; **Argentine** : ~70 ; **Maroc** : ~67 ;
+  **Madagascar** : ~50 ; **Arabie saoudite** : ~35 ; **Russie** : ~19.
+- Dette mondiale > 100 % du PIB par 2029 (plus haut depuis 1948).
+
+### 14.2 Correction 1 : la dette fond trop vite dans les pays à forte inflation
+
+**Problème :** sans action en 10 ans : Argentine 79→6 %, Nigéria 36→8 %, Égypte 86→29 %,
+Madagascar 50→19 %, Japon 236→171 %, Inde 81→62 %.
+**Causes :** (a) PIB nominal grandit avec l'inflation mais pas les intérêts ; (b) le taux
+d'intérêt ne dépendait que du niveau de dette ; (c) intérêts plafonnés à 4 % du PIB ; (d) toute la
+dette traitée en monnaie locale (grignotée par l'inflation).
+
+**Corrections (`economy.ts`/`constants.ts`/`types.ts`/`profils_pays.json`) :**
+1. **Taux d'intérêt NOMINAL** = taux réel du pays (`taux_interet_reel`) + exces de dette ×
+   `TAUX_INTERET_EFFET_MAX` + **inflation × `TRANSMISSION_INFLATION` (0,4)**. Les intérêts de départ
+   correspondent aux intérêts réels payés.
+2. **Plafond des intérêts** : `CHARGE_INTERETS_MAX_PIB` relevé de 4 à **12** (le plafonnement à 4 %
+   créerait des excédents artificiels qui rembourseraient la dette).
+3. **Dette en devises indexée** : la part en devises (`part_dette_devises`) est indexée à 100 % sur
+   l'inflation (dépréciation) ; la dette locale est indexée partiellement (`min(inflation / 50, 1)`).
+4. **Soldes budgétaires recalibrés** pour que la dette converge vers les projections FMI 2030.
+
+**Vérifications :** sans action, la dette 2030 (5 ans) est proche des projections FMI (écart ≤ 15 pts
+pour tous les 15 pays). ARG 79→79 (stable), NGA 36→33, USA 123→124, IND 81→73, JPN 236→200. Tests
+`realisme_03C.test.ts` §9.
+
+### 14.3 Correction 2 : le chômage n'avait presque plus d'effet sur la popularité
+
+**Problème :** l'effet avait été divisé par 3 pour tous les pays (8 points de chômage en 6 mois →
+−0,2 France, −0,1 USA, 0 Madagascar). Pour ZAF, l'effet était calculé sur le niveau ABSOLU
+(32,5 % structurel).
+
+**Correction (`politics.ts`/`constants.ts`) :** `freinChomage` = **écart au chômage structurel** ×
+`POPULARITE_EFFET_CHOMAGE_ECART` (0,35) × sensibilité **+** petit effet du niveau absolu (au-dessus
+de 8 %) × `POPULARITE_EFFET_CHOMAGE_NIVEAU` (0,05) × sensibilité.
+**Vérifications :** ZAF sans action chute ≤ 3,5 pts en 6 mois (progressive) ; hausse de 8 pts coûte
+> 2 pts. Tests `realisme_03C.test.ts` §10.
+
+### 14.4 Correction 3 : effets différés — 2 petits bugs
+
+**(a) Bornes (`simulation.ts`) :** `appliquerEffetsDifferes` ne doit borner que les stats **avec**
+bornes (`BORNES[cle]` → `borne(cible, min, max)`). Les stats sans bornes (trésor, dette, PIB) ne sont
+pas tronquées entre 0 et 100 : `Math.max(cible, 0)` (min 0 pour l'argent, pas de max 100).
+**(b) Délai 12 mois :** règle choisie et écrite dans le code — « délai 12 = visible dans le rapport
+12 mois plus tard » : condition `effet.applique || effet.echeanceMois > tour + 1`.
+**Vérifications :** trésor +50 ne tronque pas à 100 ; popularité +100 reste bornée à 100 ; effet à
+délai 12 se produit au tour 12, pas 13 ; trésor -1000 ne passe pas en dessous de 0. Tests
+`realisme_03C.test.ts` §11.
+
+**Tests :** 137/137 verts, tsc 0 erreur. Pas de fusion dans main avant validation.

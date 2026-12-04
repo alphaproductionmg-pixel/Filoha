@@ -19,7 +19,6 @@ import {
   REACTION_IMPOTS_DIVISEUR,
   POPULARITE_BRUIT,
   POPULARITE_CONVERGENCE,
-  POPULARITE_EFFET_CHOMAGE,
   POPULARITE_EFFET_CRIMINALITE,
   POPULARITE_EFFET_EDUCATION,
   POPULARITE_EFFET_IMPOTS,
@@ -29,6 +28,8 @@ import {
   POPULARITE_EFFET_SANTE,
   POPULARITE_REPERE,
   POPULARITE_SEUIL_CHOMAGE,
+  POPULARITE_EFFET_CHOMAGE_ECART,
+  POPULARITE_EFFET_CHOMAGE_NIVEAU,
   POPULARITE_SEUIL_CRIMINALITE,
   POPULARITE_SEUIL_INFLATION,
   POPULARITE_VARIATION_MAX,
@@ -161,10 +162,16 @@ export function majPolitique(
       Math.max(stats.inflation - POPULARITE_SEUIL_INFLATION, 0) * POPULARITE_EFFET_INFLATION,
       POPULARITE_EFFET_INFLATION_MAX,
     ) * sensibiliteCoutVie;
+  // Chômage : l'effet principal dépend de l'ÉCART avec le niveau habituel du
+  // pays (comme les tensions sociales) — une hausse de 8 points coûte plusieurs
+  // points de popularité — plus un petit effet du niveau absolu (étape 03C,
+  // point 2 : le chômage doit peser sur la popularité, sans chute brutale).
+  const ecartChomage = stats.chomage - reperes.chomage;
   const freinChomage =
+    Math.max(ecartChomage, 0) * POPULARITE_EFFET_CHOMAGE_ECART * sensibiliteChomage +
     Math.max(stats.chomage - POPULARITE_SEUIL_CHOMAGE, 0) *
-    POPULARITE_EFFET_CHOMAGE *
-    sensibiliteChomage;
+      POPULARITE_EFFET_CHOMAGE_NIVEAU *
+      sensibiliteChomage;
   // Impôts au-dessus du repère du pays → pénalité ; en dessous → bonus. La
   // force de la réaction dépend de la tolérance aux impôts du pays : plus la
   // tolérance est faible, plus la réaction est forte (formule super-linéaire).
