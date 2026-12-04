@@ -1,0 +1,40 @@
+# ===============================================
+# FILOHA — fichiers à ne jamais envoyer sur GitHub
+# ===============================================
+
+# Dépendances installées (recréées avec « npm install »)
+node_modules/
+
+# Version compilée du jeu (recréée avec « npm run build »)
+dist/
+
+# Fichiers d'environnement et secrets
+.env
+.env.*
+*.local
+
+# Android (étape 17) — fichiers de compilation et clés de signature
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties
+android/.idea/
+android/capacitor-cordova-android-plugins/
+*.keystore
+*.jks
+
+# iOS (plus tard)
+ios/App/Pods/
+ios/App/build/
+ios/App/Podfile.lock
+
+# Rapports de tests
+coverage/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Journaux
+*.log
+npm-debug.log*
