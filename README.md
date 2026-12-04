@@ -1,6 +1,4 @@
-<div align="center">
-
-# 🏛️ FILOHA
+                                                      # 🏛️ FILOHA
 ### Simulateur de Président — Jeu mobile de stratégie politique
 
 *« Filoha » signifie « Président » en malgache.*
@@ -172,8 +170,6 @@ Les pays, drapeaux et données sont utilisés à des fins de simulation et de di
 
 ---
 
-<div align="center">
+
 
 Fait avec ❤️ à **Madagascar** 🇲🇬
-
-</div>
