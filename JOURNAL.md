@@ -232,3 +232,44 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
 - **Tableau dette 2030 vs FMI recomposé** dans `docs/recherches/etape-03C.md` : après correction, la dette 2030 est plus proche des projections FMI (ex. USA 122,4 → 124,3 ; EGY 64,6 → 54,5). Les écarts > 10 pts (EGY 20,5, USA 16,4, JPN 13,4, ARG 12,2, CHN 12,1, MDG 11,0) sont expliqués dans `a_verifier.md`.
 - **Fichiers principaux** : `src/engine/economy.ts`, `src/engine/simulation.ts`, `src/engine/constants.ts`, `src/engine/types.ts`, `src/engine/__tests__/realisme_03C.test.ts`, `src/engine/__tests__/moteur.test.ts`, `docs/recherches/etape-03C.md`, `docs/recherches/a_verifier.md`.
 - **État** : 146/146 tests verts, tsc 0 erreur, build OK. Push sur `arena/ff778a8b-filoha`, mise à jour de la PR n°10 (pas de fusion).
+
+## Correction de l'audit — 6 problèmes du moteur économique (pas d'étape 04) — 2026-12-04
+- Demande du propriétaire : corriger, en une seule fois et **seulement** ces 6 problèmes (pas d'étape 04), suite à un audit complet (15 pays × 10 ans sans action + 7 actions du joueur dans 8 pays). **Aucune donnée réelle modifiée pour faire passer un test** (règle 18).
+- **Fait :**
+  1. **Problème 0 (crise + double-comptage)** : la crise des marchés ne se déclenche **plus au départ**. Elle se produit quand la dette des **marchés** (hors dette concessionnelle, MDG 82,6 %) dépasse tolérance × 1,5 **et** a augmenté de **> 15 pts PIB** depuis le départ. **Double-comptage corrigé** : en crise, seule la partie du déficit **non payée** par le trésor s'ajoute à la dette.
+  2. **Problème 0bis (inflation/croissance sans action)** : inflation et croissance suivent les **trajectoires FMI WEO oct 2026** (interpolées mensuellement, valeur 2030 maintenue après). SAU croissance −3,3 % en 2026 recopiée **sans lissage**.
+  3. **Problème 1 (recettes/dépenses de départ)** : recettes et dépenses de départ = **tableau FMI Fiscal Monitor oct 2026** (±0,5 pt mois 1). Informel, corruption, capacité de l'État ne réduisent plus le niveau de départ — elles réduisent **l'efficacité des variations** seulement.
+  4. **Problème 2 (recettes)** : baisse d'impôts **fait toujours** baisser les recettes ; **plafond progressif** (rendement décroissant) sur les hausses **seulement**, au-dessus des recettes réelles de départ.
+  5. **Problème 3 (multiplicateurs + Okun)** : **multiplicateurs budgétaires** (FMI TNM/14/04 : avancés dépenses 0,75 / recettes 0,25 ; émergents-pauvres 0,2/0,3 ; facteur de récession ≤ ×1,7) et **loi d'Okun** (Ball et al. 2017 : USA −0,48, DEU −0,28, JPN −0,17…). Les décisions du joueur changent **croissance et chômage**.
+  6. **Problème 4 (stabilité)** : stabilité de départ = **WGI 2024** (0–100, Banque mondiale), MDG ajustée −8 pts pour la transition militaire (estimation). Seuils de révolte/coup cohérents avec ce nouveau point de départ.
+- **Règles 19–22 ajoutées à `AGENTS.md`** : 19 pas de formule inventée pour une donnée réelle (manquant → `a_verifier.md`) ; 20 on part du réel, les formules calculent les variations ; 21 vérification complète obligatoire (tableau dans ce journal) ; 22 « terminé » seulement après l'envoi (commit + PR).
+- **Vérification règle 21** (15 pays × 10 ans sans action + actions impôts/dépenses ±5) :
+| Pays | Dette 0 | Dette 10 ans | Trésor 10 | Croissance 10 | Inflation 10 | Chômage 10 | Pop. 10 | Stab. 10 | Tensions 10 |
+|------|--------|-------------|-----------|--------------|-------------|------------|--------|----------|-------------|
+| MDG  | 50  | 27  | 1   | 4.7 | 5.5 | 1.9  | 50 | 49 | 51 |
+| FRA  | 113 | 131 | 153 | 0.9 | 2.0 | 8.3  | 47 | 62 | 65 |
+| USA  | 123 | 138 | 1425 | 1.6 | 1.9 | 4.8  | 48 | 63 | 43 |
+| CHN  | 96  | 123 | 900 | 3.1 | 2.1 | 5.1  | 50 | 65 | 22 |
+| RUS  | 23  | 49  | 100 | 0.8 | 4.1 | 3.8  | 47 | 49 | 19 |
+| BRA  | 91  | 113 | 0   | 2.3 | 3.2 | 6.1  | 48 | 59 | 49 |
+| NGA  | 36  | 9   | 20  | 4.0 | 10.4 | 4.3 | 48 | 33 | 45 |
+| IND  | 81  | 68  | 195 | 6.7 | 4.0 | 6.0  | 53 | 54 | 48 |
+| DEU  | 64  | 72  | 223 | 0.6 | 2.2 | 6.5  | 47 | 68 | 29 |
+| JPN  | 236 | 185 | 210 | 0.5 | 2.0 | 3.4  | 47 | 87 | 17 |
+| ZAF  | 76  | 93  | 0   | 1.6 | 3.1 | 33.0 | 43 | 55 | 62 |
+| MAR  | 67  | 63  | 7   | 4.0 | 1.9 | 10.2 | 50 | 58 | 37 |
+| EGY  | 86  | 33  | 30  | 4.7 | 5.2 | 5.8  | 50 | 49 | 24 |
+| SAU  | 30  | 70  | 54  | 3.2 | 2.1 | 4.8  | 49 | 65 | 13 |
+| ARG  | 79  | 13  | 379 | 3.2 | 7.6 | 6.9  | 48 | 65 | 59 |
+
+| Action (FRA, 5 ans) | Croissance | Inflation | Chômage | Dette 5 ans |
+|---------------------|------------|-----------|---------|-------------|
+| impôts +5           | −0,8       | 2,0       | 9,4     | 128         |
+| impôts −5           | +2,1       | 2,4       | 6,6     | 134         |
+| dépenses +5         | +4,8       | 2,5       | 3,9     | 127         |
+| dépenses −5         | −5,6       | 1,5       | 12,7    | 125         |
+
+- **Analyse** : les actions du joueur **modifient** croissance et chômage (multiplicateurs + Okun) : impôts −5 → croissance +2,1 / chômage 6,6 ; dépenses +5 → croissance +4,8 / chômage 3,9 ; impôts +5 → croissance −0,8 ; dépenses −5 → croissance −5,6. **Aucune valeur bloquée à 0/100 sans raison** : le trésor à 0 (BRA, ZAF) est **légitime** (déficit structurel → crise des marchés). Le chômage ZAF à 33 correspond au chômage structurel réel du pays. Aucun indicateur n'explose ni ne bouge sans raison.
+- **Tableau dette 2030 simulée vs FMI recomposé** (`docs/recherches/a_verifier.md`) : tous les écarts > 10 pts (MDG −14,8 ; USA −12,9 ; CHN −10,5 ; NGA −14,1 ; JPN +18,6 ; EGY −22,3 ; ARG −33,4) sont **expliqués** : ils viennent de la croissance nominale (inflation + croissance, trajectoires FMI) qui fait croître le PIB nominal dénominateur plus vite que la dette. Aucune donnée modifiée.
+- **Fichiers principaux** : `src/data/recherche_economique.ts` (nouveau : trajectoires FMI, données fiscales, WGI, multiplicateurs, Okun), `src/engine/economy.ts`, `src/engine/constants.ts`, `src/engine/types.ts`, `src/data/profils_pays.json`, `src/engine/simulation.ts`, `src/engine/__tests__/realisme_03C.test.ts` (sections 12–13), `src/engine/__tests__/moteur.test.ts`, `src/engine/__tests__/equilibre.test.ts`, `AGENTS.md`, `docs/recherches/etape-03C.md` (section 16), `docs/recherches/a_verifier.md`, `README.md`, `JOURNAL.md`.
+- **État** : 162/162 tests verts, tsc 0 erreur. Push sur `arena/ff778a8b-filoha`, mise à jour de la PR n°10 (pas de fusion).

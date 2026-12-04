@@ -185,6 +185,18 @@ export interface Statistiques {
   inflation: number;
   /** Chômage, en pourcentage. */
   chomage: number;
+  /**
+   * Réponse de la croissance au choc budgétaire DEPENSES (écart à la
+   * trajectoire FMI), en points de croissance. Réponse IIR qui décroît en
+   * ~5 ans après la fin du choc (multiplicateurs budgétaires, FMI TNM/14/04).
+   */
+  reponseDepensesBudget: number;
+  /**
+   * Réponse de la croissance au choc budgétaire IMPOTS (écart à la
+   * trajectoire FMI), en points de croissance. Réponse IIR qui décroît en
+   * ~5 ans après la fin du choc.
+   */
+  reponseImpotsBudget: number;
   /** Corruption, 0 (faible) à 100 (très élevée). */
   corruption: number;
   /** Sécurité / criminalité, 0 à 100 (100 = criminalité très forte). */
@@ -366,6 +378,14 @@ export interface EconomieStructurelle {
    */
   part_dette_devises: number;
   /**
+   * Part de la dette extérieure CONCÉSSIONNELLE (bailleurs publics, pas les
+   * marchés), 0–100. Pour un pays comme Madagascar (82,6 % concessionnelle,
+   * Stratégie de la dette 2026-2028), la crise des marchés touche surtout la
+   * dette intérieure : cette part n'est pas comptée dans l'excès de dette
+   * des marchés (problème 0b). Par défaut 0 (aucune dette concessionnelle).
+   */
+  part_dette_concessionnelle?: number;
+  /**
    * Solde budgétaire réel de départ (recettes − dépenses), en % du PIB
    * (négatif = déficit). Point de départ des dépenses et des recettes
    * (étape 03C, recherche FMI WEO — docs/recherches/etape-03C.md).
@@ -474,6 +494,13 @@ export interface ProfilPays {
  * Les décisions du joueur (étapes 05 et suivantes) pourront les faire bouger.
  */
 export interface ReperesPays {
+  /**
+   * Recettes publiques de départ, en % du PIB (FMI Fiscal Monitor 2026).
+   * Point de départ RÉEL : les variations du joueur (impôts) s'ajoutent à
+   * cette valeur (règle 20 : on part du réel, les formules calculent les
+   * variations).
+   */
+  recettesPourcent: number;
   /** Pression fiscale de départ, en % du PIB (point neutre de popularité et de croissance). */
   tauxImpots: number;
   /** Dépenses publiques de départ, en % du PIB (repère des indices sociaux). */

@@ -593,3 +593,113 @@ chômage fait monter la popularité ~2× moins que la hausse n'en fait descendre
 ≤ ~−3 pts en 6 mois ; test d'asymétrie : gain < perte × 0,8.
 
 **Tests :** 141/141 verts, tsc 0 erreur. Aucun test neutralisé. Pas de fusion dans main.
+
+## 16. Corrections de l'audit — 6 problèmes (pas d'étape 04) — 2026-12-04
+
+Données réelles recopiées **telles quelles** (non modifiées pour calibrer le moteur, règle 18).
+
+### 16.1 Trajectoires FMI WEO octobre 2026 — inflation et croissance (problème 0bis)
+
+Inflation (PCPIPCH, %) et croissance réelle (NGDP_RPCH, %) — ancres du moteur **sans action**.
+
+| Pays | Inflation 2026 | 2027 | 2028 | 2030 | Croissance 2026 | 2027 | 2028 | 2030 |
+|------|---------------:|-----:|-----:|-----:|-----------------:|-----:|-----:|-----:|
+| MDG  | 8,4  | 8,0  | 6,5  | 5,5  | 3,8 | 4,5 | 4,6 | 4,8 |
+| FRA  | 2,4  | 2,2  | 1,9  | 1,9  | 0,4 | 0,7 | 1,2 | 1,1 |
+| USA  | 3,6  | 2,8  | 2,1  | 1,9  | 2,3 | 2,3 | 2,1 | 1,8 |
+| CHN  | 1,0  | 1,4  | 1,6  | 2,0  | 4,5 | 4,0 | 4,0 | 3,3 |
+| RUS  | 6,1  | 4,8  | 4,0  | 4,0  | 0,9 | 0,9 | 1,0 | 1,0 |
+| BRA  | 4,4  | 4,1  | 3,1  | 3,0  | 2,2 | 1,9 | 2,4 | 2,5 |
+| NGA  | 15,6 | 14,7 | 13,3 | 10,5 | 4,2 | 4,3 | 4,1 | 4,2 |
+| IND  | 5,0  | 4,4  | 3,9  | 4,0  | 7,0 | 7,0 | 6,9 | 6,8 |
+| DEU  | 2,7  | 3,1  | 2,0  | 2,1  | 1,3 | 1,1 | 1,1 | 0,7 |
+| JPN  | 2,0  | 2,6  | 2,0  | 2,0  | 0,7 | 0,7 | 0,6 | 0,6 |
+| ZAF  | 4,4  | 3,9  | 3,3  | 3,0  | 1,0 | 1,3 | 1,5 | 1,8 |
+| MAR  | 0,9  | 1,4  | 1,7  | 2,0  | 4,5 | 4,2 | 4,4 | 4,1 |
+| EGY  | 13,3 | 14,8 | 8,9  | 5,8  | 5,1 | 4,7 | 5,0 | 4,8 |
+| SAU  | 1,9  | 2,2  | 2,0  | 2,0  | **−3,3** | 7,9 | 4,8 | 3,5 |
+| ARG  | 32,5 | 21,2 | 14,8 | 7,5  | 2,1 | 3,5 | 4,2 | 3,3 |
+
+**Remarque** : la croissance de l'Arabie saoudite en 2026 (−3,3 %) est recopiée **sans lissage**
+(baisse réelle, puis rebond à +7,9 % en 2027).
+
+### 16.2 Recettes et dépenses publiques — FMI Fiscal Monitor octobre 2026 (problème 1)
+
+Recettes (GGR_G01_GDP_PT) et dépenses (G_X_G01_GDP_PT), % du PIB, 2025. Point de départ
+**réel** du moteur (règle 20 : on part du réel, les formules calculent les variations).
+
+| Pays | Recettes (% PIB) | Dépenses (% PIB) | Solde (recettes − dépenses) |
+|------|-----------------:|-----------------:|-----------------------------:|
+| MDG  | 11,4  | 13,5  | −2,1 |
+| FRA  | 52,2  | 57,2  | −5,1 |
+| USA  | 30,5  | 37,6  | −7,1 |
+| CHN  | 25,0  | 32,9  | −7,9 |
+| RUS  | 35,3  | 39,1  | −3,9 |
+| BRA  | 39,5  | 46,9  | −7,4 |
+| NGA  | 10,2  | 12,0  | −1,8 |
+| IND  | 20,9  | 28,2  | −7,4 |
+| DEU  | 47,2  | 50,1  | −2,9 |
+| JPN  | 36,3  | 37,0  | −0,7 |
+| ZAF  | 28,5  | 34,1  | −5,6 |
+| MAR  | 27,5  | 31,0  | −3,5 |
+| EGY  | 16,1  | 22,7  | −6,6 |
+| SAU  | 23,3  | 29,1  | −5,8 |
+| ARG  | 31,0  | 31,1  | +0,2 |
+
+**Soldes de recherche** (recettes − dépenses, à ±0,3 pt) : MDG −2,1 | FRA −5,0 | USA −7,1 |
+CHN −7,9 | RUS −3,9 | BRA −7,4 | NGA −1,8 | IND −7,4 | DEU −2,9 | JPN −0,7 | ZAF −5,6 |
+MAR −3,5 | EGY −6,6 | SAU −5,8 | ARG +0,2.
+
+**Informel, corruption, capacité de l'État** : ne réduisent **plus** le niveau de départ
+(déjà inclus dans les chiffres réels). Elles réduisent **l'efficacité des variations**
+d'impôts (problème 1 : « informel/corruption/capacité = efficacité des variations seulement »).
+
+### 16.3 Stabilité — WGI Banque mondiale 2024 (problème 4)
+
+Score « Political Stability and Absence of Violence » (0–100), ancre de départ de la stabilité.
+
+| MDG | FRA | USA | CHN | RUS | BRA | NGA | IND | DEU | JPN | ZAF | MAR | EGY | SAU | ARG |
+|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|
+| 56,9 | 62,8 | 63,6 | 64,4 | 49,3 | 58,8 | 33,2 | 53,2 | 69,0 | 87,5 | 57,1 | 57,5 | 49,1 | 65,3 | 65,8 |
+
+**Ajustement MDG** : le score 2024 date d'avant la prise de pouvoir militaire d'octobre 2025.
+Une baisse de départ de **8 pts** est appliquée (**estimation**, documentée dans
+`a_verifier.md`). Tous les autres pays utilisent le score WGI tel quel.
+
+### 16.4 Multiplicateurs budgétaires (problème 3)
+
+Sources : FMI — Batini, Eyraud, Forni, Weber (2014), TNM/14/04 ; Ilzetzki (2011) pour les
+pays émergents-pauvres ; Auerbach & Gorodnichenko (2012) pour le facteur de récession.
+
+- **Pays avancés** (FRA, USA, DEU, JPN) : an 1, dépenses **0,75** / recettes **0,25**.
+  Effet maximal an 2, se dissipe en ~5 ans (coefficient de décroissance 0,90/mois).
+- **Émergents-pauvres** : dépenses **0,1–0,3** / recettes **0,2–0,4** (moyenne 0,2 / 0,3).
+- **Investissement public** ~0,6 vs **consommation** ~0.
+- **Facteur de récession** : les multiplicateurs sont plus forts en récession
+  (≤ ×1,7 pour les États-Unis, Auerbach & Gorodnichenko 2012).
+
+### 16.5 Loi d'Okun (problème 3)
+
+Sources : Ball, Leigh, Loungani (2017), WP 13/10 ; Ball et al. (2016) pour le développement.
+Coefficient : variation du chômage ≈ coefficient × écart de croissance (réel − trajectoire FMI).
+
+| USA | DEU | JPN | FRA | ZAF | RUS | Avancés (autres) | Développement |
+|----:|----:|----:|----:|----:|----:|------------------:|---------------:|
+| −0,48 | −0,28 | −0,17 | −0,30 | −0,33 | −0,15 | −0,40 | −0,20 |
+
+### 16.6 Corrections moteur implémentées
+
+- **0a** : la crise des marchés ne se déclenche **plus** au départ. Elle se produit quand la
+  dette des **marchés** dépasse tolérance × 1,5 **et** a augmenté de **> 15 pts PIB** depuis le
+  départ.
+- **0b** : la dette **concessionnelle** (MDG 82,6 %) est exclue du calcul de la dette des marchés.
+- **0c** : **double-comptage corrigé** — en crise, seule la partie du déficit **non payée** par le
+  trésor s'ajoute à la dette.
+- **0bis** : inflation et croissance suivent les trajectoires FMI (problème 0bis).
+- **1** : recettes et dépenses de départ = tableau FMI Fiscal Monitor (±0,5 pt mois 1) ;
+  informel/corruption/capacité = efficacité des variations seulement.
+- **2** : baisse d'impôts **fait toujours** baisser les recettes ; **plafond progressif** sur les
+  hausses seulement, au-dessus des recettes réelles de départ.
+- **3** : multiplicateurs budgétaires + loi d'Okun — les décisions du joueur changent croissance
+  et chômage.
+- **4** : stabilité de départ = WGI 2024 ; cohérence des seuils de révolte/coup.

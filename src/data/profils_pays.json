@@ -70,6 +70,7 @@
         "ONU DAES 2024"
       ],
       "part_dette_devises": 86,
+      "part_dette_concessionnelle": 82.6,
       "interets_pourcent_pib_depart": 0.9,
       "duree_moyenne_dette_ans": 11.2
     },

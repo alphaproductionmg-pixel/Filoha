@@ -94,6 +94,25 @@
     La seule exception possible est une **source officielle plus récente** qui remplace une donnée
     antérieure : dans ce cas, on met à jour la donnée avec la nouvelle source, on documente le
     changement et on signale au propriétaire.
+19. **Pas de formule inventée pour une donnée réelle.** Si une donnée réelle manque, on écrit
+    le point dans `docs/recherches/a_verifier.md` avec le statut « manquant » et on signale au
+    propriétaire dans le résumé. On ne crée jamais une formule ou un chiffre pour combler une
+    donnée réelle absente : on laisse la donnée manquante et on la documente.
+20. **On part toujours du réel ; les formules calculent seulement les VARIATIONS.** Les niveaux
+    de départ (recettes, dépenses, dette, inflation, croissance, stabilité, etc.) sont les
+    données réelles ; le moteur calcule seulement l'effet des décisions du joueur, des événements
+    et du temps. Les multiplicateurs, coefficients et seuils ne s'appliquent qu'aux écarts, pas
+    au niveau de départ.
+21. **Vérification complète obligatoire avant « terminé».** Pour tout changement du moteur
+    économique : simulation **15 pays × 10 ans sans action**, plus les actions **impôts +5/−5** et
+    **dépenses +5/−5**. Un **tableau de résultats** est produit dans `JOURNAL.md` (dette, Trésor,
+    croissance, inflation, chômage, popularité, stabilité, tensions à 0/1/5/10 ans). On signale
+    explicitement : valeurs **bloquées à 0/100 sans raison**, indicateurs qui **explosent**, qui
+    **bougent sans raison**, ou qui **ne réagissent pas**. Un test automatique (section 13 du
+    rapport `realisme_03C.test.ts`) reproduit cette vérification.
+22. **« Terminé » seulement après l'envoi.** Une étape n'est jamais déclarée terminée avant d'avoir
+    **poussant sur GitHub** avec une **PR ouverte ou mise à jour** (non fusionnée sans validation
+    finale). On donne toujours le **numéro du commit** et le **lien de la PR**.
 
 
 ---

@@ -62,11 +62,29 @@ export const TRANSMISSION_INFLATION = 0.4;
 /** Inflation de référence des États-Unis, pour le calcul de la dépréciation de la dette en devises. */
 export const INFLATION_USA_REFERENCE = 3.0;
 /**
- * Multiplicateur de crise des marchés : si la dette (en % du PIB) dépasse
- * tolérance × ce facteur, les marchés ne prêtent plus assez. Le déficit non
- * financé est alors pris sur le Trésor (signal d'alerte).
+ * Multiplicateur de crise des marchés : plafond théorique absolu de la dette
+ * (tolérance × ce facteur). La crise ne se déclenche PLUS à ce seuil dès le
+ * départ (problème 0a : aucun pays ne démarre en crise). Elle se déclenche
+ * quand l'EXCÈS de dette augmente fortement depuis le départ (voir
+ * CRISE_MARCHES_SEUIL_ECART).
  */
 export const CRISE_MARCHES_MULTIPLICATEUR = 1.5;
+/**
+ * Seuil d'écart de l'excès de dette (normalisé 0–1) qui déclenche la crise
+ * des marchés : la crise se produit quand l'excès de dette AUGMENTE de plus
+ * de ce seuil par rapport au départ (règle 20 : on part du réel, la crise
+ * est une variation, pas une situation de départ).
+ */
+export const CRISE_MARCHES_SEUIL_ECART = 0.25;
+/**
+ * Seuil (en points de PIB) d'augmentation de la dette des MARCHÉS par
+ * rapport au départ qui déclenche la crise. La crise ne se déclenche que si
+ * la dette des marchés (hors dette concessionnelle) dépasse aussi
+ * tolérance × CRISE_MARCHES_MULTIPLICATEUR. Ainsi aucun pays ne démarre en
+ * crise (problème 0a), même si sa dette de départ est déjà au-dessus de la
+ * tolérance (Argentine, Égypte).
+ */
+export const CRISE_MARCHES_SEUIL_DETTE = 15;
 /**
  * Plafond des intérêts en % du PIB : relevé de 4 à 12 pour laisser le réalisme
  * (Brésil ~8 %, Égypte > 10 %, Argentine élevé). Indispensable : un plafond trop
@@ -85,11 +103,32 @@ export const CROISSANCE_VARIATION_MAX = 0.5;
 /** Bruit aléatoire de la croissance (±), en points. */
 export const CROISSANCE_BRUIT = 0.4;
 /** Effets sur la cible de croissance (par point ou par niveau). */
-export const CROISSANCE_EFFET_IMPOTS = 0.04;
 export const CROISSANCE_EFFET_INFRASTRUCTURES = 0.02;
 export const CROISSANCE_EFFET_EDUCATION = 0.015;
 export const CROISSANCE_EFFET_STABILITE = 0.02;
 export const CROISSANCE_EFFET_CORRUPTION = 0.02;
+
+/**
+ * Multiplicateurs budgétaires (problème 3, FMI TNM/14/04) : une variation des
+ * dépenses ou des impôts change la croissance par rapport à la trajectoire
+ * FMI. Les multiplicateurs valent pour la 1re année ; l'effet se renforce
+ * légèrement la 2e année puis disparaît en ~5 ans (décroissance IIR,
+ * BUDGET_DECROISSANCE).
+ * Les valeurs par groupe (avancés / émergents-pauvres) sont dans
+ * src/data/recherche_economique.ts (données de recherche, règle 18).
+ */
+/** Décroissance mensuelle de la réponse au choc budgétaire (IIR). 0,90 → l'effet disparaît en ~5 ans. */
+export const BUDGET_DECROISSANCE = 0.90;
+/**
+ * Facteur de récession des multiplicateurs : plus fort quand la croissance
+ * est en dessous de la trajectoire (jusqu'à ×1,7 aux États-Unis, Auerbach et
+ * Gorodnichenko 2012).
+ */
+export const RECESSION_EFFET_MAX = 0.7;
+/** Écart de croissance (en points) qui sature le facteur de récession au maximum. */
+export const RECESSION_SEUIL = 3;
+
+/** Effet de l'inflation forte sur la croissance (déjà présent, réutilisé). */
 export const CROISSANCE_SEUIL_INFLATION = 5;
 export const CROISSANCE_EFFET_INFLATION = 0.02;
 export const CROISSANCE_EFFET_INFLATION_MAX = 2.5;
@@ -116,6 +155,15 @@ export const CHOMAGE_CONVERGENCE = 0.02;
 export const CHOMAGE_EFFET_CROISSANCE = 0.01;
 export const CHOMAGE_CROISSANCE_REPERE = 2.5;
 export const CHOMAGE_VARIATION_MAX = 0.3;
+/**
+ * Loi d'Okun (problème 3, Ball, Leigh, Loungani 2017 ; Ball et al. 2016) :
+ * la variation du chômage ≈ coefficient × écart de croissance (réel −
+ * trajectoire FMI). Le coefficient propre à chaque pays est dans
+ * src/data/recherche_economique.ts (données de recherche). CHOMAGE_OKUN_ECART
+ * est l'échelle de transmission (1,0 = la variation annuelle du chômage
+ * égale le coefficient × l'écart de croissance).
+ */
+export const CHOMAGE_OKUN_ECART = 1.0;
 
 /* --------------------- Société et population ----------------------- */
 

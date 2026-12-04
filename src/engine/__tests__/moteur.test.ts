@@ -1,24 +1,42 @@
 import { describe, expect, it } from 'vitest';
 import { PAYS, paysParId } from '../../data/countries';
+import { TRAJECTOIRES_FMI } from '../../data/recherche_economique';
 import { profilPaysParId } from '../../data/profils';
-import { recettesMensuelles, tauxInteretMarche } from '../economy';
+import { recettesMensuelles, recettesPourcentPib, tauxInteretMarche } from '../economy';
 import { TRANSMISSION_INFLATION } from '../constants';
 import { risquesRenversement } from '../politics';
 import { nextTurn, statistiquesInitiales, initialiserPartie } from '../simulation';
 import { etatPour } from './helpers';
 
 describe('Formules économiques (cahier des charges, 2.3)', () => {
-  it('calcule les recettes : PIB × impôts ÷ 12, réduites par la corruption', () => {
-    expect(recettesMensuelles(100, 18, 0)).toBeCloseTo(1.5, 3); // 100 × 18 % ÷ 12
-    expect(recettesMensuelles(100, 18, 60)).toBeCloseTo(1.05, 3); // × (1 − 60/200)
+  it('calcule les recettes mensuelles : PIB × recettes ÷ 100 ÷ 12', () => {
+    expect(recettesMensuelles(100, 18)).toBeCloseTo(1.5, 3); // 100 × 18 % ÷ 12
+    expect(recettesMensuelles(200, 30)).toBeCloseTo(5, 3);
   });
 
-  it('donne plus de recettes quand les impôts sont plus élevés', () => {
-    expect(recettesMensuelles(100, 30, 20)).toBeGreaterThan(recettesMensuelles(100, 18, 20));
+  it('baisse toujours les recettes quand les impôts baissent (problème 2)', () => {
+    // Part de départ 18 % : une baisse d'impôts réduit les recettes, même
+    // avec une efficacité parfaite.
+    expect(recettesPourcentPib(18, -5, 1)).toBeLessThan(18);
+    expect(recettesPourcentPib(18, -5, 1)).toBeCloseTo(13, 3);
   });
 
-  it('donne moins de recettes quand la corruption est élevée', () => {
-    expect(recettesMensuelles(100, 18, 80)).toBeLessThan(recettesMensuelles(100, 18, 20));
+  it("lève un plafond progressif sur les hausses d'impôts seulement", () => {
+    // Hausse : rendement décroissant vers le plafond réel.
+    const h1 = recettesPourcentPib(18, 5, 1, 45);
+    const h2 = recettesPourcentPib(18, 10, 1, 45);
+    expect(h2).toBeGreaterThan(h1);
+    expect(h1).toBeLessThan(23); // moins que 18 + 5
+    expect(h2).toBeLessThan(45); // sous le plafond
+    // Baisse : pas de plancher, la baisse est linéaire.
+    expect(recettesPourcentPib(18, -10, 1, 45)).toBeCloseTo(8, 3);
+  });
+
+  it("l'efficacité réduit l'effet des variations (informel, corruption)", () => {
+    const eff1 = recettesPourcentPib(18, 5, 1, 45);
+    const eff0 = recettesPourcentPib(18, 5, 0, 45);
+    expect(eff1).toBeGreaterThan(eff0);
+    expect(eff0).toBeCloseTo(18, 3);
   });
 
   it('augmente le taux d’intérêt quand la dette dépasse la tolérance des marchés', () => {
@@ -219,9 +237,11 @@ describe('Cycle de jeu', () => {
       expect(stats.population).toBe(pays.population);
       expect(stats.pib).toBe(pays.pib_milliards);
       expect(stats.corruption).toBe(pays.corruption);
-      expect(stats.inflation).toBe(pays.inflation);
+      // Inflation de départ : trajectoire FMI WEO 2026 (problème 0bis).
+      expect(stats.inflation).toBe(TRAJECTOIRES_FMI[pays.id]?.inflation['2026'] ?? pays.inflation);
       expect(stats.chomage).toBe(pays.chomage);
-      expect(stats.croissance).toBe(pays.croissance);
+      // Croissance de départ : trajectoire FMI WEO 2026 (problème 0bis).
+      expect(stats.croissance).toBe(TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance);
       expect(stats.puissanceMilitaire).toBe(pays.puissance_militaire);
       // Dette de départ = dette_pourcent_pib du pays.
       expect((stats.dette / stats.pib) * 100).toBeCloseTo(pays.dette_pourcent_pib, 0);
@@ -238,13 +258,10 @@ describe('Cycle de jeu', () => {
       // c'est l'ancre vers laquelle l'économie revient d'elle-même.
       const structurel = profilPaysParId(pays.id)?.economie_structurelle.chomage_structurel;
       expect(reperes.chomage).toBe(structurel ?? pays.chomage);
-      // Croissance potentielle : celle du profil si le pays en a un,
-      // sinon cohérente avec le champ du JSON countries.json.
-      const profil = profilPaysParId(pays.id);
-      if (profil) {
-        expect(reperes.croissancePotentielle).toBe(
-          profil.economie_structurelle.croissance_potentielle,
-        );
+      // Croissance potentielle : valeur 2030 de la trajectoire FMI WEO
+      // (problème 0bis, règle 20) — la trajectoire annuelle est l'ancre.
+      if (TRAJECTOIRES_FMI[pays.id]) {
+        expect(reperes.croissancePotentielle).toBe(TRAJECTOIRES_FMI[pays.id]!.croissance['2030']);
       } else if (pays.croissance_potentielle !== undefined) {
         expect(reperes.croissancePotentielle).toBe(pays.croissance_potentielle);
       }

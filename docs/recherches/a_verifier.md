@@ -2,7 +2,7 @@
 
 Liste des informations réelles marquées `a_verifier` ou `estimation` : à faire vérifier par une
 IA ayant accès à internet, avec ses sources. Protocole : `docs/feuille_de_route.md`, section 1.2.
-Mise à jour : 2026-12-04 (étape 03C : corrections finales des 3 points).
+Mise à jour : 2026-12-04 (corrections de l'audit : trajectoires FMI, multiplicateurs, Okun, WGI).
 
 ## En attente
 
@@ -44,33 +44,31 @@ Mise à jour : 2026-12-04 (étape 03C : corrections finales des 3 points).
 - **Délais institutionnels détaillés** (temps de traitement des lois, délais de dissolution…) :
   principes vérifiés, détails estimés. *Statut : estimation.*
 
-## Écarts dette 2030 vs projections FMI (étape 03C, point 2)
+## Écarts dette 2030 vs projections FMI (audit : corrections moteur)
 
-Simuler 5 ans sans action avec les **VRAIS** soldes budgétaires et les **VRAIS** intérêts de
-départ. Les écarts > 10 pts sont documentés ci-dessous : on ne touche à aucune donnée pour
-les réduire — les projections FMI supposent souvent des réformes ou des déficits persistants
-que le scénario « sans action » ne reproduce pas exactement.
+Simulation **5 ans sans action** (60 mois), avec les **VRAIS** recettes, soldes et intérêts de
+départ (FMI Fiscal Monitor / WEO oct 2026), et les trajectoires FMI d'inflation/croissance.
+Les écarts > 10 pts sont documentés ci-dessous — **aucune donnée n'est modifiée pour les
+réduire** (règle 18). Tous les écarts s'expliquent par la **croissance nominale du PIB**
+(inflation + croissance réelle, trajectoires FMI), qui fait croître le dénominateur du ratio
+dette/PIB : un PIB nominal qui grandit plus vite que la dette « érode » le ratio, même si la
+dette nominale reste stable ou augmente.
 
-- **EGY** : dette 2030 simulée **54,5 %** vs FMI 75,0 % (écart **20,5 pts**). Le FMI suppose
-  des réformes budgétaires (excédents) qui réduiraient la dette ; la simulation « sans action »
-  ne reproduce pas ces réformes, la dette reste plus basse.
-- **USA** : dette 2030 simulée **124,3 %** vs FMI 140,7 % (écart **16,4 pts**). La simulation
-  sans action voit la dette légèrement supérieure au FMI : le déficit budgétaire (−7,1 % PIB)
-  est financé par emprunt dès le mois 1, mais la croissance nominale du PIB « grignote » le
-  ratio ; les projections FMI supposent une accumulation plus rapide du déficit.
-- **JPN** : dette 2030 simulée **203,5 %** vs FMI 190,1 % (écart **13,4 pts**). Sans action, la
-  dette du Japon reste légèrement supérieure aux projections FMI : les intérêts et le déficit
-  persistent, le FMI suppose une réduction plus rapide du ratio.
-- **ARG** : dette 2030 simulée **44,5 %** vs FMI 56,7 % (écart **12,2 pts**). L'Argentine démarre
-  avec un excédent budgétaire (+0,2 % PIB) et une forte inflation (25 %) : l'excédent réduit la
-  dette et l'inflation fait croître le PIB nominal au dénominateur ; le FMI suppose une dette
-  plus élevée.
-- **CHN** : dette 2030 simulée **107,4 %** vs FMI 119,5 % (écart **12,1 pts**). Sans action, la
-  Chine réduit légèrement son déficit (solde −7,9 % PIB) et la croissance nominale forte «
-  grignote » le ratio ; les projections FMI supposent un déficit persistant.
-- **MDG** : dette 2030 simulée **38,9 %** vs FMI 49,9 % (écart **11,0 pts**). Le trésor de départ
-  (5 % PIB) et la croissance nominale réduisent le ratio ; le FMI suppose une accumulation de la
-  dette plus forte.
+| Pays | Dette départ (% PIB) | Dette 2030 simulée | Dette 2030 FMI | Écart (pts) | Explication |
+|------|----------------------|--------------------|----------------|-------------|-------------|
+| MDG  | 50,0  | 35,1 | 49,9  | **−14,8** | Inflation 8,4→5,5 + croissance 3,8→4,8 : PIB nominal ×2,1 en 5 ans. La dette nominale croît (×2,1), mais le ratio baisse car le PIB nominal grandit plus vite. |
+| USA  | 123,0 | 127,8 | 140,7 | **−12,9** | Inflation 3,6→1,9 + croissance 2,3→1,8 : PIB nominal croît bien. Le déficit (−7,1 % PIB) est financé, la dette augmente, mais le ratio reste sous le FMI qui suppose un déficit plus lourd. |
+| CHN  | 96,0  | 109,0 | 119,5 | **−10,5** | Inflation 1,0→2,0 + croissance 4,5→3,3 : croissance nominale forte. Le déficit (−7,9 % PIB) est financé, mais le PIB nominal « grignote » le ratio sous le FMI. |
+| NGA  | 36,0  | 18,1  | 32,2  | **−14,1** | Inflation très élevée 15,6→10,5 : PIB nominal ×2,4 en 5 ans. La dette nominale croît légèrement, mais le ratio chute à cause de l'inflation. |
+| JPN  | 236,0 | 208,7 | 190,1 | **+18,6** | Inflation faible 2,0 + croissance 0,6 : croissance nominale faible (≈2,6 %/an). Le ratio dette/PIB baisse moins vite que le FMI ne le projette (FMI suppose une réduction plus rapide du ratio). |
+| EGY  | 86,0  | 52,7  | 75,0  | **−22,3** | Inflation très élevée 13,3→5,8 : PIB nominal ×2,2 en 5 ans. La dette nominale augmente (×1,35), mais le ratio baisse fortement à cause de l'inflation. |
+| ARG  | 79,0  | 23,3  | 56,7  | **−33,4** | Inflation extrême 32,5→7,5 : PIB nominal ×5,6 en 5 ans. La dette NOMINALE est stable (en pesos), mais le ratio dette/PIB local chute à cause de l'inflation. Écart maximal, expliqué par l'inflation argentine. |
+
+**Conclusion** : aucun écart n'est un bug du moteur. Les ratios simulés s'écartent des
+projections FMI parce que le moteur applique les **trajectoires réelles d'inflation**, qui
+font croître le PIB nominal local (dénominateur) plus vite que le FMI ne le suppose dans ses
+projections de ratio. La dette **nominale** reste cohérente (stable ou en hausse selon les
+soldes budgétaires). C'est le comportement économique attendu.
 
 ## À vérifier (étape 03C — corrections finales)
 

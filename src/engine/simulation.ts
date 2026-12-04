@@ -22,7 +22,6 @@ import {
   POPULARITE_REPERE,
   REGIME_BONUS_ARMEE,
   REGIME_BONUS_PARLEMENT,
-  REGIME_BONUS_STABILITE,
   REGIME_LIBERTE_BASE,
   SOUTIEN_ARMEE_BASE,
   SOUTIEN_ARMEE_CORRUPTION_SEUIL,
@@ -31,10 +30,6 @@ import {
   SOUTIEN_PARLEMENT_BASE,
   SOUTIEN_PARLEMENT_EFFET_CORRUPTION,
   SOUTIEN_PARLEMENT_EFFET_POPULARITE,
-  STABILITE_BASE,
-  STABILITE_EFFET_ARMEE,
-  STABILITE_EFFET_CRIMINALITE,
-  STABILITE_EFFET_LIBERTE,
   TENSIONS_BASE_MIN,
   TENSIONS_EFFET_CONTESTATION,
   TAUX_IMPOTS_EFFET_RICHESSE,
@@ -43,7 +38,12 @@ import {
   TAUX_INTERET_MONTANT,
   TRESOR_PART_PIB_INITIALE,
 } from './constants';
-import { majEconomie, tauxEffectif } from './economy';
+import { majEconomie } from './economy';
+import {
+  DONNEE_FISCALES,
+  SCORES_STABILITE_WGI,
+  TRAJECTOIRES_FMI,
+} from '../data/recherche_economique';
 import { arrondi, borne } from './helpers';
 import { majPolitique, risquesRenversement } from './politics';
 import { creerGenerateur, type GenerateurNombre } from './random';
@@ -106,31 +106,6 @@ function soutienArmeeInitiale(pays: Country, roleArmee: number): number {
     (roleArmee - 50) * 0.15 +
     REGIME_BONUS_ARMEE[pays.regime];
   return borne(valeur, BORNES.soutienArmee.min, BORNES.soutienArmee.max);
-}
-
-/**
- * Stabilité de référence du pays : régime, confiance, armée, liberté,
- * criminalité. Le chômage et la culture de contestation ne font PAS partie de
- * la stabilité : ils relevaient de la nouvelle variable « tensions sociales »
- * (étape 03C) — la stabilité mesure la solidité du régime et des institutions.
- */
-function stabiliteInitiale(
-  pays: Country,
-  soutienArmee: number,
-  liberte: number,
-  criminalite: number,
-  confiance: number,
-): number {
-  return borne(
-    STABILITE_BASE +
-      REGIME_BONUS_STABILITE[pays.regime] +
-      (confiance - POPULARITE_REPERE) * 0.15 +
-      (soutienArmee - POPULARITE_REPERE) * STABILITE_EFFET_ARMEE +
-      (liberte - POPULARITE_REPERE) * STABILITE_EFFET_LIBERTE -
-      Math.max(criminalite - POPULARITE_REPERE, 0) * STABILITE_EFFET_CRIMINALITE,
-    10,
-    90,
-  );
 }
 
 /** Ajustements du mode « Situation réelle 2026 » selon le régime actuel du pays. */
@@ -208,13 +183,13 @@ export function statistiquesInitiales(
     BORNES.criminalite.min,
     BORNES.criminalite.max,
   );
-  const stabilite = stabiliteInitiale(
-    pays,
-    soutienArmee,
-    liberte,
-    criminalite,
-    mentalite.confiance_institutions,
-  );
+  // Stabilité de départ (problème 4) : score WGI « Political Stability and
+  // Absence of Violence » 2024 (Banque mondiale, 0–100). Madagascar : le
+  // score 2024 date d'avant la prise de pouvoir militaire d'octobre 2025,
+  // applique une baisse de départ estimée (statut « estimation »).
+  const stabiliteScoreWgi = SCORES_STABILITE_WGI[pays.id] ?? 50;
+  const abatStabiliteMDG = pays.id === 'MDG' ? 8 : 0;
+  const stabilite = borne(stabiliteScoreWgi - abatStabiliteMDG, BORNES.stabilite.min, BORNES.stabilite.max);
   // Niveau de départ des tensions sociales : culture de contestation du pays
   // (grèves, manifestations) — séparé de la stabilité (étape 03C).
   const tensions = borne(
@@ -231,7 +206,7 @@ export function statistiquesInitiales(
     tensions,
     pib: pays.pib_milliards,
     pibNominal: pays.pib_milliards,
-    croissance: pays.croissance,
+    croissance: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
     tresor: arrondi(pays.pib_milliards * TRESOR_PART_PIB_INITIALE, 4),
     dette: arrondi((pays.pib_milliards * pays.dette_pourcent_pib) / 100, 4),
     // Dette en devises : part de la dette en devises étrangères, en milliards
@@ -244,8 +219,10 @@ export function statistiquesInitiales(
     // (intérêts 2024 ÷ dette 2024). Le taux du marché est calculé à chaque
     // mois dans majEconomie (taux de départ + prime de risque).
     tauxInteretEfficace: (economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100,
-    inflation: pays.inflation,
+    inflation: TRAJECTOIRES_FMI[pays.id]?.inflation['2026'] ?? pays.inflation,
     chomage: pays.chomage,
+    reponseDepensesBudget: 0,
+    reponseImpotsBudget: 0,
     corruption: pays.corruption,
     criminalite,
     sante: borne(developpement, BORNES.sante.min, BORNES.sante.max),
@@ -289,11 +266,13 @@ export function statistiquesInitiales(
 }
 
 /**
- * Choix fiscaux de départ : pression fiscale selon la richesse du pays
- * (les pays pauvres collectent peu), et dépenses publiques ancrées sur le
- * solde budgétaire RÉEL du pays (recherche FMI WEO, étape 03C —
- * docs/recherches/etape-03C.md) : le pays démarre avec son déficit (ou son
- * excédent) réel, hors intérêts de la dette.
+ * Choix fiscaux de départ (problème 1, règle 20). La pression fiscale nominale
+ * est un levier du joueur (popularité, variations) ; les RECETTES de départ
+ * viennent des données RÉELLES (FMI Fiscal Monitor 2026). Les dépenses des
+ * ministères (hors intérêts) = recettes − solde réel − intérêts de départ : le
+ * pays démarre avec son déficit (ou excédent) réel. L'informel, la corruption
+ * et la capacité de l'État sont DÉJÀ inclus dans les chiffres réels : ils ne
+ * réduisent plus le niveau de départ, seulement l'efficacité d'une variation.
  */
 export function politiqueFiscaleInitiale(pays: Country): PolitiqueFiscale {
   const tauxImpots = borne(
@@ -301,18 +280,13 @@ export function politiqueFiscaleInitiale(pays: Country): PolitiqueFiscale {
     TAUX_IMPOTS_MIN,
     TAUX_IMPOTS_MAX,
   );
-  // Taux réellement collectable : informel + capacité de l'État (profil).
   const economie = economieDe(pays);
-  const tauxCollectable = tauxEffectif(tauxImpots, economie);
-  // Recettes effectives de départ : la corruption réduit ce qui est collecté
-  // (comme dans recettesMensuelles — facteur appliqué des deux côtés).
-  const recettesPourcentPib = tauxCollectable * (1 - pays.corruption / 200);
+  // Recettes de départ RÉELLES (FMI Fiscal Monitor 2026, % PIB).
+  const recettesPourcentPib = DONNEE_FISCALES[pays.id]?.recettes ?? 20;
   // Intérêts annuels de la dette de départ, en % du PIB : les intérêts RÉELS
   // payés en 2024 (recherche FMI PFMH / sources par pays, étape 03C point 2).
-  // Le taux implicite de départ = intérêts ÷ dette 2024 (tableau de recherche).
   const interetsPourcentPib = economie.interets_pourcent_pib_depart;
-  // Dépenses = recettes − solde − intérêts : le solde budgétaire de départ est le
-  // solde global (incluant intérêts) — celui du pays en réalité.
+  // Dépenses des ministères (hors intérêts) = recettes − solde réel − intérêts.
   const depenses = recettesPourcentPib - economie.solde_budget_pourcent_pib - interetsPourcentPib;
   return {
     tauxImpots: arrondi(tauxImpots, 2),
@@ -338,10 +312,14 @@ export function initialiserPartie(
   const economie = economieDe(pays);
 
   const reperes: ReperesPays = {
+    // Recettes de départ RÉELLES (FMI) : point de départ des variations.
+    recettesPourcent: DONNEE_FISCALES[pays.id]?.recettes ?? 20,
     tauxImpots: politiqueFiscale.tauxImpots,
     depensesPubliques: politiqueFiscale.depensesPubliquesPourcentPib,
-    croissancePotentielle: croissancePotentielle(pays, profilPaysParId(pays.id)),
-    croissanceInitiale: pays.croissance,
+    // Croissance potentielle = valeur 2030 de la trajectoire FMI (ancre de
+    // long terme ; la trajectoire annuelle est dans recherche_economique).
+    croissancePotentielle: TRAJECTOIRES_FMI[pays.id]?.croissance['2030'] ?? pays.croissance,
+    croissanceInitiale: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
     dettePourcent: pays.dette_pourcent_pib,
     // Intérêts de départ et taux implicite (étape 03C, point 2).
     interetsDepartPourcent: economie.interets_pourcent_pib_depart,
@@ -414,7 +392,15 @@ export function nextTurn(
   // 1. Économie : finances (informel + capacité fiscale, tolérance dette du
   //    pays), croissance (potentielle du pays), PIB, inflation (ancre du pays),
   //    chômage (ancré sur le structurel du pays).
-  const finances = majEconomie(stats, etat.politiqueFiscale, etat.reperes, economie, gen);
+  const finances = majEconomie(
+    stats,
+    etat.politiqueFiscale,
+    etat.reperes,
+    economie,
+    gen,
+    etat.pays.id,
+    etat.date.annee,
+  );
   // 2. Société : santé, éducation, infrastructures, environnement, criminalité,
   //    population (démographie propre au pays). L'efficacité des dépenses est
   //    modulée par la capacité de l'État (étape 03C, « annoncer ≠ réaliser »).
