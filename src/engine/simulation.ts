@@ -1,13 +1,17 @@
 /**
- * Moteur de simulation de Filoha (étape 03).
+ * Moteur de simulation de Filoha (étape 03 + réalisme docs/profils_pays.md).
  * - `initialiserPartie` : valeurs de départ du pays (statistiques, fiscalité,
- *   repères), à partir des données réalistes de src/data/countries.json.
+ *   repères), à partir des données réalistes de src/data/countries.json et du
+ *   profil du pays (économie structurelle, mentalité, régime, scénario 2026).
  * - `nextTurn` : avance d'un mois (1 tour = 1 mois) et renvoie l'état mis à
  *   jour ainsi qu'un rapport des changements.
+ * Le profil du pays est retrouvé automatiquement à partir de son identifiant.
  * Module pur TypeScript : aucun import React, testé avec Vitest.
  */
 
+import { profilPaysParId } from '../data/profils';
 import {
+  AJUSTEMENTS_MODE_REEL,
   BORNES,
   CLES_RAPPORT,
   CROISSANCE_POTENTIELLE_DEFAUT,
@@ -37,17 +41,19 @@ import {
   TAUX_IMPOTS_MIN,
   TRESOR_PART_PIB_INITIALE,
 } from './constants';
+import { majEconomie, tauxEffectif } from './economy';
 import { arrondi, borne } from './helpers';
-import { creerGenerateur, type GenerateurNombre } from './random';
-import { majEconomie } from './economy';
 import { majPolitique, risquesRenversement } from './politics';
+import { creerGenerateur, type GenerateurNombre } from './random';
 import { majSociete } from './society';
 import type {
   ChangementStat,
   Country,
   DateJeu,
   GameState,
+  ModeDepart,
   PolitiqueFiscale,
+  ProfilPays,
   RapportMensuel,
   ReperesPays,
   Statistiques,
@@ -67,11 +73,13 @@ function richesseRelative(pays: Country): number {
 }
 
 /**
- * Croissance annuelle de long terme du pays : le champ `croissance_potentielle`
- * du JSON s'il existe (choix de conception par pays), sinon calculée avec un
- * effet de rattrapage fort pour les pays pauvres et émergents.
+ * Croissance annuelle de long terme du pays : celle du profil
+ * (economie_structurelle.croissance_potentielle) s'il existe ; sinon le champ
+ * `croissance_potentielle` de countries.json ; sinon calculée avec un effet de
+ * rattrapage fort pour les pays pauvres et émergents (étape 15).
  */
-export function croissancePotentielle(pays: Country): number {
+export function croissancePotentielle(pays: Country, profil?: ProfilPays): number {
+  if (profil) return profil.economie_structurelle.croissance_potentielle;
   if (pays.croissance_potentielle !== undefined) return pays.croissance_potentielle;
   const rattrapage =
     Math.max(0, (CROISSANCE_SEUIL_PPC_RATTRAPAGE - pibParHab(pays)) / CROISSANCE_SEUIL_PPC_RATTRAPAGE) *
@@ -85,47 +93,121 @@ function liberteInitiale(pays: Country): number {
   return borne(base - pays.corruption * 0.15, BORNES.liberte.min, BORNES.liberte.max);
 }
 
-/** Équilibre du soutien de l'armée pour ce pays (puissance, corruption, régime). */
-function soutienArmeeInitiale(pays: Country): number {
+/** Équilibre du soutien de l'armée pour ce pays (puissance, corruption, régime, rôle politique). */
+function soutienArmeeInitiale(pays: Country, roleArmee: number): number {
   const valeur =
     SOUTIEN_ARMEE_BASE +
     pays.puissance_militaire * SOUTIEN_ARMEE_EFFET_PUISSANCE +
     Math.max(pays.corruption - SOUTIEN_ARMEE_CORRUPTION_SEUIL, 0) * SOUTIEN_ARMEE_EFFET_CORRUPTION +
+    (roleArmee - 50) * 0.15 +
     REGIME_BONUS_ARMEE[pays.regime];
   return borne(valeur, BORNES.soutienArmee.min, BORNES.soutienArmee.max);
 }
 
+/** Stabilité de référence du pays : régime, confiance, contestation, armée, liberté, chômage, criminalité. */
+function stabiliteInitiale(
+  pays: Country,
+  soutienArmee: number,
+  liberte: number,
+  criminalite: number,
+  confiance: number,
+  contestation: number,
+): number {
+  return borne(
+    STABILITE_BASE +
+      REGIME_BONUS_STABILITE[pays.regime] +
+      (confiance - POPULARITE_REPERE) * 0.15 +
+      (contestation - POPULARITE_REPERE) * -0.1 +
+      (soutienArmee - POPULARITE_REPERE) * STABILITE_EFFET_ARMEE +
+      (liberte - POPULARITE_REPERE) * STABILITE_EFFET_LIBERTE -
+      Math.max(pays.chomage - STABILITE_SEUIL_CHOMAGE, 0) * STABILITE_EFFET_CHOMAGE -
+      Math.max(criminalite - POPULARITE_REPERE, 0) * STABILITE_EFFET_CRIMINALITE,
+    10,
+    90,
+  );
+}
+
+/** Ajustements du mode « Situation réelle 2026 » selon le régime actuel du pays. */
+function ajustementsModeReel(profil: ProfilPays): Partial<Record<keyof Statistiques, number>> {
+  return AJUSTEMENTS_MODE_REEL[profil.scenario_reel_2026.regime_actuel] ?? {};
+}
+
+/** Mentalité et économie de repli si un profil manque (ne devrait pas arriver). */
+const ECONOMIE_REPLI = {
+  croissance_potentielle: 1.5,
+  chomage_structurel: 6,
+  inflation_habituelle: 3,
+  croissance_population: 0.8,
+  part_informel: 30,
+  recettes_fiscales_max_pib: 35,
+  tolerance_dette_marches: 90,
+  monnaie: { nom: '', reserve_mondiale: false, arrimee: false, volatilite: 30 },
+  dependances: [],
+} satisfies ProfilPays['economie_structurelle'];
+
+const MENTALITE_NEUTRE = {
+  sensibilite_inflation: 50,
+  sensibilite_chomage: 50,
+  sensibilite_prix_alimentaires: 50,
+  sensibilite_energie_services: 50,
+  tolerance_impots: 50,
+  tolerance_corruption: 50,
+  attente_libertes: 50,
+  tolerance_autoritarisme: 50,
+  culture_contestation: 50,
+  poids_religion: 50,
+  nationalisme: 50,
+  confiance_institutions: 50,
+  role_politique_armee: 50,
+  poids_jeunesse_connectee: 50,
+} satisfies ProfilPays['mentalite'];
+
+/** Retrouve l'économie structurelle du pays, avec un repli prudent si le profil manque. */
+function economieDe(pays: Country): ProfilPays['economie_structurelle'] {
+  const profil = profilPaysParId(pays.id);
+  return profil ? profil.economie_structurelle : ECONOMIE_REPLI;
+}
+
+/** Retrouve la mentalité du pays, avec un repli neutre (50 = moyenne mondiale) si le profil manque. */
+function mentaliteDe(pays: Country): ProfilPays['mentalite'] {
+  const profil = profilPaysParId(pays.id);
+  return profil ? profil.mentalite : MENTALITE_NEUTRE;
+}
+
 /**
  * Statistiques de départ du pays, calculées à partir de ses données
- * réalistes (PIB par habitant, corruption, régime…) : aucun chiffre en dur,
- * tout vient de countries.json et des coefficients de constants.ts.
+ * réalistes et de son profil (aucun chiffre en dur) : tout vient de
+ * countries.json, profils_pays.json et des coefficients de constants.ts.
  */
-export function statistiquesInitiales(pays: Country): Statistiques {
+export function statistiquesInitiales(
+  pays: Country,
+  modeDepart: ModeDepart = 'classique',
+): Statistiques {
+  const profil = profilPaysParId(pays.id);
+  const mentalite = mentaliteDe(pays);
   const richesse = richesseRelative(pays);
   // Indice de développement (santé, éducation, infrastructures) selon la richesse.
   const developpement = 20 + 9 * richesse;
 
-  const soutienArmee = soutienArmeeInitiale(pays);
+  const soutienArmee = soutienArmeeInitiale(pays, mentalite.role_politique_armee);
   const liberte = liberteInitiale(pays);
   const criminalite = borne(
     15 + pays.corruption * 0.3 + Math.max(pays.chomage - 8, 0) * 0.5,
     BORNES.criminalite.min,
     BORNES.criminalite.max,
   );
+  const stabilite = stabiliteInitiale(
+    pays,
+    soutienArmee,
+    liberte,
+    criminalite,
+    mentalite.confiance_institutions,
+    mentalite.culture_contestation,
+  );
 
   const stats: Statistiques = {
     popularite: POPULARITE_REPERE,
-    // Stabilité de référence : régime, chômage, armée, liberté, criminalité du pays.
-    stabilite: borne(
-      STABILITE_BASE +
-        REGIME_BONUS_STABILITE[pays.regime] -
-        Math.max(pays.chomage - STABILITE_SEUIL_CHOMAGE, 0) * STABILITE_EFFET_CHOMAGE +
-        (soutienArmee - POPULARITE_REPERE) * STABILITE_EFFET_ARMEE +
-        (liberte - POPULARITE_REPERE) * STABILITE_EFFET_LIBERTE -
-        Math.max(criminalite - POPULARITE_REPERE, 0) * STABILITE_EFFET_CRIMINALITE,
-      10,
-      90,
-    ),
+    stabilite,
     pib: pays.pib_milliards,
     croissance: pays.croissance,
     tresor: arrondi(pays.pib_milliards * TRESOR_PART_PIB_INITIALE, 4),
@@ -158,14 +240,27 @@ export function statistiquesInitiales(pays: Country): Statistiques {
     population: pays.population,
   };
 
+  // Mode « Situation réelle 2026 » : petits ajustements neutres selon la
+  // situation politique réelle du pays (transition, coalition, ajustement…).
+  if (profil && modeDepart === 'reel_2026') {
+    const ajustements = ajustementsModeReel(profil);
+    for (const cle of Object.keys(ajustements) as (keyof Statistiques)[]) {
+      const delta = ajustements[cle] ?? 0;
+      const limites = BORNES[cle as keyof typeof BORNES];
+      stats[cle] = limites
+        ? borne(stats[cle] + delta, limites.min, limites.max)
+        : stats[cle] + delta;
+    }
+  }
+
   return stats;
 }
 
 /**
  * Choix fiscaux de départ : pression fiscale selon la richesse du pays
  * (les pays pauvres collectent peu), dépenses publiques au niveau équilibré
- * (budget à l'équilibre au démarrage, hors intérêts de la dette).
- * Le détail par impôt et par ministère arrive à l'étape 05.
+ * (budget à l'équilibre au démarrage, hors intérêts de la dette), en tenant
+ * compte du secteur informel et de la capacité fiscale du pays (profil).
  */
 export function politiqueFiscaleInitiale(pays: Country): PolitiqueFiscale {
   const tauxImpots = borne(
@@ -173,10 +268,12 @@ export function politiqueFiscaleInitiale(pays: Country): PolitiqueFiscale {
     TAUX_IMPOTS_MIN,
     TAUX_IMPOTS_MAX,
   );
+  // Taux réellement collectable : informel + capacité de l'État (profil).
+  const tauxCollectable = tauxEffectif(tauxImpots, economieDe(pays));
   return {
     tauxImpots: arrondi(tauxImpots, 2),
-    // Dépenses = recettes potentielles : le pays démarre à l'équilibre budgétaire.
-    depensesPubliquesPourcentPib: arrondi(tauxImpots * (1 - pays.corruption / 200), 2),
+    // Dépenses = recettes réelles : le pays démarre à l'équilibre budgétaire.
+    depensesPubliquesPourcentPib: arrondi(tauxCollectable * (1 - pays.corruption / 200), 2),
   };
 }
 
@@ -189,18 +286,23 @@ export interface InitialisationPartie {
 }
 
 /** Prépare toutes les valeurs de départ d'une partie avec le pays choisi. */
-export function initialiserPartie(pays: Country): InitialisationPartie {
-  const statistiques = statistiquesInitiales(pays);
+export function initialiserPartie(
+  pays: Country,
+  modeDepart: ModeDepart = 'classique',
+): InitialisationPartie {
+  const statistiques = statistiquesInitiales(pays, modeDepart);
   const politiqueFiscale = politiqueFiscaleInitiale(pays);
+  const economie = economieDe(pays);
 
   const reperes: ReperesPays = {
     tauxImpots: politiqueFiscale.tauxImpots,
     depensesPubliques: politiqueFiscale.depensesPubliquesPourcentPib,
-    croissancePotentielle: croissancePotentielle(pays),
+    croissancePotentielle: croissancePotentielle(pays, profilPaysParId(pays.id)),
     croissanceInitiale: pays.croissance,
     dettePourcent: pays.dette_pourcent_pib,
     corruption: pays.corruption,
-    chomage: pays.chomage,
+    // Chômage structurel : celui du profil (identité du pays).
+    chomage: economie.chomage_structurel,
     stabilite: statistiques.stabilite,
     soutienArmee: statistiques.soutienArmee,
     sante: statistiques.sante,
@@ -243,19 +345,33 @@ export function nextTurn(
   aleatoire?: GenerateurNombre,
 ): { etat: GameState; rapport: RapportMensuel } {
   const gen = aleatoire ?? creerGenerateur(etat.seed + etat.tour);
+  const pays = etat.pays;
+  const economie = economieDe(pays);
+  const mentalite = mentaliteDe(pays);
 
   // Copie de travail : l'état fourni n'est jamais modifié.
   const stats: Statistiques = { ...etat.statistiques };
   const avant: Statistiques = { ...etat.statistiques };
 
-  // 1. Économie : finances, croissance, PIB, inflation, chômage.
-  const finances = majEconomie(stats, etat.politiqueFiscale, etat.reperes, gen);
-  // 2. Société : santé, éducation, infrastructures, environnement, criminalité, population.
-  majSociete(stats, etat.politiqueFiscale, etat.reperes, gen);
-  // 3. Politique : popularité, stabilité, soutiens.
-  majPolitique(stats, etat.politiqueFiscale, etat.reperes, etat.pays.regime, etat.difficulte, gen);
-  // 4. Risques de renversement (coup d'État, révolution) — fins de partie à l'étape 13.
-  const risques = risquesRenversement(stats, etat.difficulte);
+  // 1. Économie : finances (informel + capacité fiscale, tolérance dette du
+  //    pays), croissance (potentielle du pays), PIB, inflation (ancre du pays),
+  //    chômage (ancré sur le structurel du pays).
+  const finances = majEconomie(stats, etat.politiqueFiscale, etat.reperes, economie, gen);
+  // 2. Société : santé, éducation, infrastructures, environnement, criminalité,
+  //    population (démographie propre au pays).
+  majSociete(stats, etat.politiqueFiscale, etat.reperes, economie, gen);
+  // 3. Politique : popularité (sensibilités du pays), stabilité, soutiens.
+  majPolitique(
+    stats,
+    etat.politiqueFiscale,
+    etat.reperes,
+    mentalite,
+    etat.pays.regime,
+    etat.difficulte,
+    gen,
+  );
+  // 4. Risques de renversement : seuils propres au rôle politique de l'armée du pays.
+  const risques = risquesRenversement(stats, etat.difficulte, mentalite.role_politique_armee);
 
   arrondirStatistiques(stats);
 

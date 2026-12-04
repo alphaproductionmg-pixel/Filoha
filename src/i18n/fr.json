@@ -88,7 +88,12 @@
     },
     "commencer": "Commencer à gouverner",
     "champs_requis": "Donnez un nom au président et à son parti.",
-    "retour_choix_pays": "Retour au choix du pays"
+    "retour_choix_pays": "Retour au choix du pays",
+    "mode_depart": "Situation de départ",
+    "mode_depart_reel": "Situation réelle 2026",
+    "mode_depart_reel_desc": "Le pays démarre dans sa situation politique et économique d'aujourd'hui (transition, coalition, tensions réelles).",
+    "mode_depart_classique": "Classique",
+    "mode_depart_classique_desc": "Situation de départ équilibrée, comme au premier jour d'un mandat ordinaire."
   },
   "partie": {
     "titre": "Votre partie est prête !",

@@ -88,7 +88,12 @@
     },
     "commencer": "Start governing",
     "champs_requis": "Give a name to the president and the party.",
-    "retour_choix_pays": "Back to country selection"
+    "retour_choix_pays": "Back to country selection",
+    "mode_depart": "Starting situation",
+    "mode_depart_reel": "Real situation 2026",
+    "mode_depart_reel_desc": "The country starts from its real political and economic situation today (transition, coalition, real tensions).",
+    "mode_depart_classique": "Classic",
+    "mode_depart_classique_desc": "A balanced starting situation, like the first day of an ordinary term."
   },
   "partie": {
     "titre": "Your game is ready!",

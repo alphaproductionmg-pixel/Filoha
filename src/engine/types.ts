@@ -28,6 +28,40 @@ export type Ideologie = 'gauche' | 'centre' | 'droite' | 'autoritaire';
 /** Genre du président. */
 export type Genre = 'feminin' | 'masculin';
 
+/**
+ * Mode de départ d'une partie (docs/profils_pays.md) :
+ * « reel_2026 » = la vraie situation politique, économique et géopolitique du
+ * pays au 1er janvier 2026 ; « classique » = institutions normales du pays,
+ * sans crise particulière au départ.
+ */
+export type ModeDepart = 'reel_2026' | 'classique';
+
+/** Types de systèmes politiques (docs/profils_pays.md, section 3). */
+export type TypeSystemePolitique =
+  | 'presidentiel'
+  | 'semi_presidentiel'
+  | 'parlementaire'
+  | 'monarchie_constitutionnelle_forte'
+  | 'monarchie_absolue'
+  | 'parti_unique';
+
+/** Comment le joueur peut perdre le pouvoir dans ce pays. */
+export type ModePertePouvoir =
+  | 'election'
+  | 'election_legislative'
+  | 'election_intermediaire'
+  | 'motion_censure'
+  | 'coalition_perdue'
+  | 'destitution'
+  | 'revolution'
+  | 'coup_etat'
+  | 'coup_etat_palais'
+  | 'destabilisation_elites'
+  | 'congres_parti'
+  | 'instabilite_sociale'
+  | 'demission_interne_parti'
+  | 'succession_familiale';
+
 /** Nom traduit en français et en anglais (les données viennent des fichiers JSON). */
 export interface NomTraduit {
   fr: string;
@@ -152,6 +186,160 @@ export interface PolitiqueFiscale {
   depensesPubliquesPourcentPib: number;
 }
 
+/* ------------------------------------------------------------------ */
+/* Profils des pays (docs/profils_pays.md) — types + données prêts      */
+/* pour les étapes 07 (événements), 09 (lois) et 13 (fins de partie).   */
+/* ------------------------------------------------------------------ */
+
+/** Système politique réel du pays : comment on gouverne et comment on perd le pouvoir. */
+export interface SystemePolitique {
+  type: TypeSystemePolitique;
+  titre_dirigeant: NomTraduit;
+  /** Durée d'un mandat en années ; 0 = pas d'élections. */
+  duree_mandat: number;
+  /** Nombre maximum de mandats ; 0 = illimité. */
+  limite_mandats: number;
+  mode_perte_pouvoir: ModePertePouvoir[];
+  /** true si des élections intermédiaires existent (mi-mandat USA/ARG, législatives anticipées…). */
+  elections_intermediaires: boolean;
+  /** true si le parlement peut renverser l'exécutif (motion de censure, coalition perdue). */
+  parlement_peut_renverser: boolean;
+  /** true si des coalitions sont nécessaires pour gouverner. */
+  coalitions_necessaires: boolean;
+}
+
+/** Un événement politique programmé dans le scénario réel du pays. */
+export interface EvenementProgramme {
+  /** Date au format « AAAA-MM ». */
+  date: string;
+  type: string;
+}
+
+/** Situation politique réelle du pays au 1er janvier 2026. */
+export interface ScenarioReel2026 {
+  /** Identifiant du régime actuel (ex. « transition_militaire »). */
+  regime_actuel: string;
+  description: NomTraduit;
+  evenements_programmes: EvenementProgramme[];
+}
+
+/** Monnaie du pays (réalisme économique, étape 11 et suivantes). */
+export interface Monnaie {
+  nom: string;
+  reserve_mondiale: boolean;
+  arrimee: boolean;
+  /** Volatilité de change, 0–100 (50 = moyenne mondiale). */
+  volatilite: number;
+}
+
+/** Économie structurelle du pays : sa « normalité » propre (docs/profils_pays.md). */
+export interface EconomieStructurelle {
+  /** Croissance annuelle de long terme, en %. */
+  croissance_potentielle: number;
+  /** Chômage de long terme (chômage officiel ; l'informel ajoute du sous-emploi), en %. */
+  chomage_structurel: number;
+  /** Inflation de long terme, en % (Argentine ≠ Allemagne). */
+  inflation_habituelle: number;
+  /** Croissance démographique annuelle, en % (négative au Japon, en Chine, en Russie). */
+  croissance_population: number;
+  /** Part de l'économie informelle, 0–100 : réduit les impôts réellement collectés. */
+  part_informel: number;
+  /** Recettes fiscales maximales collectables, en % du PIB (plafond de capacité de l'État). */
+  recettes_fiscales_max_pib: number;
+  /** Taux de dette en % du PIB à partir duquel les marchés exigent des taux plus élevés. */
+  tolerance_dette_marches: number;
+  monnaie: Monnaie;
+  /** Secteurs et flux dont dépend l'économie du pays. */
+  dependances: string[];
+}
+
+/** Mentalité et culture politique du pays : multiplient les réactions de la population. */
+export interface Mentalite {
+  /** Sensibilité de la population à chaque variable, 0–100 (50 = moyenne mondiale). */
+  sensibilite_inflation: number;
+  sensibilite_chomage: number;
+  sensibilite_prix_alimentaires: number;
+  sensibilite_energie_services: number;
+  /** Tolérance aux impôts : plus elle est faible, plus une hausse fait baisser la popularité. */
+  tolerance_impots: number;
+  /** Tolérance à la corruption : plus elle est faible, plus les scandales coûtent cher. */
+  tolerance_corruption: number;
+  attente_libertes: number;
+  tolerance_autoritarisme: number;
+  /** Force des grèves et manifestations (France ≠ Japon). */
+  culture_contestation: number;
+  /** Poids des religions et des chefs religieux. */
+  poids_religion: number;
+  /** Ralliement au drapeau en cas de crise extérieure, réaction aux concessions. */
+  nationalisme: number;
+  /** Confiance dans les institutions : efficacité des réformes, crédibilité des promesses. */
+  confiance_institutions: number;
+  /** Rôle politique de l'armée : détermine les seuils de coup d'État du pays. */
+  role_politique_armee: number;
+  /** Vitesse de propagation des mouvements de jeunes sur les réseaux sociaux. */
+  poids_jeunesse_connectee: number;
+}
+
+/** Déclencheur d'une mémoire historique : franchir le seuil réveille le souvenir. */
+export interface MemoireHistorique {
+  id: string;
+  declencheur: {
+    /** Statistique ou situation surveillée (ex. « infrastructures », « inflation »). */
+    variable: string;
+    /** Seuil maximal (le souvenir se réveille si la valeur DESCEND sous ce seuil). */
+    seuil_max?: number;
+    /** Seuil minimal (le souvenir se réveille si la valeur MONTE au-dessus de ce seuil). */
+    seuil_min?: number;
+  };
+  /** Effets multiplicateurs activés (ex. probabilite_manifestation_x : 2.5). */
+  effet: Record<string, number>;
+  texte: NomTraduit;
+}
+
+/** Contentieux diplomatique avec un autre pays (identifiant ISO à 3 lettres). */
+export interface ContentieuxGeopolitique {
+  pays: string;
+  sujet: string;
+}
+
+/** Position géopolitique du pays : alliances, partenaires, rivalités, organisations. */
+export interface Geopolitique {
+  allies: string[];
+  partenaires: string[];
+  rivaux: string[];
+  contentieux: ContentieuxGeopolitique[];
+  organisations: string[];
+}
+
+/** Événement saisonnier récurrent du pays (cyclones, mousson, séismes…). */
+export interface EvenementRecurrent {
+  id: string;
+  /** Mois de l'année (1 = janvier) où l'événement peut survenir. */
+  mois: number[];
+  /** Probabilité qu'il survienne pendant chacun de ces mois, entre 0 et 1. */
+  probabilite_mensuelle: number;
+}
+
+/**
+ * Profil complet d'un pays (fichier src/data/profils_pays.json).
+ * Structure définie par docs/profils_pays.md, section 2.
+ */
+export interface ProfilPays {
+  id: string;
+  systeme_politique: SystemePolitique;
+  scenario_reel_2026: ScenarioReel2026;
+  economie_structurelle: EconomieStructurelle;
+  mentalite: Mentalite;
+  /** Grandes lignes de fracture de la société. */
+  clivages: string[];
+  memoires_historiques: MemoireHistorique[];
+  geopolitique: Geopolitique;
+  evenements_recurrents: EvenementRecurrent[];
+  sources: string[];
+  /** Année des données de référence (ex. « 2025 »). */
+  date_donnees: string;
+}
+
 /**
  * Repères du pays au début de la partie : l'« identité » du pays pour cette
  * partie. Les formules du moteur comparent la situation actuelle à ces repères
@@ -204,6 +392,8 @@ export interface GameState {
   date: DateJeu;
   /** Difficulté de la partie (celle du pays choisi). */
   difficulte: Difficulte;
+  /** Mode de départ : « Situation réelle 2026 » ou « Classique ». */
+  modeDepart: ModeDepart;
   /** Graine du générateur aléatoire : même graine → même partie reproduite. */
   seed: number;
   /** Nombre de tours déjà joués depuis le début de la partie. */

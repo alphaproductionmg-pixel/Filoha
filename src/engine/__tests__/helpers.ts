@@ -24,6 +24,7 @@ export function etatPour(idPays: string, modifications: Partial<GameState> = {})
     difficulte: pays.difficulte,
     seed: 42,
     tour: 0,
+    modeDepart: 'classique' as const,
     politiqueFiscale,
     reperes,
     statistiques,

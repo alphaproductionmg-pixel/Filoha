@@ -43,8 +43,8 @@ export default function App() {
       {ecran === 'creationPresident' && paysChoisi && (
         <PresidentCreate
           pays={paysChoisi}
-          onCreer={(president: President) => {
-            demarrerPartie(paysChoisi, president);
+          onCreer={(president: President, modeDepart) => {
+            demarrerPartie(paysChoisi, president, modeDepart);
             setEcran('partieCreee');
           }}
           onRetour={() => setEcran('choixPays')}

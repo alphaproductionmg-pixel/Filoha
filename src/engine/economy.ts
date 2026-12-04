@@ -28,29 +28,49 @@ import {
   CROISSANCE_EFFET_STABILITE,
   CROISSANCE_SEUIL_INFLATION,
   CROISSANCE_VARIATION_MAX,
-  INFLATION_CIBLE,
   INFLATION_CONVERGENCE,
   INFLATION_EFFET_DEFICIT,
   INFLATION_EFFET_DEFICIT_MAX,
   INFLATION_VARIATION_MAX,
+  INFORMEL_DIVISEUR,
   TAUX_INTERET_BASE,
   TAUX_INTERET_EFFET_MAX,
   TAUX_INTERET_MONTANT,
-  TAUX_INTERET_SEUIL_DETTE,
   TRESOR_PART_PIB_MAX,
 } from './constants';
 import { arrondi, borne, bruit, variationLimitee } from './helpers';
 import type { GenerateurNombre } from './random';
-import type { PolitiqueFiscale, ReperesPays, Statistiques } from './types';
+import type {
+  EconomieStructurelle,
+  PolitiqueFiscale,
+  ReperesPays,
+  Statistiques,
+} from './types';
 
-/** Taux d'intérêt annuel de l'État : il monte quand la dette dépasse 90 % du PIB. */
-export function tauxInteretAnnuel(dettePourcentPib: number): number {
+/**
+ * Taux d'intérêt annuel de l'État : il monte quand la dette dépasse la
+ * tolérance des marchés du pays (docs/profils_pays.md). États-Unis et Japon
+ * (monnaie de réserve, dette détenue à l'intérieur) ne sont pas l'Argentine.
+ */
+export function tauxInteretAnnuel(dettePourcentPib: number, toleranceMarches: number): number {
   const exces = borne(
-    (dettePourcentPib - TAUX_INTERET_SEUIL_DETTE) / TAUX_INTERET_MONTANT,
+    (dettePourcentPib - toleranceMarches) / TAUX_INTERET_MONTANT,
     0,
     1,
   );
   return TAUX_INTERET_BASE + exces * TAUX_INTERET_EFFET_MAX;
+}
+
+/**
+ * Taux fiscalement collectable : le secteur informel réduit le taux nominal
+ * réellement collecté, et la capacité de l'État plafonne les recettes
+ * (docs/profils_pays.md : au-delà du plafond, hausse d'impôts = fraude et colère).
+ */
+export function tauxEffectif(tauxImpots: number, economie: EconomieStructurelle): number {
+  return Math.min(
+    tauxImpots * (1 - economie.part_informel / INFORMEL_DIVISEUR),
+    economie.recettes_fiscales_max_pib,
+  );
 }
 
 /**
@@ -75,13 +95,18 @@ export function majEconomie(
   stats: Statistiques,
   fiscale: PolitiqueFiscale,
   reperes: ReperesPays,
+  economie: EconomieStructurelle,
   gen: GenerateurNombre,
 ): ResultatEconomie {
   const dettePourcentPibAvant = (stats.dette / stats.pib) * 100;
 
   // 1. Finances du mois : recettes, dépenses (ministères + intérêts), trésor, dette.
-  const tauxInteret = tauxInteretAnnuel(dettePourcentPibAvant);
-  const recettes = recettesMensuelles(stats.pib, fiscale.tauxImpots, stats.corruption);
+  const tauxInteret = tauxInteretAnnuel(dettePourcentPibAvant, economie.tolerance_dette_marches);
+  const recettes = recettesMensuelles(
+    stats.pib,
+    tauxEffectif(fiscale.tauxImpots, economie),
+    stats.corruption,
+  );
   // Les intérêts sont plafonnés à une part du PIB : une dette ancienne ne coûte pas plus que ça.
   const interets = Math.min(
     (stats.dette * tauxInteret) / 100 / 12,
@@ -140,7 +165,7 @@ export function majEconomie(
   // 4. Inflation : elle augmente quand les dépenses dépassent beaucoup les recettes.
   const deficitAnnuelPourcentPib = Math.max(-solde / stats.pib, 0) * 12 * 100;
   const cibleInflation =
-    INFLATION_CIBLE +
+    economie.inflation_habituelle +
     Math.min(
       deficitAnnuelPourcentPib * INFLATION_EFFET_DEFICIT,
       INFLATION_EFFET_DEFICIT_MAX,
@@ -159,7 +184,7 @@ export function majEconomie(
   //    il ne bouge que avec la conjoncture (croissance) — les décisions du
   //    joueur (budget, lois) déplaceront ce point d'ancrage aux étapes suivantes.
   const variationChomage =
-    (reperes.chomage - stats.chomage) * CHOMAGE_CONVERGENCE +
+    (economie.chomage_structurel - stats.chomage) * CHOMAGE_CONVERGENCE +
     (CHOMAGE_CROISSANCE_REPERE - Math.max(stats.croissance, 0)) * CHOMAGE_EFFET_CROISSANCE +
     bruit(gen, 0.05);
   stats.chomage = borne(

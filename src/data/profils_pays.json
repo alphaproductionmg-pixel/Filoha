@@ -1,0 +1,2770 @@
+[
+  {
+    "id": "MDG",
+    "systeme_politique": {
+      "type": "semi_presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la République",
+        "en": "President of the Republic"
+      },
+      "duree_mandat": 5,
+      "limite_mandats": 2,
+      "mode_perte_pouvoir": [
+        "election",
+        "revolution",
+        "coup_etat",
+        "destitution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "transition_militaire",
+      "description": {
+        "fr": "Transition dite de « Refondation » après le mouvement de jeunesse d'octobre 2025 : concertation nationale conduite avec les Églises, révision constitutionnelle, référendum puis élection présidentielle prévus en 2027. La SADC demande le respect du calendrier de 24 mois.",
+        "en": "A \"Refoundation\" transition is under way after the October 2025 youth movement: a national consultation led with the churches, constitutional revision, then a referendum and a presidential election planned for 2027. SADC is pressing for the 24-month timetable to be respected."
+      },
+      "evenements_programmes": [
+        {
+          "date": "2027-06",
+          "type": "referendum_constitutionnel"
+        },
+        {
+          "date": "2027-09",
+          "type": "election_presidentielle"
+        }
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 4.0,
+      "chomage_structurel": 3,
+      "inflation_habituelle": 8,
+      "croissance_population": 2.3,
+      "part_informel": 85,
+      "recettes_fiscales_max_pib": 14,
+      "tolerance_dette_marches": 25,
+      "monnaie": {
+        "nom": "ariary",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 60
+      },
+      "dependances": [
+        "vanille",
+        "nickel_cobalt",
+        "graphite",
+        "textile",
+        "tourisme",
+        "aide_internationale"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 75,
+      "sensibilite_chomage": 40,
+      "sensibilite_prix_alimentaires": 95,
+      "sensibilite_energie_services": 95,
+      "tolerance_impots": 30,
+      "tolerance_corruption": 25,
+      "attente_libertes": 60,
+      "tolerance_autoritarisme": 45,
+      "culture_contestation": 70,
+      "poids_religion": 75,
+      "nationalisme": 55,
+      "confiance_institutions": 20,
+      "role_politique_armee": 80,
+      "poids_jeunesse_connectee": 75
+    },
+    "clivages": [
+      "cotiers_hautes_terres",
+      "urbain_rural",
+      "inegalites"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "crises_place_13_mai",
+        "declencheur": {
+          "variable": "infrastructures",
+          "seuil_max": 35
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2.5,
+          "role_armee_x": 1.5
+        },
+        "texte": {
+          "fr": "Les foules se rassemblent comme en 1972, 1991, 2002, 2009 et 2025 : l'accès à l'eau et à l'électricité déclenche les grandes crises malgaches.",
+          "en": "Crowds gather as in 1972, 1991, 2002, 2009 and 2025: access to water and electricity has triggered Madagascar's great crises."
+        }
+      },
+      {
+        "id": "insurrection_1947",
+        "declencheur": {
+          "variable": "liberte",
+          "seuil_max": 30
+        },
+        "effet": {
+          "nationalisme_x": 1.5,
+          "probabilite_manifestation_x": 1.5
+        },
+        "texte": {
+          "fr": "Le souvenir de 1947 et de la colonisation rend toute perte de libertés particulièrement sensible.",
+          "en": "The memory of 1947 and colonisation makes any loss of freedoms especially sensitive."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "FRA"
+      ],
+      "partenaires": [
+        "CHN",
+        "USA",
+        "MUS",
+        "ZAF"
+      ],
+      "rivaux": [],
+      "contentieux": [
+        {
+          "pays": "FRA",
+          "sujet": "Îles Éparses"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "UA",
+        "SADC",
+        "COI",
+        "OIF"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "cyclone",
+        "mois": [
+          1,
+          2,
+          3
+        ],
+        "probabilite_mensuelle": 0.25
+      },
+      {
+        "id": "kere_grand_sud",
+        "mois": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "delestages",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "dahalo_vols_zebus",
+        "mois": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "probabilite_mensuelle": 0.05
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "Banque mondiale 2025",
+      "INSTAT Madagascar 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-11"
+  },
+  {
+    "id": "FRA",
+    "systeme_politique": {
+      "type": "semi_presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la République",
+        "en": "President of the Republic"
+      },
+      "duree_mandat": 5,
+      "limite_mandats": 2,
+      "mode_perte_pouvoir": [
+        "election",
+        "motion_censure",
+        "destitution",
+        "revolution"
+      ],
+      "elections_intermediaires": true,
+      "parlement_peut_renverser": true,
+      "coalitions_necessaires": true
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "instabilite_gouvernementale",
+      "description": {
+        "fr": "Assemblée nationale sans majorité depuis 2024 : gouvernements fragiles, motions de censure fréquentes, incertitude budgétaire et surveillance accrue des marchés de la dette.",
+        "en": "The National Assembly has had no majority since 2024: fragile governments, frequent censure motions, budget uncertainty and closer scrutiny from debt markets."
+      },
+      "evenements_programmes": [
+        {
+          "date": "2027-05",
+          "type": "election_presidentielle"
+        }
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 1.3,
+      "chomage_structurel": 7.5,
+      "inflation_habituelle": 2,
+      "croissance_population": 0.3,
+      "part_informel": 12,
+      "recettes_fiscales_max_pib": 46,
+      "tolerance_dette_marches": 100,
+      "monnaie": {
+        "nom": "euro",
+        "reserve_mondiale": true,
+        "arrimee": false,
+        "volatilite": 15
+      },
+      "dependances": [
+        "nucleaire_civil",
+        "aeronautique",
+        "luxe",
+        "agriculture",
+        "tourisme"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 65,
+      "sensibilite_chomage": 50,
+      "sensibilite_prix_alimentaires": 60,
+      "sensibilite_energie_services": 80,
+      "tolerance_impots": 60,
+      "tolerance_corruption": 35,
+      "attente_libertes": 85,
+      "tolerance_autoritarisme": 20,
+      "culture_contestation": 90,
+      "poids_religion": 20,
+      "nationalisme": 45,
+      "confiance_institutions": 35,
+      "role_politique_armee": 3,
+      "poids_jeunesse_connectee": 55
+    },
+    "clivages": [
+      "grandes_villes_peripheries",
+      "banlieues",
+      "polarisation_trois_blocs"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "gilets_jaunes_2018",
+        "declencheur": {
+          "variable": "prix_energie",
+          "seuil_max": 40
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2.5,
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "Une taxe sur le carburant a déclenché les gilets jaunes en 2018 : le prix à la pompe est un sujet explosif.",
+          "en": "A fuel tax triggered the yellow vests in 2018: pump prices are an explosive issue."
+        }
+      },
+      {
+        "id": "culture_contestation_1789",
+        "declencheur": {
+          "variable": "liberte",
+          "seuil_max": 45
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2
+        },
+        "texte": {
+          "fr": "Depuis 1789, la rue est un acteur politique à part entière : toute atteinte aux libertés ou aux services publics mobilise massivement.",
+          "en": "Since 1789, the street has been a political actor in its own right: any blow to freedoms or public services triggers mass mobilisation."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "DEU",
+        "USA"
+      ],
+      "partenaires": [
+        "ITA",
+        "ESP",
+        "GBR"
+      ],
+      "rivaux": [],
+      "contentieux": [],
+      "organisations": [
+        "UE",
+        "OTAN",
+        "ONU",
+        "G7",
+        "OIF"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "greves_manifestations",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.1
+      },
+      {
+        "id": "canicule",
+        "mois": [
+          6,
+          7,
+          8
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "colere_agricole",
+        "mois": [
+          1,
+          2,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.06
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "INSEE 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  },
+  {
+    "id": "USA",
+    "systeme_politique": {
+      "type": "presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président des États-Unis",
+        "en": "President of the United States"
+      },
+      "duree_mandat": 4,
+      "limite_mandats": 2,
+      "mode_perte_pouvoir": [
+        "election",
+        "destitution"
+      ],
+      "elections_intermediaires": true,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "polarisation_bipartisane",
+      "description": {
+        "fr": "Polarisation très forte entre les deux grands partis ; le Congrès est divisé, rendant les budgets et le plafond de la dette conflictuels.",
+        "en": "Very strong polarisation between the two major parties; a divided Congress makes budgets and the debt ceiling contentious."
+      },
+      "evenements_programmes": [
+        {
+          "date": "2026-11",
+          "type": "election_intermediaire"
+        }
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 2.0,
+      "chomage_structurel": 4.5,
+      "inflation_habituelle": 3,
+      "croissance_population": 0.5,
+      "part_informel": 12,
+      "recettes_fiscales_max_pib": 33,
+      "tolerance_dette_marches": 130,
+      "monnaie": {
+        "nom": "dollar americain",
+        "reserve_mondiale": true,
+        "arrimee": false,
+        "volatilite": 10
+      },
+      "dependances": [
+        "technologies",
+        "petrole_gaz",
+        "finance",
+        "defense"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 70,
+      "sensibilite_chomage": 55,
+      "sensibilite_prix_alimentaires": 70,
+      "sensibilite_energie_services": 80,
+      "tolerance_impots": 25,
+      "tolerance_corruption": 45,
+      "attente_libertes": 90,
+      "tolerance_autoritarisme": 15,
+      "culture_contestation": 55,
+      "poids_religion": 55,
+      "nationalisme": 80,
+      "confiance_institutions": 45,
+      "role_politique_armee": 2,
+      "poids_jeunesse_connectee": 60
+    },
+    "clivages": [
+      "polarisation_partisane",
+      "villes_campagnes"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "essence_chere_midterms",
+        "declencheur": {
+          "variable": "prix_energie",
+          "seuil_max": 45
+        },
+        "effet": {
+          "elections_intermediaire_x": 2
+        },
+        "texte": {
+          "fr": "L'essence chère coûte traditionnellement des sièges au parti au pouvoir aux élections de mi-mandat.",
+          "en": "Expensive petrol traditionally costs the ruling party seats in mid-term elections."
+        }
+      },
+      {
+        "id": "souvenir_inflation_2022",
+        "declencheur": {
+          "variable": "inflation",
+          "seuil_max": 6
+        },
+        "effet": {
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "Le souvenir de l'inflation de 2022 reste très sensible auprès des électeurs.",
+          "en": "The memory of 2022 inflation remains highly sensitive among voters."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "JPN",
+        "FRA",
+        "DEU"
+      ],
+      "partenaires": [
+        "IND",
+        "SAU",
+        "GBR"
+      ],
+      "rivaux": [
+        "CHN",
+        "RUS"
+      ],
+      "contentieux": [],
+      "organisations": [
+        "OTAN",
+        "ONU",
+        "G7",
+        "USMCA",
+        "QUAD"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "ouragans",
+        "mois": [
+          8,
+          9,
+          10
+        ],
+        "probabilite_mensuelle": 0.15
+      },
+      {
+        "id": "tornades",
+        "mois": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilite_mensuelle": 0.1
+      },
+      {
+        "id": "incendies_californie",
+        "mois": [
+          7,
+          8,
+          9
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "fusillades_de_masse",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.05
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "BLS 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  },
+  {
+    "id": "CHN",
+    "systeme_politique": {
+      "type": "parti_unique",
+      "titre_dirigeant": {
+        "fr": "Secrétaire général du Parti",
+        "en": "General Secretary of the Party"
+      },
+      "duree_mandat": 5,
+      "limite_mandats": 0,
+      "mode_perte_pouvoir": [
+        "congres_parti",
+        "instabilite_sociale",
+        "coup_etat"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "parti_unique_crise_immobiliere",
+      "description": {
+        "fr": "Le Parti fait face à la crise immobilière, au vieillissement démographique et aux tensions commerciales avec les États-Unis ; priorité à la stabilité et au redressement de la demande intérieure.",
+        "en": "The Party faces the property crisis, demographic ageing and trade tensions with the United States; priority is given to stability and to boosting domestic demand."
+      },
+      "evenements_programmes": [
+        {
+          "date": "2027-10",
+          "type": "congres_parti"
+        }
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 4.2,
+      "chomage_structurel": 5.5,
+      "inflation_habituelle": 1,
+      "croissance_population": -0.2,
+      "part_informel": 25,
+      "recettes_fiscales_max_pib": 30,
+      "tolerance_dette_marches": 90,
+      "monnaie": {
+        "nom": "yuan",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 25
+      },
+      "dependances": [
+        "industrie",
+        "terres_rares",
+        "technologies_vertes",
+        "exportations"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 45,
+      "sensibilite_chomage": 70,
+      "sensibilite_prix_alimentaires": 55,
+      "sensibilite_energie_services": 50,
+      "tolerance_impots": 55,
+      "tolerance_corruption": 40,
+      "attente_libertes": 30,
+      "tolerance_autoritarisme": 70,
+      "culture_contestation": 20,
+      "poids_religion": 10,
+      "nationalisme": 90,
+      "confiance_institutions": 60,
+      "role_politique_armee": 10,
+      "poids_jeunesse_connectee": 55
+    },
+    "clivages": [
+      "cote_interieur",
+      "inegalites",
+      "hongkong_xinjiang_tibet"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "siecle_humiliation",
+        "declencheur": {
+          "variable": "pression_etrangere",
+          "seuil_min": 60
+        },
+        "effet": {
+          "nationalisme_x": 2
+        },
+        "texte": {
+          "fr": "Le « siècle d'humiliation » (1839-1949) rend toute pression étrangère très sensible pour l'opinion.",
+          "en": "The \"century of humiliation\" (1839-1949) makes any foreign pressure highly sensitive for public opinion."
+        }
+      },
+      {
+        "id": "contrat_social_prosperite",
+        "declencheur": {
+          "variable": "chomage",
+          "seuil_max": 8
+        },
+        "effet": {
+          "stabilite_x": 1.5,
+          "probabilite_manifestation_x": 1.5
+        },
+        "texte": {
+          "fr": "La légitimité du Parti repose sur la prospérité et l'emploi : un chômage élevé fragilise le contrat social.",
+          "en": "The Party's legitimacy rests on prosperity and jobs: high unemployment weakens the social contract."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "RUS",
+        "SAU",
+        "BRA"
+      ],
+      "rivaux": [
+        "USA"
+      ],
+      "contentieux": [
+        {
+          "pays": "USA",
+          "sujet": "Taïwan et commerce"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "BRICS",
+        "OCS"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "inondations",
+        "mois": [
+          6,
+          7,
+          8
+        ],
+        "probabilite_mensuelle": 0.15
+      },
+      {
+        "id": "typhons",
+        "mois": [
+          7,
+          8,
+          9
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "faillites_promoteurs",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.05
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "NBS Chine 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  },
+  {
+    "id": "RUS",
+    "systeme_politique": {
+      "type": "presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la Fédération de Russie",
+        "en": "President of the Russian Federation"
+      },
+      "duree_mandat": 6,
+      "limite_mandats": 0,
+      "mode_perte_pouvoir": [
+        "election",
+        "coup_etat",
+        "destabilisation_elites",
+        "revolution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "guerre_sanctions",
+      "description": {
+        "fr": "Conflit en Ukraine en cours depuis 2022, négociations intermittentes, sanctions occidentales étendues et économie tournée vers la guerre ; dépendance au pétrole et au gaz.",
+        "en": "The conflict in Ukraine has continued since 2022, with intermittent negotiations, broad Western sanctions and a war-oriented economy; dependence on oil and gas remains high."
+      },
+      "evenements_programmes": []
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 1.5,
+      "chomage_structurel": 3,
+      "inflation_habituelle": 8,
+      "croissance_population": -0.3,
+      "part_informel": 35,
+      "recettes_fiscales_max_pib": 40,
+      "tolerance_dette_marches": 60,
+      "monnaie": {
+        "nom": "rouble",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 55
+      },
+      "dependances": [
+        "petrole",
+        "gaz",
+        "armement",
+        "cereales"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 75,
+      "sensibilite_chomage": 50,
+      "sensibilite_prix_alimentaires": 70,
+      "sensibilite_energie_services": 50,
+      "tolerance_impots": 50,
+      "tolerance_corruption": 45,
+      "attente_libertes": 30,
+      "tolerance_autoritarisme": 75,
+      "culture_contestation": 15,
+      "poids_religion": 40,
+      "nationalisme": 90,
+      "confiance_institutions": 45,
+      "role_politique_armee": 25,
+      "poids_jeunesse_connectee": 45
+    },
+    "clivages": [
+      "elites_siloviki_oligarques",
+      "moscou_provinces"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "effondrement_urss_1991",
+        "declencheur": {
+          "variable": "inflation",
+          "seuil_max": 30
+        },
+        "effet": {
+          "popularite_x": 1.5,
+          "stabilite_x": 1.5
+        },
+        "texte": {
+          "fr": "Les années 1990 (hyperinflation, chaos) rendent la population très attachée à la stabilité des prix.",
+          "en": "The 1990s (hyperinflation, chaos) left the population deeply attached to price stability."
+        }
+      },
+      {
+        "id": "mobilisation_militaire",
+        "declencheur": {
+          "variable": "mobilisation_militaire",
+          "seuil_min": 50
+        },
+        "effet": {
+          "stabilite_x": 2,
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "Une mobilisation militaire massive est historiquement très impopulaire et fragilise le pouvoir.",
+          "en": "Mass military mobilisation has historically been deeply unpopular and destabilising."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "CHN",
+        "IND",
+        "IRN"
+      ],
+      "rivaux": [
+        "USA",
+        "FRA",
+        "DEU"
+      ],
+      "contentieux": [
+        {
+          "pays": "USA",
+          "sujet": "OTAN et sanctions"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "BRICS",
+        "OCS",
+        "UEE"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "nouvelles_sanctions",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "choc_prix_petrole",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.1
+      },
+      {
+        "id": "incendies_siberie",
+        "mois": [
+          6,
+          7,
+          8
+        ],
+        "probabilite_mensuelle": 0.08
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "Rosstat 2025",
+      "SIPRI 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  },
+  {
+    "id": "BRA",
+    "systeme_politique": {
+      "type": "presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la République fédérative du Brésil",
+        "en": "President of the Federative Republic of Brazil"
+      },
+      "duree_mandat": 4,
+      "limite_mandats": 2,
+      "mode_perte_pouvoir": [
+        "election",
+        "destitution",
+        "revolution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": true
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "polarisation_pre_election",
+      "description": {
+        "fr": "Campagne présidentielle de 2026 dans un pays polarisé : Congrès fragmenté, coalitions nécessaires, débats sur l'économie, l'Amazonie et la sécurité.",
+        "en": "The 2026 presidential campaign is under way in a polarised country: a fragmented Congress, coalition-building, debates over the economy, the Amazon and security."
+      },
+      "evenements_programmes": [
+        {
+          "date": "2026-10",
+          "type": "election_presidentielle"
+        }
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 2.0,
+      "chomage_structurel": 6,
+      "inflation_habituelle": 4.5,
+      "croissance_population": 0.6,
+      "part_informel": 35,
+      "recettes_fiscales_max_pib": 35,
+      "tolerance_dette_marches": 70,
+      "monnaie": {
+        "nom": "real",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 35
+      },
+      "dependances": [
+        "agroindustrie",
+        "petrole_offshore",
+        "minerais"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 75,
+      "sensibilite_chomage": 60,
+      "sensibilite_prix_alimentaires": 65,
+      "sensibilite_energie_services": 55,
+      "tolerance_impots": 40,
+      "tolerance_corruption": 30,
+      "attente_libertes": 70,
+      "tolerance_autoritarisme": 30,
+      "culture_contestation": 65,
+      "poids_religion": 70,
+      "nationalisme": 55,
+      "confiance_institutions": 35,
+      "role_politique_armee": 35,
+      "poids_jeunesse_connectee": 60
+    },
+    "clivages": [
+      "nord_nordeste_sud_sudeste",
+      "inegalites_raciales_et_sociales"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "hyperinflation_plan_real",
+        "declencheur": {
+          "variable": "inflation",
+          "seuil_max": 15
+        },
+        "effet": {
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "L'hyperinflation d'avant 1994 reste un traumatisme : la population sanctionne vite la hausse des prix.",
+          "en": "Pre-1994 hyperinflation remains a trauma: voters punish price rises quickly."
+        }
+      },
+      {
+        "id": "destitutions_1992_2016",
+        "declencheur": {
+          "variable": "scandale_corruption",
+          "seuil_min": 60
+        },
+        "effet": {
+          "risque_destitution_x": 2
+        },
+        "texte": {
+          "fr": "Deux présidents ont été destitués (1992, 2016) : un grand scandale de corruption peut faire tomber le pouvoir.",
+          "en": "Two presidents were impeached (1992, 2016): a major corruption scandal can bring down a presidency."
+        }
+      },
+      {
+        "id": "dictature_1964_1985",
+        "declencheur": {
+          "variable": "role_armee_politique",
+          "seuil_min": 60
+        },
+        "effet": {
+          "probabilite_manifestation_x": 1.5
+        },
+        "texte": {
+          "fr": "La dictature militaire (1964-1985) rend la société brésilienne très vigilante face à l'armée en politique.",
+          "en": "The 1964-1985 military dictatorship makes Brazilian society very watchful of the army in politics."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "ARG",
+        "CHN",
+        "USA"
+      ],
+      "rivaux": [],
+      "contentieux": [],
+      "organisations": [
+        "ONU",
+        "BRICS",
+        "Mercosur"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "incendies_amazonie",
+        "mois": [
+          7,
+          8,
+          9
+        ],
+        "probabilite_mensuelle": 0.15
+      },
+      {
+        "id": "inondations",
+        "mois": [
+          12,
+          1,
+          2,
+          3
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "violence_gangs",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "IBGE 2025",
+      "SIPRI 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  },
+  {
+    "id": "NGA",
+    "systeme_politique": {
+      "type": "presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la République fédérale du Nigéria",
+        "en": "President of the Federal Republic of Nigeria"
+      },
+      "duree_mandat": 4,
+      "limite_mandats": 2,
+      "mode_perte_pouvoir": [
+        "election",
+        "coup_etat",
+        "revolution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "reformes_et_insecurite",
+      "description": {
+        "fr": "Réformes économiques douloureuses (fin de la subvention au carburant, libéralisation du naira) et insécurité persistante dans le Nord-Est et le Nord-Ouest ; désinflation progressive.",
+        "en": "Painful economic reforms (end of the fuel subsidy, liberalisation of the naira) and persistent insecurity in the North-East and North-West; inflation is slowly declining."
+      },
+      "evenements_programmes": [
+        {
+          "date": "2027-02",
+          "type": "election_presidentielle"
+        }
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 3.2,
+      "chomage_structurel": 5,
+      "inflation_habituelle": 20,
+      "croissance_population": 2.4,
+      "part_informel": 65,
+      "recettes_fiscales_max_pib": 12,
+      "tolerance_dette_marches": 45,
+      "monnaie": {
+        "nom": "naira",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 45
+      },
+      "dependances": [
+        "petrole",
+        "gaz_naturel",
+        "agriculture",
+        "transferts_diaspora"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 85,
+      "sensibilite_chomage": 70,
+      "sensibilite_prix_alimentaires": 85,
+      "sensibilite_energie_services": 95,
+      "tolerance_impots": 20,
+      "tolerance_corruption": 25,
+      "attente_libertes": 65,
+      "tolerance_autoritarisme": 35,
+      "culture_contestation": 60,
+      "poids_religion": 90,
+      "nationalisme": 60,
+      "confiance_institutions": 20,
+      "role_politique_armee": 55,
+      "poids_jeunesse_connectee": 75
+    },
+    "clivages": [
+      "haoussa_peul_yoruba_igbo",
+      "nord_musulman_sud_chretien",
+      "delta_du_niger"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "subvention_carburant_2023",
+        "declencheur": {
+          "variable": "prix_energie",
+          "seuil_max": 40
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2,
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "La fin de la subvention au carburant en 2023 a fait exploser les prix : toute hausse à la pompe provoque des grèves générales.",
+          "en": "The end of the fuel subsidy in 2023 sent prices soaring: any pump-price rise triggers general strikes."
+        }
+      },
+      {
+        "id": "biafra_et_coups",
+        "declencheur": {
+          "variable": "tensions_ethniques",
+          "seuil_min": 60
+        },
+        "effet": {
+          "stabilite_x": 1.5
+        },
+        "texte": {
+          "fr": "La guerre du Biafra (1967-1970) et les coups d'État de 1966-1993 restent des mémoires vives des divisions du pays.",
+          "en": "The Biafra war (1967-1970) and the 1966-1993 coups remain living memories of the country's divisions."
+        }
+      },
+      {
+        "id": "endsars_2020",
+        "declencheur": {
+          "variable": "criminalite",
+          "seuil_max": 60
+        },
+        "effet": {
+          "poids_jeunesse_connectee_x": 2
+        },
+        "texte": {
+          "fr": "Le mouvement #EndSARS de 2020 a montré la puissance de la jeunesse urbaine organisée en ligne.",
+          "en": "The 2020 #EndSARS movement showed the power of urban youth organised online."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "CHN",
+        "USA",
+        "GBR"
+      ],
+      "rivaux": [],
+      "contentieux": [],
+      "organisations": [
+        "ONU",
+        "UA",
+        "CEDEAO",
+        "OPEP"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "attaques_djihadistes_nord",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "enlevements_de_masse",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.1
+      },
+      {
+        "id": "inondations",
+        "mois": [
+          8,
+          9,
+          10
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "penuries_carburant",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.06
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "NBS Nigeria 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  },
+  {
+    "id": "IND",
+    "systeme_politique": {
+      "type": "parlementaire",
+      "titre_dirigeant": {
+        "fr": "Premier ministre de l'Inde",
+        "en": "Prime Minister of India"
+      },
+      "duree_mandat": 5,
+      "limite_mandats": 0,
+      "mode_perte_pouvoir": [
+        "election",
+        "motion_censure",
+        "coalition_perdue"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": true,
+      "coalitions_necessaires": true
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "coalition_dominante",
+      "description": {
+        "fr": "Croissance forte malgré les tensions avec la Chine à la frontière ; multi-alignement entre États-Unis, Russie et BRICS ; emploi des jeunes et prix alimentaires au cœur du débat.",
+        "en": "Strong growth despite border tensions with China; multi-alignment between the United States, Russia and the BRICS; youth employment and food prices dominate the debate."
+      },
+      "evenements_programmes": [
+        {
+          "date": "2029-04",
+          "type": "election_legislative"
+        }
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 5.8,
+      "chomage_structurel": 8,
+      "inflation_habituelle": 4.5,
+      "croissance_population": 0.9,
+      "part_informel": 60,
+      "recettes_fiscales_max_pib": 20,
+      "tolerance_dette_marches": 75,
+      "monnaie": {
+        "nom": "roupie",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 30
+      },
+      "dependances": [
+        "services_informatiques",
+        "agriculture",
+        "charbon",
+        "textile"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 60,
+      "sensibilite_chomage": 70,
+      "sensibilite_prix_alimentaires": 90,
+      "sensibilite_energie_services": 60,
+      "tolerance_impots": 40,
+      "tolerance_corruption": 40,
+      "attente_libertes": 60,
+      "tolerance_autoritarisme": 45,
+      "culture_contestation": 65,
+      "poids_religion": 85,
+      "nationalisme": 75,
+      "confiance_institutions": 45,
+      "role_politique_armee": 3,
+      "poids_jeunesse_connectee": 65
+    },
+    "clivages": [
+      "hindous_musulmans_castes",
+      "nord_sud",
+      "langues"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "politique_des_oignons",
+        "declencheur": {
+          "variable": "inflation_alimentaire",
+          "seuil_max": 10
+        },
+        "effet": {
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "Le prix des oignons est un indicateur politique : les gouvernements tombent sur les prix alimentaires.",
+          "en": "Onion prices are a political indicator: governments fall over food prices."
+        }
+      },
+      {
+        "id": "manifestations_agriculteurs_2020",
+        "declencheur": {
+          "variable": "subventions_agricoles",
+          "seuil_max": 40
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2
+        },
+        "texte": {
+          "fr": "Les grandes manifestations d'agriculteurs de 2020-2021 ont contraint le gouvernement à reculer.",
+          "en": "The great farmers' protests of 2020-2021 forced the government to back down."
+        }
+      },
+      {
+        "id": "partition_1947",
+        "declencheur": {
+          "variable": "tensions_religieuses",
+          "seuil_min": 60
+        },
+        "effet": {
+          "stabilite_x": 1.5
+        },
+        "texte": {
+          "fr": "La Partition de 1947 a laissé des mémoires profondes : les tensions religieuses fragilisent la cohésion nationale.",
+          "en": "The 1947 Partition left deep memories: religious tensions weaken national cohesion."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "USA",
+        "RUS",
+        "FRA"
+      ],
+      "rivaux": [
+        "CHN"
+      ],
+      "contentieux": [
+        {
+          "pays": "CHN",
+          "sujet": "frontière himalayenne"
+        },
+        {
+          "pays": "PAK",
+          "sujet": "Cachemire"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "BRICS",
+        "OCS",
+        "G20",
+        "QUAD"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "mousson_inondations_ou_secheresse",
+        "mois": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "probabilite_mensuelle": 0.2
+      },
+      {
+        "id": "canicules",
+        "mois": [
+          4,
+          5,
+          6
+        ],
+        "probabilite_mensuelle": 0.15
+      },
+      {
+        "id": "cyclones_golfe_bengale",
+        "mois": [
+          5,
+          10,
+          11
+        ],
+        "probabilite_mensuelle": 0.1
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "MOSPI 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  },
+  {
+    "id": "DEU",
+    "systeme_politique": {
+      "type": "parlementaire",
+      "titre_dirigeant": {
+        "fr": "Chancelier fédéral",
+        "en": "Federal Chancellor"
+      },
+      "duree_mandat": 4,
+      "limite_mandats": 0,
+      "mode_perte_pouvoir": [
+        "election",
+        "motion_censure",
+        "coalition_perdue"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": true,
+      "coalitions_necessaires": true
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "coalition_rearmement",
+      "description": {
+        "fr": "Industrie exportatrice en difficulté, énergie chère depuis la fin du gaz russe, réarmement financé en assouplissant le frein à l'endettement ; coalitions instables.",
+        "en": "Export industry is struggling, energy is costly since the end of Russian gas, rearmament is financed by loosening the constitutional debt brake; coalitions are unstable."
+      },
+      "evenements_programmes": []
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 1.1,
+      "chomage_structurel": 5.7,
+      "inflation_habituelle": 2,
+      "croissance_population": -0.2,
+      "part_informel": 15,
+      "recettes_fiscales_max_pib": 45,
+      "tolerance_dette_marches": 70,
+      "monnaie": {
+        "nom": "euro",
+        "reserve_mondiale": true,
+        "arrimee": false,
+        "volatilite": 15
+      },
+      "dependances": [
+        "automobile",
+        "chimie",
+        "machines",
+        "exportations",
+        "energie_importee"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 95,
+      "sensibilite_chomage": 55,
+      "sensibilite_prix_alimentaires": 65,
+      "sensibilite_energie_services": 85,
+      "tolerance_impots": 45,
+      "tolerance_corruption": 30,
+      "attente_libertes": 85,
+      "tolerance_autoritarisme": 15,
+      "culture_contestation": 30,
+      "poids_religion": 25,
+      "nationalisme": 25,
+      "confiance_institutions": 60,
+      "role_politique_armee": 2,
+      "poids_jeunesse_connectee": 50
+    },
+    "clivages": [
+      "est_ouest",
+      "villes_campagnes"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "hyperinflation_1923",
+        "declencheur": {
+          "variable": "inflation",
+          "seuil_max": 6
+        },
+        "effet": {
+          "popularite_x": 2
+        },
+        "texte": {
+          "fr": "L'hyperinflation de 1923 a laissé une obsession de la stabilité des prix : toute inflation devient une crise politique.",
+          "en": "The 1923 hyperinflation left an obsession with price stability: any inflation becomes a political crisis."
+        }
+      },
+      {
+        "id": "mefiance_militarisme",
+        "declencheur": {
+          "variable": "puissanceMilitaire",
+          "seuil_min": 70
+        },
+        "effet": {
+          "probabilite_manifestation_x": 1.5
+        },
+        "texte": {
+          "fr": "Le passé nazi rend la société allemande très méfiante envers le militarisme et le pouvoir personnel.",
+          "en": "The Nazi past makes German society deeply wary of militarism and personal power."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "FRA",
+        "USA"
+      ],
+      "partenaires": [
+        "CHN",
+        "ITA"
+      ],
+      "rivaux": [],
+      "contentieux": [],
+      "organisations": [
+        "UE",
+        "OTAN",
+        "ONU",
+        "G7"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "greves_transports",
+        "mois": [
+          1,
+          2,
+          3,
+          9,
+          10,
+          11
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "inondations",
+        "mois": [
+          5,
+          6,
+          7
+        ],
+        "probabilite_mensuelle": 0.06
+      },
+      {
+        "id": "crise_automobile",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.06
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "Destatis 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  },
+  {
+    "id": "JPN",
+    "systeme_politique": {
+      "type": "parlementaire",
+      "titre_dirigeant": {
+        "fr": "Premier ministre du Japon",
+        "en": "Prime Minister of Japan"
+      },
+      "duree_mandat": 4,
+      "limite_mandats": 0,
+      "mode_perte_pouvoir": [
+        "election",
+        "motion_censure",
+        "demission_interne_parti"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": true,
+      "coalitions_necessaires": true
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "parti_dominant_vieillissement",
+      "description": {
+        "fr": "Parti dominant depuis 1955 mais Premiers ministres remplacés fréquemment ; inflation modérée après des décennies de prix stables, dette colossale détenue en grande partie à l'intérieur du pays.",
+        "en": "A dominant party since 1955 but frequently replaced premiers; moderate inflation after decades of stable prices, and colossal debt largely held domestically."
+      },
+      "evenements_programmes": []
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 0.7,
+      "chomage_structurel": 2.5,
+      "inflation_habituelle": 2.5,
+      "croissance_population": -0.5,
+      "part_informel": 10,
+      "recettes_fiscales_max_pib": 38,
+      "tolerance_dette_marches": 260,
+      "monnaie": {
+        "nom": "yen",
+        "reserve_mondiale": true,
+        "arrimee": false,
+        "volatilite": 25
+      },
+      "dependances": [
+        "automobile",
+        "electronique",
+        "robotique",
+        "energie_importee"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 70,
+      "sensibilite_chomage": 55,
+      "sensibilite_prix_alimentaires": 65,
+      "sensibilite_energie_services": 60,
+      "tolerance_impots": 45,
+      "tolerance_corruption": 55,
+      "attente_libertes": 75,
+      "tolerance_autoritarisme": 40,
+      "culture_contestation": 10,
+      "poids_religion": 10,
+      "nationalisme": 45,
+      "confiance_institutions": 45,
+      "role_politique_armee": 1,
+      "poids_jeunesse_connectee": 45
+    },
+    "clivages": [
+      "vieillissement_retraites",
+      "rural_depopulation"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "decennies_perdues_deflation",
+        "declencheur": {
+          "variable": "inflation",
+          "seuil_max": 4
+        },
+        "effet": {
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "Habitués à des prix stables depuis 1990, les Japonais sont très choqués par l'inflation.",
+          "en": "Accustomed to stable prices since 1990, the Japanese are strongly shocked by inflation."
+        }
+      },
+      {
+        "id": "pacifisme_article_9",
+        "declencheur": {
+          "variable": "puissanceMilitaire",
+          "seuil_min": 60
+        },
+        "effet": {
+          "probabilite_manifestation_x": 1.5
+        },
+        "texte": {
+          "fr": "Hiroshima, Nagasaki et l'article 9 ancrent un pacifisme profond : le réarmement reste sensible.",
+          "en": "Hiroshima, Nagasaki and Article 9 anchor deep pacifism: rearmament remains sensitive."
+        }
+      },
+      {
+        "id": "fukushima_2011",
+        "declencheur": {
+          "variable": "accident_nucleaire",
+          "seuil_min": 50
+        },
+        "effet": {
+          "confiance_institutions_x": 1.5
+        },
+        "texte": {
+          "fr": "La catastrophe de Fukushima en 2011 a durablement marqué la méfiance envers le nucléaire et la gestion des catastrophes.",
+          "en": "The 2011 Fukushima disaster durably shaped distrust of nuclear power and disaster management."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "USA"
+      ],
+      "partenaires": [
+        "FRA",
+        "DEU",
+        "IND"
+      ],
+      "rivaux": [
+        "CHN"
+      ],
+      "contentieux": [
+        {
+          "pays": "CHN",
+          "sujet": "mer de Chine orientale"
+        },
+        {
+          "pays": "RUS",
+          "sujet": "îles Kouriles"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "G7",
+        "QUAD"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "seismes",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.1
+      },
+      {
+        "id": "typhons",
+        "mois": [
+          8,
+          9,
+          10
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "missiles_nord_coreens",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.05
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "Statistique Japon 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  },
+  {
+    "id": "ZAF",
+    "systeme_politique": {
+      "type": "parlementaire",
+      "titre_dirigeant": {
+        "fr": "Président d'Afrique du Sud (élu par le Parlement)",
+        "en": "President of South Africa (elected by Parliament)"
+      },
+      "duree_mandat": 5,
+      "limite_mandats": 2,
+      "mode_perte_pouvoir": [
+        "election",
+        "motion_censure",
+        "coalition_perdue",
+        "revolution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": true,
+      "coalitions_necessaires": true
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "gouvernement_unite_nationale",
+      "description": {
+        "fr": "Depuis 2024, un gouvernement d'unité nationale (coalition) gouverne après la perte de majorité du parti historique ; chômage record, délestages et services publics dégradés.",
+        "en": "Since 2024 a government of national unity (coalition) governs after the historic party lost its majority; record unemployment, load-shedding and degraded public services."
+      },
+      "evenements_programmes": [
+        {
+          "date": "2029-05",
+          "type": "election_legislative"
+        }
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 1.5,
+      "chomage_structurel": 32.5,
+      "inflation_habituelle": 4.5,
+      "croissance_population": 1.4,
+      "part_informel": 30,
+      "recettes_fiscales_max_pib": 30,
+      "tolerance_dette_marches": 60,
+      "monnaie": {
+        "nom": "rand",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 40
+      },
+      "dependances": [
+        "mines_platine_or_charbon",
+        "finance",
+        "tourisme"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 55,
+      "sensibilite_chomage": 95,
+      "sensibilite_prix_alimentaires": 70,
+      "sensibilite_energie_services": 90,
+      "tolerance_impots": 45,
+      "tolerance_corruption": 15,
+      "attente_libertes": 75,
+      "tolerance_autoritarisme": 25,
+      "culture_contestation": 85,
+      "poids_religion": 60,
+      "nationalisme": 50,
+      "confiance_institutions": 25,
+      "role_politique_armee": 5,
+      "poids_jeunesse_connectee": 70
+    },
+    "clivages": [
+      "inegalites_raciales_et_economiques",
+      "xenophobie"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "apartheid_reconciliation",
+        "declencheur": {
+          "variable": "tensions_ethniques",
+          "seuil_min": 60
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2
+        },
+        "texte": {
+          "fr": "L'histoire de l'apartheid et de la réconciliation de Mandela rend très sensibles les questions d'inégalités et de discrimination.",
+          "en": "The history of apartheid and of Mandela's reconciliation makes inequality and discrimination deeply sensitive issues."
+        }
+      },
+      {
+        "id": "delestages_2021_emeutes",
+        "declencheur": {
+          "variable": "infrastructures",
+          "seuil_max": 35
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2
+        },
+        "texte": {
+          "fr": "Les délestages prolongés et les émeutes de 2021 ont montré le lien entre coupures d'électricité et explosion sociale.",
+          "en": "Extended load-shedding and the 2021 riots showed the link between power cuts and social explosion."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "CHN",
+        "USA",
+        "RUS"
+      ],
+      "rivaux": [],
+      "contentieux": [],
+      "organisations": [
+        "ONU",
+        "UA",
+        "SADC",
+        "BRICS"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "delestages",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.15
+      },
+      {
+        "id": "greves_mines",
+        "mois": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "manifestations_services_publics",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.1
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "Stats SA 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  },
+  {
+    "id": "MAR",
+    "systeme_politique": {
+      "type": "monarchie_constitutionnelle_forte",
+      "titre_dirigeant": {
+        "fr": "Roi du Maroc",
+        "en": "King of Morocco"
+      },
+      "duree_mandat": 5,
+      "limite_mandats": 0,
+      "mode_perte_pouvoir": [
+        "election_legislative",
+        "revolution",
+        "coup_etat"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": true
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "monarchie_stable_investissements",
+      "description": {
+        "fr": "La monarchie prépare les législatives de 2026 et la Coupe du monde 2030 ; consensus national sur le Sahara, pression sociale sur la santé, l'éducation et l'emploi des jeunes.",
+        "en": "The monarchy is preparing the 2026 legislative elections and the 2030 World Cup; national consensus on the Sahara, social pressure over health, education and youth employment."
+      },
+      "evenements_programmes": [
+        {
+          "date": "2026-09",
+          "type": "election_legislative"
+        },
+        {
+          "date": "2030-06",
+          "type": "coupe_du_monde"
+        }
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 3.5,
+      "chomage_structurel": 11,
+      "inflation_habituelle": 2,
+      "croissance_population": 0.9,
+      "part_informel": 30,
+      "recettes_fiscales_max_pib": 30,
+      "tolerance_dette_marches": 70,
+      "monnaie": {
+        "nom": "dirham",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 20
+      },
+      "dependances": [
+        "phosphates",
+        "tourisme",
+        "automobile",
+        "agriculture_dependante_pluie",
+        "transferts_diaspora"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 55,
+      "sensibilite_chomage": 75,
+      "sensibilite_prix_alimentaires": 70,
+      "sensibilite_energie_services": 65,
+      "tolerance_impots": 45,
+      "tolerance_corruption": 30,
+      "attente_libertes": 55,
+      "tolerance_autoritarisme": 55,
+      "culture_contestation": 45,
+      "poids_religion": 90,
+      "nationalisme": 80,
+      "confiance_institutions": 45,
+      "role_politique_armee": 10,
+      "poids_jeunesse_connectee": 70
+    },
+    "clivages": [
+      "sahara_consensus",
+      "jeunes_urbains",
+      "rural_urbain"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "consensus_sahara",
+        "declencheur": {
+          "variable": "concession_territoriale",
+          "seuil_min": 50
+        },
+        "effet": {
+          "nationalisme_x": 2,
+          "probabilite_manifestation_x": 2
+        },
+        "texte": {
+          "fr": "Le Sahara est un consensus national : toute concession territoriale provoque une crise politique majeure.",
+          "en": "The Sahara is a national consensus: any territorial concession triggers a major political crisis."
+        }
+      },
+      {
+        "id": "genz_212_2025",
+        "declencheur": {
+          "variable": "infrastructures",
+          "seuil_max": 45
+        },
+        "effet": {
+          "probabilite_manifestation_x": 1.5,
+          "poids_jeunesse_connectee_x": 1.5
+        },
+        "texte": {
+          "fr": "La dégradation des services publics (santé, éducation) a alimenté le mouvement de jeunes GenZ 212 en 2025.",
+          "en": "Degraded public services (health, education) fuelled the GenZ 212 youth movement in 2025."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "SAU"
+      ],
+      "partenaires": [
+        "FRA",
+        "ESP",
+        "USA"
+      ],
+      "rivaux": [],
+      "contentieux": [
+        {
+          "pays": "ALG",
+          "sujet": "frontière fermée et Sahara"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "UA",
+        "Ligue arabe"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "secheresse",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "seismes",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.03
+      },
+      {
+        "id": "crises_algerie",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.04
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "HCP Maroc 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  },
+  {
+    "id": "EGY",
+    "systeme_politique": {
+      "type": "presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la République arabe d'Égypte",
+        "en": "President of the Arab Republic of Egypt"
+      },
+      "duree_mandat": 6,
+      "limite_mandats": 0,
+      "mode_perte_pouvoir": [
+        "election",
+        "coup_etat",
+        "revolution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "domination_militaire_crise_economique",
+      "description": {
+        "fr": "L'armée est un pilier économique et politique ; désinflation progressive après les dévaluations, programmes du FMI, revenus du canal de Suez touchés par la crise en mer Rouge.",
+        "en": "The army is both an economic and political pillar; inflation is slowly declining after devaluations, with IMF programmes and Suez Canal revenues hit by the Red Sea crisis."
+      },
+      "evenements_programmes": []
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 4.0,
+      "chomage_structurel": 6.8,
+      "inflation_habituelle": 13,
+      "croissance_population": 1.7,
+      "part_informel": 55,
+      "recettes_fiscales_max_pib": 18,
+      "tolerance_dette_marches": 35,
+      "monnaie": {
+        "nom": "livre egyptienne",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 55
+      },
+      "dependances": [
+        "canal_suez",
+        "tourisme",
+        "gaz",
+        "transferts_expatries",
+        "aide_golfe"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 90,
+      "sensibilite_chomage": 65,
+      "sensibilite_prix_alimentaires": 98,
+      "sensibilite_energie_services": 75,
+      "tolerance_impots": 30,
+      "tolerance_corruption": 35,
+      "attente_libertes": 35,
+      "tolerance_autoritarisme": 60,
+      "culture_contestation": 25,
+      "poids_religion": 90,
+      "nationalisme": 70,
+      "confiance_institutions": 35,
+      "role_politique_armee": 95,
+      "poids_jeunesse_connectee": 60
+    },
+    "clivages": [
+      "armee_societe",
+      "islamistes_laics"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "emeutes_pain_1977",
+        "declencheur": {
+          "variable": "inflation_alimentaire",
+          "seuil_max": 15
+        },
+        "effet": {
+          "probabilite_manifestation_x": 3
+        },
+        "texte": {
+          "fr": "Les émeutes du pain de 1977 et de 2011 : la hausse du prix du pain est le déclencheur historique des révoltes égyptiennes.",
+          "en": "The bread riots of 1977 and 2011: rising bread prices are the historic trigger of Egyptian revolts."
+        }
+      },
+      {
+        "id": "armee_arbitre_2011_2013",
+        "declencheur": {
+          "variable": "stabilite",
+          "seuil_max": 25
+        },
+        "effet": {
+          "role_armee_x": 2
+        },
+        "texte": {
+          "fr": "En 2011 et 2013, l'armée a « arbitré » la crise politique : elle reste l'arbitre final du pouvoir.",
+          "en": "In 2011 and 2013 the army 'arbitrated' the political crisis: it remains the final arbiter of power."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "SAU"
+      ],
+      "partenaires": [
+        "USA",
+        "RUS",
+        "CHN"
+      ],
+      "rivaux": [],
+      "contentieux": [
+        {
+          "pays": "ETH",
+          "sujet": "barrage sur le Nil"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "Ligue arabe",
+        "UA"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "penuries_devises",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "crise_mer_rouge",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "crise_eau_nil",
+        "mois": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "probabilite_mensuelle": 0.05
+      },
+      {
+        "id": "canicules",
+        "mois": [
+          6,
+          7,
+          8
+        ],
+        "probabilite_mensuelle": 0.1
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "CAPMAS 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  },
+  {
+    "id": "SAU",
+    "systeme_politique": {
+      "type": "monarchie_absolue",
+      "titre_dirigeant": {
+        "fr": "Roi d'Arabie Saoudite",
+        "en": "King of Saudi Arabia"
+      },
+      "duree_mandat": 0,
+      "limite_mandats": 0,
+      "mode_perte_pouvoir": [
+        "succession_familiale",
+        "coup_etat_palais",
+        "revolution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "vision_2030_diversification",
+      "description": {
+        "fr": "Réformes sociales et mégaprojets de la Vision 2030, diversification hors du pétrole, prix du baril au cœur des équilibres budgétaires ; presse sociale sur l'emploi des nationaux.",
+        "en": "Vision 2030 social reforms and mega-projects, diversification away from oil, with the barrel price central to budget balance; social pressure over jobs for nationals."
+      },
+      "evenements_programmes": []
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 2.7,
+      "chomage_structurel": 4.8,
+      "inflation_habituelle": 2,
+      "croissance_population": 1.6,
+      "part_informel": 20,
+      "recettes_fiscales_max_pib": 26,
+      "tolerance_dette_marches": 80,
+      "monnaie": {
+        "nom": "riyal",
+        "reserve_mondiale": false,
+        "arrimee": true,
+        "volatilite": 10
+      },
+      "dependances": [
+        "petrole",
+        "gaz",
+        "investissements_souverains",
+        "pelerinage"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 45,
+      "sensibilite_chomage": 60,
+      "sensibilite_prix_alimentaires": 60,
+      "sensibilite_energie_services": 65,
+      "tolerance_impots": 10,
+      "tolerance_corruption": 55,
+      "attente_libertes": 25,
+      "tolerance_autoritarisme": 80,
+      "culture_contestation": 5,
+      "poids_religion": 95,
+      "nationalisme": 70,
+      "confiance_institutions": 55,
+      "role_politique_armee": 15,
+      "poids_jeunesse_connectee": 55
+    },
+    "clivages": [
+      "familles_royales",
+      "modernistes_conservateurs",
+      "nationaux_etrangers"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "etat_rentier_subventions",
+        "declencheur": {
+          "variable": "depenses_publiques",
+          "seuil_max": 40
+        },
+        "effet": {
+          "popularite_x": 2
+        },
+        "texte": {
+          "fr": "État rentier : la population est habituée aux subventions et à peu d'impôts ; les coupes budgétaires sont très sensibles.",
+          "en": "Rentier state: the population is used to subsidies and low taxes; budget cuts are highly sensitive."
+        }
+      },
+      {
+        "id": "gardien_lieux_saints",
+        "declencheur": {
+          "variable": "gestion_hajj",
+          "seuil_min": 50
+        },
+        "effet": {
+          "nationalisme_x": 1.5,
+          "poids_religion_x": 1.5
+        },
+        "texte": {
+          "fr": "Gardienne des lieux saints de l'islam, la dynastie tient sa légitimité religieuse de la bonne organisation du pèlerinage.",
+          "en": "Custodian of Islam's holiest sites, the dynasty draws religious legitimacy from well-managed pilgrimage."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "USA",
+        "CHN",
+        "EGY"
+      ],
+      "rivaux": [
+        "IRN"
+      ],
+      "contentieux": [
+        {
+          "pays": "IRN",
+          "sujet": "rivalité régionale"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "Ligue arabe",
+        "CCG",
+        "OPEP"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "choc_prix_petrole",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "decisions_opep",
+        "mois": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "attaques_yemen",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.05
+      },
+      {
+        "id": "canicules_extremes",
+        "mois": [
+          6,
+          7,
+          8
+        ],
+        "probabilite_mensuelle": 0.15
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "GASTAT 2025",
+      "OPEP 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  },
+  {
+    "id": "ARG",
+    "systeme_politique": {
+      "type": "presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la Nation Argentine",
+        "en": "President of the Argentine Nation"
+      },
+      "duree_mandat": 4,
+      "limite_mandats": 2,
+      "mode_perte_pouvoir": [
+        "election",
+        "destitution",
+        "revolution"
+      ],
+      "elections_intermediaires": true,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false
+    },
+    "scenario_reel_2026": {
+      "regime_actuel": "ajustement_et_desinflation",
+      "description": {
+        "fr": "Thérapie de choc libérale engagée fin 2023 : désinflation progressive, récession puis reprise, méfiance persistante envers la dette et le FMI ; clivage péronisme / anti-péronisme.",
+        "en": "A shock-therapy liberal programme started in late 2023: gradual disinflation, recession then recovery, lasting distrust of debt and the IMF; a Peronist / anti-Peronist divide."
+      },
+      "evenements_programmes": [
+        {
+          "date": "2027-10",
+          "type": "election_intermediaire"
+        }
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 1.8,
+      "chomage_structurel": 7.1,
+      "inflation_habituelle": 25,
+      "croissance_population": 0.9,
+      "part_informel": 45,
+      "recettes_fiscales_max_pib": 32,
+      "tolerance_dette_marches": 10,
+      "monnaie": {
+        "nom": "peso argentin",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 75
+      },
+      "dependances": [
+        "agroexportations",
+        "petrole_gaz_schiste",
+        "lithium"
+      ]
+    },
+    "mentalite": {
+      "sensibilite_inflation": 100,
+      "sensibilite_chomage": 60,
+      "sensibilite_prix_alimentaires": 75,
+      "sensibilite_energie_services": 60,
+      "tolerance_impots": 35,
+      "tolerance_corruption": 40,
+      "attente_libertes": 70,
+      "tolerance_autoritarisme": 30,
+      "culture_contestation": 85,
+      "poids_religion": 55,
+      "nationalisme": 75,
+      "confiance_institutions": 20,
+      "role_politique_armee": 3,
+      "poids_jeunesse_connectee": 60
+    },
+    "clivages": [
+      "peronisme_antiperonisme",
+      "buenos_aires_interieur"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "hyperinflation_1989",
+        "declencheur": {
+          "variable": "inflation",
+          "seuil_max": 30
+        },
+        "effet": {
+          "popularite_x": 2,
+          "fuite_dollars_x": 2
+        },
+        "texte": {
+          "fr": "L'hyperinflation de 1989 reste le traumatisme national : au-delà d'un seuil, la population fuit vers le dollar et sanctionne le pouvoir.",
+          "en": "The 1989 hyperinflation remains the national trauma: past a threshold, the population flees to dollars and punishes the government."
+        }
+      },
+      {
+        "id": "rejet_armee_dictature",
+        "declencheur": {
+          "variable": "role_armee_politique",
+          "seuil_min": 40
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2
+        },
+        "texte": {
+          "fr": "La dictature de 1976-1983 a laissé un rejet très fort de l'armée en politique.",
+          "en": "The 1976-1983 dictatorship left a very strong rejection of the military in politics."
+        }
+      },
+      {
+        "id": "corralito_2001",
+        "declencheur": {
+          "variable": "dette_pourcent_pib",
+          "seuil_min": 120
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2,
+          "tolerance_dette_x": 1.5
+        },
+        "texte": {
+          "fr": "La crise de 2001 (« corralito », défaut) a ancré la méfiance envers la dette et les blocages bancaires.",
+          "en": "The 2001 crisis ('corralito', default) entrenched distrust of debt and banking freezes."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "BRA",
+        "USA",
+        "CHN"
+      ],
+      "rivaux": [
+        "GBR"
+      ],
+      "contentieux": [
+        {
+          "pays": "GBR",
+          "sujet": "îles Malouines"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "Mercosur",
+        "G20"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "crise_de_change",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.1
+      },
+      {
+        "id": "secheresses_recolte_soja",
+        "mois": [
+          11,
+          12,
+          1,
+          2
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "greves_generales",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2025",
+      "INDEC 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2025-10"
+  }
+]

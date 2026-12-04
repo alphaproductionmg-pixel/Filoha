@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PAYS, paysParId } from '../../data/countries';
+import { profilPaysParId } from '../../data/profils';
 import { recettesMensuelles, tauxInteretAnnuel } from '../economy';
 import { risquesRenversement } from '../politics';
 import { nextTurn, statistiquesInitiales, initialiserPartie } from '../simulation';
@@ -19,11 +20,15 @@ describe('Formules économiques (cahier des charges, 2.3)', () => {
     expect(recettesMensuelles(100, 18, 80)).toBeLessThan(recettesMensuelles(100, 18, 20));
   });
 
-  it('augmente le taux d’intérêt quand la dette dépasse 90 % du PIB', () => {
-    expect(tauxInteretAnnuel(50)).toBeCloseTo(2, 2);
-    expect(tauxInteretAnnuel(120)).toBeGreaterThan(tauxInteretAnnuel(50));
-    expect(tauxInteretAnnuel(150)).toBeCloseTo(6, 2); // plafond atteint
-    expect(tauxInteretAnnuel(255)).toBeLessThanOrEqual(6);
+  it('augmente le taux d’intérêt quand la dette dépasse la tolérance des marchés', () => {
+    expect(tauxInteretAnnuel(50, 90)).toBeCloseTo(2, 2);
+    expect(tauxInteretAnnuel(120, 90)).toBeGreaterThan(tauxInteretAnnuel(50, 90));
+    expect(tauxInteretAnnuel(150, 90)).toBeCloseTo(6, 2); // plafond atteint
+    expect(tauxInteretAnnuel(255, 90)).toBeLessThanOrEqual(6);
+    // Le Japon (tolérance 260) garde un taux bas même avec une dette énorme.
+    expect(tauxInteretAnnuel(250, 260)).toBeCloseTo(2, 2);
+    // L'Argentine (tolérance 10) paie très cher très vite.
+    expect(tauxInteretAnnuel(70, 10)).toBeCloseTo(6, 2);
   });
 
   it('fait baisser la popularité quand les impôts montent', () => {
@@ -65,7 +70,7 @@ describe('Risques de renversement (cahier des charges, 2.3)', () => {
     const etat = etatPour('MDG', {
       statistiques: { ...statistiquesInitiales(paysParId('MDG')!), soutienArmee: 10, stabilite: 10 },
     });
-    const risques = risquesRenversement(etat.statistiques, etat.difficulte);
+    const risques = risquesRenversement(etat.statistiques, etat.difficulte, 80);
     expect(risques.coupDetat).toBe(true);
     expect(risques.probaCoupDetat).toBeGreaterThan(0);
   });
@@ -74,13 +79,13 @@ describe('Risques de renversement (cahier des charges, 2.3)', () => {
     const etat = etatPour('MDG', {
       statistiques: { ...statistiquesInitiales(paysParId('MDG')!), popularite: 5, stabilite: 10 },
     });
-    const risques = risquesRenversement(etat.statistiques, etat.difficulte);
+    const risques = risquesRenversement(etat.statistiques, etat.difficulte, 80);
     expect(risques.revolution).toBe(true);
     expect(risques.probaRevolution).toBeGreaterThan(0);
   });
 
   it('ne signale aucun risque dans un pays sain', () => {
-    const risques = risquesRenversement(etatPour('DEU').statistiques, 'normal');
+    const risques = risquesRenversement(etatPour('DEU').statistiques, 'normal', 2);
     expect(risques.coupDetat).toBe(false);
     expect(risques.revolution).toBe(false);
     expect(risques.probaCoupDetat).toBe(0);
@@ -214,10 +219,18 @@ describe('Cycle de jeu', () => {
   it('initialise des repères propres à chaque pays (identité)', () => {
     for (const pays of PAYS) {
       const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays);
-      // Le chômage structurel est ancré sur la valeur de départ du pays.
-      expect(reperes.chomage).toBe(pays.chomage);
-      // Croissance potentielle positive et cohérente avec le champ du JSON.
-      if (pays.croissance_potentielle !== undefined) {
+      // Le chômage structurel vient du profil du pays (profils_pays.json) :
+      // c'est l'ancre vers laquelle l'économie revient d'elle-même.
+      const structurel = profilPaysParId(pays.id)?.economie_structurelle.chomage_structurel;
+      expect(reperes.chomage).toBe(structurel ?? pays.chomage);
+      // Croissance potentielle : celle du profil si le pays en a un,
+      // sinon cohérente avec le champ du JSON countries.json.
+      const profil = profilPaysParId(pays.id);
+      if (profil) {
+        expect(reperes.croissancePotentielle).toBe(
+          profil.economie_structurelle.croissance_potentielle,
+        );
+      } else if (pays.croissance_potentielle !== undefined) {
         expect(reperes.croissancePotentielle).toBe(pays.croissance_potentielle);
       }
       expect(reperes.croissancePotentielle).toBeGreaterThan(0);
