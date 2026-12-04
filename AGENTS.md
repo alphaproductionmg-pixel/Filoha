@@ -87,6 +87,13 @@
     des informations réelles commence par sa phase de recherche et écrit un rapport dans
     `docs/recherches/etape-XX.md` (ce qui a été vérifié, sources, écarts avec les documents de
     conception, points incertains) et signale au propriétaire les changements importants.
+18. **Une donnée de recherche (avec source) ne doit jamais être modifiée pour calibrer le moteur.**
+    Si le moteur ne colle pas à la réalité, on corrige le moteur et on documente l'écart.
+    Ajuster un chiffre réel (solde budgétaire, intérêts, dette, etc.) pour faire passer un test
+    est **interdit** : cela corrompt la recherche et fausse toutes les simulations.
+    La seule exception possible est une **source officielle plus récente** qui remplace une donnée
+    antérieure : dans ce cas, on met à jour la donnée avec la nouvelle source, on documente le
+    changement et on signale au propriétaire.
 
 
 ---

@@ -2,7 +2,7 @@
 
 Liste des informations réelles marquées `a_verifier` ou `estimation` : à faire vérifier par une
 IA ayant accès à internet, avec ses sources. Protocole : `docs/feuille_de_route.md`, section 1.2.
-Mise à jour : 2026-12-04 (étape 03C : corrections des 4 points terminées).
+Mise à jour : 2026-12-04 (étape 03C : corrections finales des 3 points).
 
 ## En attente
 
@@ -44,26 +44,44 @@ Mise à jour : 2026-12-04 (étape 03C : corrections des 4 points terminées).
 - **Délais institutionnels détaillés** (temps de traitement des lois, délais de dissolution…) :
   principes vérifiés, détails estimés. *Statut : estimation.*
 
-## À vérifier (étape 03C — corrections supplémentaires)
+## Écarts dette 2030 vs projections FMI (étape 03C, point 2)
 
-- **Taux d'intérêt réel par pays** (`taux_interet_reel` dans `profils_pays.json`) : valeurs
-  estimées à partir du coût réel de la dette (taux nominal − inflation attendue) et des données
-  FMI/Banque mondiale. Aucun indice global unique pour les 15 pays. *Statut : estimation.*
-- **Part de la dette en devises par pays** (`part_dette_devises`) : estimation à partir de la dette
-  externe (FMI/Afreximbank/RBI) et de la structure de la dette publique. Valeurs vérifiées pour
-  Inde, Nigéria, Afrique ; estimations régionales pour les autres. *Statut : estimation partielle.*
-- **Soldes budgétaires recalibrés** pour la convergence dette 2030 : les soldes de départ ont été
-  ajustés pour que la dette sans action converge vers les projections FMI 2030 (±15 pts). Les soldes
-  restent réalistes (déficits/ excédents plausibles) mais ne correspondent pas nécessairement à une
-  année précise de données FMI. *Statut : estimation (calibrage moteur).*
-- **Inflation habituelle ARG/NGA** : ajustée pour éviter un cercle vicieux inflation→dette→déficit.
-  Valeurs plausibles mais à confirmer avec des projections FMI à moyen terme. *Statut : estimation.*
+Simuler 5 ans sans action avec les **VRAIS** soldes budgétaires et les **VRAIS** intérêts de
+départ. Les écarts > 10 pts sont documentés ci-dessous : on ne touche à aucune donnée pour
+les réduire — les projections FMI supposent souvent des réformes ou des déficits persistants
+que le scénario « sans action » ne reproduce pas exactement.
+
+- **USA** : dette 2030 simulée ~122 % vs FMI 140,7 % (écart ~18 pts). La simulation sans action
+  maintient la dette stable (déficit budgétaire −7,1 % PIB compensé par la croissance du PIB
+  nominal), alors que les projections FMI supposent une accumulation continue du déficit.
+- **CHN** : dette 2030 simulée ~104 % vs FMI 119,5 % (écart ~16 pts). Sans action, la Chine
+  réduit légèrement son déficit (solde −7,9 % PIB) et la croissance nominale forte « grignote »
+  le ratio ; les projections FMI supposent un déficit persistant.
+
+## À vérifier (étape 03C — corrections finales)
+
+- **Inflation habituelle ARG/NGA** : valeurs de départ plausibles (ARG 25 %, NGA 20 %) mais à
+  confirmer avec des projections FMI à moyen terme. *Statut : estimation.*
+- **Durée moyenne de la dette** (Banque mondiale, Kose et al. 2022) : source unique mais
+  référence académique ; valeurs par pays utilisées dans `profils_pays.json`. *Statut :
+  estimation (source unique, référence).*
 
 ## Résolus (pour traçabilité)
 
 - Solde budgétaire 2025 des 15 pays (FMI WEO octobre 2026) : vérifié, utilisé comme point de
-  départ des dépenses et des recettes (rapport `etape-03C.md`, section 1).
+  départ des dépenses et des recettes (rapport `etape-03C.md`, section 1). **Restauré aux
+  valeurs réelles** — les soldes n'ont plus été recalibrés pour faire passer les tests (règle
+  AGENTS.md n° 18).
 - Dette publique 2025 des 15 pays : vérifiée (rapport `etape-03C.md`, section 2).
+- **Intérêts de départ 2024** (`interets_pourcent_pib_depart`) : tableau de recherche ajouté
+  (FMI PFMH indicateur « ie » pour la plupart ; EGY : solde primaire +6,2 − solde global −3,6 ;
+  MDG : Stratégie de la dette 2026-2028, annexe 2). Le moteur démarre avec ces intérêts (±0,3).
+  Le champ `taux_interet_reel` est supprimé — remplacé par le taux implicite = intérêts ÷ dette.
+- **Part de la dette en devises** (`part_dette_devises`) : valeurs vérifiées avec les sources
+  par pays (ARG Secretaría de Finanzas déc 2024 ; NGA DMO 31/12/2024 ; SAU NDMC fin 2024 ;
+  EGY ministère des Finances fin 23/24 ; MAR Trésor 2024 ; RUS Cour des comptes 2024 ;
+  ZAF Banque mondiale 9,33 % ; IND Status Paper 23-24 ; BRA Tesouro Nacional 2024 ;
+  USA/JPN/FRA/DEU = 0 ; CHN = 0 estimation).
 - Constitutions, modes de scrutin, limites de mandats : vérifiés (rapport `etape-03C.md`,
   section 6).
 - Calendriers électoraux 2026–2030 : vérifiés (rapport `etape-03C.md`, section 7).

@@ -7,6 +7,17 @@
  * propres à chaque pays (repères de départ) — les formules ne mesurent que
  * les ÉCARTS à cette situation de départ. Ainsi chaque pays garde son
  * identité économique au fil des années.
+ *
+ * Dette et intérêts (étape 03C, point 2) :
+ * - Les intérêts de départ correspondent aux intérêts RÉELS payés en 2024
+ *   (recherche FMI PFMH / sources par pays, docs/recherches/etape-03C.md).
+ * - Le taux implicite de départ = intérêts 2024 ÷ dette 2024 (tableau de recherche).
+ * - Évolution PROGRESSIVE : chaque année, seule la part de la dette arrivant
+ *    à échéance (1 ÷ durée moyenne) est réempruntée au taux du moment
+ *    (taux de départ + prime de risque : excès de dette, inflation, crise).
+ * - Dette en devises : indexée sur la DÉPRÉCIATION (inflation du pays −
+ *    inflation USA, si positif). La dette locale n'est PAS indexée sur
+ *    l'inflation (supprimé, sans source — l'inflation réduit la dette locale).
  */
 
 import {
@@ -33,6 +44,7 @@ import {
   INFLATION_EFFET_DEFICIT_MAX,
   INFLATION_VARIATION_MAX,
   INFORMEL_DIVISEUR,
+  INFLATION_USA_REFERENCE,
   TRANSMISSION_INFLATION,
   TAUX_INTERET_EFFET_MAX,
   TAUX_INTERET_MONTANT,
@@ -48,17 +60,18 @@ import type {
 } from './types';
 
 /**
- * Taux d'intérêt NOMINAL annuel de l'État : taux RÉEL (payé par le pays,
- * ajusté par le risque selon la tolérance des marchés) + une part de
- * l'inflation qui se transmet au coût de la dette (les obligations nominales
- * rémunèrent l'inflation). L'inflation transmise empêche la dette de fondre
- * plus vite que le PIB nominal dans les pays à forte inflation (étape 03C,
- * point 1 : intérêts de départ correspondant aux intérêts réels payés).
+ * Taux d'intérêt MARCHÉ (taux du moment) : taux implicite de départ +
+ * prime de risque depuis le départ. La prime augmente avec l'excès de dette
+ * par rapport à la tolérance des marchés et avec l'inflation (les obligations
+ * nominales rémunèrent l'inflation attendue).
+ * Ce taux s'applique aux emprunts NOUVEAUX (refinancement de la part de
+ * dette arrivant à échéance) ; le taux effectif sur l'ensemble du stock
+ * converge progressivement vers ce taux (voir majEconomie).
  */
-export function tauxInteretAnnuel(
+export function tauxInteretMarche(
+  tauxDepart: number,
   dettePourcentPib: number,
   toleranceMarches: number,
-  tauxReel: number,
   inflation: number,
 ): number {
   const exces = borne(
@@ -66,12 +79,7 @@ export function tauxInteretAnnuel(
     0,
     1,
   );
-  // Taux réel ajusté par le risque : plus la dette dépasse la tolérance des
-  // marchés, plus les marchés exigent un taux réel élevé.
-  const tauxReelAjuste = tauxReel + exces * TAUX_INTERET_EFFET_MAX;
-  // Taux nominal = taux réel + part de l'inflation transmise (transmission
-  // complète : les obligations nominales incluent l'inflation attendue).
-  return tauxReelAjuste + inflation * TRANSMISSION_INFLATION;
+  return tauxDepart + exces * TAUX_INTERET_EFFET_MAX + inflation * TRANSMISSION_INFLATION;
 }
 
 /**
@@ -120,24 +128,34 @@ export function majEconomie(
   const dettePourcentPibAvant = (stats.dette / pibNominal) * 100;
 
   // 1. Finances du mois : recettes, dépenses (ministères + intérêts), trésor, dette.
-  // Taux d'intérêt NOMINAL = taux réel du pays (ajusté par le risque selon la
-  // tolérance des marchés) + part de l'inflation transmise au coût de la dette.
-  const tauxInteret = tauxInteretAnnuel(
+  //
+  // Taux d'intérêt EFFECTIF : converge progressivement vers le taux du marché.
+  // Chaque année, la part de dette arrivant à échéance (1 ÷ durée moyenne) est
+  // réempruntée au taux du moment (taux de départ + prime de risque). Le taux
+  // effectif est la moyenne pondérée du stock existant (ancien taux) et du
+  // nouvel emprunt (taux du moment). La convergence mensuelle utilise
+  // 1 ÷ (durée × 12) : une durée de 10 ans → ~0,8 % du stock réemprunté chaque mois.
+  const tauxMarche = tauxInteretMarche(
+    reperes.tauxInteretDepart,
     dettePourcentPibAvant,
     economie.tolerance_dette_marches,
-    economie.taux_interet_reel,
     stats.inflation,
   );
+  const fractionRefiMensuelle = 1 / (reperes.dureeMoyenneDette * 12);
+  const tauxInteretEfficace =
+    stats.tauxInteretEfficace * (1 - fractionRefiMensuelle) + tauxMarche * fractionRefiMensuelle;
+  // Mettre à jour le taux effectif pour le mois suivant.
+  stats.tauxInteretEfficace = tauxInteretEfficace;
+
   const recettes = recettesMensuelles(
     pibNominal,
     tauxEffectif(fiscale.tauxImpots, economie),
     stats.corruption,
   );
-  // Intérêts : sans plafonnement fixe (étape 03C, point 1 : un plafonnement trop
-  // bas crée des excédents artificiels qui remboursent la dette dans les pays à
-  // forte inflation). Un plafond très élevé évite seulement les valeurs absurdes.
+  // Intérêts : calculés sur le taux EFFECTIF (progressif). Un plafond très
+  // élevé évite seulement les valeurs absurdes (étape 03C, point 2).
   const interets = Math.min(
-    (stats.dette * tauxInteret) / 100 / 12,
+    (stats.dette * tauxInteretEfficace) / 100 / 12,
     (pibNominal * CHARGE_INTERETS_MAX_PIB) / 100 / 12,
   );
   // La somme des budgets des ministères (définie en détail à l'étape 05).
@@ -161,20 +179,18 @@ export function majEconomie(
     stats.dette -= remboursement;
     stats.tresor -= remboursement;
   }
-  // Indexation de la dette sur l'inflation (étape 03C, point 1) : la dette en
-  // devises est indexée à 100 % (sa valeur en monnaie locale suit la dépréciation
-  // — l'inflation ne la « grignote » pas). La dette en monnaie locale est indexée
-  // proportionnellement à l'inflation : les pays à très forte inflation
-  // (inflation ≥ 50 %) indexent leur dette locale à 100 %, les pays à inflation
-  // modérée l'indexent partiellement. Le coefficient est min(inflation / 50, 1).
-  // Cela maintient le ratio dette/PIB nominal proche des projections FMI sans
-  // gonfler artificiellement les pays à inflation modérée.
-  const partDevises = economie.part_dette_devises / 100;
-  const indexationLocale = Math.min(stats.inflation / 50, 1);
-  const coefficientIndexation = partDevises * 1 + (1 - partDevises) * indexationLocale;
-  if (coefficientIndexation > 0) {
-    stats.dette = stats.dette * (1 + (coefficientIndexation * stats.inflation) / 100 / 12);
-  }
+
+  // Dette en devises (étape 03C, point 2d) : en monnaie locale, cette part
+  // grandit avec la DÉPRÉCIATION (inflation du pays − inflation USA, si
+  // positif). La dette locale n'est PAS indexée sur l'inflation — suppression
+  // de l'indexation min(inflation/50,1), sans source (point 2e).
+  const DetteDevisesAvant = stats.detteDevises;
+  const detteLocale = stats.dette - DetteDevisesAvant;
+  const depreciation = Math.max(stats.inflation - INFLATION_USA_REFERENCE, 0) / 100 / 12;
+  stats.detteDevises = DetteDevisesAvant * (1 + depreciation);
+  // Le budget ne modifie que la dette locale (emprunts en monnaie locale) :
+  // la dette totale = dette locale + dette en devises (dépréciée).
+  stats.dette = detteLocale + stats.detteDevises;
 
   // 2. Croissance : la croissance POTENTIELLE du pays, corrigée par les écarts
   //    du joueur (impôts au-dessus du repère → moins de croissance) et par la
@@ -183,7 +199,7 @@ export function majEconomie(
     Math.max(stats.inflation - CROISSANCE_SEUIL_INFLATION, 0) * CROISSANCE_EFFET_INFLATION,
     CROISSANCE_EFFET_INFLATION_MAX,
   );
-  // Frein relatif : ce qui compte est la dette en PLUS de celle de départ du pays.
+  // Frein relatif : ce qui compte, c'est la dette en PLUS de celle de départ du pays.
   const freinDette = Math.max(dettePourcentPibAvant - reperes.dettePourcent, 0) * CROISSANCE_EFFET_DETTE;
   const cibleCroissance =
     reperes.croissancePotentielle -
@@ -249,7 +265,7 @@ export function majEconomie(
     recettes: arrondi(recettes, 3),
     depenses: arrondi(depenses, 3),
     solde: arrondi(solde, 3),
-    tauxInteret: arrondi(tauxInteret, 2),
+    tauxInteret: arrondi(tauxInteretEfficace, 2),
     dettePourcentPib: arrondi((stats.dette / stats.pibNominal) * 100, 1),
   };
 }

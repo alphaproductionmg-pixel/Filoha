@@ -170,8 +170,17 @@ export interface Statistiques {
   croissance: number;
   /** Argent disponible dans les caisses de l'État, en milliards de dollars. */
   tresor: number;
-  /** Dette publique, en milliards de dollars. */
+  /** Dette publique, en milliards de dollars (locale + devises en monnaie locale). */
   dette: number;
+  /** Dette en devises étrangères, en milliards de dollars (valuation locale). Grandit avec la dépréciation. */
+  detteDevises: number;
+  /**
+   * Taux d'intérêt EFFECTIF sur l'ensemble de la dette, en % par an.
+   * Départ = taux implicite (intérêts 2024 ÷ dette 2024). Évolue progressivement :
+   * chaque année, la part arrivant à échéance (1/durée) est réempruntée au
+   * taux du moment (taux de départ + prime de risque) (étape 03C, point 2).
+   */
+  tauxInteretEfficace: number;
   /** Hausse des prix, en pourcentage. */
   inflation: number;
   /** Chômage, en pourcentage. */
@@ -338,16 +347,22 @@ export interface EconomieStructurelle {
   /** Taux de dette en % du PIB à partir duquel les marchés exigent des taux plus élevés. */
   tolerance_dette_marches: number;
   /**
-   * Taux d'intérêt RÉEL de base payé par le pays sur sa dette, en % par an
-   * (étape 03C, point 1 : intérêts de départ correspondant aux intérêts réels
-   * payés — recherche FMI Fiscal Monitor / Article IV). Le taux NOMINAL versé
-   * inclut une part de l'inflation (TRANSMISSION_INFLATION).
+   * Intérêts de départ payés sur la dette, en % du PIB (2024, FMI PFMH « ie »
+   * pour la plupart ; EGY et MDG ont des sources spécifiques). La charge d'intérêts
+   * mensuelle est calibrée sur cette valeur (étape 03C, point 2).
    */
-  taux_interet_reel: number;
+  interets_pourcent_pib_depart: number;
+  /**
+   * Durée moyenne de la dette, en années (Banque mondiale, Kose et al. 2022).
+   * Chaque année, la part arrivée à échéance (1 ÷ durée) est réempruntée au
+   * taux du moment : le coût de la dette évolue progressivement (étape 03C, point 2).
+   */
+  duree_moyenne_dette_ans: number;
   /**
    * Part de la dette publique en DEVINESSES ÉTRANGÈRES, 0–100 (étape 03C,
-   * point 1). L'inflation locale ne « grignote » pas cette part : sa valeur en
-   * monnaie locale suit la dépréciation (indexée sur l'inflation).
+   * point 2). En monnaie locale, cette part grandit avec la DÉPRÉCIATION
+   * (inflation du pays − inflation USA, si positive) : l'inflation locale ne
+   * réduit pas la dette locale (indexation supprimée, point 2e).
    */
   part_dette_devises: number;
   /**
@@ -469,6 +484,14 @@ export interface ReperesPays {
   croissanceInitiale: number;
   /** Dette de départ, en % du PIB (repère du frein à la croissance). */
   dettePourcent: number;
+  /** Intérêts de départ (% PIB, 2024) — charge de départ de la dette. */
+  interetsDepartPourcent: number;
+  /** Taux d'intérêt implicite de départ (% = intérêts ÷ dette 2024). */
+  tauxInteretDepart: number;
+  /** Durée moyenne de la dette (années) : part réempruntée chaque année = 1/durée. */
+  dureeMoyenneDette: number;
+  /** Part de la dette en devises (0–100). */
+  partDetteDevises: number;
   /** Corruption de départ. */
   corruption: number;
   /** Chômage structurel = chômage de départ du pays. */

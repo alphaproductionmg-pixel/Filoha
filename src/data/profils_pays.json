@@ -62,15 +62,16 @@
         "tourisme",
         "aide_internationale"
       ],
-      "solde_budget_pourcent_pib": -5.0,
+      "solde_budget_pourcent_pib": -2.1,
       "sources": [
         "FMI WEO octobre 2025",
         "Banque mondiale 2025",
         "INSTAT Madagascar 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 5.0,
-      "part_dette_devises": 40
+      "part_dette_devises": 86,
+      "interets_pourcent_pib_depart": 0.9,
+      "duree_moyenne_dette_ans": 11.2
     },
     "mentalite": {
       "sensibilite_inflation": 75,
@@ -363,8 +364,9 @@
         "Banque mondiale 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 2.0,
-      "part_dette_devises": 5
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 2.1,
+      "duree_moyenne_dette_ans": 8.1
     },
     "mentalite": {
       "sensibilite_inflation": 65,
@@ -623,15 +625,16 @@
         "finance",
         "defense"
       ],
-      "solde_budget_pourcent_pib": -8.5,
+      "solde_budget_pourcent_pib": -7.1,
       "sources": [
         "FMI WEO octobre 2025",
         "BLS 2025",
         "Banque mondiale 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 1.0,
-      "part_dette_devises": 5
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 4.0,
+      "duree_moyenne_dette_ans": 5.8
     },
     "mentalite": {
       "sensibilite_inflation": 70,
@@ -903,8 +906,9 @@
         "NBS Chine 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 2.0,
-      "part_dette_devises": 5
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 1.0,
+      "duree_moyenne_dette_ans": 6.2
     },
     "mentalite": {
       "sensibilite_inflation": 45,
@@ -1161,15 +1165,16 @@
         "armement",
         "cereales"
       ],
-      "solde_budget_pourcent_pib": -1.8,
+      "solde_budget_pourcent_pib": -3.9,
       "sources": [
         "FMI WEO octobre 2025",
         "Rosstat 2025",
         "SIPRI 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 3.0,
-      "part_dette_devises": 10
+      "part_dette_devises": 18,
+      "interets_pourcent_pib_depart": 1.2,
+      "duree_moyenne_dette_ans": 7.2
     },
     "mentalite": {
       "sensibilite_inflation": 75,
@@ -1438,15 +1443,16 @@
         "petrole_offshore",
         "minerais"
       ],
-      "solde_budget_pourcent_pib": -6.5,
+      "solde_budget_pourcent_pib": -7.4,
       "sources": [
         "FMI WEO octobre 2025",
         "IBGE 2025",
         "SIPRI 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 4.0,
-      "part_dette_devises": 20
+      "part_dette_devises": 5,
+      "interets_pourcent_pib_depart": 8.3,
+      "duree_moyenne_dette_ans": 5.5
     },
     "mentalite": {
       "sensibilite_inflation": 75,
@@ -1688,7 +1694,7 @@
     "economie_structurelle": {
       "croissance_potentielle": 3.2,
       "chomage_structurel": 5,
-      "inflation_habituelle": 15.0,
+      "inflation_habituelle": 20.0,
       "croissance_population": 2.4,
       "part_informel": 65,
       "recettes_fiscales_max_pib": 12,
@@ -1705,15 +1711,16 @@
         "agriculture",
         "transferts_diaspora"
       ],
-      "solde_budget_pourcent_pib": -4.0,
+      "solde_budget_pourcent_pib": -1.8,
       "sources": [
         "FMI WEO octobre 2025",
         "NBS Nigeria 2025",
         "Banque mondiale 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 7.0,
-      "part_dette_devises": 47
+      "part_dette_devises": 49,
+      "interets_pourcent_pib_depart": 2.5,
+      "duree_moyenne_dette_ans": 8.7
     },
     "mentalite": {
       "sensibilite_inflation": 85,
@@ -2008,8 +2015,9 @@
         "MOSPI 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 3.0,
-      "part_dette_devises": 15
+      "part_dette_devises": 5,
+      "interets_pourcent_pib_depart": 5.1,
+      "duree_moyenne_dette_ans": 11.9
     },
     "mentalite": {
       "sensibilite_inflation": 60,
@@ -2284,8 +2292,9 @@
         "Destatis 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 2.0,
-      "part_dette_devises": 0
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 1.1,
+      "duree_moyenne_dette_ans": 6.9
     },
     "mentalite": {
       "sensibilite_inflation": 95,
@@ -2538,14 +2547,15 @@
         "robotique",
         "energie_importee"
       ],
-      "solde_budget_pourcent_pib": -4.0,
+      "solde_budget_pourcent_pib": -0.7,
       "sources": [
         "FMI WEO octobre 2025",
         "Statistique Japon 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 1.0,
-      "part_dette_devises": 5
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 1.5,
+      "duree_moyenne_dette_ans": 8.6
     },
     "mentalite": {
       "sensibilite_inflation": 70,
@@ -2831,8 +2841,9 @@
         "Banque mondiale 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 3.0,
-      "part_dette_devises": 25
+      "part_dette_devises": 9,
+      "interets_pourcent_pib_depart": 5.3,
+      "duree_moyenne_dette_ans": 10.7
     },
     "mentalite": {
       "sensibilite_inflation": 55,
@@ -3093,8 +3104,9 @@
         "HCP Maroc 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 3.0,
-      "part_dette_devises": 30
+      "part_dette_devises": 25,
+      "interets_pourcent_pib_depart": 2.1,
+      "duree_moyenne_dette_ans": 8.7
     },
     "mentalite": {
       "sensibilite_inflation": 55,
@@ -3364,15 +3376,16 @@
         "transferts_expatries",
         "aide_golfe"
       ],
-      "solde_budget_pourcent_pib": -8.0,
+      "solde_budget_pourcent_pib": -6.6,
       "sources": [
         "FMI WEO octobre 2025",
         "CAPMAS 2025",
         "Banque mondiale 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 6.0,
-      "part_dette_devises": 45
+      "part_dette_devises": 25,
+      "interets_pourcent_pib_depart": 9.8,
+      "duree_moyenne_dette_ans": 4.7
     },
     "mentalite": {
       "sensibilite_inflation": 90,
@@ -3643,15 +3656,16 @@
         "investissements_souverains",
         "pelerinage"
       ],
-      "solde_budget_pourcent_pib": -1.7,
+      "solde_budget_pourcent_pib": -5.8,
       "sources": [
         "FMI WEO octobre 2025",
         "GASTAT 2025",
         "OPEP 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 2.0,
-      "part_dette_devises": 10
+      "part_dette_devises": 39,
+      "interets_pourcent_pib_depart": 1.0,
+      "duree_moyenne_dette_ans": 9.4
     },
     "mentalite": {
       "sensibilite_inflation": 45,
@@ -3908,7 +3922,7 @@
     "economie_structurelle": {
       "croissance_potentielle": 1.8,
       "chomage_structurel": 7.1,
-      "inflation_habituelle": 15.0,
+      "inflation_habituelle": 25.0,
       "croissance_population": 0.9,
       "part_informel": 45,
       "recettes_fiscales_max_pib": 32,
@@ -3924,14 +3938,15 @@
         "petrole_gaz_schiste",
         "lithium"
       ],
-      "solde_budget_pourcent_pib": -10.0,
+      "solde_budget_pourcent_pib": 0.2,
       "sources": [
         "FMI WEO octobre 2025",
         "INDEC 2025",
         "ONU DAES 2024"
       ],
-      "taux_interet_reel": 2.0,
-      "part_dette_devises": 35
+      "part_dette_devises": 55,
+      "interets_pourcent_pib_depart": 1.7,
+      "duree_moyenne_dette_ans": 5.6
     },
     "mentalite": {
       "sensibilite_inflation": 100,

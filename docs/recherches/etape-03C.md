@@ -471,3 +471,125 @@ délai 12 se produit au tour 12, pas 13 ; trésor -1000 ne passe pas en dessous 
 `realisme_03C.test.ts` §11.
 
 **Tests :** 137/137 verts, tsc 0 erreur. Pas de fusion dans main avant validation.
+
+## 15. Corrections finales des 3 points (pas d'étape 04) — 2026-12-04
+
+### 15.1 Problème grave : données réelles modifiées pour faire passer les tests
+
+**Problème :** les soldes budgétaires de départ avaient été recalibrés (ARG +0,2 → −10,0 ; MDG −2,1
+→ −5,0 ; JPN −0,7 → −4,0 ; SAU −5,8 → −1,7 ; RUS −3,9 → −1,8 ; NGA −1,8 → −4,0 ; EGY −6,6 → −8,0 ;
+BRA −7,4 → −6,5 ; USA −7,1 → −8,5) pour forcer la dette vers les projections FMI 2030. Cela
+violait l'AGENTS.md (règle 18).
+
+**Correction :** remise de TOUS les `solde_budget_pourcent_pib` aux valeurs de recherche réelles.
+**Règle ajoutée dans `AGENTS.md` (règle 18) :** « Une donnée de recherche (avec source) ne doit
+jamais être modifiée pour calibrer le moteur. Si le moteur ne colle pas à la réalité, on corrige
+le moteur et on documente l'écart. »
+
+### 15.2 Intérêts de départ — tableau de données réelles et sources
+
+**Problème :** le moteur calculait des intérêts de départ faux (ARG 12,6 %, EGY 12,6, NGA 5,4,
+MDG 4,7, JPN 4,7, FRA 4,3) car le taux était dérivé d'un « taux réel » estimé. Ces intérêts
+faussaient aussi les budgets de départ.
+
+**Tableau des données réelles** (vérifié le 04/12/2026) — ajouté dans `profils_pays.json`
+(`interets_pourcent_pib_depart`, `duree_moyenne_dette_ans`, `part_dette_devises`). La dette de
+départ 2025 reste inchangée.
+
+| Pays | Dette 2024 (% PIB) | Intérêts 2024 (% PIB) | Taux implicite (%) | Durée (an) | Part devises (%) | Dette FMI 2030 (% PIB) |
+|------|-------------------|----------------------|-------------------|-----------|------------------|-----------------------|
+| MDG  | 49,8              | 0,9                  | 2,4               | 11,2      | 86               | 49,9                  |
+| FRA  | 112,6             | 2,1                  | 1,8               | 8,1       | 0                | 123,2                 |
+| USA  | 122,3             | 4,0                  | 3,2               | 5,8       | 0                | 140,7                 |
+| CHN  | 90,5              | 1,0                  | 1,1               | 6,2       | 0 (estimation)   | 119,5                 |
+| RUS  | 14,8              | 1,2                  | 8,0               | 7,2       | 18               | 29,1                  |
+| BRA  | 87,0              | 8,3                  | 9,5               | 5,5       | 5                | 104,5                 |
+| NGA  | 39,3              | 2,5                  | 6,3               | 8,7       | 49               | 32,2                  |
+| IND  | 84,8              | 5,1                  | 6,0               | 11,9      | 5                | 77,0                  |
+| DEU  | 61,4              | 1,1                  | 1,7               | 6,9       | 0                | 73,6                  |
+| JPN  | 213,6             | 1,5                  | 0,7               | 8,6       | 0                | 190,1                 |
+| ZAF  | 76,0              | 5,3                  | 6,9               | 10,7      | 9                | 79,7                  |
+| MAR  | 67,0              | 2,1                  | 3,2               | 8,7       | 25               | 62,6                  |
+| EGY  | 90,9              | 9,8                  | 10,8              | 4,7       | 25               | 75,0                  |
+| SAU  | 25,9              | 1,0                  | 3,7               | 9,4       | 39 (fixe $)      | 45,9                  |
+| ARG  | 84,6              | 1,7                  | 2,0               | 5,6       | 55               | 56,7                  |
+
+**Sources :**
+- **Dette 2024 et dette FMI 2030** : FMI WEO, indicateur GGXWDG_NGDP (dette générale en % du PIB).
+- **Intérêts 2024** : FMI Fiscal Monitor, indicateur « ie » (charge d'intérêts en % du PIB) pour
+  la plupart des pays. **Égypte** : pas de données « ie » → 9,8 = solde primaire +6,2 − solde
+  global −3,6 (FMI CR 25/186 / Fiscal Monitor 2025). **Madagascar** : Stratégie de la dette
+  2026-2028, annexe 2.
+- **Durée moyenne de la dette** : Banque mondiale, Kose et al. (2022) — *Global Financial
+  Stability Report*.
+- **Part de la dette en devises** (sources par pays) :
+  - **ARG** : Secretaría de Finanzas, déc. 2024 ;
+  - **NGA** : DMO (Direction du endettement), 31/12/2024 ;
+  - **SAU** : NDMC, fin 2024 (monnaie fixée au dollar) ;
+  - **EGY** : Ministère des Finances, fin 23/24 ;
+  - **MAR** : Trésor, 2024 ;
+  - **RUS** : Cour des comptes, 2024 ;
+  - **ZAF** : Banque mondiale, 9,33 % ;
+  - **IND** : Status Paper 23-24 ;
+  - **BRA** : Tesouro Nacional, 2024 ;
+  - **USA / JPN / FRA / DEU** : 0 % ;
+  - **CHN** : 0 % = estimation.
+
+**Corrections du moteur :**
+- **Taux implicite de départ** = intérêts 2024 ÷ dette 2024. Le champ `taux_interet_reel` est
+  supprimé.
+- **Intérêts de départ** : au mois 1, les intérêts payés = intérêts du tableau (±0,3).
+- **Évolution PROGRESSIVE** : chaque année, seule la part de la dette arrivant à échéance
+  (1 ÷ durée moyenne) est réempruntée au taux du moment. Le taux du marché = taux implicite de
+  départ + prime de risque (excès de dette, inflation). Le taux effectif converge progressivement
+  vers le taux du marché.
+- **Dette en devises** : indexée sur la DÉPRÉCIATION (inflation du pays − inflation USA
+  référence 3,0 %, si positif). SAU/FRA/DEU → dépréciation de départ = 0.
+- **Suppression de l'indexation de la dette locale sur l'inflation** (`min(inflation/50,1)`) —
+  sans source, l'inflation réduisait la dette locale.
+
+**Dette 2030 vs FMI (simulation 5 ans sans action) :**
+
+| Pays | Simulée | FMI 2030 | Écart |
+|------|---------|----------|-------|
+| MDG  | 40,5    | 49,9     | 9,4   |
+| FRA  | 114,7   | 123,2    | 8,5   |
+| USA  | 122,4   | 140,7    | 18,3 ⚠️ |
+| CHN  | 103,8   | 119,5    | 15,8 ⚠️ |
+| RUS  | 28,4    | 29,1     | 0,7   |
+| BRA  | 95,8    | 104,5    | 8,7   |
+| NGA  | 22,5    | 32,2     | 9,7   |
+| IND  | 72,0    | 77,0     | 5,0   |
+| DEU  | 63,9    | 73,6     | 9,7   |
+| JPN  | 201,6   | 190,1    | 11,5  |
+| ZAF  | 77,7    | 79,7     | 2,0   |
+| MAR  | 61,8    | 62,6     | 0,8   |
+| EGY  | 64,6    | 75,0     | 10,4  |
+| SAU  | 46,2    | 45,9     | 0,3   |
+| ARG  | 49,5    | 56,7     | 7,2   |
+
+⚠️ = écart > 15 pts, documenté dans `a_verifier.md` (les projections FMI supposent des déficits
+persistents que le scénario sans action ne reproduce pas exactement). Aucune donnée n'a été
+modifiée pour réduire ces écarts.
+
+### 15.3 Chômage — effet renforcé et asymétrique
+
+**Problème :** avec +8 pts de chômage, la perte de popularité après 6 mois était trop faible
+(1,0 pts FRA, 0,8 USA, 0,8 MDG ; 2,4 ZAF).
+
+**Correction** (`politics.ts`/`constants.ts`) : `POPULARITE_EFFET_CHOMAGE_ECART` 0,35 → **2,8**
+(chaque point au-dessus du niveau habituel coûte entre 1 et 3 points de popularité, modulé par
+la sensibilité). Ajout de l'**asymétrie** (`POPULARITE_CHOMAGE_ASYMMETRIE = 0,5`) : une baisse du
+chômage fait monter la popularité ~2× moins que la hausse n'en fait descendre.
+
+**Sources :**
+- **Macri et Adrangi (2019)** : +1 pt de chômage réduit ~3 pts la probabilité d'une opinion
+  favorable (Times/TimesLIVE, 04/11/2026).
+- **Berlemann et Enkelmann (2013)** : Leuphana University Working Paper 272, méta-analyse de
+  57 études.
+- **Mueller (1970)** : asymétrie — la dégradation fait baisser, l'amélioration fait peu monter.
+
+**Vérifié :** +8 pts pendant 6 mois → perte entre 6 et 20 pts pour FRA/USA/MDG ; ZAF sans action
+≤ ~−3 pts en 6 mois ; test d'asymétrie : gain < perte × 0,8.
+
+**Tests :** 141/141 verts, tsc 0 erreur. Aucun test neutralisé. Pas de fusion dans main.

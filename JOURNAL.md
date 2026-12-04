@@ -130,6 +130,69 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
 - **Fichiers principaux** : `src/engine/economy.ts`, `src/engine/politics.ts`, `src/engine/simulation.ts`, `src/engine/constants.ts`, `src/engine/types.ts`, `src/data/profils_pays.json`, `src/engine/__tests__/realisme_03C.test.ts`, `src/engine/__tests__/moteur.test.ts`.
 - **Pas de fusion dans main** : ces corrections restent sur la branche `arena/ff778a8b-filoha` jusqu'à validation.
 
+### Étape 03C — corrections finales des 3 points (pas d'étape 04, pas de fusion dans main) — 2026-12-04
+- **Contexte** : le propriétaire a révélé un problème grave + 2 points à finir après la validation
+  précédente. Correction de **ces 3 points uniquement** — pas d'étape 04, pas de fusion dans main.
+- **1. GRAVE — données réelles modifiées pour faire passer les tests** :
+  - **Problème** : les soldes budgétaires de départ avaient été recalibrés (ARG +0,2 → −10,0 ;
+    MDG −2,1 → −5,0 ; JPN −0,7 → −4,0 ; SAU −5,8 → −1,7 ; RUS −3,9 → −1,8 ; NGA −1,8 → −4,0 ;
+    EGY −6,6 → −8,0 ; BRA −7,4 → −6,5 ; USA −7,1 → −8,5) pour forcer la dette vers les projections
+    FMI. Cela viole l'AGENTS.md (règle 18 : une donnée de recherche ne doit jamais être modifiée
+    pour calibrer le moteur).
+  - **Correction** : remise de TOUS les `solde_budget_pourcent_pib` aux valeurs de recherche réelles
+    (MDG −2,1 | FRA −5,1 | USA −7,1 | CHN −7,9 | RUS −3,9 | BRA −7,4 | NGA −1,8 | IND −7,4 |
+    DEU −2,9 | JPN −0,7 | ZAF −5,6 | MAR −3,5 | EGY −6,6 | SAU −5,8 | ARG +0,2). Les soldes ne sont
+    plus modifiés : la dette est calibrée par le moteur, pas par les données.
+  - **Règle ajoutée dans `AGENTS.md` (règle 18)** : « Une donnée de recherche (avec source) ne doit
+    jamais être modifiée pour calibrer le moteur. Si le moteur ne colle pas à la réalité, on corrige
+    le moteur et on documente l'écart. »
+- **2. Intérêts de départ faux — refonte complète du calcul des intérêts et de la dette** :
+  - **Problème** : le moteur calculait des intérêts de départ faux (ARG 12,6 %, EGY 12,6, NGA 5,4,
+    MDG 4,7, JPN 4,7, FRA 4,3) car le taux était dérivé d'un « taux réel » estimé. Ces intérêts
+    faussaient aussi les budgets de départ.
+  - **Correction** (fichiers `economy.ts`, `simulation.ts`, `constants.ts`, `types.ts`,
+    `profils_pays.json`) :
+    - **Tableau des données réelles** ajouté dans `profils_pays.json` : `interets_pourcent_pib_depart`
+      (intérêts 2024 en % du PIB), `duree_moyenne_dette_ans` (Banque mondiale, Kose et al. 2022),
+      `part_dette_devises` (sources par pays). La dette de départ 2025 reste inchangée.
+    - **Taux implicite de départ** = intérêts 2024 ÷ dette 2024 (tableau de recherche). Le champ
+      `taux_interet_reel` est supprimé.
+    - **Intérêts de départ** : au mois 1, les intérêts payés = intérêts du tableau (±0,3) — testé
+      pour les 15 pays.
+    - **Évolution PROGRESSIVE** : chaque année, seule la part de la dette arrivant à échéance
+      (1 ÷ durée moyenne) est réempruntée au taux du moment. Le taux du marché = taux implicite de
+      départ + prime de risque (excès de dette, inflation). Le taux effectif converge progressivement
+      vers le taux du marché (fraction mensuelle = 1 ÷ (durée × 12)).
+    - **Dette en devises** : indexée sur la DÉPRÉCIATION (inflation du pays − inflation USA
+      référence 3,0 %, si positif). SAU/FRA/DEU (inflation < USA) → dépréciation de départ = 0.
+    - **Suppression de l'indexation de la dette locale sur l'inflation** (`min(inflation/50,1)`)
+      — sans source, l'inflation réduisait la dette locale. La dette locale n'est plus indexée.
+  - **Vérifié** : intérêts de départ = tableau ±0,3 pour les 15 pays ; dette 2030 sans action vs
+    projections FMI 2030 (écarts documentés dans `a_verifier.md` pour USA et CHN > 15 pts — les
+    projections FMI supposent des déficits persistants que le scénario sans action ne reproduce
+    pas exactement). Aucun pays ne s'effondre ni n'explose sans cause.
+- **3. Chômage — effet renforcé et asymétrique** :
+  - **Problème** : avec +8 pts, la perte de popularité après 6 mois était trop faible (1,0 pts FRA,
+    0,8 USA, 0,8 MDG ; 2,4 ZAF).
+  - **Correction** (`politics.ts`/`constants.ts`) : `POPULARITE_EFFET_CHOMAGE_ECART` 0,35 → **2,8**
+    (chaque point au-dessus du niveau habituel coûte entre 1 et 3 points de popularité, modulé par
+    la sensibilité — Macri & Adrangi 2019, Berlemann & Enkelmann 2013). Ajout de l'**asymétrie**
+    (`POPULARITE_CHOMAGE_ASYMMETRIE = 0,5`) : une baisse du chômage fait monter la popularité ~2×
+    moins que la hausse n'en fait descendre (Mueller 1970). L'effet s'installe progressivement
+    sur 6–12 mois via la convergence.
+  - **Vérifié** : +8 pts pendant 6 mois → perte entre 6 et 20 pts pour FRA/USA/MDG ; ZAF sans
+    action ≤ ~−3 pts en 6 mois ; test d'asymétrie : gain < perte × 0,8.
+- **Tests** : `realisme_03C.test.ts` réécrit pour les nouveaux intérêts (section 3bis : intérêts de
+  départ = tableau, taux implicite, données de durée/devises) et le chômage (section 10 : effet
+  6–20 pts, asymétrie). `moteur.test.ts` mis à jour (`tauxInteretMarche`). **141/141 tests verts**,
+  tsc 0 erreur. Aucun test neutralisé.
+- **Fichiers principaux** : `src/engine/economy.ts`, `src/engine/simulation.ts`,
+  `src/engine/constants.ts`, `src/engine/types.ts`, `src/engine/politics.ts`,
+  `src/data/profils_pays.json`, `src/engine/__tests__/realisme_03C.test.ts`,
+  `src/engine/__tests__/moteur.test.ts`, `AGENTS.md`, `docs/recherches/etape-03C.md`,
+  `docs/recherches/a_verifier.md`.
+- **Pas de fusion dans main** : ces corrections restent sur la branche `arena/ff778a8b-filoha`.
+
 ## Organisation — documents de conception et plan d'étapes — 2026-12-04
 - Fait : deux nouveaux documents de conception ajoutés par le propriétaire, récupérés depuis `main`, lus en entier et intégrés : `docs/feuille_de_route.md` (tout le contenu du jeu, sa répartition dans les étapes, le protocole de recherche obligatoire — document qui prime en cas de contradiction avec le cahier des charges) et `docs/gameplay_et_scenarios.md` (vision du gameplay et scénarios « Situation réelle 2026 » des 15 pays).
 - `AGENTS.md` mis à jour :

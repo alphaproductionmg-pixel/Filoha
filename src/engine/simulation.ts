@@ -42,7 +42,7 @@ import {
   TAUX_IMPOTS_MIN,
   TRESOR_PART_PIB_INITIALE,
 } from './constants';
-import { majEconomie, tauxEffectif, tauxInteretAnnuel } from './economy';
+import { majEconomie, tauxEffectif } from './economy';
 import { arrondi, borne } from './helpers';
 import { majPolitique, risquesRenversement } from './politics';
 import { creerGenerateur, type GenerateurNombre } from './random';
@@ -147,7 +147,8 @@ const ECONOMIE_REPLI = {
   part_informel: 30,
   recettes_fiscales_max_pib: 35,
   tolerance_dette_marches: 90,
-  taux_interet_reel: 3,
+  interets_pourcent_pib_depart: 2,
+  duree_moyenne_dette_ans: 7,
   part_dette_devises: 10,
   solde_budget_pourcent_pib: -3,
   monnaie: { nom: '', reserve_mondiale: false, arrimee: false, volatilite: 30 },
@@ -194,6 +195,7 @@ export function statistiquesInitiales(
 ): Statistiques {
   const profil = profilPaysParId(pays.id);
   const mentalite = mentaliteDe(pays);
+  const economie = economieDe(pays);
   const richesse = richesseRelative(pays);
   // Indice de développement (santé, éducation, infrastructures) selon la richesse.
   const developpement = 20 + 9 * richesse;
@@ -231,6 +233,16 @@ export function statistiquesInitiales(
     croissance: pays.croissance,
     tresor: arrondi(pays.pib_milliards * TRESOR_PART_PIB_INITIALE, 4),
     dette: arrondi((pays.pib_milliards * pays.dette_pourcent_pib) / 100, 4),
+    // Dette en devises : part de la dette en devises étrangères, en milliards
+    // de dollars (valuation locale). Départ = dette × part_dette_devises %.
+    detteDevises: arrondi(
+      (pays.pib_milliards * pays.dette_pourcent_pib / 100) * (economie.part_dette_devises / 100),
+      4,
+    ),
+    // Taux d'intérêt effectif de départ = taux implicite du tableau
+    // (intérêts 2024 ÷ dette 2024). Le taux du marché est calculé à chaque
+    // mois dans majEconomie (taux de départ + prime de risque).
+    tauxInteretEfficace: (economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100,
     inflation: pays.inflation,
     chomage: pays.chomage,
     corruption: pays.corruption,
@@ -294,16 +306,10 @@ export function politiqueFiscaleInitiale(pays: Country): PolitiqueFiscale {
   // Recettes effectives de départ : la corruption réduit ce qui est collecté
   // (comme dans recettesMensuelles — facteur appliqué des deux côtés).
   const recettesPourcentPib = tauxCollectable * (1 - pays.corruption / 200);
-  // Intérêts annuels de la dette de départ, en % du PIB (dépenses hors ministères).
-  // Taux NOMINAL = taux réel du pays + part de l'inflation transmise (étape 03C,
-  // point 1 : les intérêts de départ correspondent aux intérêts réels payés).
-  const tauxInteret = tauxInteretAnnuel(
-    pays.dette_pourcent_pib,
-    economie.tolerance_dette_marches,
-    economie.taux_interet_reel,
-    pays.inflation,
-  );
-  const interetsPourcentPib = (pays.dette_pourcent_pib * tauxInteret) / 100;
+  // Intérêts annuels de la dette de départ, en % du PIB : les intérêts RÉELS
+  // payés en 2024 (recherche FMI PFMH / sources par pays, étape 03C point 2).
+  // Le taux implicite de départ = intérêts ÷ dette 2024 (tableau de recherche).
+  const interetsPourcentPib = economie.interets_pourcent_pib_depart;
   // Dépenses = recettes − solde − intérêts : le solde budgétaire de départ est le
   // solde global (incluant intérêts) — celui du pays en réalité.
   const depenses = recettesPourcentPib - economie.solde_budget_pourcent_pib - interetsPourcentPib;
@@ -336,6 +342,11 @@ export function initialiserPartie(
     croissancePotentielle: croissancePotentielle(pays, profilPaysParId(pays.id)),
     croissanceInitiale: pays.croissance,
     dettePourcent: pays.dette_pourcent_pib,
+    // Intérêts de départ et taux implicite (étape 03C, point 2).
+    interetsDepartPourcent: economie.interets_pourcent_pib_depart,
+    tauxInteretDepart: (economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100,
+    dureeMoyenneDette: economie.duree_moyenne_dette_ans,
+    partDetteDevises: economie.part_dette_devises,
     corruption: pays.corruption,
     // Chômage structurel : celui du profil (identité du pays).
     chomage: economie.chomage_structurel,

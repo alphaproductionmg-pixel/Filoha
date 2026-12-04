@@ -42,8 +42,11 @@ export const TAUX_IMPOTS_MIN = 8;
 export const TAUX_IMPOTS_MAX = 40;
 export const TAUX_IMPOTS_EFFET_RICHESSE = 7;
 
-/** Taux d'intérêt annuel sur la dette : de 2 % (dette faible) jusqu'à 6 % (dette très élevée). */
-export const TAUX_INTERET_BASE = 2;
+/**
+ * Taux d'intérêt annuel sur la dette : de 2 % (dette faible) jusqu'à 6 % (dette très élevée).
+ * Taux d'intérêt : la prime de risque peut ajouter jusqu'à TAUX_INTERET_EFFET_MAX
+ * points au taux implicite de départ (étape 03C, point 2).
+ */
 export const TAUX_INTERET_EFFET_MAX = 4;
 /** Points de dette (en % du PIB) au-delà de la tolérance des marchés pour atteindre le taux maximal. */
 export const TAUX_INTERET_MONTANT = 60;
@@ -56,6 +59,8 @@ export const TAUX_INTERET_MONTANT = 60;
  * point 1 : la dette reste proche des projections FMI).
  */
 export const TRANSMISSION_INFLATION = 0.4;
+/** Inflation de référence des États-Unis, pour le calcul de la dépréciation de la dette en devises. */
+export const INFLATION_USA_REFERENCE = 3.0;
 /**
  * Plafond des intérêts en % du PIB : relevé de 4 à 12 pour laisser le réalisme
  * (Brésil ~8 %, Égypte > 10 %, Argentine élevé). Indispensable : un plafond trop
@@ -227,16 +232,20 @@ export const POPULARITE_EFFET_INFLATION_MAX = 8;
 export const POPULARITE_SEUIL_CHOMAGE = 8;
 export const POPULARITE_EFFET_CHOMAGE = 0.1;
 /**
- * Effet du chômage sur la popularité — révisé (étape 03C, point 2) :
- * l'effet principal dépend de l'ÉCART avec le niveau habituel du pays (comme
- * les tensions sociales), plus un petit effet du niveau absolu. Une hausse de
- * 8 points en 6 mois coûte plusieurs points de popularité, modulée par la
- * sensibilité du pays.
+ * Effet du chômage sur la popularité — révisé (étape 03C, point 3) :
+ * chaque point de chômage AU-DESSUS du niveau habituel coûte entre 1 et 3
+ * points de popularité, modulé par la sensibilité du pays (Macri & Adrangi
+ * 2019, Berlemann & Enkelmann 2013). L'effet s'installe progressivement sur
+ * 6–12 mois (convergence de la popularité vers sa cible) et est ASYMÉTRIQUE :
+ * une baisse du chômage fait monter la popularité ~2× moins que la hausse
+ * n'en fait descendre (Mueller 1970).
  */
 /** Coefficient de l'écart (chômage − chômage structurel) sur la popularité. */
-export const POPULARITE_EFFET_CHOMAGE_ECART = 0.35;
+export const POPULARITE_EFFET_CHOMAGE_ECART = 2.8;
 /** Coefficient du niveau absolu du chômage (au-dessus du seuil) sur la popularité. */
 export const POPULARITE_EFFET_CHOMAGE_NIVEAU = 0.05;
+/** Asymétrie : une baisse du chômage (écart négatif) fait monter la popularité × ce facteur (0,5 = 2× moins). */
+export const POPULARITE_CHOMAGE_ASYMMETRIE = 0.5;
 export const POPULARITE_EFFET_IMPOTS = 0.4;
 export const POPULARITE_EFFET_IMPOTS_MAX = 8;
 export const POPULARITE_EFFET_SANTE = 0.1;

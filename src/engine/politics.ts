@@ -30,6 +30,7 @@ import {
   POPULARITE_SEUIL_CHOMAGE,
   POPULARITE_EFFET_CHOMAGE_ECART,
   POPULARITE_EFFET_CHOMAGE_NIVEAU,
+  POPULARITE_CHOMAGE_ASYMMETRIE,
   POPULARITE_SEUIL_CRIMINALITE,
   POPULARITE_SEUIL_INFLATION,
   POPULARITE_VARIATION_MAX,
@@ -163,12 +164,17 @@ export function majPolitique(
       POPULARITE_EFFET_INFLATION_MAX,
     ) * sensibiliteCoutVie;
   // Chômage : l'effet principal dépend de l'ÉCART avec le niveau habituel du
-  // pays (comme les tensions sociales) — une hausse de 8 points coûte plusieurs
-  // points de popularité — plus un petit effet du niveau absolu (étape 03C,
-  // point 2 : le chômage doit peser sur la popularité, sans chute brutale).
+  // pays — chaque point au-dessus coûte entre 1 et 3 points de popularité,
+  // modulé par la sensibilité (Macri & Adrangi 2019, Berlemann & Enkelmann
+  // 2013). ASYMÉTRIQUE (Mueller 1970) : une baisse du chômage fait monter la
+  // popularité ~2× moins que la hausse n'en fait descendre. Plus un petit
+  // effet du niveau absolu (étape 03C, point 3).
   const ecartChomage = stats.chomage - reperes.chomage;
+  const effetHaut = Math.max(ecartChomage, 0) * POPULARITE_EFFET_CHOMAGE_ECART * sensibiliteChomage;
+  const effetBas = Math.min(ecartChomage, 0) * POPULARITE_EFFET_CHOMAGE_ECART * POPULARITE_CHOMAGE_ASYMMETRIE * sensibiliteChomage;
   const freinChomage =
-    Math.max(ecartChomage, 0) * POPULARITE_EFFET_CHOMAGE_ECART * sensibiliteChomage +
+    effetHaut +
+    effetBas +
     Math.max(stats.chomage - POPULARITE_SEUIL_CHOMAGE, 0) *
       POPULARITE_EFFET_CHOMAGE_NIVEAU *
       sensibiliteChomage;
