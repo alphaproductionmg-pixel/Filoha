@@ -191,7 +191,7 @@ describe('Cycle de jeu', () => {
 
     expect(rapport.finances.recettes).toBeGreaterThan(0);
     expect(rapport.finances.depenses).toBeGreaterThan(0);
-    expect(rapport.finances.dettePourcentPib).toBeCloseTo(55, 0); // dette de départ de Madagascar
+    expect(rapport.finances.dettePourcentPib).toBeCloseTo(50, 0); // dette de départ de Madagascar (recherche 2025)
     expect(rapport.changements.map((c) => c.cle)).toContain('pib');
     expect(rapport.changements.map((c) => c.cle)).toContain('popularite');
     expect(rapport.risques.coupDetat).toBe(false);

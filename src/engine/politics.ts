@@ -11,8 +11,11 @@
 import {
   BORNES,
   COUP_DETAT_PROBA,
+  HONEYMOON_DECROISSANCE_MOIS,
+  HONEYMOON_DEPART,
   MULTIPLICATEURS_DIFFICULTE,
   REACTION_IMPOTS_BASE,
+  REACTION_IMPOTS_DIVISEUR,
   POPULARITE_BRUIT,
   POPULARITE_CONVERGENCE,
   POPULARITE_EFFET_CHOMAGE,
@@ -50,11 +53,17 @@ import {
   STABILITE_BRUIT,
   STABILITE_CONVERGENCE,
   STABILITE_EFFET_ARMEE,
-  STABILITE_EFFET_CHOMAGE,
   STABILITE_EFFET_CRIMINALITE,
   STABILITE_EFFET_LIBERTE,
   STABILITE_EFFET_POPULARITE,
   STABILITE_VARIATION_MAX,
+  TENSIONS_CONVERGENCE,
+  TENSIONS_EFFET_CHOMAGE,
+  TENSIONS_EFFET_INFLATION,
+  TENSIONS_EFFET_POPULARITE,
+  TENSIONS_VARIATION_MAX,
+  USURE_EFFET_CONFIANCE,
+  USURE_MOIS_BASE,
 } from './constants';
 import { arrondi, borne, bruit, variationLimitee } from './helpers';
 import type { GenerateurNombre } from './random';
@@ -75,14 +84,18 @@ function appliquerDifficulte(delta: number, difficulte: Difficulte): number {
 
 /**
  * Cible de stabilité : la référence du pays (régime, corruption, historique),
- * corrigée par les écarts conjoncturels (popularité, chômage au-dessus du
- * niveau structurel, armée mécontente, criminalité en hausse, libertés).
+ * corrigée par les écarts conjoncturels (popularité, armée mécontente,
+ * criminalité en hausse, libertés).
+ * La stabilité mesure la solidité du régime et des institutions : le chômage
+ * et la contestation (grèves, manifestations) n'y sont PAS inclus — ils
+ * relevaient de la nouvelle variable « tensions sociales » (étape 03C,
+ * docs/feuille_de_route.md) : une démocratie où l'on manifeste beaucoup n'est
+ * pas forcément au bord de l'effondrement.
  */
 export function stabiliteCible(stats: Statistiques, reperes: ReperesPays): number {
   return (
     reperes.stabilite +
-    (stats.popularite - POPULARITE_REPERE) * STABILITE_EFFET_POPULARITE -
-    Math.max(stats.chomage - reperes.chomage, 0) * STABILITE_EFFET_CHOMAGE +
+    (stats.popularite - POPULARITE_REPERE) * STABILITE_EFFET_POPULARITE +
     (stats.soutienArmee - reperes.soutienArmee) * STABILITE_EFFET_ARMEE +
     (stats.liberte - reperes.liberte) * STABILITE_EFFET_LIBERTE -
     Math.max(stats.criminalite - reperes.criminalite, 0) * STABILITE_EFFET_CRIMINALITE
@@ -101,7 +114,9 @@ export function soutienParlementCible(popularite: number, corruption: number, re
 
 /**
  * Avance la politique du pays d'un mois (modifie `stats`, copie préparée par
- * le module de simulation) : popularité, stabilité, soutiens.
+ * le module de simulation) : popularité, stabilité, soutiens, tensions.
+ * `moisDepuisDebutMandat` (nombre de mois écoulés depuis le début du mandat,
+ * défaut 0) sert à l'effet « lune de miel » et à l'usure du pouvoir.
  */
 export function majPolitique(
   stats: Statistiques,
@@ -111,6 +126,7 @@ export function majPolitique(
   regime: Regime,
   difficulte: Difficulte,
   gen: GenerateurNombre,
+  moisDepuisDebutMandat = 0,
 ): void {
   // 1. Popularité : chômage (−), inflation (−), impôts élevés (−), santé/éducation (+),
   //    sécurité (+). Les SENSIBILITÉS du pays (mentalité, docs/profils_pays.md)
@@ -132,17 +148,27 @@ export function majPolitique(
     POPULARITE_EFFET_CHOMAGE *
     sensibiliteChomage;
   // Impôts au-dessus du repère du pays → pénalité ; en dessous → bonus. La
-  // force de la réaction dépend de la tolérance aux impôts du pays.
+  // force de la réaction dépend de la tolérance aux impôts du pays : plus la
+  // tolérance est faible, plus la réaction est forte (formule super-linéaire).
   const reactionImpots =
-    (REACTION_IMPOTS_BASE - mentalite.tolerance_impots) / SENSIBILITE_REFERENCE;
+    (REACTION_IMPOTS_BASE - mentalite.tolerance_impots) /
+    (mentalite.tolerance_impots + REACTION_IMPOTS_DIVISEUR);
   const plafondImpots = POPULARITE_EFFET_IMPOTS_MAX * reactionImpots;
   const effetImpots = borne(
     -(fiscale.tauxImpots - reperes.tauxImpots) * POPULARITE_EFFET_IMPOTS * reactionImpots,
     -plafondImpots,
     plafondImpots,
   );
+  // Effet « lune de miel » : bonus de popularité au début du mandat, qui
+  // décroît exponentiellement (étape 03C) ; usure légère et progressive du
+  // pouvoir, modulée par la confiance dans les institutions.
+  const luneDeMiel = HONEYMOON_DEPART * Math.exp(-moisDepuisDebutMandat / HONEYMOON_DECROISSANCE_MOIS);
+  const facteurUsure = 1 - ((mentalite.confiance_institutions - 50) / 100) * USURE_EFFET_CONFIANCE;
+  const usure = USURE_MOIS_BASE * moisDepuisDebutMandat * facteurUsure;
   const ciblePopularite = borne(
     POPULARITE_REPERE +
+      luneDeMiel -
+      usure +
       (stats.sante - reperes.sante) * POPULARITE_EFFET_SANTE +
       (stats.education - reperes.education) * POPULARITE_EFFET_EDUCATION -
       Math.max(stats.criminalite - POPULARITE_SEUIL_CRIMINALITE, 0) * POPULARITE_EFFET_CRIMINALITE -
@@ -202,6 +228,25 @@ export function majPolitique(
       ),
     BORNES.soutienParlement.min,
     BORNES.soutienParlement.max,
+  );
+
+  // 5. Tensions sociales (grèves, manifestations) : niveau de départ propre au
+  //    pays (culture de contestation), qui augmente avec le chômage au-dessus
+  //    du structurel, l'inflation, et diminue quand la popularité est forte.
+  //    Séparées de la stabilité (étape 03C, docs/feuille_de_route.md §2.5).
+  const cibleTensions = borne(
+    reperes.tensions +
+      (stats.chomage - reperes.chomage) * TENSIONS_EFFET_CHOMAGE +
+      (stats.inflation - reperes.inflation) * TENSIONS_EFFET_INFLATION -
+      (stats.popularite - POPULARITE_REPERE) * TENSIONS_EFFET_POPULARITE,
+    BORNES.tensions.min,
+    BORNES.tensions.max,
+  );
+  stats.tensions = borne(
+    stats.tensions +
+      variationLimitee((cibleTensions - stats.tensions) * TENSIONS_CONVERGENCE, TENSIONS_VARIATION_MAX),
+    BORNES.tensions.min,
+    BORNES.tensions.max,
   );
 }
 

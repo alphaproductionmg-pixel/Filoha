@@ -57,6 +57,13 @@
         "textile",
         "tourisme",
         "aide_internationale"
+      ],
+      "solde_budget_pourcent_pib": -2.1,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "Banque mondiale 2025",
+        "INSTAT Madagascar 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -189,12 +196,12 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "Banque mondiale 2025",
       "INSTAT Madagascar 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2026-11"
+    "date_donnees": "2026-12"
   },
   {
     "id": "FRA",
@@ -224,7 +231,7 @@
       },
       "evenements_programmes": [
         {
-          "date": "2027-05",
+          "date": "2027-04",
           "type": "election_presidentielle"
         }
       ]
@@ -249,6 +256,13 @@
         "luxe",
         "agriculture",
         "tourisme"
+      ],
+      "solde_budget_pourcent_pib": -5.1,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "INSEE 2025",
+        "Banque mondiale 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -361,12 +375,12 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "INSEE 2025",
       "Banque mondiale 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   },
   {
     "id": "USA",
@@ -418,6 +432,13 @@
         "petrole_gaz",
         "finance",
         "defense"
+      ],
+      "solde_budget_pourcent_pib": -7.1,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "BLS 2025",
+        "Banque mondiale 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -543,12 +564,12 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "BLS 2025",
       "Banque mondiale 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   },
   {
     "id": "CHN",
@@ -601,6 +622,12 @@
         "terres_rares",
         "technologies_vertes",
         "exportations"
+      ],
+      "solde_budget_pourcent_pib": -7.9,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "NBS Chine 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -716,11 +743,11 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "NBS Chine 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   },
   {
     "id": "RUS",
@@ -769,6 +796,13 @@
         "gaz",
         "armement",
         "cereales"
+      ],
+      "solde_budget_pourcent_pib": -3.9,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "Rosstat 2025",
+        "SIPRI 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -896,12 +930,12 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "Rosstat 2025",
       "SIPRI 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   },
   {
     "id": "BRA",
@@ -953,6 +987,13 @@
         "agroindustrie",
         "petrole_offshore",
         "minerais"
+      ],
+      "solde_budget_pourcent_pib": -7.4,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "IBGE 2025",
+        "SIPRI 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -1074,12 +1115,12 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "IBGE 2025",
       "SIPRI 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   },
   {
     "id": "NGA",
@@ -1132,6 +1173,13 @@
         "gaz_naturel",
         "agriculture",
         "transferts_diaspora"
+      ],
+      "solde_budget_pourcent_pib": -1.8,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "NBS Nigeria 2025",
+        "Banque mondiale 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -1282,12 +1330,12 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "NBS Nigeria 2025",
       "Banque mondiale 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   },
   {
     "id": "IND",
@@ -1340,6 +1388,12 @@
         "agriculture",
         "charbon",
         "textile"
+      ],
+      "solde_budget_pourcent_pib": -7.4,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "MOSPI 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -1466,11 +1520,11 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "MOSPI 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   },
   {
     "id": "DEU",
@@ -1519,6 +1573,12 @@
         "machines",
         "exportations",
         "energie_importee"
+      ],
+      "solde_budget_pourcent_pib": -2.9,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "Destatis 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -1631,11 +1691,11 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "Destatis 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   },
   {
     "id": "JPN",
@@ -1683,6 +1743,12 @@
         "electronique",
         "robotique",
         "energie_importee"
+      ],
+      "solde_budget_pourcent_pib": -0.7,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "Statistique Japon 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -1825,11 +1891,11 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "Statistique Japon 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   },
   {
     "id": "ZAF",
@@ -1882,6 +1948,13 @@
         "mines_platine_or_charbon",
         "finance",
         "tourisme"
+      ],
+      "solde_budget_pourcent_pib": -5.6,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "Stats SA 2025",
+        "Banque mondiale 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -1999,12 +2072,12 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "Stats SA 2025",
       "Banque mondiale 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   },
   {
     "id": "MAR",
@@ -2062,6 +2135,12 @@
         "automobile",
         "agriculture_dependante_pluie",
         "transferts_diaspora"
+      ],
+      "solde_budget_pourcent_pib": -3.5,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "HCP Maroc 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -2190,11 +2269,11 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "HCP Maroc 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   },
   {
     "id": "EGY",
@@ -2243,6 +2322,13 @@
         "gaz",
         "transferts_expatries",
         "aide_golfe"
+      ],
+      "solde_budget_pourcent_pib": -6.6,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "CAPMAS 2025",
+        "Banque mondiale 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -2377,12 +2463,12 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "CAPMAS 2025",
       "Banque mondiale 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   },
   {
     "id": "SAU",
@@ -2430,6 +2516,13 @@
         "gaz",
         "investissements_souverains",
         "pelerinage"
+      ],
+      "solde_budget_pourcent_pib": -5.8,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "GASTAT 2025",
+        "OPEP 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -2565,12 +2658,12 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "GASTAT 2025",
       "OPEP 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   },
   {
     "id": "ARG",
@@ -2622,6 +2715,12 @@
         "agroexportations",
         "petrole_gaz_schiste",
         "lithium"
+      ],
+      "solde_budget_pourcent_pib": 0.2,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "INDEC 2025",
+        "ONU DAES 2024"
       ]
     },
     "mentalite": {
@@ -2761,10 +2860,10 @@
       }
     ],
     "sources": [
-      "FMI WEO octobre 2025",
+      "FMI WEO octobre 2026",
       "INDEC 2025",
       "ONU DAES 2024"
     ],
-    "date_donnees": "2025-10"
+    "date_donnees": "2026-12"
   }
 ]
