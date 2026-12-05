@@ -217,6 +217,13 @@ export interface Statistiques {
    * = cette valeur + variation de l'écart de niveau budgétaire.
    */
   croissanceHorsBudget: number;
+  /**
+   * Croissance de référence SANS ACTION, en % par an : la trajectoire FMI
+   * suivie au même rythme que l'économie, sans décisions du joueur ni
+   * événements (audit 03C, correction 4). Le facteur de récession ne se
+   * déclenche que si la croissance passe SOUS cette référence.
+   */
+  croissanceReference: number;
   /** Corruption, 0 (faible) à 100 (très élevée). */
   corruption: number;
   /** Sécurité / criminalité, 0 à 100 (100 = criminalité très forte). */
@@ -521,7 +528,11 @@ export interface ReperesPays {
   recettesPourcent: number;
   /** Pression fiscale de départ, en % du PIB (point neutre de popularité et de croissance). */
   tauxImpots: number;
-  /** Dépenses publiques de départ, en % du PIB (repère des indices sociaux). */
+  /**
+   * Dépenses publiques HORS intérêts de départ, en % du PIB : niveau du levier
+   * du joueur au début. Une décision du joueur = écart à ce repère, ajouté à
+   * la base FMI du mois (audit 03C, correction 1).
+   */
   depensesPubliques: number;
   /** Croissance annuelle de long terme du pays, en %. */
   croissancePotentielle: number;
@@ -531,14 +542,16 @@ export interface ReperesPays {
   dettePourcent: number;
   /** Intérêts de départ (% PIB, 2024) — charge de départ de la dette. */
   interetsDepartPourcent: number;
-  /** Taux d'intérêt implicite de départ (% = intérêts ÷ dette 2024). */
+  /**
+   * Taux d'intérêt de départ (%) : taux implicite NET du FMI au début de la
+   * partie (audit 03C, correction 2). Valeur de secours si un pays n'a pas de
+   * trajectoire FMI.
+   */
   tauxInteretDepart: number;
   /** Durée moyenne de la dette (années) : part réempruntée chaque année = 1/durée. */
   dureeMoyenneDette: number;
   /** Part de la dette en devises (0–100). */
   partDetteDevises: number;
-  /** Excès de dette au départ (normalisé 0–1 = (dette − tolérance) ÷ TAUX_INTERET_MONTANT). Pour le calcul de la variation de prime. */
-  excesDetreDepart: number;
   /** Corruption de départ. */
   corruption: number;
   /** Chômage structurel = chômage de départ du pays. */

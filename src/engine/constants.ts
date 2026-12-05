@@ -101,11 +101,13 @@ export const CRISE_MARCHES_SEUIL_ECART = 0.25;
  */
 export const CRISE_MARCHES_SEUIL_DETTE = 15;
 /**
- * Plafond des intérêts en % du PIB : relevé de 4 à 12 pour laisser le réalisme
- * (Brésil ~8 %, Égypte > 10 %, Argentine élevé). Indispensable : un plafond trop
- * bas fait fondre la dette dans les pays à forte inflation (étape 03C).
+ * Plafond des intérêts en % du PIB : garde-fou contre les valeurs absurdes
+ * seulement (valeur de jeu). Il doit rester AU-DESSUS des vrais chiffres :
+ * relevé de 12 à 20 (audit 03C, correction 2) car le FMI prévoit des intérêts
+ * nets de 14,5 % du PIB pour l'Égypte en 2026 (solde primaire +3,1 − solde
+ * global −11,4) ; le plafond de 12 coupait 2,5 points de vrais intérêts.
  */
-export const CHARGE_INTERETS_MAX_PIB = 12;
+export const CHARGE_INTERETS_MAX_PIB = 20;
 
 /* ------------------------- Croissance ----------------------------- */
 

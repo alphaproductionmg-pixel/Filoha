@@ -115,7 +115,11 @@
       impôts −5 et dépenses +5, une dette **plus haute** ;
     - après **6 ans**, aucune politique maintenue ne change la croissance de **plus de 1 point** ;
     - **dette = dette locale + dette en devises**, à chaque mois ;
-    - sans action, aucun **taux d'intérêt** ne s'éloigne de **plus de 1 point** de son départ.
+    - sans action, chaque année, le **taux d'intérêt** reste à **±1 point du taux NET prévu par le
+      FMI** pour l'année (tableau C de `src/data/recherche_economique.ts`) ;
+    - sans action, le **budget suit le FMI** (section 15 du test) : recettes de chaque année à
+      ±0,5 point, solde global à ±1 point, dette à ±8 points (un écart plus grand n'est accepté que
+      s'il est expliqué **avec un calcul** dans `a_verifier.md`) ; aucun Trésor à 0 en 10 ans.
     **Un résultat qui va dans le sens inverse de la logique doit toujours être signalé au
     propriétaire, jamais expliqué après coup.** S'il reste une exception, elle est écrite
     noir sur blanc (test, `JOURNAL.md`, `a_verifier.md`) et signalée dans le résumé.

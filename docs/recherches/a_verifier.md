@@ -2,16 +2,30 @@
 
 Liste des informations réelles marquées `a_verifier` ou `estimation` : à faire vérifier par une
 IA ayant accès à internet, avec ses sources. Protocole : `docs/feuille_de_route.md`, section 1.2.
-Mise à jour : 2026-12-04 (audit 03C : 5 défauts du moteur corrigés).
+Mise à jour : 2026-12-04 (audit 03C : budget et taux sans action = trajectoires du FMI ;
+données de départ 2025 = FMI WEO oct. 2026).
 
 ## En attente
 
 - **Dette publique du Nigéria (2025)** : sources divergentes — 35,5 % du PIB (Ministère des
   Finances / DMO, IMF Fiscal Monitor avr. 2026) vs 52,5 % (Trading Economics, périmètre
-  différent). Valeur utilisée dans le jeu : 36 %. *Statut : estimation.*
+  différent). Valeur utilisée dans le jeu : **36,1 %** (FMI WEO oct. 2026, GGXWDG_NGDP,
+  consulté le 04/12/2026, même périmètre que les 14 autres pays). *Statut : estimation
+  (périmètre FMI retenu).*
+- **Chômage de Madagascar et du Nigéria** : le FMI (WEO oct. 2026, série LUR) **ne publie pas**
+  de taux de chômage pour ces deux pays. Valeurs précédentes gardées : MDG **2 %**, NGA **4,3 %**
+  (sources de l'étape 02). Les 13 autres pays prennent la valeur FMI 2025. *Statut : à vérifier
+  (pas de valeur FMI).*
+- **Popularité de l'Inde sans action à 10 ans (≈ 53,8, au-dessus de la fourchette 45–54 des
+  autres pays).** Cause calculée : le chômage de départ (FMI : **5,0 %**) est sous le chômage
+  « structurel » du profil (**8 %**, valeur sans source exacte de l'étape 02) ; la popularité
+  compare le chômage à celui de départ et le moteur le fait remonter doucement vers 8, mais le
+  gain de l'écart de départ reste. Limite du test portée à 54,5 pour l'Inde **avec cette
+  raison** ; aucune donnée modifiée. *Statut : à vérifier (chômage structurel de l'Inde).*
 - **Solde budgétaire de l'Argentine (2025)** : +0,2 % du PIB (chiffre officiel du gouvernement,
   cité par AFP/Buenos Aires Times) vs −0,2 % (FMI WEO, périmètre différent). Valeur utilisée :
-  +0,2 %. *Statut : estimation.*
+  +0,2 %. **Depuis l'audit 03C, le budget du jeu suit le FMI** (solde global 2026 : +0,4 %,
+  tableau B) ; le chiffre officiel reste noté ici pour mémoire. *Statut : estimation.*
 - **Effet « lune de miel » et usure du pouvoir** : pas de donnée statistique standardisée sur la
   popularité présidentielle en fonction du mois de mandat. Modélisation utilisée : bonus de
   départ +6 décroissant sur ~10 mois, usure mensuelle modulée par la confiance dans les
@@ -44,97 +58,96 @@ Mise à jour : 2026-12-04 (audit 03C : 5 défauts du moteur corrigés).
 - **Délais institutionnels détaillés** (temps de traitement des lois, délais de dissolution…) :
   principes vérifiés, détails estimés. *Statut : estimation.*
 
-## Écarts dette 2030 vs projections FMI (audit 03C, 5 défauts — recalculé le 2026-12-04)
+## Écarts dette 2026–2030 vs projections FMI (audit 03C, budget = FMI — recalculé le 2026-12-04)
 
-Simulation **5 ans sans action** (60 mois), avec les **vrais** recettes, soldes et intérêts de
-départ (FMI Fiscal Monitor / WEO oct. 2026) et les trajectoires FMI d'inflation et de
-croissance. **Aucune donnée n'a été modifiée pour réduire les écarts** (règle 18).
+Simulation **sans action**, avec les **vraies** données 2025 (FMI WEO oct. 2026) et, depuis cet
+audit, des **recettes, un solde primaire et un taux d'intérêt net qui suivent chaque année le
+FMI** (tableaux A, B, C de `src/data/recherche_economique.ts`). **Aucune donnée n'a été modifiée
+pour réduire les écarts** (règle 18). Tableau complet année par année : `JOURNAL.md`.
 
-**Correction d'une explication fausse.** La version précédente de ce tableau expliquait les
-grands écarts (ARG −33, EGY −22, NGA −14, MDG −15) par la « croissance nominale du PIB ».
-**C'était faux** : la vraie cause était un **bug** — la dette en devises grandissait avec la
-dépréciation, mais **n'était plus ajoutée à la dette totale** (la ligne « dette = dette locale +
-dette en devises » avait disparu). Exemple Argentine : en 1 an, la dette en devises passait de
-278 à 372, mais la dette totale restait à 506. Bug corrigé (audit défaut 2) ; les écarts de ces
-pays ont fortement diminué (ARG −33,4 → −13,2 ; EGY −22,3 → −14,8 ; NGA −14,1 → −7,8 ;
-MDG −14,8 → −8,4).
+Résultat : **12 pays sur 15 restent à ±8 points chaque année** (le plus grand : USA −6,6 en
+2030). Recettes à ±0,01 point, solde global à ±0,8 point, taux à ±0,8 point (tests de la
+section 15). **3 écarts de plus de 8 points restent** ; ils sont **expliqués par un calcul**
+ci-dessous (et bornés dans le test : `EXCEPTIONS_DETTE_FMI`).
 
-| Pays | Dette départ | 2030 simulée | 2030 FMI | Écart (pts) |
-|------|------|------|------|------|
-| MDG | 50,0 | 41,5 | 49,9 | −8,4 |
-| FRA | 113,0 | 121,8 | 123,2 | −1,4 |
-| USA | 123,0 | 128,5 | 140,7 | **−12,2** |
-| CHN | 96,0 | 108,7 | 119,5 | **−10,8** |
-| RUS | 23,0 | 36,1 | 29,1 | +7,0 |
-| BRA | 91,0 | 101,9 | 104,5 | −2,6 |
-| NGA | 36,0 | 24,4 | 32,2 | −7,8 |
-| IND | 81,0 | 73,2 | 77,0 | −3,8 |
-| DEU | 64,0 | 67,0 | 73,6 | −6,6 |
-| JPN | 236,0 | 208,6 | 190,1 | **+18,5** |
-| ZAF | 76,0 | 85,3 | 79,7 | +5,6 |
-| MAR | 67,0 | 65,4 | 62,6 | +2,8 |
-| EGY | 86,0 | 60,2 | 75,0 | **−14,8** |
-| SAU | 30,0 | 52,2 | 45,9 | +6,3 |
-| ARG | 79,0 | 43,5 | 56,7 | **−13,2** |
+**Méthode de calcul.** La dette en % du PIB d'une année vaut :
+dette(an) = dette(an − 1) ÷ (1 + croissance du PIB en monnaie courante) + déficit global.
+Avec les chiffres du FMI (dette et solde global), on en déduit la **croissance du PIB en
+monnaie courante implicite** du FMI : g = dette(an − 1) ÷ (dette(an) − déficit) − 1. On
+recalcule ensuite la dette du FMI en gardant son déficit mais avec la croissance du moteur :
+la différence avec la dette FMI est la part de l'écart due à la **croissance en monnaie
+courante** ; le reste vient du solde et de la dette en devises. *Limite : ce calcul range
+dans la « croissance implicite » tout ce que le FMI ajoute à la dette sans passer par le
+déficit (variation de change de la dette en devises, rachats, garanties…).*
 
-**Écarts de plus de 10 points qui restent.** La cause côté moteur est certaine (hypothèse
-simplificatrice du moteur) ; la partie « ce que suppose le FMI » est une **explication
-probable, non vérifiée avec sources** (pas d'accès internet pendant cette correction) :
+1. **Argentine (2027–2030 : −11,3 à −12,9 points).**
 
-- **USA (−12,2) et CHN (−10,8)** : le moteur garde le **solde budgétaire de départ constant en %
-  du PIB** (hors intérêts) ; le FMI projette probablement des déficits qui **se creusent**
-  (vieillissement, santé et retraites aux USA ; administrations locales en Chine). Ces hausses
-  de dépenses ne sont pas dans le moteur « sans action ». *Statut : à vérifier (sources).*
-- **JPN (+18,5)** : le moteur fait baisser le ratio de 236 à 209 grâce à la croissance nominale
-  (≈2,6 %/an) et au faible coût de la dette (taux effectif 0,64 %, constant). Le FMI projette
-  une baisse **plus rapide** (190), probablement grâce à une hausse progressive des recettes
-  (retour de l'inflation) et à une hausse des taux qui n'apparaît qu'au refinancement — non
-  modélisées ici. *Statut : à vérifier (sources).*
-- **EGY (−14,8)** : le moteur refinance la dette au **taux implicite de départ** (intérêts 2024
-  ÷ dette 2024 = 11,4 %) ; en réalité les **nouvelles émissions** égyptiennes se font
-  probablement à des taux de marché bien plus élevés (à vérifier avec sources), ce que le FMI
-  intègre.
-  La dette simulée baisse donc trop vite. **Donnée manquante** : taux de marché actuel des
-  nouvelles émissions par pays (non recherché — règle 19 : aucun chiffre inventé). *Statut :
-  manquant.*
-- **ARG (−13,2)** : même cause probable que l'Égypte (coût des nouvelles émissions), plus le fait
-  que le moteur garde l'excédent budgétaire constant alors que le FMI suppose des besoins de
-  financement plus élevés. *Statut : hypothèse du moteur + donnée manquante (taux de marché).*
+   | Année | Croiss. courante implicite FMI | Croiss. courante moteur | Dette FMI | Dette FMI recalculée avec la croiss. du moteur | Dette moteur | Écart | dont croissance | dont reste (devises) |
+   |---|---|---|---|---|---|---|---|---|
+   | 2026 | 14,9 % | 40,3 % | 69,3 | 56,7 | 67,7 | −1,6 | −12,6 | +11,0 |
+   | 2027 | **−2,5 %** | 35,1 % | 70,4 | 41,3 | 59,1 | **−11,3** | −29,1 | +17,8 |
+   | 2028 | 6,7 % | 27,7 % | 65,6 | 31,9 | 52,7 | **−12,9** | −33,7 | +20,8 |
+   | 2029 | 7,9 % | 21,2 % | 60,3 | 25,8 | 47,8 | **−12,5** | −34,5 | +22,0 |
+   | 2030 | 4,5 % | 15,7 % | 56,7 | 21,3 | 44,1 | **−12,6** | −35,4 | +22,8 |
 
-## Signalés au propriétaire (audit 03C, 5 défauts) — résultats non résolus
+   En 2027 le FMI prévoit un **excédent** (+0,7 % du PIB) **et pourtant une dette qui monte**
+   (69,3 → 70,4) : c'est seulement possible si la dette en devises (55 % du total) prend de la
+   valeur en pesos plus vite que le PIB, c'est-à-dire une **dépréciation du peso** supposée par
+   le FMI au-delà de l'inflation. Calcul : déficit 2027 = −0,7 (excédent) ;
+   g = 69,3 ÷ (70,4 − (−0,7)) − 1 = 69,3 ÷ 71,1 − 1 = **−2,5 %**, alors que la croissance
+   réelle prévue est de +3,5 % et l'inflation de +21,2 %. Le moteur, lui, fait suivre au peso
+   l'inflation moins 3 points (mécanisme de l'étape 03) : la valorisation de la dette en
+   devises ajoute bien +11 à +23 points (colonne « reste »), mais moins que ce que suppose le
+   FMI. *Statut : écart signalé — hypothèse de change du FMI non publiée dans les séries
+   consultées ; à vérifier (sources).*
+2. **Égypte (2030 : −9,6 points).** Croissance courante implicite FMI : 19,6 / 13,5 / 12,5 /
+   11,1 / 9,1 % (2026→2030) ; moteur : 20,0 / 20,3 / 18,3 / 15,3 / 13,0 %. Le moteur calcule
+   la croissance courante = croissance réelle (FMI : ≈ 5 %) + inflation des prix à la
+   consommation (FMI : 14,8 % en 2027, 8,9 % en 2028) ; le FMI suppose une croissance courante
+   plus faible, donc **un prix du PIB (déflateur) qui monte moins vite que les prix à la
+   consommation** (explication probable, non vérifiée avec sources). Calcul 2030 : écart
+   −9,6 = **−10,5** (croissance) **+0,9** (reste). *Statut : écart signalé, à vérifier.*
+3. **Chine (2029 : −8,2 ; 2030 : −9,3 points).** Croissance courante implicite FMI : 2,3 / 3,7 /
+   3,9 / 4,4 / 4,4 % ; moteur : 5,7 / 5,4 / 5,6 / 5,5 / 5,3 %. Même mécanisme : le moteur
+   ajoute à la croissance réelle (≈ 4,5 %) l'inflation des prix à la consommation (1,0 à
+   2,0 %), alors que le FMI suppose probablement un **déflateur du PIB négatif ou nul**
+   (baisse des prix à la production en Chine — explication probable, non vérifiée avec
+   sources). Calcul 2030 : écart −9,3 = **−7,4** (croissance) **−1,9** (reste : solde à
+   +0,3 point par an). *Statut : écart signalé, à vérifier.*
+
+**Donnée manquante qui réduirait ces écarts** : une trajectoire FMI du **déflateur du PIB** (ou
+du PIB en monnaie courante, série NGDP) par pays. Elle n'a pas été ajoutée (règle 19 : pas de
+chiffre ni de formule inventés, et pas demandé dans cette correction).
+
+## Signalés au propriétaire (audit 03C) — décisions et résultats
 
 Règle 21 : ces résultats sont **signalés**, pas cachés. Ils sont aussi écrits dans le test
-(`realisme_03C.test.ts`, section 13, constantes `EXCEPTION_*`).
+(`realisme_03C.test.ts`, sections 13 et 15, constantes `EXCEPTION_*`).
 
-- **Japon, dépenses ±5, à 2 ans : la dette va (très légèrement) dans le mauvais sens.**
-  Dépenses +5 → dette −0,6 point par rapport à « sans action » ; dépenses −5 → +0,3 point. Dès
-  la 3e année, le sens est correct (+6,1 / −7,4). Cause : avec 236 % de dette, la hausse du PIB
-  (multiplicateur des pays avancés 0,75) fait baisser le ratio presque autant que le déficit le
-  fait monter. Ce phénomène est décrit par le FMI (Eyraud et Weber 2013, « The Challenge of Debt Reduction during Fiscal Consolidation », FMI WP/13/67 : une
-  consolidation peut faire **monter** le ratio de dette à court terme si la dette et le
-  multiplicateur sont élevés), mais **il contredit le contrôle de logique demandé** : décision
-  du propriétaire nécessaire.
-- **Égypte, sans action : le taux effectif baisse de 1,7 point en 10 ans (11,40 → 9,72 %).**
-  Ce n'est **pas** la prime d'inflation (corrigée : à dette figée, le taux reste à ±1 point,
-  vérifié par le test) : c'est la **prime de risque de la dette** qui baisse parce que la dette
-  simulée baisse (86 → 46 % du PIB), plus vite que le FMI (voir ligne EGY ci-dessus). Les 14
-  autres pays restent à ±1 point (Argentine : −0,96).
-- **Effet permanent léger des dépenses sur la croissance par les infrastructures et
-  l'éducation.** Dépenses +5 maintenues améliorent les infrastructures et l'éducation (+6
-  points en 6 ans), ce qui ajoute environ +0,2 point de croissance par an tant que la mesure
-  dure (effet sur la croissance potentielle, mécanisme de l'étape 03). Après 10 ans, l'écart
-  de PIB atteint 0,5 à 1,8 % selon le pays. Reste sous la limite « pas plus de 1 point de
-  croissance après 6 ans » (max 0,27), mais c'est encore un effet de **taux** et non de
-  niveau : à confirmer par le propriétaire.
-- **Arabie saoudite, 2e année : effet budgétaire amplifié (écart de PIB ±1,8 au lieu de ±1,2).**
-  La trajectoire FMI saute de −3,3 % (2026) à +7,9 % (2027) ; la croissance du moteur suit ce
-  saut avec un délai, et le facteur de récession (multiplicateurs plus forts quand l'économie
-  est sous sa trajectoire) l'interprète comme une récession. Effet temporaire.
-- **Nigéria, dépenses −5 : la dette tombe à 0 % du PIB après ~10 ans** (excédent de 5 points de
-  PIB par an qui rembourse tout). Valeur bloquée à 0 **avec une raison**.
-- **Brésil et Afrique du Sud, sans action : Trésor à 0 vers 10 ans.** La dette dépasse le seuil
-  de crise des marchés (tolérance × 1,5 et +15 points depuis le départ) : le déficit est alors
-  pris sur le Trésor. Comportement voulu (déjà signalé), avec une raison.
+- **Japon, dépenses ±5 : la dette va dans le mauvais sens au début — ACCEPTÉ par le
+  propriétaire** (FMI, Eyraud et Weber 2013, « The Challenge of Debt Reduction during Fiscal
+  Consolidation », WP/13/67). Avec la vraie dette 2025 (**204,8 %** au lieu de 236 %), cela ne
+  concerne plus que la **1re année** : dépenses +5 → −2,5 points, dépenses −5 → +2,5 points.
+  **À 2 ans, le sens est correct** (+0,6 / −1,0) ; à 3 ans : +7,2 / −7,9. Exception écrite
+  dans le test pour la 1re année seulement.
+- **Égypte, taux sans action** : **résolu**. Le taux suit maintenant chaque année le taux net
+  du FMI (tableau C) ; écart maximum −0,77 point sur 2026–2035.
+- **Effet durable des dépenses par les infrastructures et l'éducation — ACCEPTÉ** par le
+  propriétaire ; limite « pas plus de 1 point de croissance après 6 ans » gardée (maximum
+  mesuré : 0,25 point).
+- **Arabie saoudite, 2e année : effet budgétaire amplifié** : **résolu**. Le facteur de
+  récession ne se déclenche plus que si la croissance est **sous la trajectoire FMI de
+  l'année** à cause du joueur ou d'un événement ; la baisse prévue par le FMI en 2026
+  (−3,3 %) ne le déclenche plus. Écart de PIB à 2 ans : **±1,1–1,2** (avant : ±1,8), comme les
+  autres pays non avancés.
+- **Nigéria, dépenses −5 : dette à 0 vers 10 ans — ACCEPTÉ** par le propriétaire.
+- **Brésil et Afrique du Sud, Trésor à 0 sans action** : **résolu** (décision du propriétaire :
+  non accepté). Avec le budget du FMI, aucun Trésor ne baisse en 10 ans dans les 15 pays
+  (minimum : 98 % du départ, Arabie saoudite). Afrique du Sud : dette 78,4 → 75,4 % en 10 ans
+  (FMI : 78 → 80 en 2030). **Brésil : pas de crise en 10 ans** (dette 93,3 → 101,0 %).
+- **Taux d'intérêt = taux NETS** : les tableaux C sont des intérêts **payés moins reçus**
+  (solde primaire − solde global). Le Japon à **0,1 %** est un vrai chiffre (l'État reçoit
+  presque autant d'intérêts qu'il en paie) : non corrigé.
 
 ## Choix de jeu sans source exacte (audit 03C)
 

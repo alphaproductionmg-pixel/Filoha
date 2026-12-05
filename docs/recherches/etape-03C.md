@@ -749,3 +749,27 @@ Aucune nouvelle donnée réelle n'a été ajoutée ni modifiée (règle 18). Cor
 ⚠️ = écart > 10 points, expliqué dans `a_verifier.md` (section « Écarts dette 2030 ») sans
 toucher aux données. Résultats contraires à la logique : signalés dans `a_verifier.md` (section
 « Signalés au propriétaire »).
+
+## 17. Audit 03C — budget et taux sans action = trajectoires du FMI, données 2025 (2026-12-04)
+
+Sources (consultées le 04/12/2026, API FMI DataMapper
+`https://www.imf.org/external/datamapper/api/v1/<série>/<pays>`) : FMI Fiscal Monitor oct. 2026
+(GGR_G01_GDP_PT recettes, GGXONLB_G01_GDP_PT solde primaire, GGXCNL_G01_GDP_PT solde global) et
+WEO oct. 2026 (GGXWDG_NGDP dette, NGDPD PIB, LP population, LUR chômage). Recopiées telles
+quelles dans `src/data/recherche_economique.ts` (tableaux A à D). *Statut : vérifié (source
+officielle unique, FMI — même source que les trajectoires de l'étape 03C).*
+
+1. **Budget sans action** : recettes de base = tableau A ; dépenses de base hors intérêts =
+   recettes − solde primaire ; valeur de l'année, puis 2031 gardée. Le joueur ajoute une
+   variation ; seuls ses choix déclenchent multiplicateurs, Okun et popularité.
+2. **Taux sans action** = tableau C (taux NET implicite = (solde primaire − solde global) ÷ dette
+   de l'année précédente) + primes (dette au-dessus de la dette FMI de l'année, inflation
+   au-dessus de la trajectoire, crise). Intérêts nets : le Japon à 0,1 % est réel.
+3. **Données de départ 2025** (`countries.json`) = tableau D ; chômage MDG/NGA non publié par le
+   FMI (valeurs précédentes gardées, voir `a_verifier.md`).
+4. **Facteur de récession** : mesuré par rapport à la trajectoire FMI de l'année
+   (`croissanceReference`) ; une trajectoire négative seule ne le déclenche plus.
+
+Résultats (sans action, 15 pays) : recettes à ±0,01 point du FMI, solde global à ±0,8, taux à
+±0,8, dette à ±8 points sauf ARG, EGY 2030, CHN 2029–2030 (calcul dans `a_verifier.md`). Tableaux
+complets : `JOURNAL.md`.

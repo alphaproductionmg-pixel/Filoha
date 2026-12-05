@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { PAYS, paysParId } from '../../data/countries';
 import { profilPaysParId } from '../../data/profils';
-import { DONNEE_FISCALES, TRAJECTOIRES_FMI, SCORES_STABILITE_WGI } from '../../data/recherche_economique';
+import {
+  BUDGETS_FMI,
+  DETTES_FMI,
+  DONNEE_FISCALES,
+  DONNEES_DEPART_FMI_2025,
+  SCORES_STABILITE_WGI,
+  SOLDES_GLOBAUX_FMI,
+  TAUX_INTERET_NETS_FMI,
+  TRAJECTOIRES_FMI,
+} from '../../data/recherche_economique';
 import { majPolitique } from '../politics';
 import { initialiserPartie, nextTurn, statistiquesInitiales, programmerEffet, appliquerEffetsDifferes } from '../simulation';
-import { interpolerTrajectoire, recettesPourcentPib, tauxInteretMarche } from '../economy';
+import { interpolerTrajectoire, recettesPourcentPib, tauxInteretMarche, valeurAnnuelleFmi } from '../economy';
 import type { GameState, Statistiques } from '../types';
 import type { GenerateurNombre } from '../random';
 import { etatPour } from './helpers';
@@ -52,10 +61,16 @@ describe('Étape 03C — Fondations du réalisme', () => {
         // La popularité a baissé depuis le départ (56, lune de miel) : elle n'est
         // pas figée. Certains pays (CHN : inflation très faible, usure minimale)
         // restent légèrement au-dessus de 50 — ce n'est pas une stagnation.
+        // EXCEPTION SIGNALÉE (audit 03C, trajectoires FMI) : l'Inde démarre
+        // avec le chômage FMI 2025 (5,0 %), 3 points SOUS son chômage
+        // « habituel » du profil (8, valeur sans source) : ce bonus ralentit la
+        // baisse (≈ 53,8). Signalé dans a_verifier.md ; on vérifie quand même
+        // une baisse nette depuis le départ.
+        const plafond = id === 'IND' ? 54.5 : 53.5;
         expect(
           final.statistiques.popularite,
           `popularité de ${id} après 10 ans sans action`,
-        ).toBeLessThan(53.5);
+        ).toBeLessThan(plafond);
         expect(
           final.statistiques.popularite,
           `popularité de ${id} après 10 ans sans action`,
@@ -128,23 +143,18 @@ describe('Étape 03C — Fondations du réalisme', () => {
 
   describe('3. Déficits et dette réalistes (solde budgétaire réel comme point de départ)', () => {
     it('chaque pays démarre avec son solde budgétaire réel (FMI)', () => {
+      // Audit 03C (trajectoires FMI) : le 1er mois (janvier 2026) suit le budget
+      // FMI 2026 ; solde du mois (en % du PIB annuel) ≈ solde global FMI 2026.
       for (const pays of PAYS) {
-        const profil = profilPaysParId(pays.id)!;
-        const economie = profil.economie_structurelle;
-        const soldeReel = economie.solde_budget_pourcent_pib;
-        const { politiqueFiscale } = initialiserPartie(pays);
-        // Recettes et intérêts comme le moteur : taux collectable × corruption,
-        // intérêts sur la dette de départ selon la tolérance des marchés.
-        const recettesPourcent = DONNEE_FISCALES[pays.id]?.recettes ?? 0;
-        // Intérêts de départ = intérêts réels 2024 du tableau de recherche (étape 03C, point 2).
-        const interetsPourcent = economie.interets_pourcent_pib_depart;
-        const depensesPourcent = politiqueFiscale.depensesPubliquesPourcentPib;
-        // Solde = recettes − (dépenses + intérêts) : il doit coller au solde réel.
-        const soldeDepart = recettesPourcent - depensesPourcent - interetsPourcent;
+        const etat = etatPour(pays.id);
+        const pibAvant = etat.statistiques.pibNominal;
+        const { rapport } = nextTurn(etat, genDeterministe);
+        const soldeMois = ((rapport.finances.solde * 12) / pibAvant) * 100;
+        const attendu = valeurAnnuelleFmi(SOLDES_GLOBAUX_FMI[pays.id], 2026);
         expect(
-          Math.abs(soldeDepart - soldeReel),
-          `solde de départ de ${pays.id} trop éloigné du solde réel FMI`,
-        ).toBeLessThan(0.5);
+          Math.abs(soldeMois - attendu),
+          `solde du 1er mois de ${pays.id} (${soldeMois.toFixed(1)}) trop éloigné du solde FMI 2026 (${attendu})`,
+        ).toBeLessThan(1);
       }
     });
 
@@ -166,13 +176,11 @@ describe('Étape 03C — Fondations du réalisme', () => {
       expect(apres.dette / apres.pibNominal).toBeLessThanOrEqual(avant + 0.1);
     });
 
-    it('les dettes de départ correspondent aux données réelles 2025', () => {
-      const attendues: Record<string, number> = {
-        MDG: 50, FRA: 113, USA: 123, CHN: 96, RUS: 23, BRA: 91, NGA: 36,
-        IND: 81, DEU: 64, JPN: 236, ZAF: 76, MAR: 67, EGY: 86, SAU: 30, ARG: 79,
-      };
+    it('les dettes de départ correspondent aux données réelles 2025 (FMI WEO oct. 2026)', () => {
       for (const pays of PAYS) {
-        expect(pays.dette_pourcent_pib, `dette de départ de ${pays.id}`).toBe(attendues[pays.id]);
+        expect(pays.dette_pourcent_pib, `dette de départ de ${pays.id}`).toBe(
+          DONNEES_DEPART_FMI_2025[pays.id].dette,
+        );
       }
     });
   });
@@ -198,16 +206,15 @@ describe('Étape 03C — Fondations du réalisme', () => {
       }
     });
 
-    it("le taux implicite de départ = intérêts ÷ dette 2024", () => {
-      // Le taux implicite de départ est calculé dans statistiquesInitiales :
-      // intérêts_pourcent_pib_depart ÷ dette_pourcent_pib × 100.
+    it("le taux de départ = taux implicite NET du FMI 2025 (tableau C)", () => {
+      // Audit 03C (correction 2) : le taux de départ est le taux NET du FMI
+      // (intérêts nets ÷ dette de l'année précédente), plus intérêts 2024 ÷ dette.
       for (const pays of PAYS) {
-        const { statistiques, reperes } = initialiserPartie(pays);
-        const attendu = (reperes.interetsDepartPourcent / reperes.dettePourcent) * 100;
+        const { statistiques } = initialiserPartie(pays);
         expect(
           statistiques.tauxInteretEfficace,
-          `taux implicite de départ de ${pays.id}`,
-        ).toBeCloseTo(attendu, 2);
+          `taux de départ de ${pays.id}`,
+        ).toBeCloseTo(TAUX_INTERET_NETS_FMI[pays.id].valeurs[0], 6);
         expect(statistiques.tauxInteretEfficace).toBeGreaterThan(0);
       }
     });
@@ -816,9 +823,11 @@ describe("12. Corrections de l'audit (problèmes 0 à 4)", () => {
         // La dette de départ est au-dessus de tolérance, mais pas de crise :
         // le taux du marché de départ reste proche du taux de base.
         expect(detteRatio, `${id} dette de départ`).toBeGreaterThan(tolerance);
+        // Référence de la prime = dette FMI de l'année (audit 03C, correction
+        // 2b) ; au départ, c'est la dette de départ (FMI 2025).
         const tauxMarcheDepart = tauxInteretMarche(
           reperes.tauxInteretDepart,
-          reperes.excesDetreDepart,
+          reperes.dettePourcent,
           detteRatio,
           tolerance,
           stats.inflation,
@@ -901,19 +910,13 @@ describe("12. Corrections de l'audit (problèmes 0 à 4)", () => {
       }
     });
 
-    it('dépenses des ministères = recettes − solde réel − intérêts', () => {
+    it('dépenses des ministères (hors intérêts) = recettes FMI 2025 − solde primaire FMI 2025', () => {
+      // Audit 03C (correction 1b) : dépenses hors intérêts = recettes − solde primaire.
       for (const p of PAYS) {
         const { politiqueFiscale } = initialiserPartie(p);
-        const economie = profilPaysParId(p.id)!.economie_structurelle;
-        const donnee = DONNEE_FISCALES[p.id];
-        if (donnee) {
-          const attendu =
-            donnee.recettes - economie.solde_budget_pourcent_pib - economie.interets_pourcent_pib_depart;
-          expect(
-            Math.abs(politiqueFiscale.depensesPubliquesPourcentPib - attendu),
-            `${p.id} dépenses départ`,
-          ).toBeLessThan(0.5);
-        }
+        const budget = BUDGETS_FMI[p.id];
+        const attendu = budget.recettes.valeurs[0] - budget.soldePrimaire.valeurs[0];
+        expect(politiqueFiscale.depensesPubliquesPourcentPib, `${p.id} dépenses départ`).toBeCloseTo(attendu, 2);
       }
     });
   });
@@ -1128,20 +1131,18 @@ const ecartCroissance = (id: string, action: Action, n: number) =>
   croissanceAnnee(parcours(id, action), n) - croissanceAnnee(parcours(id, 'sans'), n);
 
 /**
- * Exceptions SIGNALÉES au propriétaire (règle 21 : signalées, pas expliquées
- * après coup). Elles sont listées ici pour rester visibles ; voir JOURNAL.md
- * et docs/recherches/a_verifier.md.
- * - JPN (dépenses ±5, 2 ans) : avec 236 % de dette, l'effet de la hausse du
- *   PIB sur le ratio (dénominateur) compense presque le déficit les 2
- *   premières années (écart −0,6 / +0,3 pt). Le sens attendu est atteint dès
- *   la 3e année ; on vérifie donc le JAPON à 3 ans pour les dépenses.
- * - EGY (taux sans action) : le taux effectif baisse de ~1,7 pt en 10 ans car
- *   la dette simulée baisse (86 → 46 % du PIB) et la prime de risque de la
- *   dette avec elle — ce n'est PAS la prime d'inflation (corrigée, vérifiée
- *   ci-dessous pour l'Égypte aussi).
+ * Exception SIGNALÉE au propriétaire (règle 21 : signalée, pas expliquée
+ * après coup) ; voir JOURNAL.md et docs/recherches/a_verifier.md.
+ * - JPN (dépenses ±5) — ACCEPTÉE par le propriétaire (FMI, Eyraud et Weber
+ *   2013, WP/13/67) : avec une dette d'environ 200 % du PIB, la hausse du PIB
+ *   (dénominateur) fait baisser le ratio plus que le déficit ne le fait
+ *   monter au début. Avec la vraie dette 2025 (204,8 % au lieu de 236 %), cela
+ *   ne concerne plus que la 1re ANNÉE (−2,5 / +2,5 points) : à 2 ans, le sens
+ *   est correct (+0,6 / −1,0) et le Japon est contrôlé comme les autres.
+ * (L'exception « taux de l'Égypte » a disparu : le taux suit maintenant le
+ * taux NET du FMI de l'année, tableau C.)
  */
-const EXCEPTION_DEPENSES_2_ANS = ['JPN'];
-const EXCEPTION_TAUX_10_ANS = ['EGY'];
+const EXCEPTION_DEPENSES_1RE_ANNEE = ['JPN'];
 
 describe('13. Règle 21 (suite) — contrôles de LOGIQUE (15 pays, actions maintenues)', () => {
   it('après 2 ans : impôts +5 et dépenses −5 → dette plus basse ; impôts −5 et dépenses +5 → dette plus haute', () => {
@@ -1150,9 +1151,23 @@ describe('13. Règle 21 (suite) — contrôles de LOGIQUE (15 pays, actions main
       const d = (a: Action, m = 24) => ratioDette(parcours(p.id, a).etats[m]) - ratioDette(parcours(p.id, 'sans').etats[m]);
       expect(ratioDette(parcours(p.id, 'impots+5').etats[24]), `${p.id} impôts +5 (base ${base2.toFixed(1)})`).toBeLessThan(base2);
       expect(ratioDette(parcours(p.id, 'impots-5').etats[24]), `${p.id} impôts −5 (base ${base2.toFixed(1)})`).toBeGreaterThan(base2);
-      const moisDepenses = EXCEPTION_DEPENSES_2_ANS.includes(p.id) ? 36 : 24;
-      expect(d('depenses-5', moisDepenses), `${p.id} dépenses −5 à ${moisDepenses} mois`).toBeLessThan(0);
-      expect(d('depenses+5', moisDepenses), `${p.id} dépenses +5 à ${moisDepenses} mois`).toBeGreaterThan(0);
+      expect(d('depenses-5'), `${p.id} dépenses −5 à 24 mois`).toBeLessThan(0);
+      expect(d('depenses+5'), `${p.id} dépenses +5 à 24 mois`).toBeGreaterThan(0);
+    }
+  });
+
+  it('dès la 1re année, même sens de la dette (exception acceptée : Japon, dépenses)', () => {
+    for (const p of PAYS) {
+      const d = (a: Action) => ratioDette(parcours(p.id, a).etats[12]) - ratioDette(parcours(p.id, 'sans').etats[12]);
+      expect(d('impots+5'), `${p.id} impôts +5 à 12 mois`).toBeLessThan(0);
+      expect(d('impots-5'), `${p.id} impôts −5 à 12 mois`).toBeGreaterThan(0);
+      if (EXCEPTION_DEPENSES_1RE_ANNEE.includes(p.id)) {
+        // Exception écrite : le Japon va dans l'autre sens la 1re année seulement.
+        expect(d('depenses+5'), `${p.id} dépenses +5 à 12 mois (exception signalée)`).toBeLessThan(0);
+        continue;
+      }
+      expect(d('depenses-5'), `${p.id} dépenses −5 à 12 mois`).toBeLessThan(0);
+      expect(d('depenses+5'), `${p.id} dépenses +5 à 12 mois`).toBeGreaterThan(0);
     }
   });
 
@@ -1179,26 +1194,22 @@ describe('13. Règle 21 (suite) — contrôles de LOGIQUE (15 pays, actions main
     }
   });
 
-  it("sans action, aucun taux d'intérêt ne s'éloigne de plus de 1 point de son départ (10 ans)", () => {
+  it("sans action, chaque année, le taux d'intérêt reste à ±1 point du taux NET du FMI (tableau C)", () => {
+    // Audit 03C (correction 2d) : le contrôle « taux à ±1 point du départ »
+    // devient « taux à ±1 point du tableau C pour l'année » (2031 gardé ensuite).
     for (const p of PAYS) {
       const etats = parcours(p.id, 'sans').etats;
-      const ecart = etats[120].tauxInteretEfficace - etats[0].tauxInteretEfficace;
-      if (EXCEPTION_TAUX_10_ANS.includes(p.id)) {
-        // Exception signalée : on vérifie que la baisse vient de la prime de
-        // DETTE (la dette baisse), pas de l'inflation : avec la dette figée à
-        // son ratio de départ, le taux reste à ±1 point.
-        let etat = etatPour(p.id);
-        const ratio = etat.statistiques.dette / etat.statistiques.pibNominal;
-        for (let m = 0; m < 120; m++) {
-          etat = nextTurn(etat).etat;
-          etat = { ...etat, statistiques: { ...etat.statistiques, dette: ratio * etat.statistiques.pibNominal } };
-        }
-        const ecartHorsDette = etat.statistiques.tauxInteretEfficace - etats[0].tauxInteretEfficace;
-        expect(Math.abs(ecartHorsDette), `${p.id} taux à dette figée (${ecartHorsDette.toFixed(2)})`).toBeLessThanOrEqual(1);
-        expect(ratioDette(etats[120]), `${p.id} : la dette baisse (cause signalée)`).toBeLessThan(ratioDette(etats[0]));
-        continue;
+      for (let annee = 2026; annee <= 2035; annee++) {
+        const debut = (annee - 2026) * 12;
+        let somme = 0;
+        for (let m = debut + 1; m <= debut + 12; m++) somme += etats[m].tauxInteretEfficace;
+        const moyenne = somme / 12;
+        const attendu = valeurAnnuelleFmi(TAUX_INTERET_NETS_FMI[p.id], annee);
+        expect(
+          Math.abs(moyenne - attendu),
+          `${p.id} ${annee} : taux moyen ${moyenne.toFixed(2)} vs FMI ${attendu}`,
+        ).toBeLessThanOrEqual(1);
       }
-      expect(Math.abs(ecart), `${p.id} taux ${etats[0].tauxInteretEfficace.toFixed(2)} → ${etats[120].tauxInteretEfficace.toFixed(2)}`).toBeLessThanOrEqual(1);
     }
   });
 });
@@ -1307,9 +1318,14 @@ describe('14. Audit 03C — 5 défauts du moteur', () => {
     });
 
     it("Argentine et Égypte : le taux ne s'effondre plus avec la désinflation prévue par le FMI", () => {
-      // Avant : ARG 2,2 → 0,4 % et EGY 11,4 → 6,8 % en 10 ans.
-      expect(parcours('ARG', 'sans').etats[120].tauxInteretEfficace).toBeGreaterThan(1.1);
-      expect(parcours('EGY', 'sans').etats[120].tauxInteretEfficace).toBeGreaterThan(9.5);
+      // Avant : ARG 2,2 → 0,4 % et EGY 11,4 → 6,8 % en 10 ans. Désormais le
+      // taux suit le taux NET prévu par le FMI (tableau C, 2031 gardé ensuite),
+      // à ±1 point, malgré la forte baisse d'inflation prévue.
+      for (const id of ['ARG', 'EGY']) {
+        const final = parcours(id, 'sans').etats[120].tauxInteretEfficace;
+        const attendu = valeurAnnuelleFmi(TAUX_INTERET_NETS_FMI[id], 2035);
+        expect(Math.abs(final - attendu), `${id} taux après 10 ans ${final.toFixed(2)} vs FMI ${attendu}`).toBeLessThanOrEqual(1);
+      }
     });
   });
 
@@ -1325,5 +1341,121 @@ describe('14. Audit 03C — 5 défauts du moteur', () => {
         expect(baisse, `${p.id} : dette 5 ans plus basse que sans action (${baisse.toFixed(1)} pts)`).toBeGreaterThan(10);
       }
     });
+  });
+});
+
+/**
+ * Exceptions SIGNALÉES pour la dette 2026–2030 vs FMI (écart > 8 points),
+ * chacune expliquée avec un calcul dans docs/recherches/a_verifier.md
+ * (« Écarts dette 2026–2030 ») — aucune donnée modifiée (règle 18) :
+ * - ARG : le FMI prévoit une dépréciation du peso qui fait MONTER la dette
+ *   malgré l'excédent (2027 : 69,3 → 70,4 avec +0,7 d'excédent) ; le moteur
+ *   (dette en devises indexée sur inflation − 3 %) ne la reproduit pas.
+ * - CHN, EGY : la croissance du PIB en monnaie courante du moteur (croissance
+ *   réelle + inflation des prix à la consommation) est plus forte que celle
+ *   qu'implique la dette du FMI (CHN 2030 : 5,3 % contre 4,4 % ; EGY 2027 :
+ *   20,3 % contre 13,5 %) ; la dette en % du PIB baisse donc plus vite.
+ * Pour ces pays, on vérifie quand même que l'écart reste borné.
+ */
+const EXCEPTIONS_DETTE_FMI: Record<string, { annees: number[]; ecartMax: number }> = {
+  ARG: { annees: [2027, 2028, 2029, 2030], ecartMax: 15 },
+  CHN: { annees: [2029, 2030], ecartMax: 11 },
+  EGY: { annees: [2030], ecartMax: 11 },
+};
+
+/** Somme, sur l'année civile `annee`, d'une valeur mensuelle (mois m = 1…120). */
+function sommeAnnee(annee: number, f: (m: number) => number): number {
+  const debut = (annee - 2026) * 12;
+  let somme = 0;
+  for (let m = debut + 1; m <= debut + 12; m++) somme += f(m);
+  return somme;
+}
+/** PIB nominal de l'année (somme des PIB mensuels ÷ 12, PIB du début de chaque mois). */
+const pibAnnee = (p: Parcours, annee: number) => sommeAnnee(annee, (m) => p.etats[m - 1].pibNominal / 12);
+
+describe('15. Audit 03C — sans action, le budget et le taux suivent les trajectoires du FMI', () => {
+  it('données de départ = FMI WEO oct. 2026 (dette, PIB, population, chômage — tableau D)', () => {
+    for (const p of PAYS) {
+      const d = DONNEES_DEPART_FMI_2025[p.id];
+      expect(p.dette_pourcent_pib, `${p.id} dette`).toBe(d.dette);
+      expect(p.pib_milliards, `${p.id} PIB`).toBe(d.pibMilliards);
+      expect(p.population, `${p.id} population`).toBe(Math.round(d.populationMillions * 1e6));
+      // Pas de donnée FMI pour MDG et NGA : valeur précédente gardée (a_verifier.md).
+      if (d.chomage !== null) expect(p.chomage, `${p.id} chômage`).toBe(d.chomage);
+    }
+    expect(paysParId('MDG')!.chomage).toBe(2);
+    expect(paysParId('NGA')!.chomage).toBe(4.3);
+  });
+
+  it('recettes de chaque année 2026–2030 à ±0,5 point du tableau A', () => {
+    for (const p of PAYS) {
+      const parc = parcours(p.id, 'sans');
+      for (let annee = 2026; annee <= 2030; annee++) {
+        const recettes = (sommeAnnee(annee, (m) => (parc.recettesPct[m] * parc.etats[m - 1].pibNominal) / 1200) / pibAnnee(parc, annee)) * 100;
+        const attendu = valeurAnnuelleFmi(BUDGETS_FMI[p.id].recettes, annee);
+        expect(Math.abs(recettes - attendu), `${p.id} ${annee} recettes ${recettes.toFixed(2)} vs FMI ${attendu}`).toBeLessThanOrEqual(0.5);
+      }
+    }
+  });
+
+  it('solde global de chaque année 2026–2030 à ±1 point du tableau B', () => {
+    for (const p of PAYS) {
+      const parc = parcours(p.id, 'sans');
+      for (let annee = 2026; annee <= 2030; annee++) {
+        const solde = (sommeAnnee(annee, (m) => parc.soldes[m]) / pibAnnee(parc, annee)) * 100;
+        const attendu = valeurAnnuelleFmi(SOLDES_GLOBAUX_FMI[p.id], annee);
+        expect(Math.abs(solde - attendu), `${p.id} ${annee} solde ${solde.toFixed(2)} vs FMI ${attendu}`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it("dette de fin d'année 2026–2030 à ±8 points du tableau B (exceptions expliquées et bornées)", () => {
+    for (const p of PAYS) {
+      const parc = parcours(p.id, 'sans');
+      for (let annee = 2026; annee <= 2030; annee++) {
+        const dette = ratioDette(parc.etats[(annee - 2025) * 12]);
+        const attendu = valeurAnnuelleFmi(DETTES_FMI[p.id], annee);
+        const exception = EXCEPTIONS_DETTE_FMI[p.id];
+        const limite = exception?.annees.includes(annee) ? exception.ecartMax : 8;
+        expect(Math.abs(dette - attendu), `${p.id} ${annee} dette ${dette.toFixed(1)} vs FMI ${attendu}`).toBeLessThanOrEqual(limite);
+      }
+    }
+  });
+
+  it("aucun Trésor à 0 en 10 ans (Afrique du Sud, Maroc, Égypte, Nigéria, Madagascar… et les 15 pays)", () => {
+    for (const p of PAYS) {
+      const depart = parcours(p.id, 'sans').etats[0].tresor;
+      for (const s of parcours(p.id, 'sans').etats) {
+        expect(s.tresor, `${p.id} Trésor`).toBeGreaterThan(0.9 * depart);
+      }
+    }
+  });
+
+  it("l'Afrique du Sud reste stable autour de 80 % du PIB (FMI : 78 → 80)", () => {
+    for (const s of parcours('ZAF', 'sans').etats) {
+      expect(ratioDette(s)).toBeGreaterThan(72);
+      expect(ratioDette(s)).toBeLessThan(86);
+    }
+  });
+
+  it("le changement de la base FMI n'est pas une décision du joueur : sans action, aucun effet budgétaire", () => {
+    // Multiplicateurs et Okun ne réagissent qu'aux décisions du joueur.
+    for (const p of PAYS) {
+      for (const s of parcours(p.id, 'sans').etats) {
+        expect(Math.abs(s.ecartPibBudget), `${p.id} écart de PIB budgétaire sans action`).toBeLessThan(1e-9);
+      }
+    }
+  });
+
+  it("Arabie saoudite : une trajectoire FMI négative (quotas OPEP+) ne déclenche pas le facteur de récession", () => {
+    // Dépenses ±5 : écart de PIB à 2 ans du même ordre que les autres pays
+    // non avancés (avant la correction : ±1,8 au lieu de ±1,2).
+    const autres = PAYS.filter((p) => !['FRA', 'USA', 'DEU', 'JPN', 'SAU'].includes(p.id));
+    for (const a of ['depenses+5', 'depenses-5'] as Action[]) {
+      const ecarts = autres.map((p) => Math.abs(ecartPib(p.id, a, 24)));
+      const sau = Math.abs(ecartPib('SAU', a, 24));
+      expect(sau, `SAU ${a} écart de PIB à 2 ans`).toBeLessThanOrEqual(Math.max(...ecarts) + 0.05);
+      expect(sau, `SAU ${a} écart de PIB à 2 ans`).toBeGreaterThanOrEqual(Math.min(...ecarts) - 0.1);
+    }
   });
 });
