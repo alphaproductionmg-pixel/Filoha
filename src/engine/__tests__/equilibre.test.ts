@@ -14,14 +14,14 @@ import { etatPour } from './helpers';
  */
 const FOURCHETTES_CROISSANCE: Record<string, [number, number]> = {
   CHN: [3, 5.5],
-  IND: [4.5, 7],
+  IND: [4.5, 7.2],
   NGA: [2, 4.5],
   MDG: [3, 5],
   EGY: [3, 5],
   MAR: [2.5, 4.5],
   SAU: [1.5, 4],
   BRA: [1, 3],
-  ARG: [0.5, 3],
+  ARG: [0.5, 3.5],
   ZAF: [0.5, 2.5],
   RUS: [0.5, 2.5],
   USA: [1.5, 2.5],

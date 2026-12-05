@@ -7,21 +7,43 @@
  * propres à chaque pays (repères de départ) — les formules ne mesurent que
  * les ÉCARTS à cette situation de départ. Ainsi chaque pays garde son
  * identité économique au fil des années.
+ *
+ * Dette et intérêts (étape 03C, point 2) :
+ * - Les intérêts de départ correspondent aux intérêts RÉELS payés en 2024
+ *   (recherche FMI PFMH / sources par pays, docs/recherches/etape-03C.md).
+ * - Le taux implicite de départ = intérêts 2024 ÷ dette 2024 (tableau de recherche).
+ * - Évolution PROGRESSIVE : chaque année, seule la part de la dette arrivant
+ *    à échéance (1 ÷ durée moyenne) est réempruntée au taux du moment
+ *    (taux de départ + prime de risque : excès de dette, inflation, crise).
+ * - Dette en devises : indexée sur la DÉPRÉCIATION (inflation du pays −
+ *    inflation USA, si positif). La dette locale n'est PAS indexée sur
+ *    l'inflation (supprimé, sans source — l'inflation réduit la dette locale).
+ * - Dette totale = dette locale + dette en devises, recalculée chaque mois
+ *    (audit défaut 2).
+ *
+ * Croissance (audit défaut 1) : les décisions budgétaires créent un écart de
+ * NIVEAU du PIB qui s'efface en ~5 ans (FMI TNM/14/04), jamais un écart de
+ * taux de croissance permanent.
  */
 
 import {
   BORNES,
+  BUDGET_ECHELLE_ECART,
+  BUDGET_VITESSE_AJUSTEMENT,
+  BUDGET_VITESSE_IMPULSION,
   CHARGE_INTERETS_MAX_PIB,
   CHOMAGE_CONVERGENCE,
   CHOMAGE_CROISSANCE_REPERE,
   CHOMAGE_EFFET_CROISSANCE,
+  CHOMAGE_OKUN_ECART,
   CHOMAGE_VARIATION_MAX,
+  CRISE_MARCHES_MULTIPLICATEUR,
+  CRISE_MARCHES_SEUIL_DETTE,
   CROISSANCE_BRUIT,
   CROISSANCE_CONVERGENCE,
   CROISSANCE_EFFET_CORRUPTION,
   CROISSANCE_EFFET_DETTE,
   CROISSANCE_EFFET_EDUCATION,
-  CROISSANCE_EFFET_IMPOTS,
   CROISSANCE_EFFET_INFRASTRUCTURES,
   CROISSANCE_EFFET_INFLATION,
   CROISSANCE_EFFET_INFLATION_MAX,
@@ -33,12 +55,24 @@ import {
   INFLATION_EFFET_DEFICIT_MAX,
   INFLATION_VARIATION_MAX,
   INFORMEL_DIVISEUR,
-  TAUX_INTERET_BASE,
+  INFLATION_USA_REFERENCE,
+  MARGE_HAUSSE_RECETTES_PIB,
+  RECESSION_EFFET_MAX,
+  RECESSION_SEUIL,
+  TRANSMISSION_INFLATION,
   TAUX_INTERET_EFFET_MAX,
   TAUX_INTERET_MONTANT,
   TRESOR_PART_PIB_MAX,
 } from './constants';
 import { arrondi, borne, bruit, variationLimitee } from './helpers';
+import {
+  BUDGETS_FMI,
+  DETTES_FMI,
+  GROUPES_ECONOMIQUES,
+  TAUX_INTERET_NETS_FMI,
+  TRAJECTOIRES_FMI,
+  type SerieAnnuelle,
+} from '../data/recherche_economique';
 import type { GenerateurNombre } from './random';
 import type {
   EconomieStructurelle,
@@ -48,41 +82,186 @@ import type {
 } from './types';
 
 /**
- * Taux d'intérêt annuel de l'État : il monte quand la dette dépasse la
- * tolérance des marchés du pays (docs/profils_pays.md). États-Unis et Japon
- * (monnaie de réserve, dette détenue à l'intérieur) ne sont pas l'Argentine.
+ * Interpole une trajectoire FMI (valeurs 2026, 2027, 2028, 2030) à une année
+ * donnée (peut être fractionnaire). Linear par morceaux ; après 2030, la
+ * valeur 2030 est conservée (règle 0bis : la trajectoire sert d'ancre, les
+ * décisions du joueur créent des écarts qui se résorbent).
  */
-export function tauxInteretAnnuel(dettePourcentPib: number, toleranceMarches: number): number {
-  const exces = borne(
-    (dettePourcentPib - toleranceMarches) / TAUX_INTERET_MONTANT,
-    0,
-    1,
-  );
-  return TAUX_INTERET_BASE + exces * TAUX_INTERET_EFFET_MAX;
-}
-
-/**
- * Taux fiscalement collectable : le secteur informel réduit le taux nominal
- * réellement collecté, et la capacité de l'État plafonne les recettes
- * (docs/profils_pays.md : au-delà du plafond, hausse d'impôts = fraude et colère).
- */
-export function tauxEffectif(tauxImpots: number, economie: EconomieStructurelle): number {
-  return Math.min(
-    tauxImpots * (1 - economie.part_informel / INFORMEL_DIVISEUR),
-    economie.recettes_fiscales_max_pib,
-  );
-}
-
-/**
- * Recettes publiques du mois :
- * PIB × pression fiscale ÷ 12 × (1 − corruption ÷ 200) (cahier des charges, 2.3).
- */
-export function recettesMensuelles(
-  pib: number,
-  tauxImpots: number,
-  corruption: number,
+export function interpolerTrajectoire(
+  traj: { 2026: number; 2027: number; 2028: number; 2030: number },
+  annee: number,
 ): number {
-  return ((pib * tauxImpots) / 100 / 12) * (1 - corruption / 200);
+  const annees = [2026, 2027, 2028, 2030];
+  const valeurs = annees.map((y) => traj[y as keyof typeof traj]);
+  if (annee <= 2026) return valeurs[0];
+  if (annee >= 2030) return valeurs[3];
+  for (let i = 0; i < annees.length - 1; i++) {
+    if (annee >= annees[i] && annee <= annees[i + 1]) {
+      const t = (annee - annees[i]) / (annees[i + 1] - annees[i]);
+      return valeurs[i] + t * (valeurs[i + 1] - valeurs[i]);
+    }
+  }
+  return valeurs[3];
+}
+
+/**
+ * Valeur FMI de l'année civile `annee` pour une série de FLUX (recettes,
+ * solde primaire, taux d'intérêt de l'année) — audit 03C, corrections 1 et 2.
+ * Comme pour l'inflation et la croissance (trajectoires FMI), chaque mois de
+ * l'année prend la valeur de l'année : la moyenne de l'année est donc
+ * exactement le chiffre du FMI. Avant la première année : première valeur ;
+ * après la dernière (2031) : la dernière valeur est gardée.
+ */
+export function valeurAnnuelleFmi(serie: SerieAnnuelle, annee: number): number {
+  const i = Math.min(Math.max(Math.floor(annee) - serie.debut, 0), serie.valeurs.length - 1);
+  return serie.valeurs[i];
+}
+
+/**
+ * Valeur FMI d'une série de STOCKS (dette de FIN d'année) au temps `t`
+ * (années fractionnaires, ex. 2026,5 = fin juin 2026) : ligne droite entre
+ * deux fins d'année. Avant la première : première valeur ; après la dernière
+ * (fin 2030) : la dernière valeur est gardée.
+ */
+export function interpolerStockFmi(serie: SerieAnnuelle, t: number): number {
+  const position = t - (serie.debut + 1);
+  if (position <= 0) return serie.valeurs[0];
+  const dernier = serie.valeurs.length - 1;
+  if (position >= dernier) return serie.valeurs[dernier];
+  const i = Math.floor(position);
+  return serie.valeurs[i] + (position - i) * (serie.valeurs[i + 1] - serie.valeurs[i]);
+}
+
+/**
+ * Budget « sans action » du pays pour l'année (audit 03C, correction 1,
+ * règle 20) : recettes et dépenses HORS intérêts prévues par le FMI, en % du
+ * PIB. Dépenses hors intérêts = recettes − solde primaire. Ce changement de
+ * base N'EST PAS une décision du joueur : les multiplicateurs, la loi d'Okun
+ * et la popularité ne réagissent qu'aux décisions du joueur (variations
+ * ajoutées à cette base). `null` si le pays n'a pas de trajectoire FMI.
+ */
+export function budgetSansAction(
+  paysId: string,
+  annee: number,
+): { recettes: number; depensesHorsInterets: number } | null {
+  const budget = BUDGETS_FMI[paysId];
+  if (!budget) return null;
+  const recettes = valeurAnnuelleFmi(budget.recettes, annee);
+  const soldePrimaire = valeurAnnuelleFmi(budget.soldePrimaire, annee);
+  return { recettes, depensesHorsInterets: recettes - soldePrimaire };
+}
+
+/**
+ * Taux d'intérêt de BASE de l'année (audit 03C, correction 2a) : taux
+ * implicite NET prévu par le FMI (intérêts nets ÷ dette de l'année
+ * précédente). `null` si le pays n'a pas de données FMI.
+ */
+export function tauxInteretBase(paysId: string, annee: number): number | null {
+  const serie = TAUX_INTERET_NETS_FMI[paysId];
+  return serie ? valeurAnnuelleFmi(serie, annee) : null;
+}
+
+/**
+ * Dette prévue par le FMI (% du PIB) au temps `t` (audit 03C, correction 2b) :
+ * référence de la prime de risque. Une dette qui suit le FMI ne change pas la
+ * prime. `null` si le pays n'a pas de données FMI.
+ */
+export function detteReferenceFmi(paysId: string, t: number): number | null {
+  const serie = DETTES_FMI[paysId];
+  return serie ? interpolerStockFmi(serie, t) : null;
+}
+
+/**
+ * Taux d'intérêt MARCHÉ (taux des emprunts nouveaux) = taux de BASE +
+ * primes (audit 03C, correction 2b). Le taux de base (taux net prévu par le
+ * FMI pour l'année) contient déjà l'inflation et le risque prévus : on ne
+ * compte que les ÉCARTS à la trajectoire du FMI.
+ *
+ * Taux du moment = taux de base
+ *   + (excès de dette actuel − excès de la dette FMI de l'année) × TAUX_INTERET_EFFET_MAX
+ *   + (inflation actuelle − inflation de la trajectoire FMI) × TRANSMISSION_INFLATION.
+ *
+ * L'excès de dette = part de la dette au-dessus de la tolérance des marchés
+ * (0 à 1). Il est comparé à la dette PRÉVUE PAR LE FMI pour l'année (et non à
+ * la dette de départ) : une dette qui suit le FMI ne fait ni monter ni baisser
+ * la prime (sinon la prime de l'Égypte baissait à tort). Le taux ne descend
+ * jamais sous 0.
+ */
+export function tauxInteretMarche(
+  tauxBase: number,
+  detteReferencePourcentPib: number,
+  dettePourcentPib: number,
+  toleranceMarches: number,
+  inflation: number,
+  inflationReference: number,
+): number {
+  return Math.max(
+    tauxBase +
+      primeRisqueMarche(detteReferencePourcentPib, dettePourcentPib, toleranceMarches, inflation, inflationReference),
+    0,
+  );
+}
+
+/** Excès de dette au-dessus de la tolérance des marchés (0 à 1). */
+function excesDette(dettePourcentPib: number, toleranceMarches: number): number {
+  return borne((dettePourcentPib - toleranceMarches) / TAUX_INTERET_MONTANT, 0, 1);
+}
+
+/**
+ * Prime de risque du marché (points de %) par rapport à la trajectoire FMI :
+ * dette au-dessus de la dette FMI de l'année, inflation au-dessus de la
+ * trajectoire. Peut être négative (dette ou inflation plus basses que prévu).
+ */
+export function primeRisqueMarche(
+  detteReferencePourcentPib: number,
+  dettePourcentPib: number,
+  toleranceMarches: number,
+  inflation: number,
+  inflationReference: number,
+): number {
+  const variationExces =
+    excesDette(dettePourcentPib, toleranceMarches) - excesDette(detteReferencePourcentPib, toleranceMarches);
+  return variationExces * TAUX_INTERET_EFFET_MAX + (inflation - inflationReference) * TRANSMISSION_INFLATION;
+}
+
+/**
+ * Recettes publiques en % du PIB après une variation d'impôts par rapport au
+ * départ (règle 20 : on part du RÉEL, base = recettes de départ FMI).
+ *
+ * - Baisser les impôts fait TOUJOURS baisser les recettes.
+ * - Hausse (audit défaut 3) : le plafond se mesure À PARTIR DES RECETTES DE
+ *   DÉPART (recettes de départ + `marge`, 10 points de PIB par défaut) : il ne
+ *   peut jamais être en dessous. L'efficacité d'une hausse diminue
+ *   progressivement : forte au début, de plus en plus faible, nulle vers
+ *   départ + marge (rendement décroissant, fraude). CHOIX DE JEU, sans source
+ *   exacte (docs/recherches/a_verifier.md).
+ * - `efficacite` (0–1) : le secteur informel et la corruption réduisent ce
+ *   que l'État récupère réellement d'une variation (Madagascar < France).
+ */
+export function recettesPourcentPib(
+  recettesDepart: number,
+  deltaImpots: number,
+  efficacite: number,
+  marge: number = MARGE_HAUSSE_RECETTES_PIB,
+): number {
+  if (deltaImpots >= 0) {
+    // Hausse : rendement décroissant, plafond = départ + marge (jamais en dessous du départ).
+    const room = Math.max(marge, 0.1);
+    const hausseBrut = deltaImpots * efficacite;
+    const hausse = room * (1 - Math.exp(-hausseBrut / room));
+    return recettesDepart + hausse;
+  }
+  // Baisse : réduit toujours les recettes, sans plafond en dessous.
+  return Math.max(recettesDepart + deltaImpots * efficacite, 0);
+}
+
+/**
+ * Recettes publiques du mois : PIB NOMINAL × recettes en % du PIB ÷ 12.
+ * Les recettes en % du PIB sont calculées par `recettesPourcentPib`
+ * (base réelle + variation du joueur).
+ */
+export function recettesMensuelles(pib: number, recettesPourcent: number): number {
+  return (pib * recettesPourcent) / 100 / 12;
 }
 
 /**
@@ -97,91 +276,260 @@ export function majEconomie(
   reperes: ReperesPays,
   economie: EconomieStructurelle,
   gen: GenerateurNombre,
+  paysId: string,
+  annee: number,
+  mois: number = 1,
 ): ResultatEconomie {
-  // PIB NOMINAL du mois : la valeur stockée (déjà indexée mensuellement sur la
+  // PIB NOMINAL du mois : la valeur stockée (indexée chaque mois sur la
   // croissance réelle + inflation). Les finances publiques (recettes, dette,
   // ratios) se calculent sur le PIB nominal ; le PIB réel (stats.pib) reste la
   // référence de l'économie (étape 03C).
   const pibNominal = stats.pibNominal;
 
+  // Dette totale = dette locale + dette en devises (audit défaut 2). La dette
+  // totale peut avoir été modifiée de l'extérieur (effet différé, événement) :
+  // la dette locale est alors la différence, pour que l'égalité reste vraie.
+  stats.detteLocale = stats.dette - stats.detteDevises;
+
   const dettePourcentPibAvant = (stats.dette / pibNominal) * 100;
 
+  // Trajectoires FMI (règle 20) : ancres de l'inflation et de la croissance
+  // SANS ACTION. Les décisions du joueur et les événements créent des écarts
+  // par rapport à ces trajectoires.
+  const traj = TRAJECTOIRES_FMI[paysId];
+  const inflationTraj = traj ? interpolerTrajectoire(traj.inflation, annee) : reperes.inflation;
+  const croissanceTraj = traj
+    ? interpolerTrajectoire(traj.croissance, annee)
+    : reperes.croissancePotentielle;
+  // Année du mois précédent (taux de base du mois précédent, point 1).
+  const anneeMoisPrecedent = mois === 1 ? annee - 1 : annee;
+
+  // Budget et taux « SANS ACTION » (audit 03C, corrections 1 et 2) : valeurs
+  // FMI de l'année (comme l'inflation). Les décisions du joueur s'ajoutent à
+  // cette base comme des VARIATIONS (règle 20).
+  const budgetBase = budgetSansAction(paysId, annee);
+  const recettesBase = budgetBase?.recettes ?? reperes.recettesPourcent;
+  const depensesBase = budgetBase?.depensesHorsInterets ?? reperes.depensesPubliques;
+  const tauxBase = tauxInteretBase(paysId, annee) ?? reperes.tauxInteretDepart;
+  const tauxBasePrecedent = tauxInteretBase(paysId, anneeMoisPrecedent) ?? reperes.tauxInteretDepart;
+  // Dette FMI au début du mois (fin 2025 = départ ; ligne droite ensuite).
+  const detteReference = detteReferenceFmi(paysId, annee + (mois - 1) / 12) ?? reperes.dettePourcent;
+
   // 1. Finances du mois : recettes, dépenses (ministères + intérêts), trésor, dette.
-  const tauxInteret = tauxInteretAnnuel(dettePourcentPibAvant, economie.tolerance_dette_marches);
-  const recettes = recettesMensuelles(
-    pibNominal,
-    tauxEffectif(fiscale.tauxImpots, economie),
-    stats.corruption,
+  //
+  // Taux d'intérêt EFFECTIF (intérêts NETS, comme le solde global du FMI) =
+  // taux de BASE du FMI pour le mois + PRIME effective (audit 03C,
+  // correction 2). Le taux de base s'applique tout de suite (il décrit déjà
+  // le taux moyen de toute la dette). La prime (dette au-dessus de la dette FMI
+  // de l'année, inflation au-dessus de la trajectoire) passe progressivement :
+  // chaque année, seule la part de dette arrivant à échéance (1 ÷ durée
+  // moyenne) est réempruntée avec la prime du moment.
+  const primeMarche = primeRisqueMarche(
+    detteReference,
+    dettePourcentPibAvant,
+    economie.tolerance_dette_marches,
+    stats.inflation,
+    inflationTraj,
   );
-  // Les intérêts sont plafonnés à une part du PIB : une dette ancienne ne coûte pas plus que ça.
+  const fractionRefiMensuelle = 1 / (reperes.dureeMoyenneDette * 12);
+  // Prime effective du mois précédent = taux effectif − taux de base précédent.
+  const primeEffectiveAvant = stats.tauxInteretEfficace - tauxBasePrecedent;
+  const primeEffective = primeEffectiveAvant * (1 - fractionRefiMensuelle) + primeMarche * fractionRefiMensuelle;
+  const tauxInteretEfficace = Math.max(tauxBase + primeEffective, 0);
+  stats.tauxInteretEfficace = tauxInteretEfficace;
+
+  // Recettes (règle 20) : on part du RÉEL — recettes prévues par le FMI pour
+  // le mois (audit 03C, correction 1) ; la variation d'impôts du joueur
+  // s'ajoute selon son efficacité (informel + corruption). Le plafond des
+  // hausses = recettes de base + 10 points (choix de jeu, audit défaut 3).
+  const deltaImpots = fiscale.tauxImpots - reperes.tauxImpots;
+  const efficaciteImpots =
+    (1 - economie.part_informel / INFORMEL_DIVISEUR) * (1 - stats.corruption / 200);
+  const recettesPourcent = recettesPourcentPib(recettesBase, deltaImpots, efficaciteImpots);
+  const recettes = recettesMensuelles(pibNominal, recettesPourcent);
+  // Intérêts : calculés sur le taux EFFECTIF (progressif). Un plafond très
+  // élevé évite seulement les valeurs absurdes.
   const interets = Math.min(
-    (stats.dette * tauxInteret) / 100 / 12,
+    (stats.dette * tauxInteretEfficace) / 100 / 12,
     (pibNominal * CHARGE_INTERETS_MAX_PIB) / 100 / 12,
   );
-  // La somme des budgets des ministères (définie en détail à l'étape 05).
-  const budgetMinisteres = (pibNominal * fiscale.depensesPubliquesPourcentPib) / 100 / 12;
+  // Dépenses hors intérêts = base FMI du mois + VARIATION décidée par le
+  // joueur (somme des budgets des ministères, détaillée à l'étape 05).
+  const deltaDepenses = fiscale.depensesPubliquesPourcentPib - reperes.depensesPubliques;
+  const depensesPourcent = Math.max(depensesBase + deltaDepenses, 0);
+  const budgetMinisteres = (pibNominal * depensesPourcent) / 100 / 12;
   const depenses = budgetMinisteres + interets;
   const solde = recettes - depenses;
 
-  // Refinancement : la dette est reconsolidée au même rythme mensuel que le
-  // PIB nominal (croissance réelle + inflation, comme les emprunts renégociés).
-  // Cela maintient le ratio dette/PIB nominal stable, comme dans les projections
-  // du FMI (étape 03C, test : dette de l'Inde stable sur 10 ans). Le déficit
-  // budgétaire est financé par la croissance nominale ; seul le surplus au-delà
-  // des réserves rembourse la dette.
-  const croissanceNominaleMensuelle = (stats.croissance + stats.inflation) / 100 / 12;
-  stats.dette = stats.dette * (1 + croissanceNominaleMensuelle);
+  // Dette en devises : en monnaie locale, cette part grandit avec la
+  // DÉPRÉCIATION (inflation du pays − inflation USA, si positif). La dette
+  // locale n'est pas indexée sur l'inflation.
+  const depreciation = Math.max(stats.inflation - INFLATION_USA_REFERENCE, 0) / 100 / 12;
+  stats.detteDevises = stats.detteDevises * (1 + depreciation);
 
-  // Trésor : le déficit est financé par le refinancement (la dette est
-  // reconsolidée au rythme du PIB nominal, ce qui absorbe le déficit). Le
-  // trésor ne peut pas devenir négatif ; le surplus au-delà des réserves
-  // rembourse la dette.
-  stats.tresor = Math.max(stats.tresor + solde, 0);
+  // Dette et trésor :
+  // - Le déficit est financé par EMPRUNT dès le mois 1 : il s'ajoute à la
+  //   dette LOCALE, le Trésor reste stable (réserve de trésorerie).
+  // - Crise des marchés : quand la dette des MARCHÉS (hors concessionnelle)
+  //   dépasse tolérance × CRISE_MARCHES_MULTIPLICATEUR ET a augmenté de plus
+  //   de CRISE_MARCHES_SEUIL_DETTE points depuis le départ, le déficit est
+  //   pris sur le Trésor ; seule la partie non payée s'ajoute à la dette.
+  // - Un excédent remplit le Trésor jusqu'à son niveau de départ (5 % du PIB,
+  //   audit défaut 5), puis rembourse la dette locale et la dette en devises
+  //   AU PRORATA (audit défaut 2).
   const reservesMax = pibNominal * TRESOR_PART_PIB_MAX;
-  if (stats.tresor > reservesMax && stats.dette > 0) {
-    const remboursement = Math.min(stats.tresor - reservesMax, stats.dette);
-    stats.dette -= remboursement;
-    stats.tresor -= remboursement;
-  }
+  const partConcessionnelle = (economie.part_dette_concessionnelle ?? 0) / 100;
+  const detteMarchesAvant = dettePourcentPibAvant * (1 - partConcessionnelle);
+  const detteMarchesDepart = reperes.dettePourcent * (1 - partConcessionnelle);
+  const criseMarches =
+    detteMarchesAvant > economie.tolerance_dette_marches * CRISE_MARCHES_MULTIPLICATEUR &&
+    detteMarchesAvant - detteMarchesDepart > CRISE_MARCHES_SEUIL_DETTE;
 
-  // 2. Croissance : la croissance POTENTIELLE du pays, corrigée par les écarts
-  //    du joueur (impôts au-dessus du repère → moins de croissance) et par la
-  //    conjoncture (inflation forte, dette qui augmente → frein).
+  if (solde < 0) {
+    const deficit = -solde;
+    if (criseMarches) {
+      // Les marchés ne prêtent plus : le déficit est pris sur le Trésor.
+      const payeParTresor = Math.min(stats.tresor, deficit);
+      stats.tresor -= payeParTresor;
+      // Seule la partie NON payée par le Trésor s'ajoute à la dette (pas de double-comptage).
+      const nonFinance = deficit - payeParTresor;
+      if (nonFinance > 0) stats.detteLocale += nonFinance;
+    } else {
+      // Les marchés prêtent : la dette locale augmente du déficit.
+      stats.detteLocale += deficit;
+    }
+  } else {
+    // Excédent : remplir le Trésor jusqu'au plafond, puis rembourser la dette.
+    const capaciteTresor = Math.max(reservesMax - stats.tresor, 0);
+    const remplissage = Math.min(solde, capaciteTresor);
+    stats.tresor += remplissage;
+    const reste = solde - remplissage;
+    const detteTotale = stats.detteLocale + stats.detteDevises;
+    if (reste > 0 && detteTotale > 0) {
+      const remboursement = Math.min(reste, detteTotale);
+      const partDevises = stats.detteDevises / detteTotale;
+      stats.detteDevises -= remboursement * partDevises;
+      stats.detteLocale -= remboursement * (1 - partDevises);
+    }
+  }
+  // Un Trésor au-dessus du plafond (PIB en baisse, effet différé) rembourse aussi la dette.
+  if (stats.tresor > reservesMax) {
+    const surplus = stats.tresor - reservesMax;
+    const detteTotale = stats.detteLocale + stats.detteDevises;
+    const remboursement = Math.min(surplus, Math.max(detteTotale, 0));
+    if (remboursement > 0) {
+      const partDevises = stats.detteDevises / detteTotale;
+      stats.detteDevises -= remboursement * partDevises;
+      stats.detteLocale -= remboursement * (1 - partDevises);
+      stats.tresor -= remboursement;
+    }
+  }
+  // Dette totale = dette locale + dette en devises, à chaque mois (audit défaut 2).
+  stats.dette = stats.detteLocale + stats.detteDevises;
+
+  // 2. Croissance HORS budget : trajectoire FMI (ancre sans action) + effets
+  //    structurels (infrastructures, éducation, stabilité, corruption) −
+  //    freins (inflation forte, dette nouvelle) + bruit.
   const freinInflation = Math.min(
     Math.max(stats.inflation - CROISSANCE_SEUIL_INFLATION, 0) * CROISSANCE_EFFET_INFLATION,
     CROISSANCE_EFFET_INFLATION_MAX,
   );
-  // Frein relatif : ce qui compte est la dette en PLUS de celle de départ du pays.
+  // Frein relatif : ce qui compte, c'est la dette en PLUS de celle de départ du pays.
   const freinDette = Math.max(dettePourcentPibAvant - reperes.dettePourcent, 0) * CROISSANCE_EFFET_DETTE;
-  const cibleCroissance =
-    reperes.croissancePotentielle -
-    (fiscale.tauxImpots - reperes.tauxImpots) * CROISSANCE_EFFET_IMPOTS +
+  // Effets d'OFFRE (capacité de production : infrastructures, éducation,
+  // corruption). Ils changent le potentiel du pays, pas la demande.
+  const effetsOffre =
     (stats.infrastructures - reperes.infrastructures) * CROISSANCE_EFFET_INFRASTRUCTURES +
-    (stats.education - reperes.education) * CROISSANCE_EFFET_EDUCATION +
+    (stats.education - reperes.education) * CROISSANCE_EFFET_EDUCATION -
+    (stats.corruption - reperes.corruption) * CROISSANCE_EFFET_CORRUPTION;
+  const cibleCroissance =
+    croissanceTraj +
+    effetsOffre +
     (stats.stabilite - reperes.stabilite) * CROISSANCE_EFFET_STABILITE -
-    (stats.corruption - reperes.corruption) * CROISSANCE_EFFET_CORRUPTION -
     freinInflation -
     freinDette +
     bruit(gen, CROISSANCE_BRUIT);
-  stats.croissance = borne(
-    stats.croissance +
+  stats.croissanceHorsBudget = borne(
+    stats.croissanceHorsBudget +
       variationLimitee(
-        (cibleCroissance - stats.croissance) * CROISSANCE_CONVERGENCE,
+        (cibleCroissance - stats.croissanceHorsBudget) * CROISSANCE_CONVERGENCE,
         CROISSANCE_VARIATION_MAX,
       ),
     BORNES.croissance.min,
     BORNES.croissance.max,
   );
+  // Croissance de RÉFÉRENCE sans action (audit 03C, correction 4) : suit la
+  // trajectoire FMI exactement au même rythme que l'économie (même
+  // convergence, même limite mensuelle), mais sans les décisions du joueur,
+  // les événements ni le bruit. Un saut de la trajectoire FMI (ex. Arabie
+  // saoudite −3,3 % en 2026 → +7,9 % en 2027, quotas de l'OPEP+) fait bouger
+  // les deux ensemble : il n'est donc pas pris pour un manque de demande.
+  stats.croissanceReference = borne(
+    stats.croissanceReference +
+      variationLimitee((croissanceTraj - stats.croissanceReference) * CROISSANCE_CONVERGENCE, CROISSANCE_VARIATION_MAX),
+    BORNES.croissance.min,
+    BORNES.croissance.max,
+  );
 
-  // 3. PIB : la croissance annuelle est appliquée mois par mois, jamais de valeur absurde.
-  stats.pib = Math.max(stats.pib * Math.exp(stats.croissance / 1200), 0.001);
+  // 3. Effet des décisions budgétaires sur le NIVEAU du PIB (audit défaut 1,
+  //    FMI Batini et al. 2014, TNM/14/04). Le multiplicateur s'applique au
+  //    NIVEAU du PIB, jamais au taux de croissance :
+  //    - impulsion visée = multiplicateur × variation (en % du PIB) ;
+  //    - elle arrive dans l'économie en ~1 an (deux étapes de montée) ;
+  //    - l'ajustement de l'économie l'efface en ~5 ans, même si la mesure est
+  //      maintenue ;
+  //    - écart de niveau = BUDGET_ECHELLE_ECART × (impulsion − ajustement).
+  //    Les recettes comptent pour la variation RÉELLEMENT collectée (une hausse
+  //    d'impôts qui ne rapporte rien ne freine pas l'économie comme une vraie).
+  const groupe = GROUPES_ECONOMIQUES[paysId];
+  const multDepenses = groupe?.multiplicateurDepenses ?? 0.5;
+  const multRecettes = groupe?.multiplicateurRecettes ?? 0.25;
+  // Variation de recettes due au JOUEUR (par rapport à la base FMI du mois) :
+  // le changement de la base n'est pas une décision du joueur.
+  const deltaRecettes = recettesPourcent - recettesBase;
+  // Facteur de récession : multiplicateurs plus forts quand l'économie est
+  // sous son potentiel par MANQUE DE DEMANDE (jusqu'à ×1,7, Auerbach et
+  // Gorodnichenko 2012). Il se déclenche seulement quand la croissance est
+  // SOUS la croissance de référence sans action (trajectoire FMI de l'année,
+  // au même rythme) à cause du joueur ou d'un événement ; une trajectoire FMI
+  // négative ou un saut de trajectoire ne le déclenchent pas à eux seuls
+  // (audit 03C, correction 4). Mesuré HORS effet budgétaire (pas
+  // d'auto-amplification).
+  const croissancePotentielleDuMois = stats.croissanceReference + effetsOffre;
+  const facteurRecession =
+    1 + RECESSION_EFFET_MAX * borne((croissancePotentielleDuMois - stats.croissanceHorsBudget) / RECESSION_SEUIL, 0, 1);
+  const impulsionVisee = (multDepenses * deltaDepenses - multRecettes * deltaRecettes) * facteurRecession;
+  stats.impulsionBudgetMontee += (impulsionVisee - stats.impulsionBudgetMontee) * BUDGET_VITESSE_IMPULSION;
+  stats.impulsionBudget += (stats.impulsionBudgetMontee - stats.impulsionBudget) * BUDGET_VITESSE_IMPULSION;
+  stats.ajustementBudget += (stats.impulsionBudget - stats.ajustementBudget) * BUDGET_VITESSE_AJUSTEMENT;
+  const ecartAvant = stats.ecartPibBudget;
+  const ecartApres = BUDGET_ECHELLE_ECART * (stats.impulsionBudget - stats.ajustementBudget);
+  stats.ecartPibBudget = ecartApres;
+  // Variation du niveau due au budget ce mois-ci (rapport des niveaux).
+  const rapportEcart = Math.max((1 + ecartApres / 100) / (1 + ecartAvant / 100), 0.5);
 
-  // 4. Inflation : elle augmente quand les dépenses dépassent beaucoup les recettes.
-  const deficitAnnuelPourcentPib = Math.max(-solde / pibNominal, 0) * 12 * 100;
+  // 4. PIB réel : croissance hors budget + variation de l'écart de niveau.
+  //    Croissance de l'année = trajectoire + variation de l'écart : plus forte
+  //    au début, légèrement plus faible quand l'effet s'efface.
+  const pibAvant = stats.pib;
+  stats.pib = Math.max(stats.pib * Math.exp(stats.croissanceHorsBudget / 1200) * rapportEcart, 0.001);
+  stats.croissance = borne(
+    stats.croissanceHorsBudget + 1200 * Math.log(rapportEcart),
+    BORNES.croissance.min,
+    BORNES.croissance.max,
+  );
+
+  // 5. Inflation : suit la trajectoire FMI SANS ACTION. Seul le déficit
+  //    SUPPLÉMENTAIRE créé par le JOUEUR (au-dessus du déficit sans action du
+  //    mois : base FMI + mêmes intérêts) fait monter l'inflation (audit 03C,
+  //    correction 1d : le changement de la base n'est pas une décision).
+  const interetsPourcent = (interets / pibNominal) * 12 * 100;
+  const deficitAnnuelActuel = Math.max(-solde / pibNominal, 0) * 12 * 100;
+  const deficitSansAction = Math.max(depensesBase + interetsPourcent - recettesBase, 0);
   const cibleInflation =
-    economie.inflation_habituelle +
+    inflationTraj +
     Math.min(
-      deficitAnnuelPourcentPib * INFLATION_EFFET_DEFICIT,
+      (deficitAnnuelActuel - deficitSansAction) * INFLATION_EFFET_DEFICIT,
       INFLATION_EFFET_DEFICIT_MAX,
     );
   stats.inflation = borne(
@@ -194,12 +542,27 @@ export function majEconomie(
     BORNES.inflation.max,
   );
 
-  // 5. Chômage : ancré sur le niveau structurel du pays (chômage de départ) ;
-  //    il ne bouge que avec la conjoncture (croissance) — les décisions du
-  //    joueur (budget, lois) déplaceront ce point d'ancrage aux étapes suivantes.
+  // 6. Chômage (loi d'Okun, Ball et al. 2017) :
+  //    - partie budgétaire : le chômage suit l'ÉCART DE NIVEAU du PIB dû au
+  //      budget (chômage = base + coefficient × écart). Il revient donc vers sa
+  //      trajectoire quand l'effet s'efface (audit défaut 1b) ;
+  //    - partie hors budget : variation ≈ coefficient × écart de croissance
+  //      (croissance hors budget − trajectoire FMI) ;
+  //    - la base (hors effet budgétaire) revient vers le chômage structurel.
+  const coefficientOkun = groupe?.coefficientOkun ?? -0.3;
+  const chomageBudgetAvant = coefficientOkun * ecartAvant;
+  const chomageBudgetApres = coefficientOkun * ecartApres;
+  const chomageBase = stats.chomage - chomageBudgetAvant;
+  // Écart de croissance dû au joueur ou aux événements : mesuré par rapport à
+  // la croissance de référence sans action (pas à la trajectoire brute, que
+  // l'économie rattrape progressivement) — audit 03C, corrections 1d et 4.
+  const ecartCroissanceHorsBudget = stats.croissanceHorsBudget - stats.croissanceReference;
+  const variationOkun = (coefficientOkun * ecartCroissanceHorsBudget * CHOMAGE_OKUN_ECART) / 12;
   const variationChomage =
-    (economie.chomage_structurel - stats.chomage) * CHOMAGE_CONVERGENCE +
-    (CHOMAGE_CROISSANCE_REPERE - Math.max(stats.croissance, 0)) * CHOMAGE_EFFET_CROISSANCE +
+    (chomageBudgetApres - chomageBudgetAvant) +
+    variationOkun +
+    (economie.chomage_structurel - chomageBase) * CHOMAGE_CONVERGENCE +
+    (CHOMAGE_CROISSANCE_REPERE - Math.max(stats.croissanceHorsBudget, 0)) * CHOMAGE_EFFET_CROISSANCE +
     bruit(gen, 0.05);
   stats.chomage = borne(
     stats.chomage + variationLimitee(variationChomage, CHOMAGE_VARIATION_MAX),
@@ -207,17 +570,16 @@ export function majEconomie(
     BORNES.chomage.max,
   );
 
-  // PIB NOMINAL : il est indexé mensuellement sur la croissance réelle +
-  // inflation (même rythme que le refinancement de la dette), ce qui sert de
-  // base aux ratios publics et maintient le ratio dette/PIB nominal stable
-  // (étape 03C).
-  stats.pibNominal = Math.max(pibNominal * (1 + croissanceNominaleMensuelle), 0.001);
+  // PIB NOMINAL : suit le PIB réel (même variation) et l'inflation. Il sert de
+  // base aux ratios publics.
+  const croissanceReelleMois = stats.pib / pibAvant;
+  stats.pibNominal = Math.max(pibNominal * croissanceReelleMois * (1 + stats.inflation / 100 / 12), 0.001);
 
   return {
     recettes: arrondi(recettes, 3),
     depenses: arrondi(depenses, 3),
     solde: arrondi(solde, 3),
-    tauxInteret: arrondi(tauxInteret, 2),
+    tauxInteret: arrondi(tauxInteretEfficace, 2),
     dettePourcentPib: arrondi((stats.dette / stats.pibNominal) * 100, 1),
   };
 }
