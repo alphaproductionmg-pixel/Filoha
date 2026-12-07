@@ -127,37 +127,7 @@
     "liberte": "Freedoms"
   },
   "causes": {
-    "deficit": "Budget deficit",
-    "remboursement": "Debt repayment",
-    "depreciation_devises": "Currency depreciation",
-    "excedent": "Budget surplus",
-    "crise_marches": "Market crisis",
-    "excedent_sup": "Additional surplus",
-    "trajectoire_fmi": "Reference economic trajectory",
-    "infrastructures": "Infrastructures",
-    "education": "Education",
-    "corruption": "Corruption",
-    "stabilite": "Political stability",
-    "inflation": "Inflationary pressure",
-    "dette": "Debt load",
-    "effet_budget": "Budget effect on output",
-    "okun": "Unemployment–growth link (Okun)",
-    "budget": "Budget decisions",
-    "structurel": "Structural imbalances",
-    "croissance": "Economic growth",
-    "depenses": "Public spending",
-    "demographie": "Demographics",
-    "popularite": "President's popularity",
-    "usure": "Wear of power",
-    "lune_de_miel": "Honeymoon of the mandate",
-    "impots": "Tax rate",
-    "services": "Quality of public services",
-    "criminalite": "Crime level",
-    "regime": "Nature of the regime",
-    "liberte": "Political freedoms",
-    "armee": "Army support",
-    "pays": "Country context",
-    "retour_normale": "Return to normal"
+    "autres": "Other causes"
   },
   "temps": {
     "pause": "Pause",
@@ -168,16 +138,10 @@
     "acceler_affiche": "Fast — one month every {{sec}} s."
   },
   "panneau": {
-    "fermer": "Close",
-    "aucun": "—",
-    "causes": "Why this change?",
-    "causes_vide": "No change this month."
+    "pas_encore_disponible": "Not available yet"
   },
   "capital": {
-    "titre": "Political capital",
-    "discours": "Address to the nation ({{cout}})",
-    "discours_prevu": "Available every {{mois}} months.",
-    "discours_attente": "Wait {{mois}} months before the next address."
+    "discours_verrouille": "Speech to the nation (locked)"
   },
   "sondage": {
     "titre": "Polls",
@@ -187,14 +151,51 @@
     "ecart": "Estimated gap from reality: {{ecart}} points."
   },
   "briefing": {
-    "titre": "Chief of staff briefing",
-    "rien": "Nothing important to report this month."
+    "alerte_coup_detat": "Alert: risk of coup d’État",
+    "alerte_revolution": "Alert: risk of revolution",
+    "alerte_crise_marches": "Alert: market crisis",
+    "sondage": "Poll of the month"
   },
   "bandeau": {
     "sondages": "Polls"
   },
   "ecran": {
-    "panneau_instruction": "Click an indicator to see why it changed.",
-    "mois_suivant": "Next month (manual)"
+    "par_mois": "PER MONTH",
+    "recettes": "Revenue",
+    "depenses": "Spending",
+    "temps_mois": "1 month = {{normal}} (▶) / {{accel}} (⏩)"
+  },
+  "barre": {
+    "tresor": "Treasury",
+    "sante": "Health",
+    "popularite": "Popularity",
+    "capital": "Capital"
+  },
+  "bande": {
+    "regler": "Settings"
+  },
+  "gauche": {
+    "age": "Age",
+    "parmois": "Per month",
+    "temps": "Time"
+  },
+  "droite": {
+    "presse": "Press",
+    "sondages": "Polls",
+    "parlement": "Parliament"
+  },
+  "gros": {
+    "dossiers": "Files",
+    "budget": "Budget",
+    "lois": "Laws",
+    "diplomatie": "Diplomacy"
+  },
+  "petits": {
+    "ministres": "Ministers",
+    "economie": "Economy",
+    "societe": "Society",
+    "sante": "Health",
+    "famille": "Family",
+    "armee": "Army"
   }
 }

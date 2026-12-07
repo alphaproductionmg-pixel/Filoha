@@ -73,7 +73,7 @@ import {
   TRAJECTOIRES_FMI,
   type SerieAnnuelle,
 } from '../data/recherche_economique';
-import { RegistreCauses, enregistrerConvergence } from './causes';
+import { RegistreCauses, enregistrerCauses, enregistrerConvergence } from './causes';
 import type { GenerateurNombre } from './random';
 import type {
   EconomieStructurelle,
@@ -388,8 +388,6 @@ export function majEconomie(
     detteMarchesAvant > economie.tolerance_dette_marches * CRISE_MARCHES_MULTIPLICATEUR &&
     detteMarchesAvant - detteMarchesDepart > CRISE_MARCHES_SEUIL_DETTE;
 
-  const constDetteAvant = stats.dette;
-  const constTresorAvant = stats.tresor;
   // Causes nommées de la dette et du trésor ce mois-ci (point 4).
   const causesDette: { cause: string; valeur: number }[] = [
     { cause: 'depreciation_devises', valeur: stats.detteDevises - detteDevisesAvant },
@@ -445,9 +443,11 @@ export function majEconomie(
   }
   // Dette totale = dette locale + dette en devises, à chaque mois (audit défaut 2).
   stats.dette = stats.detteLocale + stats.detteDevises;
-  // Dépréciation déjà enregistrée ; on ajoute le reste (convergence du ratio).
-  enregistrerConvergence(registre, 'dette', stats.dette - constDetteAvant, causesDette);
-  enregistrerConvergence(registre, 'tresor', stats.tresor - constTresorAvant, causesTresor);
+  // Causes nommées de la dette et du trésor : contributions EXACTES (déficit,
+  // remboursement, dépréciation, crise, excédent). Leur somme est la variation
+  // (point 4c : aucune cause « reste »).
+  enregistrerCauses(registre, 'dette', causesDette);
+  enregistrerCauses(registre, 'tresor', causesTresor);
 
   // 2. Croissance HORS budget : trajectoire FMI (ancre sans action) + effets
   //    structurels (infrastructures, éducation, stabilité, corruption) −
@@ -465,13 +465,14 @@ export function majEconomie(
   const effetEducation = (stats.education - reperes.education) * CROISSANCE_EFFET_EDUCATION;
   const effetCorruption = -(stats.corruption - reperes.corruption) * CROISSANCE_EFFET_CORRUPTION;
   const effetsOffre = effetInfrastructures + effetEducation + effetCorruption;
+  const bruitCroissance = bruit(gen, CROISSANCE_BRUIT);
   const cibleCroissance =
     croissanceTraj +
     effetsOffre +
     (stats.stabilite - reperes.stabilite) * CROISSANCE_EFFET_STABILITE -
     freinInflation -
     freinDette +
-    bruit(gen, CROISSANCE_BRUIT);
+    bruitCroissance;
   const croissanceHorsBudgetAvant = stats.croissanceHorsBudget;
   stats.croissanceHorsBudget = borne(
     stats.croissanceHorsBudget +
@@ -482,22 +483,27 @@ export function majEconomie(
     BORNES.croissance.min,
     BORNES.croissance.max,
   );
-  // Causes de la croissance (point 4, rapport « pourquoi »). La trajectoire
-  // FMI est l'ancre ; les effets d'offre, les freins sont les mécanismes.
-  // Le reste (convergence vers la cible) est la cause « retour vers la normale ».
+  // Causes de la croissance hors budget (point 4, rapport « pourquoi »). La
+  // trajectoire FMI est la cible de base ; les effets d'offre, les freins et le
+  // bruit sont les composantes. « Retour à la normale » = convergence vers la
+  // trajectoire ; « Limite de variation » = ce que le plafond mensuel a omis.
   enregistrerConvergence(
     registre,
     'croissanceHorsBudget',
     stats.croissanceHorsBudget - croissanceHorsBudgetAvant,
+    CROISSANCE_CONVERGENCE,
+    croissanceTraj,
+    croissanceHorsBudgetAvant,
     [
-      { cause: 'trajectoire_fmi', valeur: croissanceTraj },
       { cause: 'infrastructures', valeur: effetInfrastructures },
       { cause: 'education', valeur: effetEducation },
       { cause: 'corruption', valeur: effetCorruption },
       { cause: 'stabilite', valeur: (stats.stabilite - reperes.stabilite) * CROISSANCE_EFFET_STABILITE },
       { cause: 'inflation', valeur: -freinInflation },
       { cause: 'dette', valeur: -freinDette },
+      { cause: 'bruit', valeur: bruitCroissance },
     ],
+    CROISSANCE_VARIATION_MAX,
   );
   // Croissance de RÉFÉRENCE sans action (audit 03C, correction 4) : suit la
   // trajectoire FMI exactement au même rythme que l'économie (même
@@ -554,11 +560,11 @@ export function majEconomie(
   //    au début, légèrement plus faible quand l'effet s'efface.
   const pibAvant = stats.pib;
   stats.pib = Math.max(stats.pib * Math.exp(stats.croissanceHorsBudget / 1200) * rapportEcart, 0.001);
-  // Causes du PIB (croissance + effet budget sur le niveau).
-  enregistrerConvergence(
+  // Causes du PIB (croissance + effet budget sur le niveau) : contributions
+  // EXACTES, leur somme est la variation du PIB (point 4c).
+  enregistrerCauses(
     registre,
     'pib',
-    stats.pib - pibAvant,
     [
       { cause: 'croissance', valeur: pibAvant * (Math.exp(stats.croissanceHorsBudget / 1200) - 1) },
       { cause: 'effet_budget', valeur: pibAvant * Math.exp(stats.croissanceHorsBudget / 1200) * (rapportEcart - 1) },
@@ -567,18 +573,18 @@ export function majEconomie(
   // Croissance affichée = croissance hors budget + écart budgétaire (E).
   // Les causes sont la variation de la croissance sous-jacente (ancrée sur la
   // trajectoire FMI) et la variation de l'effet budget sur la croissance.
-  const croissanceAvant = stats.croissance;
-  const effetBudgetAvant = stats.croissance - stats.croissanceHorsBudget;
+  const effetBudgetAvant = stats.croissance - croissanceHorsBudgetAvant;
   const effetBudgetApres = 1200 * Math.log(rapportEcart);
   stats.croissance = borne(
     stats.croissanceHorsBudget + effetBudgetApres,
     BORNES.croissance.min,
     BORNES.croissance.max,
   );
-  enregistrerConvergence(
+  // Causes de la croissance affichée : variation de la croissance sous-jacente
+  // + variation de l'effet budget. Contributions EXACTES (point 4c).
+  enregistrerCauses(
     registre,
     'croissance',
-    stats.croissance - croissanceAvant,
     [
       { cause: 'trajectoire_fmi', valeur: stats.croissanceHorsBudget - croissanceHorsBudgetAvant },
       { cause: 'effet_budget', valeur: effetBudgetApres - effetBudgetAvant },
@@ -613,14 +619,20 @@ export function majEconomie(
     (deficitAnnuelActuel - deficitSansAction) * INFLATION_EFFET_DEFICIT,
     INFLATION_EFFET_DEFICIT_MAX,
   );
+  // Causes de l'inflation : trajectoire FMI (cible de base) + déficit
+  // supplémentaire du joueur (composante). « Retour à la normale » = convergence
+  // vers la trajectoire ; « Limite de variation » = ce que le plafond a omis.
   enregistrerConvergence(
     registre,
     'inflation',
     stats.inflation - inflationAvant,
+    INFLATION_CONVERGENCE,
+    inflationTraj,
+    inflationAvant,
     [
-      { cause: 'trajectoire_fmi', valeur: inflationTraj },
       { cause: 'deficit', valeur: primeDeficit },
     ],
+    INFLATION_VARIATION_MAX,
   );
 
   // 6. Chômage (loi d'Okun, Ball et al. 2017) :
@@ -639,29 +651,37 @@ export function majEconomie(
   // l'économie rattrape progressivement) — audit 03C, corrections 1d et 4.
   const ecartCroissanceHorsBudget = stats.croissanceHorsBudget - stats.croissanceReference;
   const variationOkun = (coefficientOkun * ecartCroissanceHorsBudget * CHOMAGE_OKUN_ECART) / 12;
+  const bruitChomage = bruit(gen, 0.05);
   const variationChomage =
     (chomageBudgetApres - chomageBudgetAvant) +
     variationOkun +
     (economie.chomage_structurel - chomageBase) * CHOMAGE_CONVERGENCE +
     (CHOMAGE_CROISSANCE_REPERE - Math.max(stats.croissanceHorsBudget, 0)) * CHOMAGE_EFFET_CROISSANCE +
-    bruit(gen, 0.05);
+    bruitChomage;
   const chomageAvant = stats.chomage;
   stats.chomage = borne(
     stats.chomage + variationLimitee(variationChomage, CHOMAGE_VARIATION_MAX),
     BORNES.chomage.min,
     BORNES.chomage.max,
   );
-  // Causes du chômage (loi d'Okun, convergence vers le structurel, budget).
+  // Causes du chômage (loi d'Okun, convergence vers le structurel, budget,
+  // bruit). Les composantes sont des contributions directes (vitesse = 1) ;
+  // « Limite de variation » = ce que le plafond mensuel a omis.
   enregistrerConvergence(
     registre,
     'chomage',
     stats.chomage - chomageAvant,
+    1,
+    0,
+    0,
     [
       { cause: 'okun', valeur: variationOkun },
       { cause: 'budget', valeur: chomageBudgetApres - chomageBudgetAvant },
       { cause: 'structurel', valeur: (economie.chomage_structurel - chomageBase) * CHOMAGE_CONVERGENCE },
       { cause: 'croissance', valeur: (CHOMAGE_CROISSANCE_REPERE - Math.max(stats.croissanceHorsBudget, 0)) * CHOMAGE_EFFET_CROISSANCE },
+      { cause: 'bruit', valeur: bruitChomage },
     ],
+    CHOMAGE_VARIATION_MAX,
   );
 
   // PIB NOMINAL : suit le PIB réel (même variation) et l'inflation. Il sert de
@@ -675,6 +695,7 @@ export function majEconomie(
     solde: arrondi(solde, 3),
     tauxInteret: arrondi(tauxInteretEfficace, 2),
     dettePourcentPib: arrondi((stats.dette / stats.pibNominal) * 100, 1),
+    criseMarches,
   };
 }
 
@@ -685,4 +706,6 @@ export interface ResultatEconomie {
   solde: number;
   tauxInteret: number;
   dettePourcentPib: number;
+  /** true si une crise des marchés est en cours ce mois-ci (briefing, point 3). */
+  criseMarches: boolean;
 }

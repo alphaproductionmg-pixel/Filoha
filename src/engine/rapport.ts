@@ -8,7 +8,7 @@
  * Module pur TypeScript : pas d'import React, testable seul.
  */
 
-import { INDICATEURS, metaIndicateur } from './icones';
+import { INDICATEURS, metaIndicateur } from '../ui/icones';
 import type { CauseStat } from './causes';
 
 /** Clés valides du rapport mensuel (19 statistiques). */

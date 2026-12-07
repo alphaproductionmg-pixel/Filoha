@@ -607,3 +607,39 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
 ### Fichiers principaux
 
 `src/engine/{causes,sondage,capital,briefing,disposition,icones,rapport}.ts`, `src/components/{Indicateur,BarrePopularite,ControleTemps,Briefing,CapitalPolitique,PanneauDetail,PanneauSondage,Bandeau}.tsx`, `src/screens/EcranPrincipal.tsx`, `src/store/gameStore.ts`, `src/engine/types.ts`, `src/i18n/{fr,en}.json`.
+
+## Corrections A–F de l'étape 04 — 2026-12-07
+
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
+**Aucun chiffre du moteur modifié** : l'audit règle 21 donne des chiffres **identiques** à l'étape 03C (commit `7345955`). Le point 0 (périmée, ARG/NGA supprimés, test NGA/MDG entre 2 et 3 %) est intact.
+
+### Problèmes constatés
+
+- Le jeu **plantait au démarrage** (écran vide) ;
+- Le **temps passait 1000× trop vite** ;
+- L'**écran n'était pas la disposition V4** de l'image de référence ;
+- Le rapport « pourquoi » avait un **reste** (causes qui ne sommaient pas exactement la variation) ;
+- Plusieurs **textes / mécanismes** de l'étape 04 n'étaient pas au point.
+
+### Ce qui a été corrigé
+
+- **A1 — plantage au démarrage** : le store `gameStore.demarrerPartie` initialise désormais un **premier briefing + premier sondage** (`rapportDepart`) ; `EcranPrincipal` ne rend plus `rapport!` (il protège `!rapport`).
+- **A2 — temps 1000× trop vite** : `ControleTemps` multiplie désormais l'intervalle par 1000 (les constantes `TEMPS_*` sont en secondes, `setInterval` attend des ms).
+- **A3 — disposition V4** : `EcranPrincipal` refondu sur 7 zones (`src/ui/disposition.ts`) : barre du haut (4 barres), bande, colonne gauche, colonne droite, centre (président), 4 gros boutons + 6 petits boutons. L'ancienne grille de 18 cartes et le bouton « Mois suivant » sont supprimés.
+- **A4 — panneaux manquants** : panneau Capital (Discours à la nation) et panneau Briefing accessibles ; boutons verrouillés grisés + cadenas, toucher → « Pas encore disponible » (pas de date, pas de promesse).
+- **A5 — formatage français** : `src/utils/format.ts` refondu (virgule décimale, « 0,95 Md $ », « 31,4 M », « 4,9 % ») ; polices Lilita One / Fredoka appliquées (`.font-titre` / `.font-corps`).
+- **B1 — reste des causes** : `causes.ts` refondu : `enregistrerCauses` (contributions exactes) + `enregistrerConvergence` (vitesse/cible/limite, cause `limite_variation`). **Invariant : la somme des causes = la variation** (test `causes.test.ts` 15 pays × 120 mois). Aucune cause inventée, aucun reste calculé.
+- **B2 — textes causes** : clés i18n ajoutées (`limite_variation`, `chomage`, `bruit`, `effet_differe`, `discours_nation`, etc.).
+- **B3 — affichage causes** : `PanneauDetail` montre **3 causes max + « autres »** (1 décimale, pas de 0).
+- **C — briefing** : `briefing.ts` refondu : **3 alertes** (Trésor < 1 mois de dépenses, coup d'État / révolution, crise des marchés), inflation sur la **trajectoire FMI**, phrases avec **cause principale**, ligne **sondage**, seuils `SEUIL_BRIEFING` par statistique.
+- **D1/D2/D3 — sondage** : marges **par pays** (`MARGES_SONDAGE` : ±3 FRA/USA/DEU/JPN, ±8 MDG/NGA, ±5 autres, CHN/SAU ×1,5) ; **vraie popularité jamais affichée** (sauf niveau Découverte = exact) ; générateur séparé `generateurSondage(seed, tour)` avec graine `GRAINE_SONDAGE`.
+- **E — capital / discours** : `COUTS_ACTIONS` ; action **Discours à la nation** disponible **dès le mois 1** (`dernierDiscoursMois < 0`) ; effets différés **+1 / −0,5 / −0,5** sur 3 mois (`DISCOURS_EFFETS_POPULARITE`), cause `discours_nation` ; store `faireDiscours()` + panneau Capital.
+- **F — docs** : image de référence copiée dans `docs/maquettes/REFERENCE_ECRAN_V4.png` ; captures impossibles (pas de navigateur dans le sandbox — voir `docs/captures/etape-04/LISEZ_MOI.md`) ; `JOURNAL.md` et `README.md` actualisés.
+
+### Validation
+
+- **Tests** : `npx vitest run` → **213/213 passent**.
+- **Compilation** : `npx tsc --noEmit` → **0 erreur**.
+- **Build** : `npm run build` → OK.
+- **Non-régression règle 21** : **identique** à l'étape 03C (`realisme_03C.test.ts` 82/82, `causes.test.ts` somme exacte).
+- **Captures** : non produites (sandbox sans navigateur — signalé explicitement).

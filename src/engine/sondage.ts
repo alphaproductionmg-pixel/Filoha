@@ -4,48 +4,56 @@
  * marge du pays. La barre Popularité affiche CE chiffre, pas la valeur réelle
  * (le joueur ne voit pas la popularité exacte).
  *
- * Marges (CHOIX DE JEU) :
- * - ±3 points pour les pays avancés (source : 1000 personnes ≈ ±3,1 pts, 95 %) ;
- * - ±5 points pour les pays émergents ;
- * - ±8 points pour les pays à faible revenu (MDG, NGA).
- * Pour `parti_unique` et `monarchie_absolue` (CHN, SAU) : estimation ×1,5
- * (pas de sondage indépendant des services).
+ * Marges (tableau par pays, CHOIX DE JEU — point 5) :
+ * - ±3 : FRA, USA, DEU, JPN ;
+ * - ±8 : MDG, NGA ;
+ * - ±5 : tous les autres (RUS, BRA, IND, ZAF, MAR, EGY, ARG) ;
+ * - CHN, SAU : base ±5, puis estimation des services ×1,5 → ±7,5.
  * Niveau de jeu : Découverte = erreur 0 (valeur exacte), Réaliste = marge
  * normale, Impitoyable = marge ×2.
+ *
+ * GÉNÉRATEUR RÉSERVÉ (correction point 5) : le sondage a sa propre graine
+ * (graine de la partie + constante « sondage » + tour), INDÉPENDANTE du
+ * générateur du tour. Ainsi, si une étape ajoute un tirage au hasard dans le
+ * moteur, les sondages ne changent pas.
  *
  * Module pur TypeScript : aucun import React, testable seul.
  */
 
 import {
+  GRAINE_SONDAGE,
+  MARGES_SONDAGE,
   SEUIL_SONDAGE_ESTIMATION_MULTIPLICATEUR,
-  SEUIL_SONDAGE_MARGE_FAIBLE,
-  SEUIL_SONDAGE_MARGE_HAUT,
-  SEUIL_SONDAGE_MARGE_MOYEN,
   SEUIL_SONDAGE_MULTIPLICATEUR_NIVEAU,
+  SEUIL_SONDAGE_MARGE_DEFAUT,
 } from './constants';
 import { borne } from './helpers';
-import type { GenerateurNombre } from './random';
+import { creerGenerateur, type GenerateurNombre } from './random';
 import type { NiveauDeJeu, Regime, SondageMensuel, Statistiques } from './types';
 
-/** Marge de base selon la richesse du pays (PIB par habitant). */
-function margeDeBase(pibParHabitat: number): number {
-  if (pibParHabitat < 2000) return SEUIL_SONDAGE_MARGE_FAIBLE; // faible revenu
-  if (pibParHabitat < 15000) return SEUIL_SONDAGE_MARGE_MOYEN; // émergent
-  return SEUIL_SONDAGE_MARGE_HAUT; // avancé
+/**
+ * Crée le générateur RÉSERVÉ au sondage : sa propre graine, indépendante du
+ * générateur du tour (point 5). Même graine de partie → même sondage.
+ */
+export function generateurSondage(seed: number, tour: number): GenerateurNombre {
+  return creerGenerateur(seed + GRAINE_SONDAGE + tour);
 }
 
 /**
  * Calcule le sondage du mois : un chiffre dans la marge autour de la
  * popularité réelle, tiré avec le générateur (donc reproductible à la graine).
+ * La vraie popularité n'est jamais affichée (sauf niveau Découverte, où la
+ * marge est nulle et le sondage = valeur exacte).
  */
 export function sondageMensuel(
   stats: Statistiques,
   gen: GenerateurNombre,
   regime: Regime,
   niveauDeJeu: NiveauDeJeu,
-  pibParHabitat: number,
+  paysId: string,
 ): SondageMensuel {
-  let marge = margeDeBase(pibParHabitat);
+  // Marge de base selon le tableau par pays.
+  let marge = MARGES_SONDAGE[paysId] ?? SEUIL_SONDAGE_MARGE_DEFAUT;
   // Parti unique / monarchie absolue : estimation des services ×1,5.
   if (regime === 'parti_unique' || regime === 'monarchie_absolue') {
     marge *= SEUIL_SONDAGE_ESTIMATION_MULTIPLICATEUR;

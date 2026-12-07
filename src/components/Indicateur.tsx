@@ -23,7 +23,7 @@ import {
   Scale,
   type LucideIcon,
 } from 'lucide-react';
-import type { CategorieIndicateur, IndicateurMeta } from '../engine/icones';
+import type { CategorieIndicateur, IndicateurMeta } from '../ui/icones';
 
 /** Map des icônes Lucide par identifiant du registre (étape 04, point 1). */
 const ICONES: Record<string, LucideIcon> = {

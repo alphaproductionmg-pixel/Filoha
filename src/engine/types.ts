@@ -593,6 +593,9 @@ export interface EffetDiffere {
   echeanceMois: number;
   /**true si l'effet a déjà été appliqué. */
   applique: boolean;
+  /** Identifiant de la cause enregistrée dans le rapport (ex. « discours_nation »).
+   *  Défaut « effet_differe » pour un effet générique. */
+  cause?: string;
 }
 
 /**
@@ -659,6 +662,8 @@ export interface FinancesMois {
   tauxInteret: number;
   /** Dette du mois, en pourcentage du PIB. */
   dettePourcentPib: number;
+  /** true si une crise des marchés est en cours ce mois-ci (briefing, point 3). */
+  criseMarches: boolean;
 }
 
 /** Risques de renversement calculés ce mois-ci (les fins de partie arrivent à l'étape 13). */

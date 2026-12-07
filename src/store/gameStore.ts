@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { initialiserPartie, nextTurn } from '../engine/simulation';
+import { initialiserPartie, nextTurn, rapportDepart } from '../engine/simulation';
 import { CAPITAL_DEPART } from '../engine/constants';
+import { ACTION_DISCOURS_NATION, depenserCapital, effetsDiscours } from '../engine/capital';
 import type { Country, GameState, ModeDepart, NiveauDeJeu, President, RapportMensuel } from '../engine/types';
 
 /** État de la partie au démarrage : janvier 2026, 1 tour = 1 mois. */
@@ -12,9 +13,10 @@ const DATE_DEBUT = { mois: 1, annee: 2026 } as const;
  * différés et du `niveauDeJeu`. Passée à 4 (audit 03C) : ajout de `detteLocale`
  * et de l'effet budgétaire sur le niveau du PIB (`ecartPibBudget`…). Passée à 5
  * (audit 03C, trajectoires FMI) : ajout de `croissanceReference`, retrait de
- * `reperes.excesDetreDepart`, nouvelles données de départ 2025.
+ * `reperes.excesDetreDepart`, nouvelles données de départ 2025. Passée à 6
+ * (corrections étape 04) : le champ `cause` sur les effets différés.
  */
-const VERSION_ETAT = 5;
+const VERSION_ETAT = 6;
 
 /** État global du jeu (Zustand). */
 interface EtatJeu {
@@ -35,6 +37,13 @@ interface EtatJeu {
   quitterPartie: () => void;
   /** Avance la simulation d'un mois et mémorise le rapport. */
   avancerTour: () => void;
+  /**
+   * Réalise l'action « Discours à la nation » (point 6). Appelle
+   * `depenserCapital` (fonction unique de dépense) ; si accepté, programme
+   * l'effet différé et enregistre le discours. UNIQUE lieu de l'action (le
+   * bouton se trouve dans Dossiers). Renvoie le résultat de la dépense.
+   */
+  faireDiscours: () => { accepte: boolean; raison: string; capital: number };
 }
 
 /**
@@ -42,31 +51,32 @@ interface EtatJeu {
  * simulation (statistiques et repères réalistes à partir des données du pays).
  * La sauvegarde automatique dans le navigateur arrivera à l'étape 06.
  */
-export const useJeuStore = create<EtatJeu>()((set) => ({
+export const useJeuStore = create<EtatJeu>()((set, get) => ({
   partie: null,
   rapport: null,
   demarrerPartie: (pays, president, modeDepart: ModeDepart = 'classique', niveauDeJeu: NiveauDeJeu = 'réaliste') => {
     const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays, modeDepart);
-    set({
-      partie: {
-        version: VERSION_ETAT,
-        pays,
-        president,
-        date: { ...DATE_DEBUT },
-        difficulte: pays.difficulte,
-        niveauDeJeu,
-        // Graine aléatoire unique pour cette partie : le joueur peut la reproduire.
-        seed: Math.floor(Math.random() * 2147483647) + 1,
-        tour: 0,
-        modeDepart,
-        politiqueFiscale,
-        reperes,
-        statistiques,
-        effetsDifferes: [],
-        capitalPolitique: CAPITAL_DEPART,
-        dernierDiscoursMois: -1,
-      },
-    });
+    const partie: GameState = {
+      version: VERSION_ETAT,
+      pays,
+      president,
+      date: { ...DATE_DEBUT },
+      difficulte: pays.difficulte,
+      niveauDeJeu,
+      // Graine aléatoire unique pour cette partie : le joueur peut la reproduire.
+      seed: Math.floor(Math.random() * 2147483647) + 1,
+      tour: 0,
+      modeDepart,
+      politiqueFiscale,
+      reperes,
+      statistiques,
+      effetsDifferes: [],
+      capitalPolitique: CAPITAL_DEPART,
+      dernierDiscoursMois: -1,
+    };
+    // Correction A1 : un premier briefing + un premier sondage au mois 1,
+    // avant tout tour (la partie démarre en pause, briefing ouvert).
+    set({ partie, rapport: rapportDepart(partie) });
   },
   changerNiveauDeJeu: (niveauDeJeu) =>
     set((etat) => ({
@@ -81,5 +91,24 @@ export const useJeuStore = create<EtatJeu>()((set) => ({
       const { etat: nouvelEtat, rapport } = nextTurn(etat.partie);
       return { partie: nouvelEtat, rapport };
     });
+  },
+  faireDiscours: () => {
+    const etat = get();
+    const partie = etat.partie;
+    if (!partie) return { accepte: false, raison: 'erreur_action_inconnue', capital: 0 };
+    // Validation + dépense : `depenserCapital` est l'unique fonction de dépense.
+    const res = depenserCapital(partie, ACTION_DISCOURS_NATION);
+    if (!res.accepte) return res;
+    // Effet différé + enregistrement du discours (le capital est déjà déduit).
+    const { effets, dernierDiscoursMois } = effetsDiscours(partie);
+    set({
+      partie: {
+        ...partie,
+        capitalPolitique: res.capital,
+        dernierDiscoursMois,
+        effetsDifferes: [...partie.effetsDifferes, ...effets],
+      },
+    });
+    return res;
   },
 }));

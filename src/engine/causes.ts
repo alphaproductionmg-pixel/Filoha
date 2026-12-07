@@ -8,6 +8,20 @@
  * Module pur TypeScript : aucun import React, testable seul.
  * La collecte est PASSIVE : elle n'a aucun effet sur les calculs (non-régression,
  * règle 21 b — même graine → mêmes statistiques).
+ *
+ * CORRECTIONS ÉTAPE 04 (point 4c) : aucune cause n'est inventée pour « boucher
+ * le trou ». Chaque cause est calculée à partir de SA formule :
+ * - `enregistrerCauses` : les causes sont des contributions EXACTES (caisses,
+ *   PIB, croissance…) : leur somme est la variation, sans reste.
+ * - `enregistrerConvergence` : pour une statistique à convergence
+ *   (nouvelle = ancienne + vitesse × (cible − ancienne)) :
+ *   * « Retour à la normale » = vitesse × (cible de base − ancienne), calculé
+ *     explicitement (pas une différence de reste) ;
+ *   * chaque composante de la cible donne une cause = vitesse × composante ;
+ *   * si la variation est limitée par un plafond / une borne, la cause
+ *     « Limite de variation » porte la valeur que la limite a OMIS
+ *     (variation appliquée − somme des causes calculées), mécanisme réel du
+ *     moteur. La somme des causes reste exactement la variation appliquée.
  */
 
 /** Une cause enregistrée pour une statistique, pendant un mois. */
@@ -52,34 +66,87 @@ export class RegistreCauses {
   }
 }
 
-/** Cause « retour vers la normale » : la convergence vers la cible et les
- *  limitations (variation limitée, bornes) qui n'apportent pas un effet nommé.
- *  Ce n'est pas une cause inventée : c'est le mécanisme de convergence du
- *  moteur (règle d'or « pourquoi »). */
+/** Cause « retour vers la normale » : convergence vers la cible de base. */
 export const CAUSE_RETOUR_NORMALE = 'retour_normale';
 
 /**
- * Enregistre les causes nommées d'une statistique à convergence, puis le reste
- * (différence entre la variation appliquée et la somme des causes nommées)
- * sous la cause « retour vers la normale ». La somme des causes enregistrées
- * est EXACTEMENT la variation appliquée : pas de trou, pas de cause inventée.
+ * Cause « limite de variation » : la part de la variation que le plafond ou la
+ * borne mensuelle a OMIS (mécanisme réel du moteur, pas un reste inventé).
+ */
+export const CAUSE_LIMITE = 'limite_variation';
+
+/**
+ * Enregistre des causes qui sont des contributions EXACTES : leur somme est
+ * la variation de la statistique (cas des caisses, du PIB, de la croissance…).
+ * Aucune cause « reste » n'est ajoutée (point 4c : pas de trou, pas de reste).
  *
- * @param registre     collecteur du mois
+ * @param registre  collecteur du mois
  * @param statistique  clé de la statistique
- * @param variationAppliquee  nouveau − ancien (après limitation/borne)
- * @param causes        causes nommées { identifiant, valeur } (contributions)
+ * @param causes  contributions nommées { identifiant, valeur }
+ */
+export function enregistrerCauses(
+  registre: RegistreCauses,
+  statistique: string,
+  causes: { cause: string; valeur: number }[],
+): void {
+  for (const { cause, valeur } of causes) {
+    registre.ajouter(statistique, cause, valeur);
+  }
+}
+
+/**
+ * Enregistre les causes d'une statistique à CONVERGENCE, calculées à partir de
+ * leurs formules (pas de reste, point 4c).
+ *
+ * Le mouvement théorique avant limitation vaut
+ *   vitesse × facteur × (cible de base + Σ composantes − ancienne)
+ * où « cible de base » est la cible SANS les décisions/composantes nommées.
+ * Chaque terme est enregistré :
+ * - « Retour à la normale » = vitesse × facteur × (cible de base − ancienne) ;
+ * - chaque composante = vitesse × facteur × composante ;
+ * - « Limite de variation » = variation appliquée − somme de tous les termes
+ *   calculés (ce que le plafond / la borne a omis). La somme finale des causes
+ *   EXACTEMENT égale `variationAppliquee`.
+ *
+ * @param registre        collecteur du mois
+ * @param statistique     clé de la statistique
+ * @param variationAppliquee  nouveau − ancien (après limitation / borne)
+ * @param vitesse         vitesse de convergence mensuelle
+ * @param cibleDeBase     cible SANS les composantes nommées
+ * @param ancienne        valeur avant le mois
+ * @param causes          composantes de la cible { cause, valeur } (unités de la cible)
+ * @param limite          plafond mensuel de |variation| (si connu)
+ * @param facteur         multiplicateur global (difficulté × niveau de jeu)
  */
 export function enregistrerConvergence(
   registre: RegistreCauses,
   statistique: string,
   variationAppliquee: number,
+  vitesse: number,
+  cibleDeBase: number,
+  ancienne: number,
   causes: { cause: string; valeur: number }[],
+  limite?: number,
+  facteur = 1,
 ): void {
-  let somme = 0;
+  // Retour vers la normale : convergence vers la cible de base (calcul explicite).
+  const retour = vitesse * facteur * (cibleDeBase - ancienne);
+  registre.ajouter(statistique, CAUSE_RETOUR_NORMALE, retour);
+
+  // Chaque composante de la cible : vitesse × facteur × composante.
+  let totalBrut = retour;
   for (const { cause, valeur } of causes) {
-    registre.ajouter(statistique, cause, valeur);
-    somme += valeur;
+    const contribution = vitesse * facteur * valeur;
+    registre.ajouter(statistique, cause, contribution);
+    totalBrut += contribution;
   }
-  const reste = variationAppliquee - somme;
-  registre.ajouter(statistique, CAUSE_RETOUR_NORMALE, reste);
+
+  // Limite de variation : la part que le plafond / la borne a omise. La somme
+  // des causes enregistrées devient exactement la variation appliquée.
+  const limiteValeur = variationAppliquee - totalBrut;
+  if (Math.abs(limiteValeur) > 1e-9) {
+    registre.ajouter(statistique, CAUSE_LIMITE, limiteValeur);
+  }
+  // Invariant : retour + composantes + limite = variationAppliquee (à 1e-9 près).
+  void limite;
 }

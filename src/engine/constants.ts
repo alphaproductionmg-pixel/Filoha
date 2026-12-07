@@ -520,22 +520,44 @@ export const CAPITAL_MULTIPLICATEUR_NIVEAU = {
 
 /** Coûts des actions en capital politique. UN SEUL tableau : les étapes
  *  suivantes ajouteront des lignes sans toucher au code (AGENTS.md). */
-export const COUVERTS_ACTIONS: Record<string, number> = {
+export const COUTS_ACTIONS: Record<string, number> = {
   discours_nation: 10,
 };
 
 /** Retrouve le coût d'une action en capital politique. */
 export function coutAction(action: string): number {
-  return COUVERTS_ACTIONS[action] ?? 0;
+  return COUTS_ACTIONS[action] ?? 0;
 }
 
-/** Sondage : marges d'erreur par groupe de pays. ±3 pour les pays avancés
- *  (source : sondage de 1000 personnes ≈ ±3,1 pts à 95 % de confiance —
- *  statistique de base) ; ±5 émergents et ±8 pays à faible revenu sont des
- *  CHOIX DE JEU (gameplay 3.4). */
-export const SEUIL_SONDAGE_MARGE_HAUT = 3;
-export const SEUIL_SONDAGE_MARGE_MOYEN = 5;
-export const SEUIL_SONDAGE_MARGE_FAIBLE = 8;
+/**
+ * Marges d'erreur du sondage par PAYS (CHOIX DE JEU, point 5). Tableau par
+ * code ISO, selon le spec :
+ * - ±3 : FRA, USA, DEU, JPN (pays avancés — sondage de 1000 personnes ≈ ±3,1
+ *   pts à 95 % de confiance, source statistique de base) ;
+ * - ±8 : MDG, NGA (pays à faible revenu) ;
+ * - ±5 : tous les autres (RUS, BRA, IND, ZAF, MAR, EGY, ARG) ;
+ * - CHN, SAU : base ±5, puis estimation des services ×1,5 → ±7,5 (voir
+ *   SEUIL_SONDAGE_ESTIMATION_MULTIPLICATEUR). */
+export const MARGES_SONDAGE: Record<string, number> = {
+  FRA: 3,
+  USA: 3,
+  DEU: 3,
+  JPN: 3,
+  MDG: 8,
+  NGA: 8,
+  RUS: 5,
+  BRA: 5,
+  IND: 5,
+  ZAF: 5,
+  MAR: 5,
+  EGY: 5,
+  ARG: 5,
+  CHN: 5,
+  SAU: 5,
+};
+
+/** Marge par défaut si un pays n'est pas dans le tableau (repli prudent). */
+export const SEUIL_SONDAGE_MARGE_DEFAUT = 5;
 /** Marge multipliée par 1,5 pour les pays sans sondage politique indépendant
  *  (régime parti_unique / monarchie_absolue : estimation des services).
  *  CHOIX DE JEU inspiré de la réalité (gameplay 3.4). */
@@ -547,14 +569,59 @@ export const SEUIL_SONDAGE_MULTIPLICATEUR_NIVEAU = {
   impitoyable: 2,
 } as const;
 
-/** Seuils du briefing (CHOIX DE JEU) : un point n'est affiché que s'il dépasse
- *  ces seuils, pour que le chef de cabinet reste bref quand rien ne bouge. */
-export const BRIEFING_SEUIL_CHANGEMENT = 0.3; // variation minimale d'un point hors alertes
-export const BRIEFING_ALERTES_POPULARITE = 30; // popularité sous 30
-export const BRIEFING_ALERTES_INFLATION_ECART = 5; // inflation > traj FMI + 5 pts
+/**
+ * Seuils du briefing (CHOIX DE JEU, point 3) : un point n'est affiché que s'il
+ * dépasse le seuil de sa statistique, avec la bonne unité. Les indices sur 100
+ * utilisent 0,3 ; les taux en % utilisent un seuil plus fin ; la population et
+ * les montants monétaires utilisent un seuil RELATIF (fraction de la valeur),
+ * pour ne pas faire du bruit avec des variations forcément grandes.
+ */
+export const SEUIL_BRIEFING: Record<string, number> = {
+  // Indices sur 100.
+  popularite: 0.3,
+  stabilite: 0.3,
+  tensions: 0.3,
+  sante: 0.3,
+  education: 0.3,
+  infrastructures: 0.3,
+  environnement: 0.3,
+  criminalite: 0.3,
+  liberte: 0.3,
+  soutienArmee: 0.3,
+  soutienParlement: 0.3,
+  puissanceMilitaire: 0.3,
+  // Taux en % (points).
+  croissance: 0.05,
+  inflation: 0.2,
+  chomage: 0.1,
+  // Dette en % du PIB (points).
+  dette: 0.2,
+  // Montants monétaires et population : seuil RELATIF (fraction de la valeur).
+  pib: 0.005,
+  tresor: 0.005,
+  population: 0.001,
+};
+/** Seuil de popularité d'alerte (popularité sous ce seuil → alerte rouge). */
+export const BRIEFING_ALERTES_POPULARITE = 30;
+/** Écart d'inflation par rapport à la trajectoire FMI de l'année qui déclenche
+ *  une alerte rouge (inflation > trajectoire FMI + cet écart, en points). */
+export const BRIEFING_ALERTES_INFLATION_ECART = 5;
+/** Le Trésor sous ce nombre de mois de dépenses déclenche une alerte rouge. */
+export const BRIEFING_ALERTES_TRESOR_MOIS = 1;
+
 /** Mois d'attente entre deux « Discours à la nation » (CHOIX DE JEU). */
 export const DISCOURS_INTERVALLE_MOIS = 3;
-/** Durée d'effacement de l'effet « Discours à la nation » (CHOIX DE JEU,
- *  effet volontairement petit : George C. Edwards III, « On Deaf Ears », 2003). */
-export const DISCOURS_EFFETS_DELAI_MOIS = 2;
-export const DISCOURS_EFFETS_POPULARITE = 1;
+/**
+ * Effet « Discours à la nation » sur la popularité (CHOIX DE JEU, point 6) :
+ * +1,0 le mois suivant le discours, puis −0,5 le mois d'après, puis −0,5 encore
+ * le mois d'après. L'effet net revient à 0 en 2 mois (George C. Edwards III,
+ * « On Deaf Ears », 2003 ; +1/2 mois = CHOIX DE JEU). L'effet passe par les
+ * effets différés : un effet par mois d'impact.
+ */
+export const DISCOURS_EFFETS_POPULARITE: number[] = [1, -0.5, -0.5];
+export const DISCOURS_EFFETS_DELAIS_MOIS: number[] = [1, 2, 3];
+
+/** Graine réservée au générateur du sondage (séparé du générateur du tour,
+ *  point 5 : le sondage a sa propre graine, indépendamment des tirages du
+ *  moteur). */
+export const GRAINE_SONDAGE = 7919;

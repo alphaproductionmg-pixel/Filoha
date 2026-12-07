@@ -4,8 +4,8 @@ import { appliquerGainCapital, ACTION_DISCOURS_NATION, depenserCapital, gainCapi
 import { construireBriefing } from '../briefing';
 import { sondageMensuel } from '../sondage';
 import { nextTurn } from '../simulation';
-import { DISPOSITION_ECRAN, compteIndicateurs, GRILLE_INDICATEURS_COLONNES } from '../disposition';
-import { INDICATEURS } from '../icones';
+import { DISPOSITION_ECRAN, BOUTONS } from '../../ui/disposition';
+import { INDICATEURS } from '../../ui/icones';
 import { CLES_RAPPORT } from '../rapport';
 import { etatPour } from './helpers';
 import { creerGenerateur } from '../random';
@@ -24,7 +24,7 @@ function genFixe(valeur: number) {
 function rapportDeTest(changements: Partial<RapportMensuel['changements'][number]>[]): RapportMensuel {
   return {
     date: { mois: 1, annee: 2026 },
-    finances: { recettes: 0, depenses: 0, solde: 0, tauxInteret: 0, dettePourcentPib: 0 },
+    finances: { recettes: 0, depenses: 0, solde: 0, tauxInteret: 0, dettePourcentPib: 0, criseMarches: false },
     changements: changements.map((c) => ({
       cle: c.cle ?? 'pib',
       ancien: c.ancien ?? 100,
@@ -39,21 +39,28 @@ function rapportDeTest(changements: Partial<RapportMensuel['changements'][number
 }
 
 describe("Étape 04 — disposition de l'écran principal", () => {
-  it("présente les 6 zones dans l'ordre", () => {
+  it("présente les 7 zones V4 dans l'ordre", () => {
     expect(DISPOSITION_ECRAN).toEqual([
-      'bandeau',
-      'barre',
-      'indicateurs',
-      'temps',
-      'actions',
-      'panneau',
+      'barreHaut',
+      'bande',
+      'colonneGauche',
+      'colonneDroite',
+      'centre',
+      'basGrosBoutons',
+      'basPetitsBoutons',
     ]);
   });
 
+  it("présente tous les boutons dans une zone", () => {
+    // 4 barres + 1 réglage + 3 gauche + 3 droite + 4 gros + 6 petits = 21
+    expect(BOUTONS.length).toBe(21);
+    // Chaque bouton a une zone valide.
+    const zones = new Set(DISPOSITION_ECRAN);
+    for (const b of BOUTONS) expect(zones.has(b.zone)).toBe(true);
+  });
+
   it("expose 18 indicateurs (6 × 3 catégories)", () => {
-    expect(compteIndicateurs()).toBe(18);
     expect(INDICATEURS.length).toBe(18);
-    expect(GRILLE_INDICATEURS_COLONNES).toBe(3);
   });
 
   it("toutes les clés d'indicateurs sont dans CLES_RAPPORT", () => {
@@ -72,37 +79,37 @@ describe("Étape 04 — sondage du mois", () => {
   };
 
   it("la valeur est dans la marge autour de la popularité", () => {
-    const gen = genFixe(0.5);
-    const s = sondageMensuel(stats, gen, 'republique_presidentielle', 'réaliste', 5000);
+    const gen = genFixe(0.5); // erreur 0 → valeur exacte
+    const s = sondageMensuel(stats, gen, 'republique_presidentielle', 'réaliste', 'USA');
     expect(s.valeur).toBeCloseTo(60, 5);
-    expect(s.marge).toBe(5); // émergent (pib par habitant 5000)
+    expect(s.marge).toBe(3); // USA = pays avancé
   });
 
   it("respecte la marge en prenant les bornes", () => {
     const gen = genFixe(1); // erreur maximale +marge
-    const s = sondageMensuel(stats, gen, 'republique_presidentielle', 'réaliste', 5000);
-    expect(s.valeur).toBeCloseTo(65, 5);
+    const s = sondageMensuel(stats, gen, 'republique_presidentielle', 'réaliste', 'USA');
+    expect(s.valeur).toBeCloseTo(63, 5);
     const genMin = genFixe(0); // erreur maximale -marge
-    const sMin = sondageMensuel(stats, genMin, 'republique_presidentielle', 'réaliste', 5000);
-    expect(sMin.valeur).toBeCloseTo(55, 5);
+    const sMin = sondageMensuel(stats, genMin, 'republique_presidentielle', 'réaliste', 'USA');
+    expect(sMin.valeur).toBeCloseTo(57, 5);
   });
 
   it("pays avancé : marge ±3, pays faible revenu : ±8", () => {
     const gen = genFixe(0.5);
-    expect(sondageMensuel(stats, gen, 'republique_presidentielle', 'réaliste', 40000).marge).toBe(3);
-    expect(sondageMensuel(stats, gen, 'republique_presidentielle', 'réaliste', 800).marge).toBe(8);
+    expect(sondageMensuel(stats, gen, 'republique_presidentielle', 'réaliste', 'USA').marge).toBe(3);
+    expect(sondageMensuel(stats, gen, 'republique_presidentielle', 'réaliste', 'MDG').marge).toBe(8);
   });
 
   it("parti unique : estimation ×1,5", () => {
     const gen = genFixe(0.5);
-    const avancé = sondageMensuel(stats, gen, 'republique_presidentielle', 'réaliste', 40000);
-    const partiUnique = sondageMensuel(stats, gen, 'parti_unique', 'réaliste', 40000);
+    const avancé = sondageMensuel(stats, gen, 'republique_presidentielle', 'réaliste', 'USA');
+    const partiUnique = sondageMensuel(stats, gen, 'parti_unique', 'réaliste', 'USA');
     expect(partiUnique.marge).toBe(avancé.marge * 1.5);
   });
 
   it("niveau Découverte : valeur exacte (marge 0)", () => {
     const gen = genFixe(0.1);
-    const s = sondageMensuel(stats, gen, 'republique_presidentielle', 'decouverte', 40000);
+    const s = sondageMensuel(stats, gen, 'republique_presidentielle', 'decouverte', 'USA');
     expect(s.marge).toBe(0);
     expect(s.valeur).toBeCloseTo(60, 5);
   });
@@ -110,8 +117,8 @@ describe("Étape 04 — sondage du mois", () => {
   it("le générateur est reproductible à la graine", () => {
     const g1 = creerGenerateur(1234);
     const g2 = creerGenerateur(1234);
-    const s1 = sondageMensuel(stats, g1, 'republique_presidentielle', 'réaliste', 5000);
-    const s2 = sondageMensuel(stats, g2, 'republique_presidentielle', 'réaliste', 5000);
+    const s1 = sondageMensuel(stats, g1, 'republique_presidentielle', 'réaliste', 'USA');
+    const s2 = sondageMensuel(stats, g2, 'republique_presidentielle', 'réaliste', 'USA');
     expect(s1).toEqual(s2);
   });
 });
@@ -173,22 +180,25 @@ describe("Étape 04 — capital politique", () => {
 });
 
 describe("Étape 04 — briefing du chef de cabinet", () => {
-  it("ne liste rien quand rien ne dépasse le seuil", () => {
+  it("ne liste aucune note quand rien ne dépasse le seuil (sauf la ligne sondage)", () => {
     const rapport = rapportDeTest([{ cle: 'pib', delta: 0.1 }]);
-    expect(construireBriefing(rapport)).toEqual([]);
+    const lignes = construireBriefing(rapport, 'USA');
+    // Seule la ligne du sondage du mois est présente (pas de note).
+    expect(lignes.filter((l) => l.type !== 'sondage')).toEqual([]);
+    expect(lignes.some((l) => l.type === 'sondage')).toBe(true);
   });
 
   it("alerte sur une popularité sous 30", () => {
     const rapport = rapportDeTest([{ cle: 'popularite', delta: -2, nouveau: 25 }]);
-    const lignes = construireBriefing(rapport);
+    const lignes = construireBriefing(rapport, 'USA');
     expect(lignes.length).toBeGreaterThanOrEqual(1);
     expect(lignes[0].alerte).toBe(true);
     expect(lignes[0].cle).toBe('popularite');
   });
 
   it("alerte sur une inflation très élevée", () => {
-    const rapport = rapportDeTest([{ cle: 'inflation', delta: 1, nouveau: 8 }]);
-    const lignes = construireBriefing(rapport);
+    const rapport = rapportDeTest([{ cle: 'inflation', delta: 1, nouveau: 9 }]);
+    const lignes = construireBriefing(rapport, 'USA');
     expect(lignes.some((l) => l.cle === 'inflation' && l.alerte)).toBe(true);
   });
 
@@ -198,7 +208,7 @@ describe("Étape 04 — briefing du chef de cabinet", () => {
       { cle: 'popularite', delta: -1, nouveau: 20 },
       { cle: 'chomage', delta: -0.8 },
     ]);
-    const lignes = construireBriefing(rapport);
+    const lignes = construireBriefing(rapport, 'USA');
     expect(lignes[0].cle).toBe('popularite'); // alerte en premier
     expect(lignes[0].alerte).toBe(true);
     // ensuite les notes par |delta| décroissant

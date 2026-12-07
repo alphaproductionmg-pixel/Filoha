@@ -35,9 +35,13 @@ export default function ControleTemps({ mode, onChanger }: ProprietesControleTem
       timer.current = null;
     }
     if (mode === 'pause') return;
+    // Correction A2 : les constantes sont en secondes, setInterval attend des
+    // millisecondes (30 s = 30 000 ms ; sans le ×1000 un mois passait en
+    // 30 ms, d'où le « temps 1000× trop vite »).
     const intervalle =
       mode === 'accelere' ? TEMPS_ACCELERE_SECONDES : TEMPS_UN_MOIS_SECONDES;
-    timer.current = setInterval(() => avancerRef.current(), intervalle);
+    const intervalleMs = intervalle * 1000;
+    timer.current = setInterval(() => avancerRef.current(), intervalleMs);
     return () => {
       if (timer.current) clearInterval(timer.current);
     };

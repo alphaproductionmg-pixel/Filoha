@@ -1,9 +1,9 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Megaphone } from 'lucide-react';
+import { Megaphone, Lock } from 'lucide-react';
 import {
   CAPITAL_MAX,
-  COUVERTS_ACTIONS,
-  DISCOURS_INTERVALLE_MOIS,
+  COUTS_ACTIONS,
 } from '../engine/constants';
 import { ACTION_DISCOURS_NATION } from '../engine/capital';
 import type { GameState } from '../engine/types';
@@ -20,18 +20,31 @@ interface ProprietesCapital {
 
 /**
  * Affichage du capital politique (étape 04, point 6).
- * Jauge de capital + action « Discours à la nation » (coût 10, 1×/3 mois).
+ * Jauge de capital + action « Discours à la nation » (coût 10). Le discours est
+ * disponible dès le mois 1 (pas d'intervalle) tant que le capital suffit et
+ * qu'il n'a pas déjà été donné. Si le bouton est verrouillé, un appui affiche
+ * « Pas encore disponible » (pas de date, pas de promesse).
  * La jauge est bleue (pleine) à 100 et rouge en bas.
  */
 export default function CapitalPolitique({ etat, onDiscours }: ProprietesCapital) {
   const { t } = useTranslation();
-  const { capitalPolitique, dernierDiscoursMois, tour } = etat;
-  const cout = COUVERTS_ACTIONS[ACTION_DISCOURS_NATION] ?? 0;
+  const [messageVerrouille, setMessageVerrouille] = useState(false);
+  const { capitalPolitique, dernierDiscoursMois } = etat;
+  const cout = COUTS_ACTIONS[ACTION_DISCOURS_NATION] ?? 0;
   const pourcentage = Math.max(0, Math.min(100, capitalPolitique));
   const couleur = pourcentage >= 60 ? 'bg-up' : pourcentage >= 30 ? 'bg-gold' : 'bg-down';
-  const ecart = tour - dernierDiscoursMois;
-  const intervalleOk = ecart >= DISCOURS_INTERVALLE_MOIS;
-  const capitalOk = capitalPolitique >= cout;
+  // Le discours est possible tant que : capital suffisant, et pas déjà donné
+  // (le mois 0 n'existe pas : dernierDiscoursMois est initialisé à -1).
+  const disponible = capitalPolitique >= cout && dernierDiscoursMois < 0;
+
+  const handleDiscours = () => {
+    if (!disponible) {
+      setMessageVerrouille(true);
+      return;
+    }
+    setMessageVerrouille(false);
+    onDiscours();
+  };
 
   return (
     <Card className="flex flex-col gap-3">
@@ -39,7 +52,9 @@ export default function CapitalPolitique({ etat, onDiscours }: ProprietesCapital
         <h2 className="text-sm font-semibold text-slate-300">
           {t('capital.titre')}
         </h2>
-        <span className="text-sm font-bold text-light">{capitalPolitique}/{CAPITAL_MAX}</span>
+        <span className="text-sm font-bold text-light">
+          {capitalPolitique}/{CAPITAL_MAX}
+        </span>
       </div>
       <div className="h-3 w-full overflow-hidden rounded-full bg-white/10">
         <div
@@ -49,17 +64,26 @@ export default function CapitalPolitique({ etat, onDiscours }: ProprietesCapital
       </div>
 
       <Button
-        icone={<Megaphone size={18} aria-hidden />}
-        disabled={!intervalleOk || !capitalOk}
-        onClick={onDiscours}
+        icone={
+          disponible ? (
+            <Megaphone size={18} aria-hidden />
+          ) : (
+            <Lock size={18} aria-hidden />
+          )
+        }
+        className={disponible ? '' : 'opacity-40'}
+        onClick={handleDiscours}
       >
         {t('capital.discours', { cout })}
       </Button>
-      <p className="text-xs text-slate-400">
-        {intervalleOk
-          ? t('capital.discours_prevu', { mois: DISCOURS_INTERVALLE_MOIS })
-          : t('capital.discours_attente', { mois: DISCOURS_INTERVALLE_MOIS - ecart })}
-      </p>
+      {messageVerrouille && (
+        <p className="text-xs font-semibold text-gold-clair">
+          {t('panneau.pas_encore_disponible')}
+        </p>
+      )}
+      {!disponible && !messageVerrouille && (
+        <p className="text-xs text-slate-400">{t('capital.discours_verrouille')}</p>
+      )}
     </Card>
   );
 }

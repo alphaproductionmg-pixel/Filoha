@@ -127,37 +127,7 @@
     "liberte": "Libertés"
   },
   "causes": {
-    "deficit": "Déficit budgétaire",
-    "remboursement": "Remboursement de la dette",
-    "depreciation_devises": "Dépréciation de la devise",
-    "excedent": "Excédent budgétaire",
-    "crise_marches": "Crise des marchés",
-    "excedent_sup": "Excédent supplémentaire",
-    "trajectoire_fmi": "Trajectoire économique de référence",
-    "infrastructures": "Infrastructures",
-    "education": "Éducation",
-    "corruption": "Corruption",
-    "stabilite": "Stabilité politique",
-    "inflation": "Pression inflationniste",
-    "dette": "Endettement",
-    "effet_budget": "Effet du budget sur la production",
-    "okun": "Relation chômage–croissance (Okun)",
-    "budget": "Décisions budgétaires",
-    "structurel": "Déséquilibres structurels",
-    "croissance": "Croissance économique",
-    "depenses": "Dépenses publiques",
-    "demographie": "Démographie",
-    "popularite": "Popularité du président",
-    "usure": "Usure du pouvoir",
-    "lune_de_miel": "Lune de miel du mandat",
-    "impots": "Taux d'imposition",
-    "services": "Qualité des services publics",
-    "criminalite": "Niveau de criminalité",
-    "regime": "Nature du régime",
-    "liberte": "Libertés politiques",
-    "armee": "Soutien de l'armée",
-    "pays": "Contexte du pays",
-    "retour_normale": "Retour à la normale"
+    "autres": "Autres causes"
   },
   "temps": {
     "pause": "Pause",
@@ -168,16 +138,10 @@
     "acceler_affiche": "Accéléré — un mois toutes les {{sec}} s."
   },
   "panneau": {
-    "fermer": "Fermer",
-    "aucun": "—",
-    "causes": "Pourquoi ce changement ?",
-    "causes_vide": "Aucune variation ce mois-ci."
+    "pas_encore_disponible": "Pas encore disponible"
   },
   "capital": {
-    "titre": "Capital politique",
-    "discours": "Discours à la nation ({{cout}})",
-    "discours_prevu": "Disponible tous les {{mois}} mois.",
-    "discours_attente": "Attendez {{mois}} mois avant le prochain discours."
+    "discours_verrouille": "Discours à la nation (verrouillé)"
   },
   "sondage": {
     "titre": "Sondage",
@@ -187,14 +151,51 @@
     "ecart": "Écart estimé avec la réalité : {{ecart}} points."
   },
   "briefing": {
-    "titre": "Briefing du chef de cabinet",
-    "rien": "Rien d'important à signaler ce mois-ci."
+    "alerte_coup_detat": "Alerte : risque de coup d’État",
+    "alerte_revolution": "Alerte : risque de révolution",
+    "alerte_crise_marches": "Alerte : crise des marchés",
+    "sondage": "Sondage du mois"
   },
   "bandeau": {
     "sondages": "Sondages"
   },
   "ecran": {
-    "panneau_instruction": "Cliquez sur un indicateur pour voir pourquoi il a bougé.",
-    "mois_suivant": "Mois suivant (manuel)"
+    "par_mois": "PAR MOIS",
+    "recettes": "Recettes",
+    "depenses": "Dépenses",
+    "temps_mois": "1 mois = {{normal}} (▶) / {{accel}} (⏩)"
+  },
+  "barre": {
+    "tresor": "Trésor",
+    "sante": "Santé",
+    "popularite": "Popularité",
+    "capital": "Capital"
+  },
+  "bande": {
+    "regler": "Réglages"
+  },
+  "gauche": {
+    "age": "Âge",
+    "parmois": "Par mois",
+    "temps": "Temps"
+  },
+  "droite": {
+    "presse": "Presse",
+    "sondages": "Sondages",
+    "parlement": "Parlement"
+  },
+  "gros": {
+    "dossiers": "Dossiers",
+    "budget": "Budget",
+    "lois": "Lois",
+    "diplomatie": "Diplomatie"
+  },
+  "petits": {
+    "ministres": "Ministres",
+    "economie": "Économie",
+    "societe": "Société",
+    "sante": "Santé",
+    "famille": "Famille",
+    "armee": "Armée"
   }
 }

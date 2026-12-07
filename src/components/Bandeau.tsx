@@ -36,7 +36,7 @@ export default function Bandeau({ partie, onOuvrirSondages }: ProprietesBandeau)
       <div className="flex items-center gap-3">
         <Avatar id={partie.president.avatar} taille={40} />
         <div className="flex flex-col">
-          <span className="font-bold text-light">{partie.president.nom}</span>
+          <span className="font-titre font-bold text-light">{partie.president.nom}</span>
           <span className="flex items-center gap-1.5 text-xs text-slate-400">
             <Flag pays={partie.pays as never} className="h-4 w-6" />
             {partie.pays.nom[langue]}

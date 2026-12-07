@@ -4,7 +4,7 @@ import type { ChangementStat } from '../engine/types';
 import type { CauseStat } from '../engine/causes';
 import Card from './Card';
 import Button from './Button';
-import type { IndicateurMeta } from '../engine/icones';
+import type { IndicateurMeta } from '../ui/icones';
 
 interface ProprietesPanneau {
   /** Métadonnées du indicateur affiché. */
@@ -29,7 +29,7 @@ export default function PanneauDetail({ meta, changement, onFermer }: Proprietes
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-gold">{t(meta.étiquette)}</h2>
+        <h2 className="font-titre text-lg font-bold text-gold">{t(meta.étiquette)}</h2>
         <button
           type="button"
           onClick={onFermer}
@@ -65,9 +65,19 @@ export default function PanneauDetail({ meta, changement, onFermer }: Proprietes
           <p className="text-sm text-slate-400">{t('panneau.causes_vide')}</p>
         ) : (
           <ul className="flex flex-col gap-1.5">
-            {changement.causes.map((cause: CauseStat) => (
+            {/* B3 : 3 causes principales affichées, le reste regroupé en « autres ». */}
+            {changement.causes.slice(0, 3).map((cause: CauseStat) => (
               <CauseLigne key={cause.cause} cause={cause} />
             ))}
+            {changement.causes.length > 3 && (
+              <CauseLigne
+                cause={{
+                  cause: 'autres',
+                  valeur: changement.causes.slice(3).reduce((acc, c) => acc + c.valeur, 0),
+                  statistique: changement.cle,
+                }}
+              />
+            )}
           </ul>
         )}
       </div>

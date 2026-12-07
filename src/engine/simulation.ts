@@ -46,7 +46,7 @@ import {
 import { arrondi, borne } from './helpers';
 import { RegistreCauses } from './causes';
 import { appliquerGainCapital } from './capital';
-import { sondageMensuel } from './sondage';
+import { sondageMensuel, generateurSondage } from './sondage';
 import { majPolitique, risquesRenversement } from './politics';
 import { creerGenerateur, type GenerateurNombre } from './random';
 import { majSociete } from './society';
@@ -394,6 +394,61 @@ function moisSuivant(date: DateJeu): DateJeu {
   return { mois: date.mois + 1, annee: date.annee };
 }
 
+/**
+ * Rapport de DÉPART (étape 04, correction A1) : le premier briefing et le
+ * premier sondage, calculés au mois 1 AVANT tout tour. La partie commence en
+ * pause avec ce rapport ouvert (le briefing ne plante pas : `rapport` n'est
+ * jamais null quand l'écran principal s'affiche).
+ *
+ * Les changements sont nuls (pas de tour joué) : les causes sont vides et les
+ * deltas à 0. Les finances sont estimées à partir de l'état initial (base FMI
+ * de départ), sans avancer la simulation.
+ */
+export function rapportDepart(etat: GameState): RapportMensuel {
+  const stats = etat.statistiques;
+  const pibNominal = stats.pibNominal;
+  // Finances de départ (base FMI du pays, sans tour).
+  const recettes = (pibNominal * etat.reperes.recettesPourcent) / 100 / 12;
+  const depensesHorsInterets =
+    (pibNominal * etat.reperes.depensesPubliques) / 100 / 12;
+  const interets = (stats.dette * stats.tauxInteretEfficace) / 100 / 12;
+  const depenses = depensesHorsInterets + interets;
+  const risques = risquesRenversement(
+    stats,
+    etat.difficulte,
+    mentaliteDe(etat.pays).role_politique_armee,
+  );
+  // Sondage de départ (tour 0), avec le générateur réservé au sondage.
+  const sondage = sondageMensuel(
+    stats,
+    generateurSondage(etat.seed, 0),
+    etat.pays.regime,
+    etat.niveauDeJeu,
+    etat.pays.id,
+  );
+  const changements: ChangementStat[] = CLES_RAPPORT.map((cle) => ({
+    cle,
+    ancien: stats[cle as keyof Statistiques] as number,
+    nouveau: stats[cle as keyof Statistiques] as number,
+    delta: 0,
+    causes: [],
+  }));
+  return {
+    date: { ...etat.date },
+    finances: {
+      recettes: arrondi(recettes, 3),
+      depenses: arrondi(depenses, 3),
+      solde: arrondi(recettes - depenses, 3),
+      tauxInteret: arrondi(stats.tauxInteretEfficace, 2),
+      dettePourcentPib: arrondi((stats.dette / pibNominal) * 100, 1),
+      criseMarches: false,
+    },
+    changements,
+    risques,
+    sondage,
+  };
+}
+
 /** Arrondit toutes les statistiques (nombres propres, comparaisons fiables). */
 function arrondirStatistiques(stats: Statistiques): void {
   const cles = Object.keys(stats) as (keyof Statistiques)[];
@@ -492,12 +547,13 @@ export function nextTurn(
   );
 
   // 7. Sondage du mois (point 5) : chiffre affiché dans la barre Popularité.
+  // Générateur RÉSERVÉ au sondage (graine indépendante du tour).
   const sondage = sondageMensuel(
     stats,
-    gen,
+    generateurSondage(etat.seed, etat.tour),
     etat.pays.regime,
     etat.niveauDeJeu,
-    pibParHab(etat.pays),
+    etat.pays.id,
   );
 
   // 5. Rapport mensuel des changements (le formatage des textes se fera à l'étape 04).
@@ -533,6 +589,7 @@ export function nextTurn(
         solde: finances.solde,
         tauxInteret: finances.tauxInteret,
         dettePourcentPib: finances.dettePourcentPib,
+        criseMarches: finances.criseMarches,
       },
       changements,
       risques,
@@ -591,7 +648,9 @@ export function appliquerEffetsDifferes(
         nouvellesStats.dette = nouvellesStats.detteLocale + nouvellesStats.detteDevises;
       }
       // Cause : effet différé (décision prise plus tôt, effet ce mois-ci).
-      registre?.ajouter(cle, 'effet_differe', nouvellesStats[cle as keyof Statistiques] as number - avantEffet);
+      // La cause porte le nom de l'action (ex. « discours_nation »), pas un
+      // nom générique (point 6 : « Discours à la nation » dans le rapport).
+      registre?.ajouter(cle, effet.cause ?? 'effet_differe', nouvellesStats[cle as keyof Statistiques] as number - avantEffet);
       // Nouveau objet (l'état fourni n'est jamais modifié).
       appliques.push({ ...effet, applique: true });
     } else {
