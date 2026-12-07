@@ -24,6 +24,9 @@ interface EtatJeu {
   partie: GameState | null;
   /** Rapport du dernier tour (pour l'écran principal et le panneau détail). */
   rapport: RapportMensuel | null;
+  /** Historique des rapports (du plus récent au plus ancien), pour le panneau
+   *  Dossiers (12 derniers mois) et Sondages (courbe des 12 sondages). */
+  rapports: RapportMensuel[];
   /** Lance une nouvelle partie avec le pays choisi, le président créé et le mode de départ. */
   demarrerPartie: (
     pays: Country,
@@ -54,6 +57,7 @@ interface EtatJeu {
 export const useJeuStore = create<EtatJeu>()((set, get) => ({
   partie: null,
   rapport: null,
+  rapports: [],
   demarrerPartie: (pays, president, modeDepart: ModeDepart = 'classique', niveauDeJeu: NiveauDeJeu = 'réaliste') => {
     const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays, modeDepart);
     const partie: GameState = {
@@ -76,20 +80,22 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
     };
     // Correction A1 : un premier briefing + un premier sondage au mois 1,
     // avant tout tour (la partie démarre en pause, briefing ouvert).
-    set({ partie, rapport: rapportDepart(partie) });
+    const premierRapport = rapportDepart(partie);
+    set({ partie, rapport: premierRapport, rapports: [premierRapport] });
   },
   changerNiveauDeJeu: (niveauDeJeu) =>
     set((etat) => ({
       partie: etat.partie ? { ...etat.partie, niveauDeJeu } : etat.partie,
     })),
   quitterPartie: () => {
-    set({ partie: null, rapport: null });
+    set({ partie: null, rapport: null, rapports: [] });
   },
   avancerTour: () => {
     set((etat) => {
       if (!etat.partie) return etat;
       const { etat: nouvelEtat, rapport } = nextTurn(etat.partie);
-      return { partie: nouvelEtat, rapport };
+      // Historique des 12 derniers rapports (du plus récent au plus ancien).
+      return { partie: nouvelEtat, rapport, rapports: [rapport, ...etat.rapports].slice(0, 12) };
     });
   },
   faireDiscours: () => {

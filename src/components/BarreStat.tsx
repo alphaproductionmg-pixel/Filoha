@@ -1,12 +1,17 @@
 import { useTranslation } from 'react-i18next';
 import { Lock } from 'lucide-react';
-import { formaterIndice, formaterMilliards } from '../utils/format';
+import {
+  formaterIndice,
+  formaterMilliards,
+  formaterVariation,
+  formaterVariationMilliards,
+} from '../utils/format';
 import type { Langue } from '../engine/types';
 
 interface ProprietesBarreStat {
   /** Icône (emoji) de la barre. */
   icone: string;
-  /** Libellé (clé i18n ou texte). */
+  /** Libellé (clé i18n). */
   libelle: string;
   /** Valeur à afficher. */
   valeur: number;
@@ -14,10 +19,16 @@ interface ProprietesBarreStat {
   unite: 'indice' | 'milliards';
   /** Variation du mois (affichée en petit, si disponible). */
   delta?: number;
+  /** Forme de la variation : 'milliards' (avec unité) ou 'indice'. */
+  uniteVariation?: 'milliards' | 'indice';
   /** true si la barre est grisée et verrouillée (ne s'ouvre pas). */
   verrouille?: boolean;
   /** true si la barre est pleine (couleur positive). */
   positif?: boolean;
+  /** true si la barre est sélectionnée (panneau ouvert). */
+  actif?: boolean;
+  /** Appelé au toucher (pas si verrouillée). */
+  onClick?: () => void;
   /** Largeur de la barre en pourcentage (0-100). */
   largeur?: number;
   /** Langue de formatage. */
@@ -25,9 +36,10 @@ interface ProprietesBarreStat {
 }
 
 /**
- * Barre de statistique du haut de l'écran (disposition V4, point 1).
+ * Barre de statistique du haut de l'écran (disposition V4, point B2).
  * Style « Cash Masters » : relief brillant, textes blancs à contour.
- * Barre verrouillée : grisée + cadenas (SANTÉ à l'étape 04).
+ * Barre verrouillée : grisée + cadenas (SANTÉ à l'étape 04). Barre active :
+ * toucher ouvre son panneau.
  */
 export default function BarreStat({
   icone,
@@ -35,8 +47,11 @@ export default function BarreStat({
   valeur,
   unite,
   delta,
+  uniteVariation = 'indice',
   verrouille = false,
   positif = false,
+  actif = false,
+  onClick,
   largeur,
   langue,
 }: ProprietesBarreStat) {
@@ -47,13 +62,28 @@ export default function BarreStat({
       : formaterIndice(valeur, langue);
   const largeurCss = largeur !== undefined ? `${Math.max(0, Math.min(100, largeur))}%` : '100%';
   const couleur = verrouille ? 'bg-slate-600' : positif ? 'bg-up' : 'bg-down';
+  const texteDelta =
+    delta !== undefined && !verrouille
+      ? uniteVariation === 'milliards'
+        ? formaterVariationMilliards(delta, langue)
+        : formaterVariation(delta, 1, langue)
+      : undefined;
+
+  const handleClick = () => {
+    if (verrouille) return;
+    onClick?.();
+  };
 
   return (
-    <div
-      className={`flex flex-col gap-1 rounded-xl border p-2 ${
+    <button
+      type="button"
+      onClick={handleClick}
+      aria-disabled={verrouille}
+      aria-pressed={actif}
+      className={`flex flex-col gap-1 rounded-xl border p-2 text-left transition ${
         verrouille
-          ? 'border-white/5 bg-slate-800/50'
-          : 'border-gold/40 bg-card shadow-lg shadow-black/30'
+          ? 'border-white/5 bg-slate-800/50 cursor-not-allowed'
+          : 'border-gold/40 bg-card shadow-lg shadow-black/30 hover:border-gold'
       }`}
     >
       <div className="flex items-center justify-between gap-1">
@@ -69,14 +99,13 @@ export default function BarreStat({
           <div className={`h-full rounded-full ${couleur}`} style={{ width: largeurCss }} />
         </div>
       )}
-      {delta !== undefined && !verrouille && (
+      {texteDelta && (
         <span
-          className={`text-[10px] font-bold ${delta >= 0 ? 'text-up' : 'text-down'}`}
+          className={`font-titre text-[10px] font-bold ${(delta ?? 0) >= 0 ? 'text-up' : 'text-down'}`}
         >
-          {delta > 0 ? '+' : ''}
-          {delta.toFixed(1)}
+          {texteDelta}
         </span>
       )}
-    </div>
+    </button>
   );
 }

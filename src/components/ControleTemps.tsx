@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pause, Play, FastForward } from 'lucide-react';
-import { TEMPS_ACCELERE_SECONDES, TEMPS_PAUSE, TEMPS_UN_MOIS_SECONDES } from '../engine/constants';
+import { TEMPS_ACCELERE_SECONDES, TEMPS_UN_MOIS_SECONDES } from '../engine/constants';
 import { useJeuStore } from '../store/gameStore';
 
 /** États du bouton temporel : pause, lecture normale, lecture accélérée. */
@@ -15,10 +15,11 @@ interface ProprietesControleTemps {
 }
 
 /**
- * Contrôle de la simulation (étape 04, point 2).
- * ⏸ Pause (TEMPS_PAUSE = 0), ▶ un mois toutes les 30 s, ⏩ un mois toutes les
- * 10 s. L'intervalle est géré avec un useRef : chaque changement de mode
- * recrée le timer, et il appelle `avancerTour` (store) à chaque échéance.
+ * Contrôle de la simulation (disposition V4, corrections série 2, point B4).
+ * ⏸ ▶ ⏩ l'un sous l'autre dans un cadre vertical. ▶ = 1 mois toutes les
+ * 30 s, ⏩ = 1 mois toutes les 10 s. L'intervalle est géré avec un useRef :
+ * chaque changement de mode recrée le timer, et il appelle `avancerTour`
+ * (store) à chaque échéance.
  */
 export default function ControleTemps({ mode, onChanger }: ProprietesControleTemps) {
   const { t } = useTranslation();
@@ -35,9 +36,7 @@ export default function ControleTemps({ mode, onChanger }: ProprietesControleTem
       timer.current = null;
     }
     if (mode === 'pause') return;
-    // Correction A2 : les constantes sont en secondes, setInterval attend des
-    // millisecondes (30 s = 30 000 ms ; sans le ×1000 un mois passait en
-    // 30 ms, d'où le « temps 1000× trop vite »).
+    // Les constantes sont en secondes ; setInterval attend des millisecondes.
     const intervalle =
       mode === 'accelere' ? TEMPS_ACCELERE_SECONDES : TEMPS_UN_MOIS_SECONDES;
     const intervalleMs = intervalle * 1000;
@@ -54,7 +53,7 @@ export default function ControleTemps({ mode, onChanger }: ProprietesControleTem
   ];
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-card p-2">
       {boutons.map(({ mode: m, icone: Icone, libelle }) => {
         const actif = mode === m;
         return (
@@ -64,24 +63,16 @@ export default function ControleTemps({ mode, onChanger }: ProprietesControleTem
             onClick={() => onChanger(m)}
             aria-pressed={actif}
             aria-label={t(libelle)}
-            className={`flex h-12 w-12 items-center justify-center rounded-xl border transition ${
+            className={`flex h-12 w-full items-center justify-center rounded-xl border transition ${
               actif
                 ? 'border-gold bg-gold text-night'
-                : 'border-white/10 bg-card text-light hover:border-gold/60'
+                : 'border-white/10 bg-white/5 text-light hover:border-gold/60'
             }`}
           >
             <Icone size={20} aria-hidden />
           </button>
         );
       })}
-      <span className="ml-2 text-xs text-slate-400">
-        {mode === 'pause' && t('temps.pause_affiche')}
-        {mode === 'normal' && t('temps.normal_affiche', { sec: TEMPS_UN_MOIS_SECONDES })}
-        {mode === 'accelere' && t('temps.acceler_affiche', { sec: TEMPS_ACCELERE_SECONDES })}
-      </span>
     </div>
   );
 }
-
-/** Valeur du timeout de pause (0 = pas d'intervalle). */
-export const DEPAUSE_INTERVALLE = TEMPS_PAUSE;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAPITAL_DEPART, CAPITAL_MAX } from '../constants';
-import { appliquerGainCapital, ACTION_DISCOURS_NATION, depenserCapital, gainCapitalMensuel } from '../capital';
+import { appliquerGainCapital, ACTION_DISCOURS_NATION, bonusLuneDeMiel, depenserCapital, gainCapitalMensuel } from '../capital';
 import { construireBriefing } from '../briefing';
 import { sondageMensuel } from '../sondage';
 import { nextTurn } from '../simulation';
@@ -52,8 +52,10 @@ describe("Étape 04 — disposition de l'écran principal", () => {
   });
 
   it("présente tous les boutons dans une zone", () => {
-    // 4 barres + 1 réglage + 3 gauche + 3 droite + 4 gros + 6 petits = 21
-    expect(BOUTONS.length).toBe(21);
+    // Disposition V4 (corrections série 2) : exactement 19 boutons. « PAR MOIS »
+    // et le contrôle temps ⏸▶⏩ sont des éléments fixes de la colonne gauche,
+    // hors tableau des boutons.
+    expect(BOUTONS.length).toBe(19);
     // Chaque bouton a une zone valide.
     const zones = new Set(DISPOSITION_ECRAN);
     for (const b of BOUTONS) expect(zones.has(b.zone)).toBe(true);
@@ -129,6 +131,12 @@ describe("Étape 04 — capital politique", () => {
     expect(gainCapitalMensuel(stats)).toBeCloseTo(10, 5);
     const statsMin = { ...etatPour('USA').statistiques, popularite: 0, stabilite: 0, soutienParlement: 0 };
     expect(gainCapitalMensuel(statsMin)).toBeCloseTo(2, 5);
+  });
+
+  it("la lune de miel du capital : bonus(0) = 3, bonus(6) = 0 (point F1)", () => {
+    // CAPITAL_LUNE_DE_MIEL = 3 ; décroissance sur CAPITAL_LUNE_DECROISSANCE_MOIS = 6.
+    expect(bonusLuneDeMiel(0)).toBeCloseTo(3, 5);
+    expect(bonusLuneDeMiel(6)).toBe(0);
   });
 
   it("appliquerGainCapital est borné et ajoute le gain", () => {

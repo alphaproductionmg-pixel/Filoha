@@ -510,7 +510,9 @@ export const CAPITAL_GAIN_STABILITE = 2;
 /** Lune de miel du capital politique : +3 le 1er mois, décroît jusqu'à 0 au 7e mois.
  *  Idée source : Paul Light, « The President's Agenda » (1982). CHOIX DE JEU. */
 export const CAPITAL_LUNE_DE_MIEL = 3;
-export const CAPITAL_LUNE_DECROISSANCE_MOIS = 7;
+// Correction série 2, point F1 : le 1er mois = indice 0 ; le bonus doit être 0
+// au 7e mois (indice 6), donc la décroissance s'étale sur 6 mois.
+export const CAPITAL_LUNE_DECROISSANCE_MOIS = 6;
 /** Multiplicateur du gain selon le niveau de jeu (CHOIX DE JEU, feuille de route). */
 export const CAPITAL_MULTIPLICATEUR_NIVEAU = {
   decouverte: 1.5,

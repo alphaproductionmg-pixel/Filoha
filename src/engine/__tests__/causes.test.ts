@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PAYS } from '../../data/countries';
 import { CLES_RAPPORT } from '../constants';
+import { RegistreCauses, enregistrerConvergence, CAUSE_LIMITE } from '../causes';
 import { nextTurn } from '../simulation';
 import { etatPour } from './helpers';
 
@@ -95,5 +96,50 @@ describe('Rapport « pourquoi » (étape 04, point 4)', () => {
       expect(cause).toMatch(/^[a-z_]+$/);
     }
     expect(causesVues.has('retour_normale')).toBe(true);
+  });
+
+  // CORRECTIONS SÉRIE 2, POINT E : la cause « Limite de variation » n'est qu'un
+  // reste déguisé. Elle ne doit apparaître que si la limite a VRAIMENT joué.
+  it("point E : « Limite de variation » n'apparaît pas quand la limite n'a pas joué", () => {
+    // |mouvement brut| ≤ limite et pas de borne atteinte : pas de limite.
+    const registre = new RegistreCauses();
+    // Variation appliquée égale au mouvement brut (pas de limitation) :
+    // retour = 5 × (10 − 5) = 25, composantes = 0 → totalBrut = 25 = variation.
+    enregistrerConvergence(registre, 'test', 25, 5, 10, 5, [], 100);
+    const limite = registre.causesPour('test').find((c) => c.cause === CAUSE_LIMITE);
+    expect(limite).toBeUndefined();
+  });
+
+  it('point E : « Limite de variation » est présente et de signe opposé au mouvement brut quand la limite joue', () => {
+    // Cible très éloignée : le mouvement brut (retour) dépasse la limite, donc
+    // la variation appliquée est plafonnée. La limite porte ce qui a été omis.
+    const registre = new RegistreCauses();
+    // retour brut = 5 × (100 − 0) = 500 ; limite = 10 → variation appliquée 10.
+    // La limite omet 10 − 500 = −490 (signe opposé au mouvement brut).
+    enregistrerConvergence(registre, 'test', 10, 5, 100, 0, [], 10);
+    const limite = registre.causesPour('test').find((c) => c.cause === CAUSE_LIMITE);
+    expect(limite).toBeDefined();
+    expect(limite!.valeur).toBeLessThan(0);
+  });
+
+  it("point E : sur 15 pays × 120 mois sans action, « Limite de variation » n'apparaît jamais", () => {
+    // Pour les statistiques de société (santé, éducation, infrastructures,
+    // environnement), la limite ne doit jamais jouer sans action.
+    const causesSociete = ['sante', 'education', 'infrastructures', 'environnement'];
+    for (const idPays of PAYS_IDS) {
+      let etat = etatPour(idPays);
+      for (let m = 0; m < MOIS; m++) {
+        const { etat: prochain, rapport } = nextTurn(etat);
+        for (const { cle, causes } of rapport.changements) {
+          if (causesSociete.includes(cle)) {
+            expect(
+              causes.some((c) => c.cause === CAUSE_LIMITE),
+              `Pays ${idPays}, mois ${m + 1}, ${cle} : « Limite de variation » apparaît sans action`,
+            ).toBe(false);
+          }
+        }
+        etat = prochain;
+      }
+    }
   });
 });

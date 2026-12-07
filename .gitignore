@@ -38,3 +38,6 @@ Thumbs.db
 # Journaux
 *.log
 npm-debug.log*
+
+# Dépôt Google Drive (artifacts de téléchargement, non source)
+google_drive/

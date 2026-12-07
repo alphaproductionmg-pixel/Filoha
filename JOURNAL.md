@@ -643,3 +643,56 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
 - **Build** : `npm run build` → OK.
 - **Non-régression règle 21** : **identique** à l'étape 03C (`realisme_03C.test.ts` 82/82, `causes.test.ts` somme exacte).
 - **Captures** : non produites (sandbox sans navigateur — signalé explicitement).
+
+---
+
+## Étape 04 — corrections série 2 (CORRECTIONS_2), vérification du commit `caab7f7` — 2026-12-04
+
+### Points corrigés (A–F)
+
+- **A — boutons ne faisaient rien** : `EcranPrincipal` refondu sur la disposition V4.
+  - **A1** : bug `panneau === 'dossiers'` vs `gros_dossiers` corrigé ; **un seul tableau** `BOUTONS` dans `src/ui/disposition.ts` relie chaque bouton actif à son panneau (aucun identifiant en double).
+  - **A2** : panneaux **Trésor**, **Économie**, **Société**, **Capital**, **Popularité** s'ouvrent ; **SANTÉ** verrouillée → « Pas encore disponible ».
+  - **A3** : les boutons verrouillés n'ont plus l'attribut `disabled` : `aria-disabled="true"`, grisés + cadenas ; le toucher affiche « Pas encore disponible » pendant 2 s.
+  - **A4** : briefing ouvert au démarrage ; **pause automatique** en 3 cas (alerte rouge, risque coup d'État/révolution, Trésor < 1 mois de dépenses) ; **Dossiers** contient le rapport des 12 derniers mois ; **Sondages** = sondage + marge + courbe des 12 derniers sondages ; **Bande** = ⚙️ + mandat/régime + date dans un cadre cliquable ; **⚙️** = réglages + « Quitter la partie » avec confirmation ; **Âge** verrouillé dans la colonne gauche.
+- **B — disposition V4** : un seul écran fixe (pas de défilement), barre du haut en une seule ligne (4 barres), bande sans bouton Sondages, colonne gauche ⏸▶⏩ empilés, centre = Avatar du président, 4 gros + 6 petits boutons sur une ligne (MAJUSCULES). Icônes dans `src/ui/icones.ts` (`ICONES_BOUTONS`), `disposition.ts` ne garde que la clé. Pastille = **rouge « ! »**, seulement avec nouveauté. **19 boutons exactement** (PAR MOIS et contrôle temps sont des éléments fixes, hors tableau).
+- **C — textes et nombres** : test RTL parcourt `fr.json`/`en.json` (toutes les clés `t(...)` existent — `cles_utilisées.test.ts`) ; **aucun point décimal** dans le rendu français (test RTL) ; variation Trésor signée + unité « +0,02 Md $ » (`formaterVariationMilliards`).
+- **D — vraie popularité** : `PanneauSondage` n'a **ni prop `stats` ni ligne « Écart estimé »** ; le joueur ne voit que le sondage + marge + courbe. Test RTL.
+- **E — moteur** : la cause « Limite de variation » n'était qu'un reste déguisé. Corrections :
+  - **E1** : l'aléa `bruit()` est enregistré comme vraie cause « bruit » (paramètre `bruitValeur`, 9e position), comme pour la popularité.
+  - **E2** : « Limite de variation » **seulement si la limite a vraiment joué** (|mouvement brut| > `limite` ou borne atteinte) ; sa valeur = mouvement appliqué − mouvement brut, calculé à partir de la limite, **pas de somme de reste**. `void limite;` supprimé.
+  - **E3** : criminalité : cause « éducation » utilise `educationAvant` (AVANT sa mise à jour), comme la cible.
+  - Invariant : **retour + composantes + bruit + limite = variationAppliee**. Tests : « Limite » n'apparaît jamais sans action sur 15 pays × 120 mois ; cas où la limite joue vraiment (signe opposé au mouvement brut).
+- **F — petits points** : `CAPITAL_LUNE_DECROISSANCE_MOIS` **7 → 6** ; case « Étape 04 » du README **décochée** (règle 22 — non fusionnée) ; `docs/captures/etape-04/LISEZ_MOI.md` réécrit (captures par le propriétaire, vérification par tests RTL).
+
+### Tests RTL (point A4 — un par ligne)
+
+- toucher **Dossiers** → le bouton « Discours à la nation » est visible ;
+- toucher « Discours à la nation » → capital −10 et le bouton est désactivé (aria-disabled) ;
+- toucher **Économie**, **Société**, **Trésor**, **Capital**, **Popularité** → chaque panneau s'ouvre avec son titre ;
+- toucher **Budget** (verrouillé) → « Pas encore disponible » apparaît ;
+- démarrage → la fenêtre **Briefing** est ouverte ;
+- état avec **Trésor < 1 mois de dépenses** → pause + alerte ;
+- **⚙️** → « Quitter la partie » demande une confirmation.
+
+### Audit règle 21 (non-régression)
+
+**Les statistiques du moteur sont identiques à l'étape 03C** ; seuls les **causes** changent (point E).
+
+| Élément | Étape 03C | Corrections série 2 |
+| --- | --- | --- |
+| Statistiques (15 pays × 120 mois) | valeurs de référence | **identiques** (garantie `realisme_03C.test.ts` 82/82) |
+| Graines / générateurs | inchangés | inchangés |
+| Somme des causes = variation | vrai | vrai (invariant conservé) |
+| Cause « Limite de variation » | reste déguisé (100 % de la variation) | **seulement si la limite a joué** |
+| Cause « bruit » | non enregistrée | **enregistrée** (vrai mécanisme) |
+| Cause criminalité « éducation » | `stats.education` (après) | `educationAvant` (avant) |
+| `CAPITAL_LUNE_DECROISSANCE_MOIS` | 7 | **6** |
+
+### Validation
+
+- **Tests** : `npx vitest run` → **227/227 passent** (anciens + nouveaux RTL + i18n + causes).
+- **Compilation** : `npx tsc --noEmit` → **0 erreur**.
+- **Build** : `npm run build` → OK.
+- **Non-régression règle 21** : **identique** (`realisme_03C.test.ts` 82/82, `causes.test.ts` somme exacte + tests « limite » série 2).
+- **Captures** : non produites (sandbox sans navigateur — les écrans sont vérifiés par **tests RTL**, voir `LISEZ_MOI.md`).

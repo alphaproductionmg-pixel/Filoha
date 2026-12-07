@@ -57,3 +57,46 @@ export function metaIndicateur(cle: string): IndicateurMeta | undefined {
 export function indicateursParCategorie(categorie: CategorieIndicateur): IndicateurMeta[] {
   return INDICATEURS.filter((ind) => ind.categorie === categorie);
 }
+
+/**
+ * Registre des ICÔNES des boutons de la disposition V4 (corrections série 2,
+ * point B7). UN SEUL registre : les emojis vivent ici, et `disposition.ts`
+ * ne contient que la CLÉ de l'icône (pas l'emoji). Aucun bouton n'utilise
+ * l'icône par défaut (🔧).
+ *
+ * Emojis provisoires (pas de reprises du décor de l'image de référence).
+ */
+export const ICONES_BOUTONS: Record<string, string> = {
+  // Barre du haut.
+  barre_tresor: '💰',
+  barre_sante: '❤️',
+  barre_popularite: '😊',
+  barre_capital: '🤴',
+  // Bande.
+  bande_regler: '⚙️',
+  // Colonne gauche.
+  gauche_age: '🎂',
+  gauche_parmois: '📊',
+  gauche_temps: '⏯️',
+  // Colonne droite.
+  droite_presse: '🔔',
+  droite_sondages: '📊',
+  droite_parlement: '🏛️',
+  // Bas — gros boutons.
+  gros_dossiers: '🗂️',
+  gros_budget: '💰',
+  gros_lois: '⚖️',
+  gros_diplomatie: '🤝',
+  // Bas — petits boutons.
+  petits_ministres: '🤵',
+  petits_armee: '🎖️',
+  petits_economie: '📈',
+  petits_societe: '🏙️',
+  petits_sante: '🧑‍🤝‍🧑',
+  petits_famille: '👨‍👩‍👧',
+};
+
+/** Icône d'un bouton par sa clé (repli : 🔧 = icône par défaut, jamais utilisée). */
+export function iconeBouton(cle: string): string {
+  return ICONES_BOUTONS[cle] ?? '🔧';
+}

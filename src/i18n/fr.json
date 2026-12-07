@@ -12,8 +12,12 @@
   },
   "parametres": {
     "titre": "Paramètres",
-    "langue": "Langue du jeu",
-    "retour": "Retour au menu"
+    "langue": "Langue",
+    "retour": "Retour au menu",
+    "francais": "Français",
+    "anglais": "Anglais",
+    "quitter_partie": "Quitter la partie",
+    "confirmer_quitter": "Confirmer pour quitter"
   },
   "langues": {
     "fr": "Français",
@@ -138,23 +142,33 @@
     "acceler_affiche": "Accéléré — un mois toutes les {{sec}} s."
   },
   "panneau": {
-    "pas_encore_disponible": "Pas encore disponible"
+    "pas_encore_disponible": "Pas encore disponible",
+    "fermer": "Fermer",
+    "causes_vide": "Pas de causes enregistrées ce mois-ci",
+    "aucun": "Aucun",
+    "causes": "Causes"
   },
   "capital": {
-    "discours_verrouille": "Discours à la nation (verrouillé)"
+    "discours_verrouille": "Discours à la nation (verrouillé)",
+    "titre": "Capital politique",
+    "discours": "Discours à la nation"
   },
   "sondage": {
     "titre": "Sondage",
     "chiffre": "Chiffre du sondage du mois",
     "marge": "Marge d'erreur : ±{{marge}} points",
     "explication": "Ce chiffre est une estimation : il peut différer de la réalité.",
-    "ecart": "Écart estimé avec la réalité : {{ecart}} points."
+    "ecart": "Écart estimé avec la réalité : {{ecart}} points.",
+    "courbe": "Courbe des 12 derniers sondages",
+    "courbe_vide": "Pas encore de données"
   },
   "briefing": {
     "alerte_coup_detat": "Alerte : risque de coup d’État",
     "alerte_revolution": "Alerte : risque de révolution",
     "alerte_crise_marches": "Alerte : crise des marchés",
-    "sondage": "Sondage du mois"
+    "sondage": "Sondage du mois",
+    "titre": "Briefing du chef de cabinet",
+    "rien": "Rien n’a changé ce mois-ci"
   },
   "bandeau": {
     "sondages": "Sondages"
@@ -163,7 +177,9 @@
     "par_mois": "PAR MOIS",
     "recettes": "Recettes",
     "depenses": "Dépenses",
-    "temps_mois": "1 mois = {{normal}} (▶) / {{accel}} (⏩)"
+    "temps_mois": "1 mois = {{normal}} (▶) / {{accel}} (⏩)",
+    "solde": "Solde",
+    "taux_interet": "Taux d’intérêt"
   },
   "barre": {
     "tresor": "Trésor",
@@ -172,7 +188,13 @@
     "capital": "Capital"
   },
   "bande": {
-    "regler": "Réglages"
+    "regler": "Réglages",
+    "mandat": "Mandat {{numero}} · Mois {{mois}} / {{total}}",
+    "mois_mandat": "Mois {{mois}}",
+    "mois_mandat_titre": "Mois du mandat",
+    "pas_mandat": "Pas de mandat",
+    "date": "Date",
+    "date_du_jour": "Date du jour"
   },
   "gauche": {
     "age": "Âge",
@@ -197,5 +219,10 @@
     "sante": "Santé",
     "famille": "Famille",
     "armee": "Armée"
+  },
+  "panneaux": {
+    "economie": "Économie",
+    "societe": "Société",
+    "rapport12": "Rapport des 12 derniers mois"
   }
 }

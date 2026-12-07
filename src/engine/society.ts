@@ -107,12 +107,20 @@ export function majSociete(
   );
 
   // 2. Convergence lente vers les cibles, avec un léger aléa.
-  const converge = (valeur: number, cible: number): number =>
-    variationLimitee((cible - valeur) * SOCIETE_CONVERGENCE, SOCIETE_VARIATION_MAX) +
-    bruit(gen, 0.05);
+  //    Le bruit est un vrai mécanisme : il est enregistré comme cause
+  //    « bruit » (corrections série 2, point E), pas laissé dans le reste.
+  const converge = (valeur: number, cible: number): { convergence: number; bruit: number } => {
+    const convergence = variationLimitee(
+      (cible - valeur) * SOCIETE_CONVERGENCE,
+      SOCIETE_VARIATION_MAX,
+    );
+    const bruitValeur = bruit(gen, 0.05);
+    return { convergence, bruit: bruitValeur };
+  };
   const santeAvant = stats.sante;
+  const santeRes = converge(stats.sante, cibleSante);
   stats.sante = borne(
-    stats.sante + converge(stats.sante, cibleSante),
+    stats.sante + santeRes.convergence + santeRes.bruit,
     BORNES.sante.min,
     BORNES.sante.max,
   );
@@ -128,10 +136,13 @@ export function majSociete(
       { cause: 'corruption', valeur: -ecartCorruption * CIBLE_SANTE_EFFET_CORRUPTION },
     ],
     SOCIETE_VARIATION_MAX,
+    1,
+    santeRes.bruit,
   );
   const educationAvant = stats.education;
+  const educationRes = converge(stats.education, cibleEducation);
   stats.education = borne(
-    stats.education + converge(stats.education, cibleEducation),
+    stats.education + educationRes.convergence + educationRes.bruit,
     BORNES.education.min,
     BORNES.education.max,
   );
@@ -147,10 +158,13 @@ export function majSociete(
       { cause: 'corruption', valeur: -ecartCorruption * CIBLE_SANTE_EFFET_CORRUPTION },
     ],
     SOCIETE_VARIATION_MAX,
+    1,
+    educationRes.bruit,
   );
   const infrastructuresAvant = stats.infrastructures;
+  const infrastructuresRes = converge(stats.infrastructures, cibleInfrastructures);
   stats.infrastructures = borne(
-    stats.infrastructures + converge(stats.infrastructures, cibleInfrastructures),
+    stats.infrastructures + infrastructuresRes.convergence + infrastructuresRes.bruit,
     BORNES.infrastructures.min,
     BORNES.infrastructures.max,
   );
@@ -166,10 +180,13 @@ export function majSociete(
       { cause: 'corruption', valeur: -ecartCorruption * CIBLE_INFRASTRUCTURES_EFFET_CORRUPTION },
     ],
     SOCIETE_VARIATION_MAX,
+    1,
+    infrastructuresRes.bruit,
   );
   const environnementAvant = stats.environnement;
+  const environnementRes = converge(stats.environnement, cibleEnvironnement);
   stats.environnement = borne(
-    stats.environnement + converge(stats.environnement, cibleEnvironnement),
+    stats.environnement + environnementRes.convergence + environnementRes.bruit,
     BORNES.environnement.min,
     BORNES.environnement.max,
   );
@@ -186,6 +203,8 @@ export function majSociete(
       { cause: 'depenses', valeur: fiscale.depensesPubliquesPourcentPib < CIBLE_ENVIRONNEMENT_SEUIL_DEPENSES ? CIBLE_ENVIRONNEMENT_BONUS_BUDGET_FAIBLE : 0 },
     ],
     SOCIETE_VARIATION_MAX,
+    1,
+    environnementRes.bruit,
   );
   // La criminalité réagit un peu plus vite (convergence 0.05).
   const criminaliteAvant = stats.criminalite;
@@ -208,9 +227,14 @@ export function majSociete(
     [
       { cause: 'corruption', valeur: ecartCorruption * CIBLE_CRIMINALITE_EFFET_CORRUPTION },
       { cause: 'chomage', valeur: (Math.max(stats.chomage - CIBLE_CRIMINALITE_SEUIL_CHOMAGE, 0) - Math.max(reperes.chomage - CIBLE_CRIMINALITE_SEUIL_CHOMAGE, 0)) * CIBLE_CRIMINALITE_EFFET_CHOMAGE },
-      { cause: 'education', valeur: -(stats.education - reperes.education) * CIBLE_CRIMINALITE_EFFET_EDUCATION },
+      // Correction série 2, point E3 : la cible de criminalité a été calculée
+      // avec l'éducation AVANT sa mise à jour (educationAvant) ; la cause doit
+      // utiliser la même valeur (pas l'éducation déjà mise à jour).
+      { cause: 'education', valeur: -(educationAvant - reperes.education) * CIBLE_CRIMINALITE_EFFET_EDUCATION },
     ],
     SOCIETE_VARIATION_MAX,
+    1,
+    0,
   );
 
   // 3. Population : croissance démographique propre à chaque pays

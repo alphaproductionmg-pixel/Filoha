@@ -72,6 +72,7 @@ export default function CapitalPolitique({ etat, onDiscours }: ProprietesCapital
           )
         }
         className={disponible ? '' : 'opacity-40'}
+        aria-disabled={!disponible}
         onClick={handleDiscours}
       >
         {t('capital.discours', { cout })}

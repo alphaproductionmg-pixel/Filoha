@@ -64,6 +64,14 @@ export function formaterVariation(valeur: number, decimales = 1, langue: Langue 
 }
 
 /**
+ * Variation en milliards de dollars : signe + unité (« +0,02 Md $ »).
+ * Utilisée sous la barre Trésor (point C3 : pas de « 0,0 » sans unité).
+ */
+export function formaterVariationMilliards(valeur: number, langue: Langue = 'fr'): string {
+  return `${formaterVariation(valeur, 2, langue)} Md $`;
+}
+
+/**
  * Formate une population de façon compacte : « 30 M », « 1,43 Md » (français)
  * ou « 1.43 B » (anglais).
  */

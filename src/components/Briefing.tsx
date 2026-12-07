@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ChevronUp, ChevronDown } from 'lucide-react';
+import { AlertTriangle, ChevronUp, ChevronDown, X } from 'lucide-react';
 import { construireBriefing } from '../engine/briefing';
 import { formaterVariation } from '../utils/format';
 import type { RapportMensuel } from '../engine/types';
@@ -10,6 +10,8 @@ interface ProprietesBriefing {
   rapport: RapportMensuel;
   /** Identifiant du pays (pour la trajectoire FMI de l'inflation). */
   paysId: string;
+  /** Ferme le panneau Briefing. */
+  onFermer?: () => void;
 }
 
 /**
@@ -18,13 +20,25 @@ interface ProprietesBriefing {
  * significatifs. Aucune ligne si rien ne dépasse le seuil (briefing bref).
  * Chaque note porte sa cause principale (le mécanisme de plus grande valeur).
  */
-export default function Briefing({ rapport, paysId }: ProprietesBriefing) {
+export default function Briefing({ rapport, paysId, onFermer }: ProprietesBriefing) {
   const { t } = useTranslation();
   const lignes = construireBriefing(rapport, paysId);
 
   return (
     <Card className="flex flex-col gap-2">
-      <h2 className="text-sm font-bold text-gold">{t('briefing.titre')}</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="font-titre text-sm font-bold text-gold">{t('briefing.titre')}</h2>
+        {onFermer && (
+          <button
+            type="button"
+            onClick={onFermer}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-light"
+            aria-label={t('panneau.fermer')}
+          >
+            <X size={18} aria-hidden />
+          </button>
+        )}
+      </div>
       {lignes.length === 0 ? (
         <p className="text-sm text-slate-400">{t('briefing.rien')}</p>
       ) : (

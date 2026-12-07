@@ -12,8 +12,12 @@
   },
   "parametres": {
     "titre": "Settings",
-    "langue": "Game language",
-    "retour": "Back to menu"
+    "langue": "Language",
+    "retour": "Back to menu",
+    "francais": "French",
+    "anglais": "English",
+    "quitter_partie": "Quit the game",
+    "confirmer_quitter": "Confirm to quit"
   },
   "langues": {
     "fr": "Français",
@@ -138,23 +142,33 @@
     "acceler_affiche": "Fast — one month every {{sec}} s."
   },
   "panneau": {
-    "pas_encore_disponible": "Not available yet"
+    "pas_encore_disponible": "Not available yet",
+    "fermer": "Close",
+    "causes_vide": "No causes recorded this month",
+    "aucun": "None",
+    "causes": "Causes"
   },
   "capital": {
-    "discours_verrouille": "Speech to the nation (locked)"
+    "discours_verrouille": "Speech to the nation (locked)",
+    "titre": "Political capital",
+    "discours": "Speech to the nation"
   },
   "sondage": {
     "titre": "Polls",
     "chiffre": "Monthly poll figure",
     "marge": "Margin of error: ±{{marge}} points",
     "explication": "This figure is an estimate: it may differ from reality.",
-    "ecart": "Estimated gap from reality: {{ecart}} points."
+    "ecart": "Estimated gap from reality: {{ecart}} points.",
+    "courbe": "Curve of the last 12 polls",
+    "courbe_vide": "No data yet"
   },
   "briefing": {
     "alerte_coup_detat": "Alert: risk of coup d’État",
     "alerte_revolution": "Alert: risk of revolution",
     "alerte_crise_marches": "Alert: market crisis",
-    "sondage": "Poll of the month"
+    "sondage": "Poll of the month",
+    "titre": "Chief of staff briefing",
+    "rien": "Nothing changed this month"
   },
   "bandeau": {
     "sondages": "Polls"
@@ -163,7 +177,9 @@
     "par_mois": "PER MONTH",
     "recettes": "Revenue",
     "depenses": "Spending",
-    "temps_mois": "1 month = {{normal}} (▶) / {{accel}} (⏩)"
+    "temps_mois": "1 month = {{normal}} (▶) / {{accel}} (⏩)",
+    "solde": "Balance",
+    "taux_interet": "Interest rate"
   },
   "barre": {
     "tresor": "Treasury",
@@ -172,7 +188,13 @@
     "capital": "Capital"
   },
   "bande": {
-    "regler": "Settings"
+    "regler": "Settings",
+    "mandat": "Term {{numero}} · Month {{mois}} / {{total}}",
+    "mois_mandat": "Month {{mois}}",
+    "mois_mandat_titre": "Month of term",
+    "pas_mandat": "No term",
+    "date": "Date",
+    "date_du_jour": "Today"
   },
   "gauche": {
     "age": "Age",
@@ -197,5 +219,10 @@
     "sante": "Health",
     "famille": "Family",
     "armee": "Army"
+  },
+  "panneaux": {
+    "economie": "Economy",
+    "societe": "Society",
+    "rapport12": "Report of the last 12 months"
   }
 }

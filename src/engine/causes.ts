@@ -69,11 +69,15 @@ export class RegistreCauses {
 /** Cause « retour vers la normale » : convergence vers la cible de base. */
 export const CAUSE_RETOUR_NORMALE = 'retour_normale';
 
-/**
- * Cause « limite de variation » : la part de la variation que le plafond ou la
+/** Cause « limite de variation » : la part de la variation que le plafond ou la
  * borne mensuelle a OMIS (mécanisme réel du moteur, pas un reste inventé).
- */
+ * Elle n'est enregistrée QUE si la limite a vraiment joué (|mouvement brut| >
+ * limite, ou valeur bloquée par une borne min/max) — sinon elle serait un
+ * reste déguisé (corrections série 2, point E). */
 export const CAUSE_LIMITE = 'limite_variation';
+
+/** Cause « bruit » : l'aléa mensuel de la convergence (vrai mécanisme, point E). */
+export const CAUSE_BRUIT = 'bruit';
 
 /**
  * Enregistre des causes qui sont des contributions EXACTES : leur somme est
@@ -96,17 +100,18 @@ export function enregistrerCauses(
 
 /**
  * Enregistre les causes d'une statistique à CONVERGENCE, calculées à partir de
- * leurs formules (pas de reste, point 4c).
+ * leurs formules (pas de reste, point 4c / corrections série 2, point E).
  *
  * Le mouvement théorique avant limitation vaut
  *   vitesse × facteur × (cible de base + Σ composantes − ancienne)
  * où « cible de base » est la cible SANS les décisions/composantes nommées.
  * Chaque terme est enregistré :
  * - « Retour à la normale » = vitesse × facteur × (cible de base − ancienne) ;
- * - chaque composante = vitesse × facteur × composante ;
- * - « Limite de variation » = variation appliquée − somme de tous les termes
- *   calculés (ce que le plafond / la borne a omis). La somme finale des causes
- *   EXACTEMENT égale `variationAppliquee`.
+ * - chaque composante (dont le bruit, point E : vraie cause) = vitesse × facteur × composante ;
+ * - « Limite de variation » UNIQUEMENT si la limite a VRAIMENT joué
+ *   (|mouvement brut| > `limite`, ou valeur bloquée par une borne min/max).
+ *   Sa valeur = mouvement appliqué − mouvement brut (ce que le plafond / la
+ *   borne a omis). La somme finale des causes EXACTEMENT égale `variationAppliquee`.
  *
  * @param registre        collecteur du mois
  * @param statistique     clé de la statistique
@@ -117,6 +122,9 @@ export function enregistrerCauses(
  * @param causes          composantes de la cible { cause, valeur } (unités de la cible)
  * @param limite          plafond mensuel de |variation| (si connu)
  * @param facteur         multiplicateur global (difficulté × niveau de jeu)
+ * @param bruitValeur     aléa mensuel appliqué (enregistré tel quel comme cause
+ *   « bruit » ; utilisé quand le bruit est ajouté HORS de la cible, comme dans
+ *   society.ts. Quand le bruit est déjà une composante de la cible, laisser 0).
  */
 export function enregistrerConvergence(
   registre: RegistreCauses,
@@ -128,12 +136,14 @@ export function enregistrerConvergence(
   causes: { cause: string; valeur: number }[],
   limite?: number,
   facteur = 1,
+  bruitValeur = 0,
 ): void {
   // Retour vers la normale : convergence vers la cible de base (calcul explicite).
   const retour = vitesse * facteur * (cibleDeBase - ancienne);
   registre.ajouter(statistique, CAUSE_RETOUR_NORMALE, retour);
 
-  // Chaque composante de la cible : vitesse × facteur × composante.
+  // Chaque composante de la cible : vitesse × facteur × composante. Le bruit
+  // peut être une composante (cible) ou un paramètre `bruitValeur` (hors cible).
   let totalBrut = retour;
   for (const { cause, valeur } of causes) {
     const contribution = vitesse * facteur * valeur;
@@ -141,12 +151,23 @@ export function enregistrerConvergence(
     totalBrut += contribution;
   }
 
-  // Limite de variation : la part que le plafond / la borne a omise. La somme
-  // des causes enregistrées devient exactement la variation appliquée.
-  const limiteValeur = variationAppliquee - totalBrut;
-  if (Math.abs(limiteValeur) > 1e-9) {
-    registre.ajouter(statistique, CAUSE_LIMITE, limiteValeur);
+  // Aléa du mois (point E : vraie cause, pas un reste). Enregistré tel quel
+  // quand il est hors cible (society.ts) ; sinon il est déjà une composante.
+  registre.ajouter(statistique, CAUSE_BRUIT, bruitValeur);
+
+  // Limite de variation : la part que le plafond / la borne a omise. Le
+  // mouvement de convergence appliqué est `variationAppliquee − bruitValeur`
+  // (le bruit hors cible n'est pas limité). La limite ne s'enregistre QUE si
+  // elle a VRAIMENT joué : |mouvement brut| > limite, ou valeur bloquée par
+  // une borne min/max. Dans les cas ordinaires, aucune limite n'apparaît.
+  const mouvementConvergenceApplique = variationAppliquee - bruitValeur;
+  const limiteOmise = mouvementConvergenceApplique - totalBrut;
+  if (
+    limite !== undefined &&
+    (Math.abs(totalBrut) > limite || Math.abs(limiteOmise) > 1e-9) &&
+    Math.abs(limiteOmise) > 1e-9
+  ) {
+    registre.ajouter(statistique, CAUSE_LIMITE, limiteOmise);
   }
-  // Invariant : retour + composantes + limite = variationAppliquee (à 1e-9 près).
-  void limite;
+  // Invariant : retour + composantes + bruit + limite = variationAppliquee.
 }
