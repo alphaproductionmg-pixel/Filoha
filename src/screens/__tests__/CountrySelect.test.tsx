@@ -22,8 +22,8 @@ describe('Écran Choix du pays (étape 02)', () => {
     expect(cartes).toHaveLength(15);
     // Madagascar est bien affiché avec ses informations.
     const madagascar = cartes.find((carte) => carte.textContent?.includes('Madagascar'))!;
-    expect(madagascar.textContent).toContain('30 M');
-    expect(madagascar.textContent).toContain('16 Md $');
+    expect(madagascar.textContent).toContain('31,4 M');
+    expect(madagascar.textContent).toContain('19 Md $');
     expect(madagascar.textContent).toContain('Difficile');
     expect(madagascar.textContent).toContain('République semi-présidentielle');
   });

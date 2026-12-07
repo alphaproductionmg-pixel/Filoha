@@ -47,7 +47,6 @@ Toutes les valeurs « 0–100 » sont des **coefficients de jeu** (50 = moyenne 
     "inflation_habituelle": 7,
     "croissance_population": 2.4,
     "part_informel": 85,
-    "recettes_fiscales_max_pib": 14,
     "tolerance_dette_marches": 25,
     "monnaie": { "nom": "ariary", "reserve_mondiale": false, "arrimee": false, "volatilite": 60 },
     "dependances": ["vanille", "nickel_cobalt", "graphite", "textile", "tourisme", "aide_internationale"]
@@ -103,7 +102,7 @@ Toutes les valeurs « 0–100 » sont des **coefficients de jeu** (50 = moyenne 
 | `chomage_structurel`, `inflation_habituelle` | « Normalité » propre au pays, ancre de long terme |
 | `croissance_population` | Évolution démographique réelle (Japon, Chine, Russie : baisse ; Nigeria, Madagascar : forte hausse) |
 | `part_informel` | Réduit les impôts réellement collectés |
-| `recettes_fiscales_max_pib` | Au-delà, hausse d'impôts = fraude et colère, peu de recettes en plus |
+| *(ancien `recettes_fiscales_max_pib`, supprimé — audit 03C)* | Remplacé par une règle commune : une hausse d'impôts rapporte de moins en moins, jusqu'à **recettes réelles de départ + 10 points de PIB** au maximum (choix de jeu, sans source exacte ; l'informel et la corruption réduisent l'efficacité). Voir `docs/recherches/a_verifier.md` |
 | `tolerance_dette_marches` | Seuil à partir duquel les taux d'intérêt s'envolent (États-Unis et Japon ≠ Argentine) |
 | `sensibilite_*` | **Multiplicateurs** de l'effet sur la popularité de chaque variable |
 | `tolerance_impots` | Force de la réaction aux hausses d'impôts |

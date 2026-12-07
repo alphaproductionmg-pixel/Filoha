@@ -87,6 +87,45 @@
     des informations réelles commence par sa phase de recherche et écrit un rapport dans
     `docs/recherches/etape-XX.md` (ce qui a été vérifié, sources, écarts avec les documents de
     conception, points incertains) et signale au propriétaire les changements importants.
+18. **Une donnée de recherche (avec source) ne doit jamais être modifiée pour calibrer le moteur.**
+    Si le moteur ne colle pas à la réalité, on corrige le moteur et on documente l'écart.
+    Ajuster un chiffre réel (solde budgétaire, intérêts, dette, etc.) pour faire passer un test
+    est **interdit** : cela corrompt la recherche et fausse toutes les simulations.
+    La seule exception possible est une **source officielle plus récente** qui remplace une donnée
+    antérieure : dans ce cas, on met à jour la donnée avec la nouvelle source, on documente le
+    changement et on signale au propriétaire.
+19. **Pas de formule inventée pour une donnée réelle.** Si une donnée réelle manque, on écrit
+    le point dans `docs/recherches/a_verifier.md` avec le statut « manquant » et on signale au
+    propriétaire dans le résumé. On ne crée jamais une formule ou un chiffre pour combler une
+    donnée réelle absente : on laisse la donnée manquante et on la documente.
+20. **On part toujours du réel ; les formules calculent seulement les VARIATIONS.** Les niveaux
+    de départ (recettes, dépenses, dette, inflation, croissance, stabilité, etc.) sont les
+    données réelles ; le moteur calcule seulement l'effet des décisions du joueur, des événements
+    et du temps. Les multiplicateurs, coefficients et seuils ne s'appliquent qu'aux écarts, pas
+    au niveau de départ.
+21. **Vérification complète obligatoire avant « terminé».** Pour tout changement du moteur
+    économique : simulation **15 pays × 10 ans sans action**, plus les actions **impôts +5/−5** et
+    **dépenses +5/−5**. Un **tableau de résultats** est produit dans `JOURNAL.md` (dette, Trésor,
+    croissance, inflation, chômage, popularité, stabilité, tensions à 0/1/5/10 ans). On signale
+    explicitement : valeurs **bloquées à 0/100 sans raison**, indicateurs qui **explosent**, qui
+    **bougent sans raison**, ou qui **ne réagissent pas**. Un test automatique (section 13 du
+    rapport `realisme_03C.test.ts`) reproduit cette vérification.
+    **Contrôles de LOGIQUE obligatoires** (aussi dans le test de la section 13) :
+    - après **2 ans**, impôts +5 et dépenses −5 donnent une dette **plus basse** que sans action ;
+      impôts −5 et dépenses +5, une dette **plus haute** ;
+    - après **6 ans**, aucune politique maintenue ne change la croissance de **plus de 1 point** ;
+    - **dette = dette locale + dette en devises**, à chaque mois ;
+    - sans action, chaque année, le **taux d'intérêt** reste à **±1 point du taux NET prévu par le
+      FMI** pour l'année (tableau C de `src/data/recherche_economique.ts`) ;
+    - sans action, le **budget suit le FMI** (section 15 du test) : recettes de chaque année à
+      ±0,5 point, solde global à ±1 point, dette à ±8 points (un écart plus grand n'est accepté que
+      s'il est expliqué **avec un calcul** dans `a_verifier.md`) ; aucun Trésor à 0 en 10 ans.
+    **Un résultat qui va dans le sens inverse de la logique doit toujours être signalé au
+    propriétaire, jamais expliqué après coup.** S'il reste une exception, elle est écrite
+    noir sur blanc (test, `JOURNAL.md`, `a_verifier.md`) et signalée dans le résumé.
+22. **« Terminé » seulement après l'envoi.** Une étape n'est jamais déclarée terminée avant d'avoir
+    **poussant sur GitHub** avec une **PR ouverte ou mise à jour** (non fusionnée sans validation
+    finale). On donne toujours le **numéro du commit** et le **lien de la PR**.
 
 
 ---
@@ -633,6 +672,13 @@ Quand le propriétaire signale un problème :
 4. `npm run build` et `npm test` doivent réussir, puis envoi avec un commit `Correction : ...`.
 5. Ajoute une ligne dans `JOURNAL.md`.
 6. Explique simplement ce qui n'allait pas et comment vérifier que c'est corrigé.
+
+**Règle absolue :** on ne fait **jamais** passer un test en neutralisant le
+mécanisme qu'il vérifie. Le test doit s'exécuter sur le vrai mécanisme : si
+le code est inactivé, temporisé ou contourné pour faire passer le test, le
+test est invalide (il ne protège plus contre le bug). Pour adapter un test
+existant après une correction, redimensionne ses bornes pour refléter le
+comportement corrigé, sans désactiver la logique sous test.
 
 Si un workflow GitHub Actions échoue (croix rouge ❌), c'est **à toi** de lire l'erreur et de corriger.
 

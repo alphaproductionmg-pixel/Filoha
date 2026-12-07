@@ -19,7 +19,6 @@ import {
   REACTION_IMPOTS_DIVISEUR,
   POPULARITE_BRUIT,
   POPULARITE_CONVERGENCE,
-  POPULARITE_EFFET_CHOMAGE,
   POPULARITE_EFFET_CRIMINALITE,
   POPULARITE_EFFET_EDUCATION,
   POPULARITE_EFFET_IMPOTS,
@@ -29,6 +28,9 @@ import {
   POPULARITE_EFFET_SANTE,
   POPULARITE_REPERE,
   POPULARITE_SEUIL_CHOMAGE,
+  POPULARITE_EFFET_CHOMAGE_ECART,
+  POPULARITE_EFFET_CHOMAGE_NIVEAU,
+  POPULARITE_CHOMAGE_ASYMMETRIE,
   POPULARITE_SEUIL_CRIMINALITE,
   POPULARITE_SEUIL_INFLATION,
   POPULARITE_VARIATION_MAX,
@@ -161,10 +163,21 @@ export function majPolitique(
       Math.max(stats.inflation - POPULARITE_SEUIL_INFLATION, 0) * POPULARITE_EFFET_INFLATION,
       POPULARITE_EFFET_INFLATION_MAX,
     ) * sensibiliteCoutVie;
+  // Chômage : l'effet principal dépend de l'ÉCART avec le niveau habituel du
+  // pays — chaque point au-dessus coûte entre 1 et 3 points de popularité,
+  // modulé par la sensibilité (Macri & Adrangi 2019, Berlemann & Enkelmann
+  // 2013). ASYMÉTRIQUE (Mueller 1970) : une baisse du chômage fait monter la
+  // popularité ~2× moins que la hausse n'en fait descendre. Plus un petit
+  // effet du niveau absolu (étape 03C, point 3).
+  const ecartChomage = stats.chomage - reperes.chomage;
+  const effetHaut = Math.max(ecartChomage, 0) * POPULARITE_EFFET_CHOMAGE_ECART * sensibiliteChomage;
+  const effetBas = Math.min(ecartChomage, 0) * POPULARITE_EFFET_CHOMAGE_ECART * POPULARITE_CHOMAGE_ASYMMETRIE * sensibiliteChomage;
   const freinChomage =
+    effetHaut +
+    effetBas +
     Math.max(stats.chomage - POPULARITE_SEUIL_CHOMAGE, 0) *
-    POPULARITE_EFFET_CHOMAGE *
-    sensibiliteChomage;
+      POPULARITE_EFFET_CHOMAGE_NIVEAU *
+      sensibiliteChomage;
   // Impôts au-dessus du repère du pays → pénalité ; en dessous → bonus. La
   // force de la réaction dépend de la tolérance aux impôts du pays : plus la
   // tolérance est faible, plus la réaction est forte (formule super-linéaire).

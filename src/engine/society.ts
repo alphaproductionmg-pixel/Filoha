@@ -148,8 +148,12 @@ export function majSociete(
     POPULATION_CROISSANCE_MIN,
     POPULATION_CROISSANCE_MAX,
   );
+  // Pas d'arrondi mensuel : une croissance annuelle de 2 % ne donne que
+  // +0,17 % par mois — un arrondi à l'entier chaque mois figerait la
+  // population (238 → 238,4 → 238…). La valeur décimale est conservée ;
+  // l'arrondi au rapport est fait dans arrondirStatistiques (1 décimale).
   stats.population = Math.max(
     1,
-    Math.round(stats.population * Math.exp(croissanceAnnuelle / 1200)),
+    stats.population * Math.exp(croissanceAnnuelle / 1200),
   );
 }
