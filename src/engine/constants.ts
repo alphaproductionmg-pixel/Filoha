@@ -487,3 +487,74 @@ export const CLES_RAPPORT = [
   'puissanceMilitaire',
   'population',
 ] as const;
+
+/* ==================== ÉTAPE 04 : temps, capital politique, sondage ==================== */
+/* Tous les réglages suivants sont des CHOIX DE JEU (pas de source exacte),
+   rassemblés ici pour pouvoir les ajuster sans toucher au code (AGENTS.md). */
+
+/** Temps de simulation : CHOIX DE JEU. Un mois toutes les N secondes. */
+export const TEMPS_PAUSE = 0;
+export const TEMPS_UN_MOIS_SECONDES = 30; // ▶ : un mois toutes les 30 s
+export const TEMPS_ACCELERE_SECONDES = 10; // ⏩ : un mois toutes les 10 s
+
+/** Capital politique : CHOIX DE JEU. Niveau de départ et maximum. */
+export const CAPITAL_DEPART = 30;
+export const CAPITAL_MAX = 100;
+/** Coefficients du gain mensuel de capital politique (CHOIX DE JEU).
+ *  gain = BASE + 4 × (popularité ÷ 100) + 2 × (soutien parlement ÷ 100)
+ *        + 2 × (stabilité ÷ 100)  → entre 2 et 10 hors lune de miel. */
+export const CAPITAL_GAIN_BASE = 2;
+export const CAPITAL_GAIN_POPULARITE = 4;
+export const CAPITAL_GAIN_PARLEMENT = 2;
+export const CAPITAL_GAIN_STABILITE = 2;
+/** Lune de miel du capital politique : +3 le 1er mois, décroît jusqu'à 0 au 7e mois.
+ *  Idée source : Paul Light, « The President's Agenda » (1982). CHOIX DE JEU. */
+export const CAPITAL_LUNE_DE_MIEL = 3;
+export const CAPITAL_LUNE_DECROISSANCE_MOIS = 7;
+/** Multiplicateur du gain selon le niveau de jeu (CHOIX DE JEU, feuille de route). */
+export const CAPITAL_MULTIPLICATEUR_NIVEAU = {
+  decouverte: 1.5,
+  réaliste: 1,
+  impitoyable: 0.7,
+} as const;
+
+/** Coûts des actions en capital politique. UN SEUL tableau : les étapes
+ *  suivantes ajouteront des lignes sans toucher au code (AGENTS.md). */
+export const COUVERTS_ACTIONS: Record<string, number> = {
+  discours_nation: 10,
+};
+
+/** Retrouve le coût d'une action en capital politique. */
+export function coutAction(action: string): number {
+  return COUVERTS_ACTIONS[action] ?? 0;
+}
+
+/** Sondage : marges d'erreur par groupe de pays. ±3 pour les pays avancés
+ *  (source : sondage de 1000 personnes ≈ ±3,1 pts à 95 % de confiance —
+ *  statistique de base) ; ±5 émergents et ±8 pays à faible revenu sont des
+ *  CHOIX DE JEU (gameplay 3.4). */
+export const SEUIL_SONDAGE_MARGE_HAUT = 3;
+export const SEUIL_SONDAGE_MARGE_MOYEN = 5;
+export const SEUIL_SONDAGE_MARGE_FAIBLE = 8;
+/** Marge multipliée par 1,5 pour les pays sans sondage politique indépendant
+ *  (régime parti_unique / monarchie_absolue : estimation des services).
+ *  CHOIX DE JEU inspiré de la réalité (gameplay 3.4). */
+export const SEUIL_SONDAGE_ESTIMATION_MULTIPLICATEUR = 1.5;
+/** Marge selon le niveau de jeu (CHOIX DE JEU, feuille de route tableau niveaux). */
+export const SEUIL_SONDAGE_MULTIPLICATEUR_NIVEAU = {
+  decouverte: 0, // chiffre exact
+  réaliste: 1,
+  impitoyable: 2,
+} as const;
+
+/** Seuils du briefing (CHOIX DE JEU) : un point n'est affiché que s'il dépasse
+ *  ces seuils, pour que le chef de cabinet reste bref quand rien ne bouge. */
+export const BRIEFING_SEUIL_CHANGEMENT = 0.3; // variation minimale d'un point hors alertes
+export const BRIEFING_ALERTES_POPULARITE = 30; // popularité sous 30
+export const BRIEFING_ALERTES_INFLATION_ECART = 5; // inflation > traj FMI + 5 pts
+/** Mois d'attente entre deux « Discours à la nation » (CHOIX DE JEU). */
+export const DISCOURS_INTERVALLE_MOIS = 3;
+/** Durée d'effacement de l'effet « Discours à la nation » (CHOIX DE JEU,
+ *  effet volontairement petit : George C. Edwards III, « On Deaf Ears », 2003). */
+export const DISCOURS_EFFETS_DELAI_MOIS = 2;
+export const DISCOURS_EFFETS_POPULARITE = 1;

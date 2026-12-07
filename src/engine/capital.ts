@@ -1,0 +1,105 @@
+/**
+ * Capital politique du président (étape 04, point 6).
+ * Ressource (0–100) que le président dépense pour des actions. Une fonction
+ * unique `depenserCapital` gère toutes les dépenses (refus + raison), et les
+ * coûts vivent dans un seul tableau (`COUVERTS_ACTIONS`, constants.ts).
+ *
+ * Régénération mensuelle (CHOIX DE JEU) :
+ *   gain = 2 + 4×(pop/100) + 2×(parlement/100) + 2×(stabilité/100)
+ *   → entre 2 et 10 par mois, × le multiplicateur de niveau
+ *   (Découverte ×1,5 / Réaliste ×1 / Impitoyable ×0,7).
+ * Bonus « lune de miel » (Paul Light, « The President's Agenda », 1982) :
+ *   +3 au 1er mois, décroissant jusqu'à 0 au 7e mois.
+ *
+ * Action test « Discours à la nation » (dans Dossiers) : coût 10, 1×/3 mois,
+ * +1 de popularité qui s'efface en 2 mois (George C. Edwards III, 2003 ;
+ * +1/2 mois = CHOIX DE JEU). L'effet est programmé via le système effets
+ * différés (simulation.ts).
+ *
+ * Module pur TypeScript : aucun import React, testable seul.
+ */
+
+import {
+  CAPITAL_DEPART,
+  CAPITAL_LUNE_DECROISSANCE_MOIS,
+  CAPITAL_LUNE_DE_MIEL,
+  CAPITAL_MAX,
+  CAPITAL_MULTIPLICATEUR_NIVEAU,
+  COUVERTS_ACTIONS,
+  DISCOURS_INTERVALLE_MOIS,
+} from './constants';
+import { borne } from './helpers';
+import type { GameState, NiveauDeJeu, Statistiques } from './types';
+
+/** Action « Discours à la nation » (identifiant interne). */
+export const ACTION_DISCOURS_NATION = 'discours_nation';
+
+/** Valeur mensuelle du gain de capital (hors lune de miel et niveau). */
+export function gainCapitalMensuel(stats: Statistiques): number {
+  return (
+    2 +
+    4 * (stats.popularite / 100) +
+    2 * (stats.soutienParlement / 100) +
+    2 * (stats.stabilite / 100)
+  );
+}
+
+/** Bonus de lune de miel au mois `moisDepuisDebutMandat` (0 = 1er mois). */
+export function bonusLuneDeMiel(moisDepuisDebutMandat: number): number {
+  if (moisDepuisDebutMandat >= CAPITAL_LUNE_DECROISSANCE_MOIS) return 0;
+  return CAPITAL_LUNE_DE_MIEL * (1 - moisDepuisDebutMandat / CAPITAL_LUNE_DECROISSANCE_MOIS);
+}
+
+/** Met à jour le capital politique au début d'un mois (régénération). */
+export function appliquerGainCapital(
+  capital: number,
+  stats: Statistiques,
+  niveauDeJeu: NiveauDeJeu,
+  moisDepuisDebutMandat: number,
+): number {
+  const gain = gainCapitalMensuel(stats) * CAPITAL_MULTIPLICATEUR_NIVEAU[niveauDeJeu];
+  const total = capital + gain + bonusLuneDeMiel(moisDepuisDebutMandat);
+  return borne(total, 0, CAPITAL_MAX);
+}
+
+/** Résultat d'une tentative de dépense de capital. */
+export interface ResultatDepense {
+  /** true si la dépense a été acceptée. */
+  accepte: boolean;
+  /** Clé i18n de la raison du refus (vide si accepté). */
+  raison: string;
+  /** Capital restant après dépense (ou inchangé si refus). */
+  capital: number;
+}
+
+/**
+ * Tente de dépense `action` en capital politique. Une fonction UNIQUE gère
+ * tous les refus : capital insuffisant, action inconnue, intervalle non
+ * respecté. Renvoie le capital restant et la raison du refus (clé i18n).
+ */
+export function depenserCapital(
+  etat: GameState,
+  action: string,
+): ResultatDepense {
+  // Action non couverte (fonction inexistante ou non encore implémentée).
+  if (!(action in COUVERTS_ACTIONS)) {
+    return { accepte: false, raison: 'erreur_action_inconnue', capital: etat.capitalPolitique };
+  }
+  const cout = COUVERTS_ACTIONS[action];
+  // Capital insuffisant.
+  if (etat.capitalPolitique < cout) {
+    return { accepte: false, raison: 'refus_capital_insuffisant', capital: etat.capitalPolitique };
+  }
+  // Intervalle de 3 mois pour le discours à la nation.
+  if (action === ACTION_DISCOURS_NATION) {
+    const ecart = etat.tour - etat.dernierDiscoursMois;
+    if (ecart < DISCOURS_INTERVALLE_MOIS) {
+      return { accepte: false, raison: 'refus_intervalle', capital: etat.capitalPolitique };
+    }
+  }
+  const capital = etat.capitalPolitique - cout;
+  return { accepte: true, raison: '', capital };
+}
+
+/** Valeur de départ du capital politique. */
+export const CAPITAL_DEPART_VALEUR = CAPITAL_DEPART;

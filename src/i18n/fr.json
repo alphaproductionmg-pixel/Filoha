@@ -103,6 +103,98 @@
     "ideologie": "Idéologie",
     "date_debut": "Début du mandat",
     "bientot": "Le tableau de bord présidentiel arrive à l'étape 04.",
-    "retour_menu": "Retour au menu"
+    "retour_menu": "Retour au menu",
+    "commencer_jouer": "Commencer à gouverner"
+  },
+  "indicateurs": {
+    "pib": "PIB",
+    "croissance": "Croissance",
+    "inflation": "Inflation",
+    "chomage": "Chômage",
+    "dette": "Dette",
+    "tresor": "Trésor",
+    "sante": "Santé",
+    "education": "Éducation",
+    "infrastructures": "Infrastructures",
+    "environnement": "Environnement",
+    "criminalite": "Criminalité",
+    "population": "Population",
+    "popularite": "Popularité",
+    "stabilite": "Stabilité",
+    "tensions": "Tensions",
+    "soutienArmee": "Soutien de l'armée",
+    "soutienParlement": "Soutien du parlement",
+    "liberte": "Libertés"
+  },
+  "causes": {
+    "deficit": "Déficit budgétaire",
+    "remboursement": "Remboursement de la dette",
+    "depreciation_devises": "Dépréciation de la devise",
+    "excedent": "Excédent budgétaire",
+    "crise_marches": "Crise des marchés",
+    "excedent_sup": "Excédent supplémentaire",
+    "trajectoire_fmi": "Trajectoire économique de référence",
+    "infrastructures": "Infrastructures",
+    "education": "Éducation",
+    "corruption": "Corruption",
+    "stabilite": "Stabilité politique",
+    "inflation": "Pression inflationniste",
+    "dette": "Endettement",
+    "effet_budget": "Effet du budget sur la production",
+    "okun": "Relation chômage–croissance (Okun)",
+    "budget": "Décisions budgétaires",
+    "structurel": "Déséquilibres structurels",
+    "croissance": "Croissance économique",
+    "depenses": "Dépenses publiques",
+    "demographie": "Démographie",
+    "popularite": "Popularité du président",
+    "usure": "Usure du pouvoir",
+    "lune_de_miel": "Lune de miel du mandat",
+    "impots": "Taux d'imposition",
+    "services": "Qualité des services publics",
+    "criminalite": "Niveau de criminalité",
+    "regime": "Nature du régime",
+    "liberte": "Libertés politiques",
+    "armee": "Soutien de l'armée",
+    "pays": "Contexte du pays",
+    "retour_normale": "Retour à la normale"
+  },
+  "temps": {
+    "pause": "Pause",
+    "jouer": "Lecture",
+    "accelerer": "Accéléré",
+    "pause_affiche": "En pause — la simulation est arrêtée.",
+    "normal_affiche": "Lecture — un mois toutes les {{sec}} s.",
+    "acceler_affiche": "Accéléré — un mois toutes les {{sec}} s."
+  },
+  "panneau": {
+    "fermer": "Fermer",
+    "aucun": "—",
+    "causes": "Pourquoi ce changement ?",
+    "causes_vide": "Aucune variation ce mois-ci."
+  },
+  "capital": {
+    "titre": "Capital politique",
+    "discours": "Discours à la nation ({{cout}})",
+    "discours_prevu": "Disponible tous les {{mois}} mois.",
+    "discours_attente": "Attendez {{mois}} mois avant le prochain discours."
+  },
+  "sondage": {
+    "titre": "Sondage",
+    "chiffre": "Chiffre du sondage du mois",
+    "marge": "Marge d'erreur : ±{{marge}} points",
+    "explication": "Ce chiffre est une estimation : il peut différer de la réalité.",
+    "ecart": "Écart estimé avec la réalité : {{ecart}} points."
+  },
+  "briefing": {
+    "titre": "Briefing du chef de cabinet",
+    "rien": "Rien d'important à signaler ce mois-ci."
+  },
+  "bandeau": {
+    "sondages": "Sondages"
+  },
+  "ecran": {
+    "panneau_instruction": "Cliquez sur un indicateur pour voir pourquoi il a bougé.",
+    "mois_suivant": "Mois suivant (manuel)"
   }
 }

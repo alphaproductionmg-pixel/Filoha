@@ -73,6 +73,7 @@ import {
   TRAJECTOIRES_FMI,
   type SerieAnnuelle,
 } from '../data/recherche_economique';
+import { RegistreCauses, enregistrerConvergence } from './causes';
 import type { GenerateurNombre } from './random';
 import type {
   EconomieStructurelle,
@@ -279,6 +280,7 @@ export function majEconomie(
   paysId: string,
   annee: number,
   mois: number = 1,
+  registre: RegistreCauses = new RegistreCauses(),
 ): ResultatEconomie {
   // PIB NOMINAL du mois : la valeur stockée (indexée chaque mois sur la
   // croissance réelle + inflation). Les finances publiques (recettes, dette,
@@ -364,6 +366,7 @@ export function majEconomie(
   // Dette en devises : en monnaie locale, cette part grandit avec la
   // DÉPRÉCIATION (inflation du pays − inflation USA, si positif). La dette
   // locale n'est pas indexée sur l'inflation.
+  const detteDevisesAvant = stats.detteDevises;
   const depreciation = Math.max(stats.inflation - INFLATION_USA_REFERENCE, 0) / 100 / 12;
   stats.detteDevises = stats.detteDevises * (1 + depreciation);
 
@@ -385,6 +388,14 @@ export function majEconomie(
     detteMarchesAvant > economie.tolerance_dette_marches * CRISE_MARCHES_MULTIPLICATEUR &&
     detteMarchesAvant - detteMarchesDepart > CRISE_MARCHES_SEUIL_DETTE;
 
+  const constDetteAvant = stats.dette;
+  const constTresorAvant = stats.tresor;
+  // Causes nommées de la dette et du trésor ce mois-ci (point 4).
+  const causesDette: { cause: string; valeur: number }[] = [
+    { cause: 'depreciation_devises', valeur: stats.detteDevises - detteDevisesAvant },
+  ];
+  const causesTresor: { cause: string; valeur: number }[] = [];
+
   if (solde < 0) {
     const deficit = -solde;
     if (criseMarches) {
@@ -394,15 +405,20 @@ export function majEconomie(
       // Seule la partie NON payée par le Trésor s'ajoute à la dette (pas de double-comptage).
       const nonFinance = deficit - payeParTresor;
       if (nonFinance > 0) stats.detteLocale += nonFinance;
+      // Causes : crise des marchés (trésor) + déficit non financé (dette).
+      causesTresor.push({ cause: 'crise_marches', valeur: -payeParTresor });
+      causesDette.push({ cause: 'deficit', valeur: nonFinance });
     } else {
       // Les marchés prêtent : la dette locale augmente du déficit.
       stats.detteLocale += deficit;
+      causesDette.push({ cause: 'deficit', valeur: deficit });
     }
   } else {
     // Excédent : remplir le Trésor jusqu'au plafond, puis rembourser la dette.
     const capaciteTresor = Math.max(reservesMax - stats.tresor, 0);
     const remplissage = Math.min(solde, capaciteTresor);
     stats.tresor += remplissage;
+    causesTresor.push({ cause: 'excedent', valeur: remplissage });
     const reste = solde - remplissage;
     const detteTotale = stats.detteLocale + stats.detteDevises;
     if (reste > 0 && detteTotale > 0) {
@@ -410,6 +426,7 @@ export function majEconomie(
       const partDevises = stats.detteDevises / detteTotale;
       stats.detteDevises -= remboursement * partDevises;
       stats.detteLocale -= remboursement * (1 - partDevises);
+      causesDette.push({ cause: 'remboursement', valeur: -remboursement });
     }
   }
   // Un Trésor au-dessus du plafond (PIB en baisse, effet différé) rembourse aussi la dette.
@@ -422,10 +439,15 @@ export function majEconomie(
       stats.detteDevises -= remboursement * partDevises;
       stats.detteLocale -= remboursement * (1 - partDevises);
       stats.tresor -= remboursement;
+      causesTresor.push({ cause: 'excedent_sup', valeur: -remboursement });
+      causesDette.push({ cause: 'remboursement', valeur: -remboursement });
     }
   }
   // Dette totale = dette locale + dette en devises, à chaque mois (audit défaut 2).
   stats.dette = stats.detteLocale + stats.detteDevises;
+  // Dépréciation déjà enregistrée ; on ajoute le reste (convergence du ratio).
+  enregistrerConvergence(registre, 'dette', stats.dette - constDetteAvant, causesDette);
+  enregistrerConvergence(registre, 'tresor', stats.tresor - constTresorAvant, causesTresor);
 
   // 2. Croissance HORS budget : trajectoire FMI (ancre sans action) + effets
   //    structurels (infrastructures, éducation, stabilité, corruption) −
@@ -438,10 +460,11 @@ export function majEconomie(
   const freinDette = Math.max(dettePourcentPibAvant - reperes.dettePourcent, 0) * CROISSANCE_EFFET_DETTE;
   // Effets d'OFFRE (capacité de production : infrastructures, éducation,
   // corruption). Ils changent le potentiel du pays, pas la demande.
-  const effetsOffre =
-    (stats.infrastructures - reperes.infrastructures) * CROISSANCE_EFFET_INFRASTRUCTURES +
-    (stats.education - reperes.education) * CROISSANCE_EFFET_EDUCATION -
-    (stats.corruption - reperes.corruption) * CROISSANCE_EFFET_CORRUPTION;
+  const effetInfrastructures =
+    (stats.infrastructures - reperes.infrastructures) * CROISSANCE_EFFET_INFRASTRUCTURES;
+  const effetEducation = (stats.education - reperes.education) * CROISSANCE_EFFET_EDUCATION;
+  const effetCorruption = -(stats.corruption - reperes.corruption) * CROISSANCE_EFFET_CORRUPTION;
+  const effetsOffre = effetInfrastructures + effetEducation + effetCorruption;
   const cibleCroissance =
     croissanceTraj +
     effetsOffre +
@@ -449,6 +472,7 @@ export function majEconomie(
     freinInflation -
     freinDette +
     bruit(gen, CROISSANCE_BRUIT);
+  const croissanceHorsBudgetAvant = stats.croissanceHorsBudget;
   stats.croissanceHorsBudget = borne(
     stats.croissanceHorsBudget +
       variationLimitee(
@@ -457,6 +481,23 @@ export function majEconomie(
       ),
     BORNES.croissance.min,
     BORNES.croissance.max,
+  );
+  // Causes de la croissance (point 4, rapport « pourquoi »). La trajectoire
+  // FMI est l'ancre ; les effets d'offre, les freins sont les mécanismes.
+  // Le reste (convergence vers la cible) est la cause « retour vers la normale ».
+  enregistrerConvergence(
+    registre,
+    'croissanceHorsBudget',
+    stats.croissanceHorsBudget - croissanceHorsBudgetAvant,
+    [
+      { cause: 'trajectoire_fmi', valeur: croissanceTraj },
+      { cause: 'infrastructures', valeur: effetInfrastructures },
+      { cause: 'education', valeur: effetEducation },
+      { cause: 'corruption', valeur: effetCorruption },
+      { cause: 'stabilite', valeur: (stats.stabilite - reperes.stabilite) * CROISSANCE_EFFET_STABILITE },
+      { cause: 'inflation', valeur: -freinInflation },
+      { cause: 'dette', valeur: -freinDette },
+    ],
   );
   // Croissance de RÉFÉRENCE sans action (audit 03C, correction 4) : suit la
   // trajectoire FMI exactement au même rythme que l'économie (même
@@ -513,10 +554,35 @@ export function majEconomie(
   //    au début, légèrement plus faible quand l'effet s'efface.
   const pibAvant = stats.pib;
   stats.pib = Math.max(stats.pib * Math.exp(stats.croissanceHorsBudget / 1200) * rapportEcart, 0.001);
+  // Causes du PIB (croissance + effet budget sur le niveau).
+  enregistrerConvergence(
+    registre,
+    'pib',
+    stats.pib - pibAvant,
+    [
+      { cause: 'croissance', valeur: pibAvant * (Math.exp(stats.croissanceHorsBudget / 1200) - 1) },
+      { cause: 'effet_budget', valeur: pibAvant * Math.exp(stats.croissanceHorsBudget / 1200) * (rapportEcart - 1) },
+    ],
+  );
+  // Croissance affichée = croissance hors budget + écart budgétaire (E).
+  // Les causes sont la variation de la croissance sous-jacente (ancrée sur la
+  // trajectoire FMI) et la variation de l'effet budget sur la croissance.
+  const croissanceAvant = stats.croissance;
+  const effetBudgetAvant = stats.croissance - stats.croissanceHorsBudget;
+  const effetBudgetApres = 1200 * Math.log(rapportEcart);
   stats.croissance = borne(
-    stats.croissanceHorsBudget + 1200 * Math.log(rapportEcart),
+    stats.croissanceHorsBudget + effetBudgetApres,
     BORNES.croissance.min,
     BORNES.croissance.max,
+  );
+  enregistrerConvergence(
+    registre,
+    'croissance',
+    stats.croissance - croissanceAvant,
+    [
+      { cause: 'trajectoire_fmi', valeur: stats.croissanceHorsBudget - croissanceHorsBudgetAvant },
+      { cause: 'effet_budget', valeur: effetBudgetApres - effetBudgetAvant },
+    ],
   );
 
   // 5. Inflation : suit la trajectoire FMI SANS ACTION. Seul le déficit
@@ -532,6 +598,7 @@ export function majEconomie(
       (deficitAnnuelActuel - deficitSansAction) * INFLATION_EFFET_DEFICIT,
       INFLATION_EFFET_DEFICIT_MAX,
     );
+  const inflationAvant = stats.inflation;
   stats.inflation = borne(
     stats.inflation +
       variationLimitee(
@@ -540,6 +607,20 @@ export function majEconomie(
       ),
     BORNES.inflation.min,
     BORNES.inflation.max,
+  );
+  // Causes de l'inflation : trajectoire FMI + déficit supplémentaire du joueur.
+  const primeDeficit = Math.min(
+    (deficitAnnuelActuel - deficitSansAction) * INFLATION_EFFET_DEFICIT,
+    INFLATION_EFFET_DEFICIT_MAX,
+  );
+  enregistrerConvergence(
+    registre,
+    'inflation',
+    stats.inflation - inflationAvant,
+    [
+      { cause: 'trajectoire_fmi', valeur: inflationTraj },
+      { cause: 'deficit', valeur: primeDeficit },
+    ],
   );
 
   // 6. Chômage (loi d'Okun, Ball et al. 2017) :
@@ -564,10 +645,23 @@ export function majEconomie(
     (economie.chomage_structurel - chomageBase) * CHOMAGE_CONVERGENCE +
     (CHOMAGE_CROISSANCE_REPERE - Math.max(stats.croissanceHorsBudget, 0)) * CHOMAGE_EFFET_CROISSANCE +
     bruit(gen, 0.05);
+  const chomageAvant = stats.chomage;
   stats.chomage = borne(
     stats.chomage + variationLimitee(variationChomage, CHOMAGE_VARIATION_MAX),
     BORNES.chomage.min,
     BORNES.chomage.max,
+  );
+  // Causes du chômage (loi d'Okun, convergence vers le structurel, budget).
+  enregistrerConvergence(
+    registre,
+    'chomage',
+    stats.chomage - chomageAvant,
+    [
+      { cause: 'okun', valeur: variationOkun },
+      { cause: 'budget', valeur: chomageBudgetApres - chomageBudgetAvant },
+      { cause: 'structurel', valeur: (economie.chomage_structurel - chomageBase) * CHOMAGE_CONVERGENCE },
+      { cause: 'croissance', valeur: (CHOMAGE_CROISSANCE_REPERE - Math.max(stats.croissanceHorsBudget, 0)) * CHOMAGE_EFFET_CROISSANCE },
+    ],
   );
 
   // PIB NOMINAL : suit le PIB réel (même variation) et l'inflation. Il sert de

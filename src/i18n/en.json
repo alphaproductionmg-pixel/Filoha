@@ -103,6 +103,98 @@
     "ideologie": "Ideology",
     "date_debut": "Term start",
     "bientot": "The presidential dashboard arrives in step 04.",
-    "retour_menu": "Back to menu"
+    "retour_menu": "Back to menu",
+    "commencer_jouer": "Start governing"
+  },
+  "indicateurs": {
+    "pib": "GDP",
+    "croissance": "Growth",
+    "inflation": "Inflation",
+    "chomage": "Unemployment",
+    "dette": "Debt",
+    "tresor": "Treasury",
+    "sante": "Health",
+    "education": "Education",
+    "infrastructures": "Infrastructures",
+    "environnement": "Environment",
+    "criminalite": "Crime",
+    "population": "Population",
+    "popularite": "Popularity",
+    "stabilite": "Stability",
+    "tensions": "Tensions",
+    "soutienArmee": "Army support",
+    "soutienParlement": "Parliament support",
+    "liberte": "Freedoms"
+  },
+  "causes": {
+    "deficit": "Budget deficit",
+    "remboursement": "Debt repayment",
+    "depreciation_devises": "Currency depreciation",
+    "excedent": "Budget surplus",
+    "crise_marches": "Market crisis",
+    "excedent_sup": "Additional surplus",
+    "trajectoire_fmi": "Reference economic trajectory",
+    "infrastructures": "Infrastructures",
+    "education": "Education",
+    "corruption": "Corruption",
+    "stabilite": "Political stability",
+    "inflation": "Inflationary pressure",
+    "dette": "Debt load",
+    "effet_budget": "Budget effect on output",
+    "okun": "Unemployment–growth link (Okun)",
+    "budget": "Budget decisions",
+    "structurel": "Structural imbalances",
+    "croissance": "Economic growth",
+    "depenses": "Public spending",
+    "demographie": "Demographics",
+    "popularite": "President's popularity",
+    "usure": "Wear of power",
+    "lune_de_miel": "Honeymoon of the mandate",
+    "impots": "Tax rate",
+    "services": "Quality of public services",
+    "criminalite": "Crime level",
+    "regime": "Nature of the regime",
+    "liberte": "Political freedoms",
+    "armee": "Army support",
+    "pays": "Country context",
+    "retour_normale": "Return to normal"
+  },
+  "temps": {
+    "pause": "Pause",
+    "jouer": "Play",
+    "accelerer": "Fast",
+    "pause_affiche": "Paused — simulation stopped.",
+    "normal_affiche": "Playing — one month every {{sec}} s.",
+    "acceler_affiche": "Fast — one month every {{sec}} s."
+  },
+  "panneau": {
+    "fermer": "Close",
+    "aucun": "—",
+    "causes": "Why this change?",
+    "causes_vide": "No change this month."
+  },
+  "capital": {
+    "titre": "Political capital",
+    "discours": "Address to the nation ({{cout}})",
+    "discours_prevu": "Available every {{mois}} months.",
+    "discours_attente": "Wait {{mois}} months before the next address."
+  },
+  "sondage": {
+    "titre": "Polls",
+    "chiffre": "Monthly poll figure",
+    "marge": "Margin of error: ±{{marge}} points",
+    "explication": "This figure is an estimate: it may differ from reality.",
+    "ecart": "Estimated gap from reality: {{ecart}} points."
+  },
+  "briefing": {
+    "titre": "Chief of staff briefing",
+    "rien": "Nothing important to report this month."
+  },
+  "bandeau": {
+    "sondages": "Polls"
+  },
+  "ecran": {
+    "panneau_instruction": "Click an indicator to see why it changed.",
+    "mois_suivant": "Next month (manual)"
   }
 }

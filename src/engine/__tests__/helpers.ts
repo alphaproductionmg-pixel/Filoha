@@ -1,5 +1,6 @@
 import { paysParId } from '../../data/countries';
 import { initialiserPartie } from '../simulation';
+import { CAPITAL_DEPART } from '../constants';
 import type { GameState, President } from '../types';
 
 /** Président fictif pour les tests du moteur. */
@@ -30,6 +31,8 @@ export function etatPour(idPays: string, modifications: Partial<GameState> = {})
     reperes,
     statistiques,
     effetsDifferes: [],
+    capitalPolitique: CAPITAL_DEPART,
+    dernierDiscoursMois: -1,
     ...modifications,
   };
 }

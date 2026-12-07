@@ -71,6 +71,7 @@ import {
   USURE_MOIS_BASE,
 } from './constants';
 import { arrondi, borne, bruit, variationLimitee } from './helpers';
+import { RegistreCauses, enregistrerConvergence } from './causes';
 import type { GenerateurNombre } from './random';
 import type {
   Difficulte,
@@ -147,6 +148,7 @@ export function majPolitique(
   moisDepuisDebutMandat = 0,
   typeSysteme: TypeSystemePolitique = 'presidentiel',
   niveauDeJeu: NiveauDeJeu = 'réaliste',
+  registre: RegistreCauses = new RegistreCauses(),
 ): void {
   // 1. Popularité : chômage (−), inflation (−), impôts élevés (−), santé/éducation (+),
   //    sécurité (+). Les SENSIBILITÉS du pays (mentalité, docs/profils_pays.md)
@@ -223,10 +225,26 @@ export function majPolitique(
     difficulte,
     niveauDeJeu,
   );
+  const populariteAvant = stats.popularite;
   stats.popularite = borne(
     stats.popularite + variationLimitee(deltaPopularite, POPULARITE_VARIATION_MAX),
     BORNES.popularite.min,
     BORNES.popularite.max,
+  );
+  // Causes de la popularité (point 4, rapport « pourquoi »).
+  enregistrerConvergence(
+    registre,
+    'popularite',
+    stats.popularite - populariteAvant,
+    [
+      { cause: 'lune_de_miel', valeur: luneDeMiel },
+      { cause: 'usure', valeur: -usure },
+      { cause: 'chomage', valeur: -freinChomage },
+      { cause: 'inflation', valeur: -freinInflation },
+      { cause: 'impots', valeur: effetImpots },
+      { cause: 'services', valeur: (stats.sante - reperes.sante) * POPULARITE_EFFET_SANTE + (stats.education - reperes.education) * POPULARITE_EFFET_EDUCATION },
+      { cause: 'criminalite', valeur: -Math.max(stats.criminalite - POPULARITE_SEUIL_CRIMINALITE, 0) * POPULARITE_EFFET_CRIMINALITE },
+    ],
   );
 
   // 2. Stabilité : référence du pays, corrigée par la conjoncture politique.
@@ -240,35 +258,71 @@ export function majPolitique(
     difficulte,
     niveauDeJeu,
   );
+  const stabiliteAvant = stats.stabilite;
   stats.stabilite = borne(
     stats.stabilite + variationLimitee(deltaStabilite, STABILITE_VARIATION_MAX),
     BORNES.stabilite.min,
     BORNES.stabilite.max,
   );
+  // Causes de la stabilité (référence du pays + conjoncture).
+  enregistrerConvergence(
+    registre,
+    'stabilite',
+    stats.stabilite - stabiliteAvant,
+    [
+      { cause: 'regime', valeur: stabiliteCible(stats, reperes) },
+      { cause: 'popularite', valeur: (stats.popularite - POPULARITE_REPERE) * STABILITE_EFFET_POPULARITE },
+      { cause: 'criminalite', valeur: -Math.max(stats.criminalite - 30, 0) * STABILITE_EFFET_CRIMINALITE },
+      { cause: 'liberte', valeur: (stats.liberte - 50) * STABILITE_EFFET_LIBERTE },
+      { cause: 'armee', valeur: (stats.soutienArmee - 50) * STABILITE_EFFET_ARMEE },
+    ],
+  );
 
   // 3. Soutien de l'armée : revient très lentement vers l'équilibre du pays.
+  const soutienArmeeAvant = stats.soutienArmee;
+  const convergenceArmee =
+    (reperes.soutienArmee - stats.soutienArmee) * SOUTIEN_ARMEE_CONVERGENCE;
+  const bruitArmee = bruit(gen, SOUTIEN_ARMEE_BRUIT);
   stats.soutienArmee = borne(
     stats.soutienArmee +
       variationLimitee(
-        (reperes.soutienArmee - stats.soutienArmee) * SOUTIEN_ARMEE_CONVERGENCE +
-          bruit(gen, SOUTIEN_ARMEE_BRUIT),
+        convergenceArmee + bruitArmee,
         SOUTIEN_ARMEE_VARIATION_MAX,
       ),
     BORNES.soutienArmee.min,
     BORNES.soutienArmee.max,
   );
+  enregistrerConvergence(
+    registre,
+    'soutienArmee',
+    stats.soutienArmee - soutienArmeeAvant,
+    [
+      { cause: 'pays', valeur: convergenceArmee },
+      { cause: 'bruit', valeur: bruitArmee },
+    ],
+  );
 
   // 4. Soutien du parlement : suit la popularité, teinté par le pays (corruption, régime).
+  const soutienParlementAvant = stats.soutienParlement;
+  const cibleParlement = soutienParlementCible(stats.popularite, stats.corruption, regime);
   stats.soutienParlement = borne(
     stats.soutienParlement +
       variationLimitee(
-        (soutienParlementCible(stats.popularite, stats.corruption, regime) -
-          stats.soutienParlement) *
-          SOUTIEN_PARLEMENT_CONVERGENCE,
+        (cibleParlement - stats.soutienParlement) * SOUTIEN_PARLEMENT_CONVERGENCE,
         SOUTIEN_PARLEMENT_VARIATION_MAX,
       ),
     BORNES.soutienParlement.min,
     BORNES.soutienParlement.max,
+  );
+  enregistrerConvergence(
+    registre,
+    'soutienParlement',
+    stats.soutienParlement - soutienParlementAvant,
+    [
+      { cause: 'popularite', valeur: stats.popularite * SOUTIEN_PARLEMENT_EFFET_POPULARITE * SOUTIEN_PARLEMENT_CONVERGENCE },
+      { cause: 'corruption', valeur: stats.corruption * SOUTIEN_PARLEMENT_EFFET_CORRUPTION * SOUTIEN_PARLEMENT_CONVERGENCE },
+      { cause: 'regime', valeur: REGIME_BONUS_PARLEMENT[regime] * SOUTIEN_PARLEMENT_CONVERGENCE },
+    ],
   );
 
   // 5. Tensions sociales (grèves, manifestations) : niveau de départ propre au
@@ -283,11 +337,22 @@ export function majPolitique(
     BORNES.tensions.min,
     BORNES.tensions.max,
   );
+  const tensionsAvant = stats.tensions;
   stats.tensions = borne(
     stats.tensions +
       variationLimitee((cibleTensions - stats.tensions) * TENSIONS_CONVERGENCE, TENSIONS_VARIATION_MAX),
     BORNES.tensions.min,
     BORNES.tensions.max,
+  );
+  enregistrerConvergence(
+    registre,
+    'tensions',
+    stats.tensions - tensionsAvant,
+    [
+      { cause: 'chomage', valeur: (stats.chomage - reperes.chomage) * TENSIONS_EFFET_CHOMAGE },
+      { cause: 'inflation', valeur: (stats.inflation - reperes.inflation) * TENSIONS_EFFET_INFLATION },
+      { cause: 'popularite', valeur: -(stats.popularite - POPULARITE_REPERE) * TENSIONS_EFFET_POPULARITE },
+    ],
   );
 }
 

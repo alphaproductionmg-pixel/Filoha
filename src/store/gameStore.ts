@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { initialiserPartie } from '../engine/simulation';
-import type { Country, GameState, ModeDepart, NiveauDeJeu, President } from '../engine/types';
+import { initialiserPartie, nextTurn } from '../engine/simulation';
+import { CAPITAL_DEPART } from '../engine/constants';
+import type { Country, GameState, ModeDepart, NiveauDeJeu, President, RapportMensuel } from '../engine/types';
 
 /** État de la partie au démarrage : janvier 2026, 1 tour = 1 mois. */
 const DATE_DEBUT = { mois: 1, annee: 2026 } as const;
@@ -19,6 +20,8 @@ const VERSION_ETAT = 5;
 interface EtatJeu {
   /** Partie en cours, ou null si aucune partie n'a été lancée. */
   partie: GameState | null;
+  /** Rapport du dernier tour (pour l'écran principal et le panneau détail). */
+  rapport: RapportMensuel | null;
   /** Lance une nouvelle partie avec le pays choisi, le président créé et le mode de départ. */
   demarrerPartie: (
     pays: Country,
@@ -30,6 +33,8 @@ interface EtatJeu {
   changerNiveauDeJeu: (niveauDeJeu: NiveauDeJeu) => void;
   /** Remet l'état à zéro (retour au menu, « Rejouer »…). */
   quitterPartie: () => void;
+  /** Avance la simulation d'un mois et mémorise le rapport. */
+  avancerTour: () => void;
 }
 
 /**
@@ -39,6 +44,7 @@ interface EtatJeu {
  */
 export const useJeuStore = create<EtatJeu>()((set) => ({
   partie: null,
+  rapport: null,
   demarrerPartie: (pays, president, modeDepart: ModeDepart = 'classique', niveauDeJeu: NiveauDeJeu = 'réaliste') => {
     const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays, modeDepart);
     set({
@@ -57,6 +63,8 @@ export const useJeuStore = create<EtatJeu>()((set) => ({
         reperes,
         statistiques,
         effetsDifferes: [],
+        capitalPolitique: CAPITAL_DEPART,
+        dernierDiscoursMois: -1,
       },
     });
   },
@@ -65,6 +73,13 @@ export const useJeuStore = create<EtatJeu>()((set) => ({
       partie: etat.partie ? { ...etat.partie, niveauDeJeu } : etat.partie,
     })),
   quitterPartie: () => {
-    set({ partie: null });
+    set({ partie: null, rapport: null });
+  },
+  avancerTour: () => {
+    set((etat) => {
+      if (!etat.partie) return etat;
+      const { etat: nouvelEtat, rapport } = nextTurn(etat.partie);
+      return { partie: nouvelEtat, rapport };
+    });
   },
 }));

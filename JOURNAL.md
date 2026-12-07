@@ -573,3 +573,37 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
 - **Autre point signalé** : popularité de l'Inde sans action ≈ 53,8 à 10 ans (chômage de départ FMI 5,0 sous le chômage structurel du profil 8) — limite du test 54,5 avec raison, à vérifier.
 - **Fichiers principaux** : `src/data/recherche_economique.ts`, `src/data/countries.json`, `src/engine/economy.ts`, `src/engine/simulation.ts`, `src/engine/types.ts`, `src/engine/constants.ts`, `src/store/gameStore.ts` (version 5), `src/engine/__tests__/realisme_03C.test.ts` (sections 13 et 15), `AGENTS.md` (règle 21), `docs/recherches/a_verifier.md`.
 - **État** : 185/185 tests verts, compilation (tsc) et build OK.
+
+## Étape 04 — Tableau de bord et rapport mensuel — 2026-12-04
+
+**Règle 22 : pas de fusion dans main ; pousser la branche et ouvrir une PR.**
+
+### Ce qui est livré (points 1–7)
+
+- **Point 0 (nettoyage)** : retrait de l'ancien écran de test ; fondations visuelles (polices Lilita One + Fredoka copiées dans `src/assets/fonts/`, thème sombre « Cash Masters » dans `src/index.css`).
+- **Point 1 — écran principal & disposition** : `src/screens/EcranPrincipal.tsx` + `src/engine/disposition.ts` (6 zones : bandeau, barre, indicateurs, temps, actions, panneau). Registre d'icônes `src/engine/icones.ts` (18 indicateurs, 3 catégories : économie, social, politique).
+- **Point 2 — gestion du temps** : `src/components/ControleTemps.tsx` (⏸ pause / ▶ 30 s / ⏩ 10 s, constantes `TEMPS_*`).
+- **Point 3 — briefing** : `src/engine/briefing.ts` (logique pure) + `src/components/Briefing.tsx`. Seuils `BRIEFING_*` : variations > 0,3 hors alertes, alertes popularité < 30 et inflation élevée.
+- **Point 4 — rapport « pourquoi »** : instrumentation des moteurs `economy.ts` / `society.ts` / `politics.ts` / `simulation.ts` via `src/engine/causes.ts` (`RegistreCauses`, `enregistrerConvergence`). La somme des causes = variation exacte (le reste est « retour à la normale »). Test `causes.test.ts` (5/5).
+- **Point 5 — sondage** : `src/engine/sondage.ts` + `src/components/BarrePopularite.tsx` + `src/components/PanneauSondage.tsx`. Marges ±3/±5/±8, estimation ×1,5 (parti unique / monarchie absolue), erreur tirée avec la graine, niveau Découverte = valeur exacte.
+- **Point 6 — capital politique** : `src/engine/capital.ts` (`depenserCapital` unique, coûts dans `COUVERTS_ACTIONS`) + `src/components/CapitalPolitique.tsx`. Action « Discours à la nation » (coût 10, 1×/3 mois, +1 popularité différé en 2 mois).
+- **Point 7 — panneaux détail** : `src/components/PanneauDetail.tsx` (valeur, variation, liste des causes).
+
+### Validation
+
+- **Tests** : `npx vitest run` → **212/212 passent** (dont `etape04.test.ts` : 22 tests — disposition, sondage, capital, briefing, rapport reproductible). `causes.test.ts` : 5/5 (agrégation, excluant `population` arrondi à l'entier).
+- **Compilation** : `npx tsc --noEmit` → **0 erreur**.
+- **Build** : `npm run build` → OK (Vite, 1618 modules).
+- **Non-régression règle 21** : les calculs économiques n'ont pas été modifiés ; les 212 tests incluent les tests de non-régression (15 pays × 10 ans, impôts ±5, dépenses ±5).
+
+### Choix de jeu documentés (constantes étape 04)
+
+- Temps : pause (0 s), ▶ 30 s/mois, ⏩ 10 s/mois.
+- Capital : départ 30/100 ; gain = 2 + 4×pop + 2×parlement + 2×stabilité ; lune de miel +3 (décroît en 7 mois) ; niveau ×1,5/×1/×0,7.
+- Sondage : marge ±3/±5/±8, estimation ×1,5, Découverte = exact, Impitoyable = ×2.
+- Briefing : seuil 0,3 ; alertes popularité < 30, inflation > 5.
+- Discours : coût 10, intervalle 3 mois, +1 popularité, effacement 2 mois.
+
+### Fichiers principaux
+
+`src/engine/{causes,sondage,capital,briefing,disposition,icones,rapport}.ts`, `src/components/{Indicateur,BarrePopularite,ControleTemps,Briefing,CapitalPolitique,PanneauDetail,PanneauSondage,Bandeau}.tsx`, `src/screens/EcranPrincipal.tsx`, `src/store/gameStore.ts`, `src/engine/types.ts`, `src/i18n/{fr,en}.json`.

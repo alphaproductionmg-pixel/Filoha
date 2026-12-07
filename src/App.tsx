@@ -2,13 +2,14 @@ import { useState } from 'react';
 import type { Country, President } from './engine/types';
 import CountrySelect from './screens/CountrySelect';
 import GameCreated from './screens/GameCreated';
+import EcranPrincipal from './screens/EcranPrincipal';
 import MainMenu from './screens/MainMenu';
 import PresidentCreate from './screens/PresidentCreate';
 import Settings from './screens/Settings';
 import { useJeuStore } from './store/gameStore';
 
-/** Écrans disponibles à l'étape 02. */
-type Ecran = 'menu' | 'choixPays' | 'creationPresident' | 'partieCreee' | 'parametres';
+/** Écrans disponibles à l'étape 04. */
+type Ecran = 'menu' | 'choixPays' | 'creationPresident' | 'partieCreee' | 'parametres' | 'jouer';
 
 /**
  * Racine de l'application.
@@ -53,6 +54,7 @@ export default function App() {
 
       {ecran === 'partieCreee' && (
         <GameCreated
+          onCommencer={() => setEcran('jouer')}
           onRetour={() => {
             quitterPartie();
             setPaysChoisi(null);
@@ -62,6 +64,8 @@ export default function App() {
       )}
 
       {ecran === 'parametres' && <Settings onRetour={() => setEcran('menu')} />}
+
+      {ecran === 'jouer' && <EcranPrincipal />}
     </main>
   );
 }
