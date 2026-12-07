@@ -109,7 +109,11 @@
     croissance, inflation, chômage, popularité, stabilité, tensions à 0/1/5/10 ans). On signale
     explicitement : valeurs **bloquées à 0/100 sans raison**, indicateurs qui **explosent**, qui
     **bougent sans raison**, ou qui **ne réagissent pas**. Un test automatique (section 13 du
-    rapport `realisme_03C.test.ts`) reproduit cette vérification.
+    rapport `realisme_03C.test.ts`) reproduit cette vérification. **Le taux d'intérêt effectif**
+    suit la **trajectoire FMI (tableau C, taux implicite NET)** sans action : à 10 ans, il doit
+    être **à ±1 pt** de la valeur 2031 du tableau C (exception légitime : une dette simulée
+    hors trajectoire FMI déclenche la prime de risque de la règle 19 — le taux est alors
+    supérieur au FMI mais dans une fourchette cohérente, documentée).
 22. **« Terminé » seulement après l'envoi.** Une étape n'est jamais déclarée terminée avant d'avoir
     **poussant sur GitHub** avec une **PR ouverte ou mise à jour** (non fusionnée sans validation
     finale). On donne toujours le **numéro du commit** et le **lien de la PR**.

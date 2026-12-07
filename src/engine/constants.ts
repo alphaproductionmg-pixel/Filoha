@@ -117,8 +117,23 @@ export const CROISSANCE_EFFET_CORRUPTION = 0.02;
  * Les valeurs par groupe (avancés / émergents-pauvres) sont dans
  * src/data/recherche_economique.ts (données de recherche, règle 18).
  */
-/** Décroissance mensuelle de la réponse au choc budgétaire (IIR). 0,90 → l'effet disparaît en ~5 ans. */
+/**
+ * Décroissance mensuelle de la réponse au choc budgétaire (IIR). 0,90 → l'effet
+ * disparaît en ~5 ans. Réutilisée comme vitesse de convergence des composantes
+ * du multiplicateur de niveau (problème 1).
+ */
 export const BUDGET_DECROISSANCE = 0.90;
+/**
+ * Vitesse de convergence de la composante RAPIDE du multiplicateur de niveau
+ * (problème 1). 0,25/mois → la composante rapide atteint le choc en ~4 mois.
+ */
+export const BUDGET_K_RAPIDE = 0.25;
+/**
+ * Vitesse de convergence de la composante LENTE du multiplicateur de niveau
+ * (problème 1). 0,02/mois → dissipation en ~5 ans : l'écart de niveau remonte
+ * puis redescend vers 0 (l'effet sur la production disparaît, FMI TNM/14/04).
+ */
+export const BUDGET_K_LENTE = 0.02;
 /**
  * Facteur de récession des multiplicateurs : plus fort quand la croissance
  * est en dessous de la trajectoire (jusqu'à ×1,7 aux États-Unis, Auerbach et

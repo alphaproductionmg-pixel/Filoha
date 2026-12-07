@@ -43,6 +43,7 @@ import {
   DONNEE_FISCALES,
   SCORES_STABILITE_WGI,
   TRAJECTOIRES_FMI,
+  TRAJECTOIRES_BUDGET_FMI,
 } from '../data/recherche_economique';
 import { arrondi, borne } from './helpers';
 import { majPolitique, risquesRenversement } from './politics';
@@ -121,7 +122,6 @@ const ECONOMIE_REPLI = {
   inflation_habituelle: 3,
   croissance_population: 0.8,
   part_informel: 30,
-  recettes_fiscales_max_pib: 35,
   tolerance_dette_marches: 90,
   interets_pourcent_pib_depart: 2,
   duree_moyenne_dette_ans: 7,
@@ -215,14 +215,18 @@ export function statistiquesInitiales(
       (pays.pib_milliards * pays.dette_pourcent_pib / 100) * (economie.part_dette_devises / 100),
       4,
     ),
-    // Taux d'intérêt effectif de départ = taux implicite du tableau
-    // (intérêts 2024 ÷ dette 2024). Le taux du marché est calculé à chaque
-    // mois dans majEconomie (taux de départ + prime de risque).
-    tauxInteretEfficace: (economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100,
+    // Taux d'intérêt effectif de départ = taux implicite NET FMI 2025 (tableau
+    // C). Le taux du marché est calculé à chaque mois dans majEconomie
+    // (taux de base FMI + primes).
+    tauxInteretEfficace:
+      TRAJECTOIRES_BUDGET_FMI[pays.id]?.tauxInteret[2025] ??
+      (economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100,
     inflation: TRAJECTOIRES_FMI[pays.id]?.inflation['2026'] ?? pays.inflation,
     chomage: pays.chomage,
     reponseDepensesBudget: 0,
+    reponseDepensesLente: 0,
     reponseImpotsBudget: 0,
+    reponseImpotsLente: 0,
     corruption: pays.corruption,
     criminalite,
     sante: borne(developpement, BORNES.sante.min, BORNES.sante.max),
@@ -283,9 +287,13 @@ export function politiqueFiscaleInitiale(pays: Country): PolitiqueFiscale {
   const economie = economieDe(pays);
   // Recettes de départ RÉELLES (FMI Fiscal Monitor 2026, % PIB).
   const recettesPourcentPib = DONNEE_FISCALES[pays.id]?.recettes ?? 20;
-  // Intérêts annuels de la dette de départ, en % du PIB : les intérêts RÉELS
-  // payés en 2024 (recherche FMI PFMH / sources par pays, étape 03C point 2).
-  const interetsPourcentPib = economie.interets_pourcent_pib_depart;
+  // Taux implicite NET FMI 2025 (tableau C). Intérêts annuels de la dette de
+  // départ, en % du PIB : intérêts NETS payés en 2024 (FMI WEO 2026).
+  const tauxInteretFmi2025 = TRAJECTOIRES_BUDGET_FMI[pays.id]?.tauxInteret[2025];
+  const interetsPourcentPib =
+    tauxInteretFmi2025 != null
+      ? (tauxInteretFmi2025 * pays.dette_pourcent_pib) / 100
+      : economie.interets_pourcent_pib_depart;
   // Dépenses des ministères (hors intérêts) = recettes − solde réel − intérêts.
   const depenses = recettesPourcentPib - economie.solde_budget_pourcent_pib - interetsPourcentPib;
   return {
@@ -321,9 +329,14 @@ export function initialiserPartie(
     croissancePotentielle: TRAJECTOIRES_FMI[pays.id]?.croissance['2030'] ?? pays.croissance,
     croissanceInitiale: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
     dettePourcent: pays.dette_pourcent_pib,
-    // Intérêts de départ et taux implicite (étape 03C, point 2).
-    interetsDepartPourcent: economie.interets_pourcent_pib_depart,
-    tauxInteretDepart: (economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100,
+    // Intérêts de départ et taux implicite NET FMI 2025 (tableau C).
+    interetsDepartPourcent:
+      TRAJECTOIRES_BUDGET_FMI[pays.id] != null
+        ? (TRAJECTOIRES_BUDGET_FMI[pays.id]!.tauxInteret[2025] * pays.dette_pourcent_pib) / 100
+        : economie.interets_pourcent_pib_depart,
+    tauxInteretDepart:
+      TRAJECTOIRES_BUDGET_FMI[pays.id]?.tauxInteret[2025] ??
+      ((economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100),
     dureeMoyenneDette: economie.duree_moyenne_dette_ans,
     partDetteDevises: economie.part_dette_devises,
     // Excès de dette au départ (normalisé 0–1) : pour le calcul de la
@@ -364,7 +377,9 @@ function arrondirStatistiques(stats: Statistiques): void {
   for (const cle of cles) {
     const valeur = stats[cle];
     if (cle === 'population') {
-      stats[cle] = Math.round(valeur);
+      // 1 décimale (pas l'entier) : un arrondi à l'entier mensuel figerait
+      // la croissance démographique (237,6 → +2,4 %/an → 238,08 → 238…).
+      stats[cle] = Math.round(valeur * 10) / 10;
     } else {
       stats[cle] = arrondi(valeur, CLES_MONETAIRES.includes(cle) ? 4 : 2);
     }

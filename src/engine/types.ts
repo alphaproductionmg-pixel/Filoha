@@ -186,17 +186,28 @@ export interface Statistiques {
   /** Chômage, en pourcentage. */
   chomage: number;
   /**
-   * Réponse de la croissance au choc budgétaire DEPENSES (écart à la
-   * trajectoire FMI), en points de croissance. Réponse IIR qui décroît en
-   * ~5 ans après la fin du choc (multiplicateurs budgétaires, FMI TNM/14/04).
+   * Composante RAPIDE de la réponse au choc budgétaire DÉPENSES : écart de
+   * NIVEAU du PIB (points de PIB) par rapport à la trajectoire FMI. Elle
+   * converge vite vers le choc (multiplicateur × variation).
    */
   reponseDepensesBudget: number;
   /**
-   * Réponse de la croissance au choc budgétaire IMPOTS (écart à la
-   * trajectoire FMI), en points de croissance. Réponse IIR qui décroît en
-   * ~5 ans après la fin du choc.
+   * Composante LENTE de la réponse au choc budgétaire DÉPENSES : écart de
+   * NIVEAU du PIB. Elle converge lentement vers le même choc ; l'écart de
+   * niveau réel = rapide − lente, qui remonte puis redescend vers 0 en ~5
+   * ans (l'effet sur la production disparaît, FMI TNM/14/04).
+   */
+  reponseDepensesLente: number;
+  /**
+   * Composante RAPIDE de la réponse au choc budgétaire IMPOTS : écart de
+   * NIVEAU du PIB (points de PIB).
    */
   reponseImpotsBudget: number;
+  /**
+   * Composante LENTE de la réponse au choc budgétaire IMPOTS : écart de
+   * NIVEAU du PIB. L'écart de niveau réel = rapide − lente.
+   */
+  reponseImpotsLente: number;
   /** Corruption, 0 (faible) à 100 (très élevée). */
   corruption: number;
   /** Sécurité / criminalité, 0 à 100 (100 = criminalité très forte). */
@@ -352,11 +363,11 @@ export interface EconomieStructurelle {
   inflation_habituelle: number;
   /** Croissance démographique annuelle, en % (négative au Japon, en Chine, en Russie). */
   croissance_population: number;
-  /** Part de l'économie informelle, 0–100 : réduit les impôts réellement collectés. */
+  /** Part de l'économie informelle, 0–100 : réduit l'efficacité des variations d'impôts. */
   part_informel: number;
-  /** Recettes fiscales maximales collectables, en % du PIB (plafond de capacité de l'État). */
-  recettes_fiscales_max_pib: number;
-  /** Taux de dette en % du PIB à partir duquel les marchés exigent des taux plus élevés. */
+  /**
+   * Taux de dette en % du PIB à partir duquel les marchés exigent des taux plus élevés.
+   */
   tolerance_dette_marches: number;
   /**
    * Intérêts de départ payés sur la dette, en % du PIB (2024, FMI PFMH « ie »

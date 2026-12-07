@@ -118,7 +118,7 @@ export default function CountrySelect({ onChoisir, onRetour }: ProprietesChoixPa
                 <span>
                   {t('pays.population')} :{' '}
                   <strong className="text-light">
-                    {formaterPopulation(pays.population, langue)}
+                    {formaterPopulation(pays.population * 1_000_000, langue)}
                   </strong>
                 </span>
                 <span>
