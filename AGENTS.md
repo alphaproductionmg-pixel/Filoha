@@ -109,11 +109,20 @@
     croissance, inflation, chômage, popularité, stabilité, tensions à 0/1/5/10 ans). On signale
     explicitement : valeurs **bloquées à 0/100 sans raison**, indicateurs qui **explosent**, qui
     **bougent sans raison**, ou qui **ne réagissent pas**. Un test automatique (section 13 du
-    rapport `realisme_03C.test.ts`) reproduit cette vérification. **Le taux d'intérêt effectif**
-    suit la **trajectoire FMI (tableau C, taux implicite NET)** sans action : à 10 ans, il doit
-    être **à ±1 pt** de la valeur 2031 du tableau C (exception légitime : une dette simulée
-    hors trajectoire FMI déclenche la prime de risque de la règle 19 — le taux est alors
-    supérieur au FMI mais dans une fourchette cohérente, documentée).
+    rapport `realisme_03C.test.ts`) reproduit cette vérification.
+    **Contrôles de LOGIQUE obligatoires** (aussi dans le test de la section 13) :
+    - après **2 ans**, impôts +5 et dépenses −5 donnent une dette **plus basse** que sans action ;
+      impôts −5 et dépenses +5, une dette **plus haute** ;
+    - après **6 ans**, aucune politique maintenue ne change la croissance de **plus de 1 point** ;
+    - **dette = dette locale + dette en devises**, à chaque mois ;
+    - sans action, chaque année, le **taux d'intérêt** reste à **±1 point du taux NET prévu par le
+      FMI** pour l'année (tableau C de `src/data/recherche_economique.ts`) ;
+    - sans action, le **budget suit le FMI** (section 15 du test) : recettes de chaque année à
+      ±0,5 point, solde global à ±1 point, dette à ±8 points (un écart plus grand n'est accepté que
+      s'il est expliqué **avec un calcul** dans `a_verifier.md`) ; aucun Trésor à 0 en 10 ans.
+    **Un résultat qui va dans le sens inverse de la logique doit toujours être signalé au
+    propriétaire, jamais expliqué après coup.** S'il reste une exception, elle est écrite
+    noir sur blanc (test, `JOURNAL.md`, `a_verifier.md`) et signalée dans le résumé.
 22. **« Terminé » seulement après l'envoi.** Une étape n'est jamais déclarée terminée avant d'avoir
     **poussant sur GitHub** avec une **PR ouverte ou mise à jour** (non fusionnée sans validation
     finale). On donne toujours le **numéro du commit** et le **lien de la PR**.

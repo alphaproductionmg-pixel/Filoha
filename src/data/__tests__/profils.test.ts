@@ -121,6 +121,10 @@ describe('profils_pays.json : les 15 profils sont complets et plausibles', () =>
       expect(eco.croissance_population, contexte).toBeLessThanOrEqual(4);
       expect(eco.part_informel, contexte).toBeGreaterThanOrEqual(0);
       expect(eco.part_informel, contexte).toBeLessThanOrEqual(90);
+      // L'ancien plafond `recettes_fiscales_max_pib` (sans source) est supprimé :
+      // le plafond des hausses se mesure à partir des recettes réelles de départ
+      // (MARGE_HAUSSE_RECETTES_PIB, choix de jeu — audit 03C défaut 3).
+      expect((eco as unknown as Record<string, unknown>).recettes_fiscales_max_pib, contexte).toBeUndefined();
       expect(eco.tolerance_dette_marches, contexte).toBeGreaterThan(0);
       expect(eco.tolerance_dette_marches, contexte).toBeLessThanOrEqual(300);
     }

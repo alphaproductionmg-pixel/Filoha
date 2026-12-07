@@ -115,140 +115,154 @@ export const GROUPES_ECONOMIQUES: Record<string, GroupeEconomique> = Object.from
 );
 
 /**
- * Trajectoires budgétaires FMI (étape 03C, audit 2 — 04/12/2026).
- *
- * Sources (consultées le 04/12/2026) :
- * - Recettes (GGR_G01_GDP_PT) et solde primaire (GGXONLB_G01_GDP_PT) : FMI,
- *   Fiscal Monitor octobre 2026, API DataMapper
- *   (https://www.imf.org/external/datamapper/api/v1/<code>/<pays>),
- *   en % du PIB (tableau A).
- * - Solde global (GGXCNL_G01_GDP_PT) et dette (GGXWDG_NGDP) : FMI, World
- *   Economic Outlook octobre 2026, en % du PIB (tableau B).
- * - Taux d'intérêt implicite NET : (solde primaire − solde global) ÷ dette de
- *   l'année précédente, FMI WEO octobre 2026 (tableau C). Ce sont des
- *   intérêts NETS (intérêts payés − intérêts reçus), cohérents avec le
- *   solde global du FMI. Le Japon a un taux NET très bas (0,1 %) car l'État
- *   reçoit aussi beaucoup d'intérêts sur ses actifs : donnée réelle, non corrigée.
- * Règle 18 : données réelles, jamais modifiées pour calibrer le moteur.
+ * Série annuelle FMI : valeurs successives à partir de l'année `debut`
+ * (ex. debut 2025, valeurs [a, b, c] → 2025 = a, 2026 = b, 2027 = c).
  */
-export interface TrajectoireBudgetFmi {
-  /** Recettes publiques, en % du PIB (tableau A). */
-  recettes: Record<number, number>;
-  /** Solde primaire (recettes − dépenses hors intérêts), en % du PIB (tableau A). */
-  soldePrimaire: Record<number, number>;
-  /** Solde global (recettes − dépenses totales), en % du PIB (tableau B). */
-  soldeGlobal: Record<number, number>;
-  /** Dette publique, en % du PIB (tableau B). */
-  dette: Record<number, number>;
-  /** Taux d'intérêt implicite NET, en % (tableau C). */
-  tauxInteret: Record<number, number>;
+export interface SerieAnnuelle {
+  debut: number;
+  valeurs: number[];
 }
 
-export const TRAJECTOIRES_BUDGET_FMI: Record<string, TrajectoireBudgetFmi> = {
-  MDG: {
-    recettes: { 2025: 11.4, 2026: 12.6, 2027: 12.2, 2028: 12.2, 2029: 12.4, 2030: 12.6, 2031: 12.9 },
-    soldePrimaire: { 2025: -1.4, 2026: -3.6, 2027: -3.0, 2028: -3.0, 2029: -3.0, 2030: -3.0, 2031: -3.0 },
-    soldeGlobal: { 2026: -4.5, 2027: -3.8, 2028: -3.8, 2029: -3.8, 2030: -3.7 },
-    dette: { 2025: 47.7, 2026: 49.8, 2027: 50.6, 2028: 50.9, 2029: 50.9, 2030: 49.9 },
-    tauxInteret: { 2025: 1.4, 2026: 1.9, 2027: 1.6, 2028: 1.6, 2029: 1.5, 2030: 1.3, 2031: 1.1 },
-  },
-  FRA: {
-    recettes: { 2025: 52.2, 2026: 52.4, 2027: 52.5, 2028: 52.6, 2029: 52.7, 2030: 52.8, 2031: 52.9 },
-    soldePrimaire: { 2025: -3.0, 2026: -2.9, 2027: -2.5, 2028: -1.8, 2029: -1.3, 2030: -0.8, 2031: -0.2 },
-    soldeGlobal: { 2026: -5.4, 2027: -5.2, 2028: -4.9, 2029: -4.5, 2030: -4.2 },
-    dette: { 2025: 115.5, 2026: 118.5, 2027: 120.4, 2028: 121.7, 2029: 122.6, 2030: 123.2 },
-    tauxInteret: { 2025: 1.8, 2026: 2.1, 2027: 2.3, 2028: 2.5, 2029: 2.7, 2030: 2.8, 2031: 3.0 },
-  },
-  USA: {
-    recettes: { 2025: 30.5, 2026: 29.7, 2027: 29.9, 2028: 29.9, 2029: 29.9, 2030: 30.1, 2031: 30.3 },
-    soldePrimaire: { 2025: -3.9, 2026: -4.9, 2027: -4.0, 2028: -3.9, 2029: -3.7, 2030: -3.6, 2031: -3.4 },
-    soldeGlobal: { 2026: -8.5, 2027: -7.8, 2028: -8.1, 2029: -8.3, 2030: -8.4 },
-    dette: { 2025: 124.4, 2026: 126.8, 2027: 128.7, 2028: 132.3, 2029: 136.4, 2030: 140.7 },
-    tauxInteret: { 2025: 2.6, 2026: 2.9, 2027: 3.0, 2028: 3.2, 2029: 3.5, 2030: 3.6, 2031: 3.6 },
-  },
-  CHN: {
-    recettes: { 2025: 25.0, 2026: 24.3, 2027: 24.5, 2028: 24.7, 2029: 24.8, 2030: 24.8, 2031: 24.8 },
-    soldePrimaire: { 2025: -6.9, 2026: -6.9, 2027: -7.1, 2028: -6.9, 2029: -6.6, 2030: -6.5, 2031: -6.4 },
-    soldeGlobal: { 2026: -8.0, 2027: -8.4, 2028: -8.2, 2029: -8.0, 2030: -8.0 },
-    dette: { 2025: 98.6, 2026: 104.4, 2027: 109.1, 2028: 113.2, 2029: 116.4, 2030: 119.5 },
-    tauxInteret: { 2025: 1.1, 2026: 1.1, 2027: 1.2, 2028: 1.2, 2029: 1.2, 2030: 1.3, 2031: 1.3 },
-  },
-  RUS: {
-    recettes: { 2025: 35.3, 2026: 36.1, 2027: 35.6, 2028: 35.1, 2029: 34.9, 2030: 34.7, 2031: 34.6 },
-    soldePrimaire: { 2025: -3.6, 2026: -2.1, 2027: -2.4, 2028: -2.4, 2029: -2.1, 2030: -2.0, 2031: -1.9 },
-    soldeGlobal: { 2026: -3.2, 2027: -3.2, 2028: -3.3, 2029: -3.2, 2030: -3.2 },
-    dette: { 2025: 16.6, 2026: 19.3, 2027: 22.2, 2028: 24.8, 2029: 27.2, 2030: 29.1 },
-    tauxInteret: { 2025: 1.5, 2026: 6.4, 2027: 4.1, 2028: 4.2, 2029: 4.7, 2030: 4.6, 2031: 4.6 },
-  },
-  BRA: {
-    recettes: { 2025: 39.5, 2026: 40.5, 2027: 40.4, 2028: 40.5, 2029: 40.4, 2030: 40.6, 2031: 40.7 },
-    soldePrimaire: { 2025: -0.1, 2026: -0.3, 2027: -0.1, 2028: 0.4, 2029: 0.7, 2030: 1.0, 2031: 1.1 },
-    soldeGlobal: { 2026: -8.1, 2027: -7.7, 2028: -6.6, 2029: -6.6, 2030: -6.4 },
-    dette: { 2025: 93.3, 2026: 97.0, 2027: 99.3, 2028: 101.3, 2029: 103.2, 2030: 104.5 },
-    tauxInteret: { 2025: 8.4, 2026: 8.3, 2027: 7.8, 2028: 7.1, 2029: 7.1, 2030: 7.2, 2031: 7.2 },
-  },
-  NGA: {
-    recettes: { 2025: 10.2, 2026: 11.5, 2027: 10.5, 2028: 9.8, 2029: 9.8, 2030: 9.8, 2031: 9.8 },
-    soldePrimaire: { 2025: 0.8, 2026: -1.0, 2027: -0.5, 2028: -0.3, 2029: -0.3, 2030: -0.4, 2031: -0.3 },
-    soldeGlobal: { 2026: -3.3, 2027: -2.9, 2028: -2.7, 2029: -2.7, 2030: -2.7 },
-    dette: { 2025: 36.1, 2026: 34.6, 2027: 32.8, 2028: 32.9, 2029: 32.5, 2030: 32.2 },
-    tauxInteret: { 2025: 6.5, 2026: 6.5, 2027: 7.0, 2028: 7.3, 2029: 7.1, 2030: 7.3, 2031: 7.4 },
-  },
-  IND: {
-    recettes: { 2025: 20.9, 2026: 21.0, 2027: 21.1, 2028: 21.3, 2029: 21.4, 2030: 21.4, 2031: 21.5 },
-    soldePrimaire: { 2025: -2.2, 2026: -2.2, 2027: -1.8, 2028: -1.7, 2029: -1.7, 2030: -1.7, 2031: -1.7 },
-    soldeGlobal: { 2026: -7.5, 2027: -7.2, 2028: -7.0, 2029: -6.9, 2030: -6.8 },
-    dette: { 2025: 84.3, 2026: 83.1, 2027: 81.3, 2028: 79.8, 2029: 78.4, 2030: 77.0 },
-    tauxInteret: { 2025: 6.0, 2026: 6.3, 2027: 6.5, 2028: 6.5, 2029: 6.5, 2030: 6.5, 2031: 6.4 },
-  },
-  DEU: {
-    recettes: { 2025: 47.2, 2026: 46.9, 2027: 47.0, 2028: 46.9, 2029: 47.2, 2030: 47.1, 2031: 47.1 },
-    soldePrimaire: { 2025: -2.1, 2026: -3.4, 2027: -3.6, 2028: -3.2, 2029: -2.9, 2030: -2.6, 2031: -2.4 },
-    soldeGlobal: { 2026: -4.3, 2027: -4.6, 2028: -4.5, 2029: -4.2, 2030: -4.1 },
-    dette: { 2025: 62.7, 2026: 64.6, 2027: 66.9, 2028: 69.3, 2029: 71.5, 2030: 73.6 },
-    tauxInteret: { 2025: 1.4, 2026: 1.5, 2027: 1.7, 2028: 1.8, 2029: 2.0, 2030: 2.1, 2031: 2.1 },
-  },
-  JPN: {
-    recettes: { 2025: 36.3, 2026: 36.0, 2027: 36.0, 2028: 35.9, 2029: 35.9, 2030: 35.9, 2031: 35.9 },
-    soldePrimaire: { 2025: -0.5, 2026: -1.2, 2027: -1.5, 2028: -1.6, 2029: -1.8, 2030: -1.9, 2031: -2.1 },
-    soldeGlobal: { 2026: -1.4, 2027: -2.1, 2028: -2.7, 2029: -3.2, 2030: -3.6 },
-    dette: { 2025: 204.8, 2026: 199.4, 2027: 196.4, 2028: 193.8, 2029: 191.5, 2030: 190.1 },
-    tauxInteret: { 2025: 0.1, 2026: 0.1, 2027: 0.3, 2028: 0.5, 2029: 0.7, 2030: 0.8, 2031: 1.0 },
-  },
-  ZAF: {
-    recettes: { 2025: 28.5, 2026: 28.8, 2027: 28.8, 2028: 28.8, 2029: 28.8, 2030: 28.8, 2031: 28.8 },
-    soldePrimaire: { 2025: -0.2, 2026: 1.0, 2027: 1.5, 2028: 1.3, 2029: 1.5, 2030: 1.6, 2031: 1.7 },
-    soldeGlobal: { 2026: -4.4, 2027: -3.9, 2028: -3.9, 2029: -3.7, 2030: -3.5 },
-    dette: { 2025: 78.4, 2026: 78.0, 2027: 78.1, 2028: 78.8, 2029: 79.5, 2030: 79.7 },
-    tauxInteret: { 2025: 7.1, 2026: 6.9, 2027: 6.8, 2028: 6.7, 2029: 6.6, 2030: 6.4, 2031: 6.4 },
-  },
-  MAR: {
-    recettes: { 2025: 27.5, 2026: 28.5, 2027: 27.8, 2028: 27.6, 2029: 27.6, 2030: 27.5, 2031: 27.5 },
-    soldePrimaire: { 2025: -1.1, 2026: -1.6, 2027: -1.3, 2028: -1.2, 2029: -1.0, 2030: -0.9, 2031: -0.9 },
-    soldeGlobal: { 2026: -3.9, 2027: -3.5, 2028: -3.3, 2029: -3.2, 2030: -3.1 },
-    dette: { 2025: 66.6, 2026: 66.6, 2027: 66.2, 2028: 65.3, 2029: 63.9, 2030: 62.6 },
-    tauxInteret: { 2025: 3.6, 2026: 3.4, 2027: 3.3, 2028: 3.2, 2029: 3.5, 2030: 3.5, 2031: 3.5 },
-  },
-  EGY: {
-    recettes: { 2025: 16.1, 2026: 16.5, 2027: 17.9, 2028: 18.0, 2029: 17.6, 2030: 17.5, 2031: 17.5 },
-    soldePrimaire: { 2025: 3.3, 2026: 3.1, 2027: 3.7, 2028: 3.6, 2029: 3.5, 2030: 3.5, 2031: 3.5 },
-    soldeGlobal: { 2026: -11.4, 2027: -8.9, 2028: -7.7, 2029: -4.7, 2030: -3.5 },
-    dette: { 2025: 86.8, 2026: 84.0, 2027: 82.9, 2028: 81.4, 2029: 78.0, 2030: 75.0 },
-    tauxInteret: { 2025: 10.8, 2026: 16.7, 2027: 15.0, 2028: 13.5, 2029: 10.2, 2030: 9.0, 2031: 8.5 },
-  },
-  SAU: {
-    recettes: { 2025: 23.3, 2026: 21.8, 2027: 23.5, 2028: 23.4, 2029: 22.8, 2030: 22.3, 2031: 21.8 },
-    soldePrimaire: { 2025: -5.6, 2026: -5.9, 2027: -3.3, 2028: -3.2, 2029: -3.4, 2030: -3.5, 2031: -3.5 },
-    soldeGlobal: { 2026: -6.5, 2027: -4.0, 2028: -4.1, 2029: -4.4, 2030: -4.6 },
-    dette: { 2025: 31.8, 2026: 35.4, 2027: 37.3, 2028: 40.2, 2029: 43.1, 2030: 45.9 },
-    tauxInteret: { 2025: 0.8, 2026: 1.7, 2027: 2.0, 2028: 2.3, 2029: 2.5, 2030: 2.7, 2031: 2.9 },
-  },
-  ARG: {
-    recettes: { 2025: 31.0, 2026: 30.9, 2027: 31.3, 2028: 31.2, 2029: 31.8, 2030: 32.7, 2031: 32.5 },
-    soldePrimaire: { 2025: 1.3, 2026: 1.7, 2027: 2.1, 2028: 2.2, 2029: 2.8, 2030: 3.5, 2031: 3.4 },
-    soldeGlobal: { 2026: 0.4, 2027: 0.7, 2028: 0.4, 2029: 0.5, 2030: 1.0 },
-    dette: { 2025: 80.1, 2026: 69.3, 2027: 70.4, 2028: 65.6, 2029: 60.3, 2030: 56.7 },
-    tauxInteret: { 2025: 1.7, 2026: 1.6, 2027: 1.9, 2028: 2.5, 2029: 3.5, 2030: 4.1, 2031: 4.3 },
-  }
+/**
+ * Budget « sans action » prévu par le FMI (audit 03C, correction 1).
+ * Source : FMI, Fiscal Monitor octobre 2026 (API DataMapper,
+ * https://www.imf.org/external/datamapper/api/v1/<code>/<pays>, consultée le
+ * 04/12/2026) — administrations publiques, % du PIB, années 2025 à 2031 :
+ * - recettes : GGR_G01_GDP_PT ;
+ * - solde primaire (hors intérêts) : GGXONLB_G01_GDP_PT.
+ * Dépenses HORS intérêts sans action = recettes − solde primaire.
+ * Recherche fournie par le propriétaire du projet (statut : verifie).
+ */
+export interface BudgetFmi {
+  recettes: SerieAnnuelle;
+  soldePrimaire: SerieAnnuelle;
+}
+
+export const BUDGETS_FMI: Record<string, BudgetFmi> = {
+  MDG: { recettes: { debut: 2025, valeurs: [11.4, 12.6, 12.2, 12.2, 12.4, 12.6, 12.9] }, soldePrimaire: { debut: 2025, valeurs: [-1.4, -3.6, -3, -3, -3, -3, -3] } },
+  FRA: { recettes: { debut: 2025, valeurs: [52.2, 52.4, 52.5, 52.6, 52.7, 52.8, 52.9] }, soldePrimaire: { debut: 2025, valeurs: [-3, -2.9, -2.5, -1.8, -1.3, -0.8, -0.2] } },
+  USA: { recettes: { debut: 2025, valeurs: [30.5, 29.7, 29.9, 29.9, 29.9, 30.1, 30.3] }, soldePrimaire: { debut: 2025, valeurs: [-3.9, -4.9, -4, -3.9, -3.7, -3.6, -3.4] } },
+  CHN: { recettes: { debut: 2025, valeurs: [25, 24.3, 24.5, 24.7, 24.8, 24.8, 24.8] }, soldePrimaire: { debut: 2025, valeurs: [-6.9, -6.9, -7.1, -6.9, -6.6, -6.5, -6.4] } },
+  RUS: { recettes: { debut: 2025, valeurs: [35.3, 36.1, 35.6, 35.1, 34.9, 34.7, 34.6] }, soldePrimaire: { debut: 2025, valeurs: [-3.6, -2.1, -2.4, -2.4, -2.1, -2, -1.9] } },
+  BRA: { recettes: { debut: 2025, valeurs: [39.5, 40.5, 40.4, 40.5, 40.4, 40.6, 40.7] }, soldePrimaire: { debut: 2025, valeurs: [-0.1, -0.3, -0.1, 0.4, 0.7, 1, 1.1] } },
+  NGA: { recettes: { debut: 2025, valeurs: [10.2, 11.5, 10.5, 9.8, 9.8, 9.8, 9.8] }, soldePrimaire: { debut: 2025, valeurs: [0.8, -1, -0.5, -0.3, -0.3, -0.4, -0.3] } },
+  IND: { recettes: { debut: 2025, valeurs: [20.9, 21, 21.1, 21.3, 21.4, 21.4, 21.5] }, soldePrimaire: { debut: 2025, valeurs: [-2.2, -2.2, -1.8, -1.7, -1.7, -1.7, -1.7] } },
+  DEU: { recettes: { debut: 2025, valeurs: [47.2, 46.9, 47, 46.9, 47.2, 47.1, 47.1] }, soldePrimaire: { debut: 2025, valeurs: [-2.1, -3.4, -3.6, -3.2, -2.9, -2.6, -2.4] } },
+  JPN: { recettes: { debut: 2025, valeurs: [36.3, 36, 36, 35.9, 35.9, 35.9, 35.9] }, soldePrimaire: { debut: 2025, valeurs: [-0.5, -1.2, -1.5, -1.6, -1.8, -1.9, -2.1] } },
+  ZAF: { recettes: { debut: 2025, valeurs: [28.5, 28.8, 28.8, 28.8, 28.8, 28.8, 28.8] }, soldePrimaire: { debut: 2025, valeurs: [-0.2, 1, 1.5, 1.3, 1.5, 1.6, 1.7] } },
+  MAR: { recettes: { debut: 2025, valeurs: [27.5, 28.5, 27.8, 27.6, 27.6, 27.5, 27.5] }, soldePrimaire: { debut: 2025, valeurs: [-1.1, -1.6, -1.3, -1.2, -1, -0.9, -0.9] } },
+  EGY: { recettes: { debut: 2025, valeurs: [16.1, 16.5, 17.9, 18, 17.6, 17.5, 17.5] }, soldePrimaire: { debut: 2025, valeurs: [3.3, 3.1, 3.7, 3.6, 3.5, 3.5, 3.5] } },
+  SAU: { recettes: { debut: 2025, valeurs: [23.3, 21.8, 23.5, 23.4, 22.8, 22.3, 21.8] }, soldePrimaire: { debut: 2025, valeurs: [-5.6, -5.9, -3.3, -3.2, -3.4, -3.5, -3.5] } },
+  ARG: { recettes: { debut: 2025, valeurs: [31, 30.9, 31.3, 31.2, 31.8, 32.7, 32.5] }, soldePrimaire: { debut: 2025, valeurs: [1.3, 1.7, 2.1, 2.2, 2.8, 3.5, 3.4] } },
 };
 
+/**
+ * Solde budgétaire GLOBAL prévu par le FMI (intérêts compris), % du PIB,
+ * années 2026 à 2030. Source : FMI, Fiscal Monitor octobre 2026,
+ * GGXCNL_G01_GDP_PT (API DataMapper, consultée le 04/12/2026). Sert de
+ * contrôle (tests) : le moteur sans action doit le suivre à ±1 point.
+ */
+export const SOLDES_GLOBAUX_FMI: Record<string, SerieAnnuelle> = {
+  MDG: { debut: 2026, valeurs: [-4.5, -3.8, -3.8, -3.8, -3.7] },
+  FRA: { debut: 2026, valeurs: [-5.4, -5.2, -4.9, -4.5, -4.2] },
+  USA: { debut: 2026, valeurs: [-8.5, -7.8, -8.1, -8.3, -8.4] },
+  CHN: { debut: 2026, valeurs: [-8, -8.4, -8.2, -8, -8] },
+  RUS: { debut: 2026, valeurs: [-3.2, -3.2, -3.3, -3.2, -3.2] },
+  BRA: { debut: 2026, valeurs: [-8.1, -7.7, -6.6, -6.6, -6.4] },
+  NGA: { debut: 2026, valeurs: [-3.3, -2.9, -2.7, -2.7, -2.7] },
+  IND: { debut: 2026, valeurs: [-7.5, -7.2, -7, -6.9, -6.8] },
+  DEU: { debut: 2026, valeurs: [-4.3, -4.6, -4.5, -4.2, -4.1] },
+  JPN: { debut: 2026, valeurs: [-1.4, -2.1, -2.7, -3.2, -3.6] },
+  ZAF: { debut: 2026, valeurs: [-4.4, -3.9, -3.9, -3.7, -3.5] },
+  MAR: { debut: 2026, valeurs: [-3.9, -3.5, -3.3, -3.2, -3.1] },
+  EGY: { debut: 2026, valeurs: [-11.4, -8.9, -7.7, -4.7, -3.5] },
+  SAU: { debut: 2026, valeurs: [-6.5, -4, -4.1, -4.4, -4.6] },
+  ARG: { debut: 2026, valeurs: [0.4, 0.7, 0.4, 0.5, 1] },
+};
+
+/**
+ * Dette publique brute prévue par le FMI, % du PIB, FIN d'année 2025 à 2030.
+ * Source : FMI, World Economic Outlook octobre 2026, GGXWDG_NGDP (API
+ * DataMapper, consultée le 04/12/2026). Sert de référence à la prime de
+ * risque des taux (audit 03C, correction 2b) et de contrôle (tests).
+ */
+export const DETTES_FMI: Record<string, SerieAnnuelle> = {
+  MDG: { debut: 2025, valeurs: [47.7, 49.8, 50.6, 50.9, 50.9, 49.9] },
+  FRA: { debut: 2025, valeurs: [115.5, 118.5, 120.4, 121.7, 122.6, 123.2] },
+  USA: { debut: 2025, valeurs: [124.4, 126.8, 128.7, 132.3, 136.4, 140.7] },
+  CHN: { debut: 2025, valeurs: [98.6, 104.4, 109.1, 113.2, 116.4, 119.5] },
+  RUS: { debut: 2025, valeurs: [16.6, 19.3, 22.2, 24.8, 27.2, 29.1] },
+  BRA: { debut: 2025, valeurs: [93.3, 97, 99.3, 101.3, 103.2, 104.5] },
+  NGA: { debut: 2025, valeurs: [36.1, 34.6, 32.8, 32.9, 32.5, 32.2] },
+  IND: { debut: 2025, valeurs: [84.3, 83.1, 81.3, 79.8, 78.4, 77] },
+  DEU: { debut: 2025, valeurs: [62.7, 64.6, 66.9, 69.3, 71.5, 73.6] },
+  JPN: { debut: 2025, valeurs: [204.8, 199.4, 196.4, 193.8, 191.5, 190.1] },
+  ZAF: { debut: 2025, valeurs: [78.4, 78, 78.1, 78.8, 79.5, 79.7] },
+  MAR: { debut: 2025, valeurs: [66.6, 66.6, 66.2, 65.3, 63.9, 62.6] },
+  EGY: { debut: 2025, valeurs: [86.8, 84, 82.9, 81.4, 78, 75] },
+  SAU: { debut: 2025, valeurs: [31.8, 35.4, 37.3, 40.2, 43.1, 45.9] },
+  ARG: { debut: 2025, valeurs: [80.1, 69.3, 70.4, 65.6, 60.3, 56.7] },
+};
+
+/**
+ * Taux d'intérêt implicite NET prévu par le FMI (%), années 2025 à 2031.
+ * Calcul : intérêts NETS (= solde primaire − solde global, c'est-à-dire
+ * intérêts payés − intérêts reçus) ÷ dette de l'année précédente.
+ * Sources : FMI Fiscal Monitor octobre 2026 (GGXONLB_G01_GDP_PT,
+ * GGXCNL_G01_GDP_PT) et WEO octobre 2026 (GGXWDG_NGDP), consultés le
+ * 04/12/2026 ; calcul fourni par le propriétaire du projet.
+ * Ce sont des intérêts NETS, cohérents avec le solde global du FMI : le
+ * Japon a un taux net très bas (0,1 %) parce que l'État reçoit aussi beaucoup
+ * d'intérêts sur ses actifs (vraie donnée, à ne pas corriger).
+ */
+export const TAUX_INTERET_NETS_FMI: Record<string, SerieAnnuelle> = {
+  MDG: { debut: 2025, valeurs: [1.4, 1.9, 1.6, 1.6, 1.5, 1.3, 1.1] },
+  FRA: { debut: 2025, valeurs: [1.8, 2.1, 2.3, 2.5, 2.7, 2.8, 3] },
+  USA: { debut: 2025, valeurs: [2.6, 2.9, 3, 3.2, 3.5, 3.6, 3.6] },
+  CHN: { debut: 2025, valeurs: [1.1, 1.1, 1.2, 1.2, 1.2, 1.3, 1.3] },
+  RUS: { debut: 2025, valeurs: [1.5, 6.4, 4.1, 4.2, 4.7, 4.6, 4.6] },
+  BRA: { debut: 2025, valeurs: [8.4, 8.3, 7.8, 7.1, 7.1, 7.2, 7.2] },
+  NGA: { debut: 2025, valeurs: [6.5, 6.5, 7, 7.3, 7.1, 7.3, 7.4] },
+  IND: { debut: 2025, valeurs: [6, 6.3, 6.5, 6.5, 6.5, 6.5, 6.4] },
+  DEU: { debut: 2025, valeurs: [1.4, 1.5, 1.7, 1.8, 2, 2.1, 2.1] },
+  JPN: { debut: 2025, valeurs: [0.1, 0.1, 0.3, 0.5, 0.7, 0.8, 1] },
+  ZAF: { debut: 2025, valeurs: [7.1, 6.9, 6.8, 6.7, 6.6, 6.4, 6.4] },
+  MAR: { debut: 2025, valeurs: [3.6, 3.4, 3.3, 3.2, 3.5, 3.5, 3.5] },
+  EGY: { debut: 2025, valeurs: [10.8, 16.7, 15, 13.5, 10.2, 9, 8.5] },
+  SAU: { debut: 2025, valeurs: [0.8, 1.7, 2, 2.3, 2.5, 2.7, 2.9] },
+  ARG: { debut: 2025, valeurs: [1.7, 1.6, 1.9, 2.5, 3.5, 4.1, 4.3] },
+};
+
+/**
+ * Données de départ 2025 (audit 03C, correction 3) — copiées dans
+ * src/data/countries.json (dette_pourcent_pib, pib_milliards, population,
+ * chomage). Source : FMI, World Economic Outlook octobre 2026 (API DataMapper,
+ * consultée le 04/12/2026) : GGXWDG_NGDP (dette, % PIB), NGDPD (PIB, milliards
+ * de dollars), LP (population, millions), LUR (chômage, %).
+ * `chomage: null` = pas de donnée FMI (Madagascar, Nigéria) : la valeur
+ * précédente de countries.json est gardée (docs/recherches/a_verifier.md).
+ */
+export interface DonneesDepartFmi {
+  dette: number;
+  pibMilliards: number;
+  populationMillions: number;
+  chomage: number | null;
+}
+
+export const DONNEES_DEPART_FMI_2025: Record<string, DonneesDepartFmi> = {
+  MDG: { dette: 47.7, pibMilliards: 19, populationMillions: 31.4, chomage: null },
+  FRA: { dette: 115.5, pibMilliards: 3383, populationMillions: 68.9, chomage: 7.7 },
+  USA: { dette: 124.4, pibMilliards: 30861, populationMillions: 341.9, chomage: 4.3 },
+  CHN: { dette: 98.6, pibMilliards: 19626, populationMillions: 1404.9, chomage: 5.1 },
+  RUS: { dette: 16.6, pibMilliards: 2572, populationMillions: 144, chomage: 2.2 },
+  BRA: { dette: 93.3, pibMilliards: 2280, populationMillions: 213.4, chomage: 6 },
+  NGA: { dette: 36.1, pibMilliards: 290, populationMillions: 237.6, chomage: null },
+  IND: { dette: 84.3, pibMilliards: 3909, populationMillions: 1463.9, chomage: 5 },
+  DEU: { dette: 62.7, pibMilliards: 5116, populationMillions: 83.5, chomage: 3.8 },
+  JPN: { dette: 204.8, pibMilliards: 4453, populationMillions: 123.3, chomage: 2.5 },
+  ZAF: { dette: 78.4, pibMilliards: 427, populationMillions: 63.1, chomage: 32.4 },
+  MAR: { dette: 66.6, pibMilliards: 184, populationMillions: 37.7, chomage: 13 },
+  EGY: { dette: 86.8, pibMilliards: 365, populationMillions: 107.9, chomage: 7.3 },
+  SAU: { dette: 31.8, pibMilliards: 1274, populationMillions: 36, chomage: 3.2 },
+  ARG: { dette: 80.1, pibMilliards: 684, populationMillions: 47.5, chomage: 7.4 },
+};

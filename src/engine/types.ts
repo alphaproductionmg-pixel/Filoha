@@ -170,9 +170,18 @@ export interface Statistiques {
   croissance: number;
   /** Argent disponible dans les caisses de l'État, en milliards de dollars. */
   tresor: number;
-  /** Dette publique, en milliards de dollars (locale + devises en monnaie locale). */
+  /**
+   * Dette publique TOTALE, en milliards de dollars (valeur en monnaie locale) :
+   * toujours égale à `detteLocale + detteDevises`, recalculée chaque mois
+   * (étape 03C, audit défaut 2).
+   */
   dette: number;
-  /** Dette en devises étrangères, en milliards de dollars (valuation locale). Grandit avec la dépréciation. */
+  /** Dette en monnaie locale, en milliards de dollars. Le déficit s'y ajoute. */
+  detteLocale: number;
+  /**
+   * Dette en devises étrangères, en milliards de dollars (valeur en monnaie
+   * locale). Grandit avec la dépréciation de la monnaie du pays.
+   */
   detteDevises: number;
   /**
    * Taux d'intérêt EFFECTIF sur l'ensemble de la dette, en % par an.
@@ -186,28 +195,35 @@ export interface Statistiques {
   /** Chômage, en pourcentage. */
   chomage: number;
   /**
-   * Composante RAPIDE de la réponse au choc budgétaire DÉPENSES : écart de
-   * NIVEAU du PIB (points de PIB) par rapport à la trajectoire FMI. Elle
-   * converge vite vers le choc (multiplicateur × variation).
+   * Effet des décisions budgétaires sur le NIVEAU du PIB (étape 03C, audit
+   * défaut 1 — FMI, Batini et al. 2014, TNM/14/04 : l'effet sur la production
+   * atteint son maximum la 2e année puis disparaît en ~5 ans, même si la
+   * mesure est maintenue). Trois états internes :
+   * - `impulsionBudgetMontee` et `impulsionBudget` : la demande créée par la
+   *   décision arrive progressivement dans l'économie (~1 an) ;
+   * - `ajustementBudget` : l'économie s'ajuste lentement (prix, taux,
+   *   éviction) et efface l'effet en ~5 ans.
+   * `ecartPibBudget` = écart de NIVEAU du PIB réel dû au budget, en % (0 sans
+   * action). La croissance de l'année = croissance hors budget + variation de
+   * cet écart.
    */
-  reponseDepensesBudget: number;
+  impulsionBudgetMontee: number;
+  impulsionBudget: number;
+  ajustementBudget: number;
+  ecartPibBudget: number;
   /**
-   * Composante LENTE de la réponse au choc budgétaire DÉPENSES : écart de
-   * NIVEAU du PIB. Elle converge lentement vers le même choc ; l'écart de
-   * niveau réel = rapide − lente, qui remonte puis redescend vers 0 en ~5
-   * ans (l'effet sur la production disparaît, FMI TNM/14/04).
+   * Croissance HORS effet de niveau budgétaire (trajectoire FMI + effets
+   * structurels + bruit), en % par an. La croissance affichée (`croissance`)
+   * = cette valeur + variation de l'écart de niveau budgétaire.
    */
-  reponseDepensesLente: number;
+  croissanceHorsBudget: number;
   /**
-   * Composante RAPIDE de la réponse au choc budgétaire IMPOTS : écart de
-   * NIVEAU du PIB (points de PIB).
+   * Croissance de référence SANS ACTION, en % par an : la trajectoire FMI
+   * suivie au même rythme que l'économie, sans décisions du joueur ni
+   * événements (audit 03C, correction 4). Le facteur de récession ne se
+   * déclenche que si la croissance passe SOUS cette référence.
    */
-  reponseImpotsBudget: number;
-  /**
-   * Composante LENTE de la réponse au choc budgétaire IMPOTS : écart de
-   * NIVEAU du PIB. L'écart de niveau réel = rapide − lente.
-   */
-  reponseImpotsLente: number;
+  croissanceReference: number;
   /** Corruption, 0 (faible) à 100 (très élevée). */
   corruption: number;
   /** Sécurité / criminalité, 0 à 100 (100 = criminalité très forte). */
@@ -363,11 +379,9 @@ export interface EconomieStructurelle {
   inflation_habituelle: number;
   /** Croissance démographique annuelle, en % (négative au Japon, en Chine, en Russie). */
   croissance_population: number;
-  /** Part de l'économie informelle, 0–100 : réduit l'efficacité des variations d'impôts. */
+  /** Part de l'économie informelle, 0–100 : réduit les impôts réellement collectés. */
   part_informel: number;
-  /**
-   * Taux de dette en % du PIB à partir duquel les marchés exigent des taux plus élevés.
-   */
+  /** Taux de dette en % du PIB à partir duquel les marchés exigent des taux plus élevés. */
   tolerance_dette_marches: number;
   /**
    * Intérêts de départ payés sur la dette, en % du PIB (2024, FMI PFMH « ie »
@@ -514,7 +528,11 @@ export interface ReperesPays {
   recettesPourcent: number;
   /** Pression fiscale de départ, en % du PIB (point neutre de popularité et de croissance). */
   tauxImpots: number;
-  /** Dépenses publiques de départ, en % du PIB (repère des indices sociaux). */
+  /**
+   * Dépenses publiques HORS intérêts de départ, en % du PIB : niveau du levier
+   * du joueur au début. Une décision du joueur = écart à ce repère, ajouté à
+   * la base FMI du mois (audit 03C, correction 1).
+   */
   depensesPubliques: number;
   /** Croissance annuelle de long terme du pays, en %. */
   croissancePotentielle: number;
@@ -524,14 +542,16 @@ export interface ReperesPays {
   dettePourcent: number;
   /** Intérêts de départ (% PIB, 2024) — charge de départ de la dette. */
   interetsDepartPourcent: number;
-  /** Taux d'intérêt implicite de départ (% = intérêts ÷ dette 2024). */
+  /**
+   * Taux d'intérêt de départ (%) : taux implicite NET du FMI au début de la
+   * partie (audit 03C, correction 2). Valeur de secours si un pays n'a pas de
+   * trajectoire FMI.
+   */
   tauxInteretDepart: number;
   /** Durée moyenne de la dette (années) : part réempruntée chaque année = 1/durée. */
   dureeMoyenneDette: number;
   /** Part de la dette en devises (0–100). */
   partDetteDevises: number;
-  /** Excès de dette au départ (normalisé 0–1 = (dette − tolérance) ÷ TAUX_INTERET_MONTANT). Pour le calcul de la variation de prime. */
-  excesDetreDepart: number;
   /** Corruption de départ. */
   corruption: number;
   /** Chômage structurel = chômage de départ du pays. */

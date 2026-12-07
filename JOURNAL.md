@@ -274,69 +274,302 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
 - **Fichiers principaux** : `src/data/recherche_economique.ts` (nouveau : trajectoires FMI, données fiscales, WGI, multiplicateurs, Okun), `src/engine/economy.ts`, `src/engine/constants.ts`, `src/engine/types.ts`, `src/data/profils_pays.json`, `src/engine/simulation.ts`, `src/engine/__tests__/realisme_03C.test.ts` (sections 12–13), `src/engine/__tests__/moteur.test.ts`, `src/engine/__tests__/equilibre.test.ts`, `AGENTS.md`, `docs/recherches/etape-03C.md` (section 16), `docs/recherches/a_verifier.md`, `README.md`, `JOURNAL.md`.
 - **État** : 162/162 tests verts, tsc 0 erreur. Push sur `arena/ff778a8b-filoha`, mise à jour de la PR n°10 (pas de fusion).
 
-## Corrections des écarts FMI (4 points, sources 04/12/2026) — 2026-12-04
-
-- **Demande du propriétaire** : corriger, en une seule fois et **seulement** les 4 écarts entre
-  les valeurs simulées du moteur économique et les données FMI, via les tables A/B/C/D du FMI
-  (Fiscal Monitor / WEO oct 2026). **Règles 18–22 obligatoires** ; pas d'étape 04 ; pas de
-  fusion de main ; aucune donnée réelle modifiée pour équilibrer les calculs (règle 18).
-  Chaque pays démarre avec ses données réelles FMI.
+## Audit 03C — correction de 5 défauts du moteur économique (pas d'étape 04, pas de fusion dans main) — 2026-12-04
+- Demande du propriétaire : corriger **seulement** les 5 défauts de son audit (15 pays × 10 ans + actions du joueur), compléter la règle 21. Règles 18 à 22 respectées : **aucune donnée de recherche modifiée**, aucun mécanisme neutralisé.
 - **Fait :**
-  1. **Tableau D (données de départ)** : `src/data/countries.json` mis à jour pour les 15
-     pays — dette % PIB, PIB $M, population M, chômage % (FMI WEO oct 2026).
-  2. **Tableaux A/B/C (trajectoires budgétaires)** : `TRAJECTOIRES_BUDGET_FMI` dans
-     `src/data/recherche_economique.ts` — recettes, solde primaire, solde global, dette et
-     taux d'intérêt implicite NET 2025–2031 pour les 15 pays (données FMI réelles, japon 0,1 %
-     inclus : donnée vraie).
-  3. **Moteur économique** (`src/engine/economy.ts`) : recettes/dépenses basées sur les
-     trajectoires FMI (+ delta × efficacité) ; taux de marché = trajectoire FMI + prime
-     dette (vs dette FMI) + prime inflation (vs traj FMI) ; crise des marchés comparée à la
-     dette FMI concessionnelle ; facteur de récession conditionné à la croissance effective.
-  4. **Simulation** (`src/engine/simulation.ts`) : intérêts et `tauxInteretEfficace` de départ
-     = taux implicite FMI 2025 × dette (tableau C).
-- **Correction bug population** : l'arrondi mensuel à l'entier figeait la croissance
-  démographique (237,6 M → +2,4 %/an → 238,08 → arrondi 238). La valeur décimale est désormais
-  conservée (arrondi au rapport à 1 décimale). La population suit la démographie réelle
-  (NGA +2,4 %/an, JPN en baisse).
-- **Tests** : `realisme_03C.test.ts` repris et réécrits (crises vs dette FMI 2025, dettes
-  attendues tableau D, taux effectif vs tableau C ±1 pt — EGY exception légitime : dette
-  simulée hors trajectoire → prime de risque > FMI mais < FMI+3) ; `moteur.test.ts` et
-  `equilibre.test.ts` recadrés sur les seuils réalistes de population ; `CountrySelect.test.tsx`
-  corrigé (format population × 1 M → « 31,4 M »).
-- **Vérification règle 21** (15 pays × 10 ans sans action + actions FRA impôts/dépenses ±5) :
+  1. **GRAVE — l'effet des dépenses sur la croissance ne s'arrêtait jamais.** Avant : le multiplicateur s'appliquait au **taux** de croissance chaque année (France, dépenses +5 : +4 points de croissance par an pendant 10 ans, PIB +41 %, chômage 2,2 %). **Correction** : le multiplicateur crée un écart de **NIVEAU** du PIB (nouveaux champs `impulsionBudgetMontee`, `impulsionBudget`, `ajustementBudget`, `ecartPibBudget`, `croissanceHorsBudget`) : ≈ multiplicateur × variation la 1re année, maximum la 2e année (+14 %), puis l'écart s'efface en ~5 ans même si la mesure est maintenue (FMI, Batini et al. 2014, TNM/14/04). Croissance = trajectoire FMI + variation de l'écart. Le **chômage suit l'écart de niveau** (Okun) et revient vers sa trajectoire. Le facteur de récession est mesuré hors effet budgétaire (la mesure ne s'amplifie plus elle-même). Les recettes comptent pour leur variation **réellement collectée**. France, dépenses ±5 : écart de PIB ±3,6 % (1 an), ±4,3 % (2 ans), +0,7 / −1,0 % (6 ans) ; croissance de l'année 6 : ±0,2.
+  2. **GRAVE — la dette en devises ne comptait plus dans la dette totale (régression).** Nouveau champ `detteLocale` ; **dette = dette locale + dette en devises à chaque mois** ; le déficit s'ajoute à la dette locale ; le remboursement d'un excédent réduit les deux au prorata ; un effet différé sur la dette met aussi la dette locale à jour. Argentine 1re année : dette totale 506 → 600 (au lieu de rester à 506). **L'ancienne explication de `a_verifier.md` (« croissance nominale ») était fausse** : corrigée.
+  3. **Augmenter les impôts ne rapportait rien en France, au Brésil, en Allemagne, en Inde.** Le plafond se mesure maintenant **à partir des recettes de départ** (+10 points de PIB au maximum, efficacité décroissante, réduite par l'informel et la corruption) — **choix de jeu** documenté. L'ancien `recettes_fiscales_max_pib` (sans source, en dessous du réel dans 4 pays) est **supprimé** des 15 profils. Impôts +5 : recettes +1,6 (MDG) à +3,4 points (DEU, JPN) la 1re année ; dette plus basse que sans action dans les 15 pays dès 2 ans.
+  4. **Taux d'intérêt qui baissait vers 0 en Argentine.** La prime d'inflation se mesure maintenant par rapport à la **trajectoire FMI du mois** (et non à l'inflation de départ). Argentine 2,15 → 1,19 % (avant 0,41), Égypte 11,40 → 9,72 % (avant 6,77 ; reste signalé, voir plus bas). Le taux effectif est maintenant gardé avec 6 décimales (l'arrondi à 0,01 bloquait les petites variations).
+  5. **Excédents entassés dans le Trésor.** Plafond du Trésor = son niveau de départ (5 % du PIB) ; au-delà, l'excédent rembourse la dette. Dépenses −5 : Trésor ≤ 5 % du PIB dans les 15 pays, dette 5 ans plus basse de 17 à 25 points.
+- **Règle 21 complétée** (`AGENTS.md`) avec les contrôles de logique ; test automatique section 13 (« Règle 21 (suite) ») + nouvelle section 14 (les 5 défauts). Tests mis à jour parce qu'ils validaient l'ancien comportement : Argentine « dette nominale stable » (validait le bug n° 2), plafond d'impôts, croissance mesurée au 24e mois (remplacée par la croissance de la 1re année), test de l'inflation forcée (mesuré par rapport à la trajectoire, ratio de dette figé).
+- **Signalé au propriétaire (non résolu, à décider)** — voir `docs/recherches/a_verifier.md` :
+  - **Japon, dépenses ±5, à 2 ans** : la dette va très légèrement dans le mauvais sens (dépenses +5 → −0,6 point ; dépenses −5 → +0,3 point), sens correct dès 3 ans. Effet « dénominateur » d'une dette de 236 % (décrit par le FMI, Eyraud et Weber 2013), mais contraire au contrôle de logique demandé. Le test vérifie le Japon à 3 ans pour les dépenses (exception écrite dans le test).
+  - **Égypte, taux sans action** : −1,68 point en 10 ans. Ce n'est plus l'inflation (à dette figée : ±1 point, vérifié) ; c'est la prime de risque de la dette, parce que la dette simulée baisse (86 → 46 %). Les 14 autres pays restent à ±1 point (Argentine −0,96).
+  - **Infrastructures et éducation** : dépenses +5 ajoutent encore ~+0,2 point de croissance par an tant que la mesure dure (mécanisme de l'étape 03). Sous la limite de 1 point, mais écart de PIB de 0,5 à 1,8 % à 10 ans.
+  - **Arabie saoudite** : effet budgétaire amplifié la 2e année (±1,8 % au lieu de ±1,2) à cause du saut de la trajectoire FMI (−3,3 % → +7,9 %).
+  - Valeurs à 0 **avec une raison** : dette du Nigéria à 0 % vers 10 ans avec dépenses −5 (excédent qui rembourse tout) ; Trésor du Brésil et de l'Afrique du Sud à 0 vers 10 ans sans action (crise des marchés).
+- **Vérification règle 21** (15 pays × 10 ans, sans action + actions maintenues) :
 
-| Pays | Dette 0 | Dette 10 | Trésor 10 | Croissance 10 | Inflation 10 | Chômage 10 | Pop. 10 | Stab. 10 | Tensions 10 |
-|------|--------|---------|-----------|---------------|--------------|------------|--------|---------|-------------|
-| MDG  | 9   | 26   | 1   | 4.7 | 5.7 | 1.9  | 43.4 | 49 | 51 |
-| FRA  | 3907 | 5303 | 169 | 1.0 | 1.7 | 8.2  | 68.9 | 62 | 65 |
-| USA  | 38391 | 68923 | 1543 | 1.6 | 2.0 | 4.8 | 353.9 | 63 | 43 |
-| CHN  | 19351 | 39454 | 981 | 3.1 | 1.9 | 5.0 | 1380.9 | 65 | 22 |
-| RUS  | 427 | 1415 | 129 | 0.8 | 3.9 | 3.6 | 144.0 | 49 | 19 |
-| BRA  | 2127 | 4394 | 114 | 2.3 | 3.0 | 6.0 | 225.4 | 59 | 49 |
-| NGA  | 105 | 358 | 15 | 4.0 | 10.6 | 4.2 | 302.1 | 33 | 45 |
-| IND  | 3295 | 7665 | 195 | 6.7 | 3.9 | 5.7 | 1601.6 | 54 | 47 |
-| DEU  | 3208 | 5635 | 256 | 0.5 | 2.2 | 6.3 | 83.5 | 69 | 28 |
-| JPN  | 9120 | 10438 | 223 | 0.5 | 2.2 | 3.3 | 119.8 | 87 | 17 |
-| ZAF  | 335 | 560 | 21 | 1.7 | 2.9 | 32.8 | 75.1 | 56 | 62 |
-| MAR  | 123 | 206 | 9 | 4.0 | 1.9 | 10.4 | 37.7 | 58 | 37 |
-| EGY  | 317 | 651 | 18 | 4.7 | 5.3 | 5.8 | 131.9 | 49 | 24 |
-| SAU  | 405 | 1073 | 64 | 3.3 | 1.9 | 4.3 | 36.0 | 65 | 13 |
-| ARG  | 548 | 976 | 200 | 3.2 | 7.6 | 6.8 | 47.5 | 65 | 59 |
+**Sans action** — valeurs à 0 / 1 / 5 / 10 ans :
 
-| Action (FRA, 5 ans) | Croissance | Inflation | Chômage | Dette 5 ans | Popularité 5 |
-|---------------------|------------|-----------|---------|-------------|--------------|
-| base | 1.0 | 1.8 | 7.8 | 4661 | 48 |
-| impôts +5 | 1.0 | 1.4 | 8.0 | 3934 | 47 |
-| impôts −5 | 0.9 | 2.2 | 7.7 | 5429 | 50 |
-| dépenses +5 | 0.9 | 2.2 | 7.5 | 5427 | 49 |
-| dépenses −5 | 0.8 | 1.4 | 8.3 | 3934 | 46 |
+| Pays | Dette % PIB | Trésor % PIB | Croissance | Inflation | Chômage | Popularité | Stabilité | Tensions | Taux effectif |
+|---|---|---|---|---|---|---|---|---|---|
+| MDG | 50 / 48 / 41 / 34 | 5,0 / 4,4 / 2,8 / 1,7 | 3,8 / 3,6 / 4,6 / 4,7 | 8,4 / 8,4 / 5,8 / 5,5 | 2,0 / 2,0 / 1,8 / 1,9 | 56 / 54 / 50 / 50 | 49 / 50 / 49 / 49 | 52 / 52 / 51 / 51 | 1,80 / 1,80 / 1,77 / 1,49 |
+| FRA | 113 / 115 / 122 / 132 | 5,0 / 4,9 / 4,3 / 3,7 | 0,4 / 0,3 / 0,9 / 0,9 | 2,4 / 2,4 / 2,0 / 2,0 | 7,4 / 7,5 / 7,8 / 8,3 | 56 / 54 / 49 / 47 | 63 / 64 / 63 / 62 | 64 / 64 / 64 / 65 | 1,86 / 1,87 / 2,03 / 2,40 |
+| USA | 123 / 123 / 128 / 142 | 5,0 / 4,7 / 3,9 / 3,2 | 2,3 / 2,2 / 1,7 / 1,6 | 3,6 / 3,6 / 2,0 / 2,0 | 3,9 / 3,9 / 4,2 / 4,9 | 56 / 55 / 50 / 48 | 64 / 65 / 64 / 63 | 43 / 43 / 43 / 43 | 3,25 / 3,25 / 3,33 / 3,53 |
+| CHN | 96 / 99 / 109 / 122 | 5,0 / 4,7 / 3,8 / 2,9 | 4,5 / 4,4 / 3,2 / 3,1 | 1,0 / 1,0 / 1,9 / 2,1 | 5,5 / 5,2 / 4,7 / 5,1 | 56 / 54 / 51 / 50 | 64 / 65 / 65 / 65 | 22 / 22 / 22 / 22 | 1,04 / 1,05 / 1,26 / 1,89 |
+| RUS | 23 / 25 / 36 / 50 | 5,0 / 4,7 / 3,7 / 2,9 | 0,9 / 0,8 / 0,8 / 0,8 | 6,1 / 6,1 / 4,1 / 4,1 | 3,0 / 3,1 / 3,3 / 3,8 | 56 / 53 / 49 / 47 | 49 / 50 / 49 / 49 | 19 / 19 / 19 / 19 | 5,22 / 5,22 / 5,30 / 5,29 |
+| BRA | 91 / 92 / 102 / 116 | 5,0 / 4,7 / 3,7 / 0,0 | 2,2 / 2,1 / 2,3 / 2,3 | 4,4 / 4,4 / 3,2 / 3,3 | 6,0 / 5,9 / 5,9 / 6,1 | 56 / 54 / 50 / 48 | 59 / 60 / 59 / 59 | 49 / 49 / 49 / 49 | 9,12 / 9,13 / 9,42 / 10,00 |
+| NGA | 36 / 33 / 24 / 17 | 5,0 / 4,1 / 2,0 / 1,0 | 4,2 / 3,9 / 3,9 / 4,0 | 15,6 / 15,6 / 11,2 / 10,4 | 4,3 / 4,2 / 4,1 / 4,3 | 56 / 53 / 49 / 48 | 33 / 34 / 33 / 33 | 46 / 46 / 45 / 45 | 6,94 / 6,94 / 7,11 / 7,05 |
+| IND | 81 / 79 / 73 / 68 | 5,0 / 4,4 / 2,8 / 1,7 | 7,0 / 6,9 / 6,7 / 6,7 | 5,0 / 5,0 / 4,0 / 4,0 | 8,0 / 7,4 / 6,2 / 6,0 | 56 / 54 / 53 / 53 | 53 / 54 / 54 / 54 | 49 / 49 / 48 / 48 | 6,30 / 6,29 / 6,22 / 6,11 |
+| DEU | 64 / 64 / 67 / 72 | 5,0 / 4,8 / 4,2 / 3,6 | 1,3 / 1,2 / 0,6 / 0,6 | 2,7 / 2,7 / 2,2 / 2,2 | 5,7 / 5,7 / 5,9 / 6,5 | 56 / 54 / 50 / 47 | 69 / 70 / 70 / 68 | 28 / 28 / 28 / 29 | 1,72 / 1,72 / 1,75 / 1,77 |
+| JPN | 236 / 230 / 209 / 185 | 5,0 / 4,9 / 4,4 / 3,8 | 0,7 / 0,6 / 0,5 / 0,5 | 2,0 / 2,0 / 2,0 / 2,0 | 2,5 / 2,6 / 2,9 / 3,4 | 56 / 54 / 49 / 47 | 88 / 88 / 88 / 87 | 16 / 16 / 16 / 17 | 0,64 / 0,64 / 0,64 / 0,64 |
+| ZAF | 76 / 78 / 85 / 95 | 5,0 / 4,7 / 3,9 / 0,0 | 1,0 / 0,9 / 1,6 / 1,6 | 4,4 / 4,4 / 3,2 / 3,1 | 32,5 / 32,6 / 32,7 / 33,0 | 56 / 52 / 46 / 43 | 57 / 58 / 56 / 55 | 61 / 61 / 61 / 62 | 6,97 / 6,98 / 7,13 / 7,45 |
+| MAR | 67 / 67 / 65 / 63 | 5,0 / 4,7 / 3,8 / 2,8 | 4,5 / 4,4 / 4,0 / 4,0 | 0,9 / 0,9 / 1,9 / 1,9 | 11,0 / 10,7 / 10,1 / 10,2 | 56 / 54 / 51 / 50 | 58 / 58 / 58 / 58 | 37 / 37 / 37 / 37 | 3,13 / 3,13 / 3,10 / 3,10 |
+| EGY | 86 / 79 / 60 / 46 | 5,0 / 4,2 / 2,3 / 1,3 | 5,1 / 4,9 / 4,6 / 4,7 | 13,3 / 13,3 / 6,6 / 5,3 | 6,8 / 6,5 / 5,8 / 5,8 | 56 / 52 / 50 / 50 | 49 / 50 / 49 / 49 | 25 / 25 / 24 / 24 | 11,40 / 11,35 / 11,03 / 9,72 |
+| SAU | 30 / 36 / 52 / 70 | 5,0 / 5,0 / 4,1 / 3,1 | −3,3 / −3,4 / 3,4 / 3,2 | 1,9 / 1,9 / 2,1 / 2,1 | 4,8 / 5,0 / 5,1 / 4,8 | 56 / 54 / 48 / 49 | 65 / 66 / 65 / 65 | 13 / 13 / 14 / 13 | 3,33 / 3,33 / 3,34 / 3,35 |
+| ARG | 79 / 67 / 44 / 29 | 5,0 / 3,8 / 3,0 / 5,0 | 2,1 / 1,5 / 3,1 / 3,2 | 32,5 / 32,5 / 9,9 / 7,6 | 7,5 / 7,5 / 7,0 / 6,9 | 56 / 48 / 46 / 48 | 66 / 66 / 65 / 65 | 61 / 61 / 60 / 59 | 2,15 / 2,15 / 2,67 / 1,19 |
 
-- **Analyse** : les actions du joueur modifient croissance, inflation, chômage, dette et
-  popularité (impôts +5 → dette 3934 vs base 4661 ; dépenses +5 → dette 5427). **Aucun
-  indicateur bloqué à 0/100 sans raison** : le chômage ZAF (32,8) est le chômage structurel
-  réel ; la dette EGY (651 Md $) reflète la crise des marchés attendue (dette simulée hors
-  trajectoire FMI → prime de risque, règle 19). **Dette 2030 simulée vs FMI** : les écarts
-  (+11 à +50 pts) sont documentés dans `docs/recherches/a_verifier.md` — ils proviennent des
-  déficits budgétaires simulés cumulés sur 10 ans (pas de données masquées, règle 18).
-- **État** : 162/162 tests verts, `tsc --noEmit` 0 erreur. Push sur `arena/ff778a8b-filoha`,
-  mise à jour de la PR n°10 (pas de fusion).
+**Impôts +5 maintenus** — écarts avec « sans action » (PIB en %, croissance/chômage/dette en points) :
+
+| Pays | PIB 1 an | PIB 2 ans | PIB 6 ans | Croissance an 1 | Croissance an 6 | Max croissance ans 6–10 | Chômage 2 ans | Chômage 6 ans | Recettes 1re année | Dette 2 ans | Dette 5 ans | Dette 10 ans | Trésor max % PIB | Popularité 5 ans |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| MDG | −0,5 | −0,6 | −0,1 | −0,5 | +0,0 | 0,04 | +0,1 | −0,0 | +1,61 | −2,7 | −6,5 | −10,8 | 5,00 | −3 |
+| FRA | −0,8 | −0,9 | +0,1 | −0,8 | +0,1 | 0,12 | +0,3 | −0,0 | +3,23 | −5,0 | −14,7 | −31,5 | 5,00 | −1 |
+| USA | −0,8 | −0,9 | −0,1 | −0,8 | +0,1 | 0,09 | +0,5 | +0,0 | +3,20 | −4,8 | −13,9 | −28,6 | 5,00 | −4 |
+| CHN | −0,8 | −0,9 | +0,1 | −0,8 | +0,1 | 0,13 | +0,2 | +0,0 | +2,69 | −4,1 | −11,6 | −23,4 | 5,00 | −1 |
+| RUS | −0,6 | −0,7 | +0,1 | −0,6 | +0,1 | 0,11 | +0,1 | −0,0 | +2,22 | −4,2 | −10,8 | −22,0 | 5,00 | −1 |
+| BRA | −0,7 | −0,8 | +0,1 | −0,7 | +0,1 | 0,12 | +0,2 | −0,0 | +2,43 | −4,0 | −12,5 | −26,6 | 5,00 | −2 |
+| NGA | −0,6 | −0,7 | −0,1 | −0,6 | +0,0 | 0,05 | +0,1 | +0,0 | +1,91 | −2,4 | −4,4 | −8,1 | 5,00 | −4 |
+| IND | −0,6 | −0,7 | −0,1 | −0,7 | +0,1 | 0,06 | +0,1 | +0,0 | +2,16 | −3,4 | −8,9 | −16,1 | 5,00 | −2 |
+| DEU | −0,8 | −0,9 | −0,1 | −0,8 | +0,1 | 0,08 | +0,3 | +0,0 | +3,36 | −5,5 | −14,6 | −29,2 | 5,00 | −2 |
+| JPN | −0,8 | −0,9 | −0,1 | −0,8 | +0,1 | 0,07 | +0,1 | −0,0 | +3,34 | −4,1 | −14,4 | −28,2 | 5,00 | −2 |
+| ZAF | −0,7 | −0,9 | +0,0 | −0,7 | +0,1 | 0,13 | +0,3 | +0,0 | +2,59 | −4,4 | −12,8 | −25,2 | 5,00 | −2 |
+| MAR | −0,7 | −0,8 | −0,1 | −0,8 | +0,1 | 0,06 | +0,2 | +0,0 | +2,56 | −4,3 | −11,2 | −21,1 | 5,00 | −2 |
+| EGY | −0,6 | −0,7 | −0,1 | −0,6 | +0,1 | 0,06 | +0,2 | +0,0 | +2,10 | −3,2 | −9,3 | −15,9 | 5,00 | −3 |
+| SAU | −0,9 | −1,6 | +0,2 | −0,8 | +0,0 | 0,09 | +0,3 | −0,1 | +2,98 | −5,5 | −13,9 | −26,2 | 5,01 | −6 |
+| ARG | −0,7 | −0,9 | −0,0 | −0,7 | +0,0 | 0,03 | +0,2 | 0,0 | +2,32 | −1,5 | −6,7 | −16,6 | 5,00 | −3 |
+
+**Impôts −5 maintenus** — écarts avec « sans action » :
+
+| Pays | PIB 1 an | PIB 2 ans | PIB 6 ans | Croissance an 1 | Croissance an 6 | Max croissance ans 6–10 | Chômage 2 ans | Chômage 6 ans | Recettes 1re année | Dette 2 ans | Dette 5 ans | Dette 10 ans | Trésor max % PIB | Popularité 5 ans |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| MDG | +0,5 | +0,6 | +0,1 | +0,5 | −0,0 | 0,05 | −0,1 | 0,0 | −1,80 | +2,9 | +7,1 | +12,1 | 5,00 | +3 |
+| FRA | +0,9 | +1,1 | −0,1 | +0,9 | −0,2 | 0,17 | −0,3 | +0,1 | −3,90 | +6,0 | +17,8 | +35,0 | 5,00 | +1 |
+| USA | +0,9 | +1,0 | −0,1 | +0,9 | −0,1 | 0,15 | −0,5 | +0,0 | −3,85 | +5,7 | +17,1 | +39,0 | 5,00 | +3 |
+| CHN | +0,9 | +1,0 | −0,1 | +0,9 | −0,1 | 0,14 | −0,2 | +0,1 | −3,13 | +4,7 | +13,6 | +24,7 | 5,00 | +1 |
+| RUS | +0,7 | +0,8 | −0,1 | +0,7 | −0,1 | 0,13 | −0,1 | +0,1 | −2,52 | +4,7 | +12,2 | +24,7 | 5,00 | +1 |
+| BRA | +0,8 | +0,9 | −0,1 | +0,8 | −0,1 | 0,13 | −0,2 | −0,0 | −2,78 | +4,5 | +10,2 | +27,0 | 5,00 | +2 |
+| NGA | +0,6 | +0,7 | +0,1 | +0,6 | −0,1 | 0,06 | −0,1 | −0,0 | −2,13 | +3,4 | +8,1 | +14,2 | 5,00 | +4 |
+| IND | +0,7 | +0,8 | +0,1 | +0,7 | −0,1 | 0,08 | −0,2 | −0,0 | −2,43 | +3,8 | +10,1 | +18,8 | 5,00 | +2 |
+| DEU | +1,0 | +1,1 | −0,1 | +1,0 | −0,2 | 0,17 | −0,3 | +0,0 | −4,09 | +7,0 | +18,9 | +36,4 | 5,00 | +2 |
+| JPN | +1,0 | +1,1 | +0,1 | +1,0 | −0,1 | 0,09 | −0,2 | 0,0 | −4,06 | +4,4 | +15,5 | +30,0 | 5,00 | +2 |
+| ZAF | +0,9 | +1,0 | −0,1 | +0,9 | −0,1 | 0,15 | −0,4 | +0,0 | −3,00 | +5,0 | +10,7 | +32,1 | 5,00 | +2 |
+| MAR | +0,8 | +0,9 | −0,1 | +0,9 | −0,1 | 0,14 | −0,2 | +0,0 | −2,95 | +4,9 | +13,1 | +25,3 | 5,00 | +2 |
+| EGY | +0,7 | +0,8 | +0,1 | +0,7 | −0,1 | 0,06 | −0,1 | −0,0 | −2,36 | +3,6 | +10,4 | +23,1 | 5,00 | +3 |
+| SAU | +1,0 | +1,9 | −0,2 | +1,0 | −0,0 | 0,11 | −0,4 | +0,1 | −3,53 | +6,4 | +16,6 | +30,8 | 5,00 | +6 |
+| ARG | +0,8 | +1,1 | +0,0 | +0,8 | −0,0 | 0,03 | −0,3 | −0,0 | −2,63 | +2,7 | +7,2 | +12,2 | 5,00 | +3 |
+
+**Dépenses +5 maintenues** — écarts avec « sans action » :
+
+| Pays | PIB 1 an | PIB 2 ans | PIB 6 ans | Croissance an 1 | Croissance an 6 | Max croissance ans 6–10 | Chômage 2 ans | Chômage 6 ans | Recettes 1re année | Dette 2 ans | Dette 5 ans | Dette 10 ans | Trésor max % PIB | Popularité 5 ans |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| MDG | +1,0 | +1,2 | +0,3 | +1,0 | −0,0 | 0,07 | −0,2 | −0,1 | +0,01 | +8,3 | +19,7 | +33,6 | 5,00 | +1 |
+| FRA | +3,6 | +4,3 | +0,7 | +3,6 | −0,2 | 0,24 | −1,3 | −0,2 | −0,00 | +4,5 | +21,9 | +43,2 | 5,00 | +2 |
+| USA | +3,6 | +4,2 | +0,8 | +3,7 | −0,3 | 0,27 | −2,0 | −0,3 | −0,00 | +4,2 | +21,4 | +48,6 | 5,00 | +2 |
+| CHN | +1,0 | +1,2 | +0,5 | +1,0 | −0,0 | 0,08 | −0,2 | −0,1 | −0,00 | +8,0 | +21,1 | +39,2 | 5,00 | +1 |
+| RUS | +1,0 | +1,1 | +0,4 | +1,0 | −0,0 | 0,04 | −0,2 | −0,0 | −0,00 | +9,4 | +24,0 | +45,6 | 5,00 | +1 |
+| BRA | +1,0 | +1,1 | +0,4 | +1,0 | −0,0 | 0,03 | −0,2 | −0,1 | +0,00 | +8,6 | +20,7 | +42,7 | 5,00 | +1 |
+| NGA | +1,0 | +1,2 | +0,5 | +1,0 | −0,0 | 0,10 | −0,3 | −0,1 | −0,00 | +8,3 | +19,0 | +32,8 | 5,00 | +1 |
+| IND | +1,0 | +1,1 | +0,5 | +1,0 | +0,0 | 0,10 | −0,2 | −0,1 | +0,00 | +8,1 | +20,5 | +38,0 | 5,00 | +1 |
+| DEU | +3,6 | +4,1 | +0,7 | +3,6 | −0,3 | 0,27 | −1,1 | −0,2 | +0,00 | +6,8 | +22,7 | +44,1 | 5,00 | +2 |
+| JPN | +3,6 | +4,2 | +1,1 | +3,6 | −0,2 | 0,23 | −0,7 | −0,2 | −0,00 | −0,6 | +17,3 | +33,9 | 5,00 | +2 |
+| ZAF | +1,0 | +1,2 | +0,4 | +1,0 | −0,0 | 0,05 | −0,4 | −0,1 | +0,00 | +8,7 | +20,0 | +52,0 | 5,00 | +2 |
+| MAR | +1,0 | +1,1 | +0,5 | +1,0 | −0,0 | 0,05 | −0,2 | −0,1 | +0,00 | +8,6 | +21,9 | +42,1 | 5,00 | +1 |
+| EGY | +1,0 | +1,2 | +0,6 | +1,0 | +0,1 | 0,16 | −0,2 | −0,1 | −0,00 | +8,0 | +21,9 | +48,5 | 5,00 | +1 |
+| SAU | +1,0 | +1,8 | +0,2 | +0,9 | +0,1 | 0,13 | −0,4 | −0,1 | −0,00 | +9,3 | +23,1 | +42,6 | 5,00 | +1 |
+| ARG | +1,0 | +1,4 | +0,6 | +1,1 | +0,1 | 0,21 | −0,3 | −0,1 | +0,00 | +6,0 | +14,9 | +26,8 | 5,00 | +1 |
+
+**Dépenses −5 maintenues** — écarts avec « sans action » :
+
+| Pays | PIB 1 an | PIB 2 ans | PIB 6 ans | Croissance an 1 | Croissance an 6 | Max croissance ans 6–10 | Chômage 2 ans | Chômage 6 ans | Recettes 1re année | Dette 2 ans | Dette 5 ans | Dette 10 ans | Trésor max % PIB | Popularité 5 ans |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| MDG | −1,0 | −1,2 | −0,6 | −1,0 | −0,0 | 0,17 | +0,3 | +0,1 | −0,02 | −7,6 | −18,2 | −31,5 | 5,00 | −1 |
+| FRA | −3,6 | −4,4 | −1,0 | −3,6 | +0,2 | 0,18 | +1,3 | +0,3 | +0,00 | −4,3 | −21,0 | −44,7 | 5,01 | −3 |
+| USA | −3,6 | −4,3 | −1,2 | −3,7 | +0,1 | 0,16 | +2,1 | +0,5 | −0,00 | −3,9 | −20,5 | −42,8 | 5,00 | −3 |
+| CHN | −1,0 | −1,1 | −0,6 | −1,0 | −0,1 | 0,12 | +0,2 | +0,1 | −0,00 | −8,1 | −21,1 | −41,3 | 5,00 | −1 |
+| RUS | −1,0 | −1,2 | −0,6 | −1,0 | −0,0 | 0,10 | +0,2 | +0,1 | −0,00 | −9,0 | −23,1 | −47,4 | 5,00 | −1 |
+| BRA | −1,0 | −1,1 | −0,5 | −1,0 | −0,0 | 0,11 | +0,2 | +0,1 | −0,00 | −8,7 | −25,3 | −54,8 | 5,00 | −1 |
+| NGA | −1,0 | −1,2 | −0,6 | −1,0 | −0,0 | 0,19 | +0,3 | +0,1 | −0,00 | −7,1 | −17,4 | −17,2 | 5,00 | −1 |
+| IND | −1,0 | −1,2 | −0,7 | −1,0 | −0,1 | 0,22 | +0,2 | +0,1 | +0,00 | −8,2 | −20,5 | −36,0 | 5,00 | −1 |
+| DEU | −3,6 | −4,2 | −1,2 | −3,6 | +0,1 | 0,20 | +1,2 | +0,3 | −0,00 | −6,8 | −21,7 | −43,8 | 5,00 | −3 |
+| JPN | −3,6 | −4,3 | −1,2 | −3,6 | +0,2 | 0,24 | +0,7 | +0,2 | −0,00 | +0,3 | −19,5 | −40,0 | 5,01 | −2 |
+| ZAF | −1,0 | −1,2 | −0,6 | −1,0 | −0,0 | 0,14 | +0,4 | +0,2 | +0,00 | −8,8 | −23,9 | −48,6 | 5,00 | −2 |
+| MAR | −1,0 | −1,2 | −0,8 | −1,0 | −0,1 | 0,22 | +0,2 | +0,2 | −0,00 | −8,3 | −21,0 | −39,4 | 5,00 | −1 |
+| EGY | −1,0 | −1,2 | −0,7 | −1,0 | −0,1 | 0,21 | +0,2 | +0,2 | −0,00 | −7,7 | −18,9 | −42,3 | 5,00 | −1 |
+| SAU | −1,0 | −1,8 | −0,3 | −0,9 | −0,1 | 0,14 | +0,4 | +0,0 | −0,00 | −9,5 | −23,2 | −43,9 | 5,01 | −1 |
+| ARG | −1,0 | −1,4 | −0,6 | −1,0 | −0,1 | 0,23 | +0,3 | +0,1 | +0,00 | −5,9 | −17,6 | −28,7 | 5,00 | −1 |
+
+**Dette 2030 simulée (5 ans sans action) vs FMI 2030** (% du PIB) :
+
+| Pays | Départ | 2030 simulée | 2030 FMI | Écart |
+|---|---|---|---|---|
+| MDG | 50,0 | 41,5 | 49,9 | −8,4 |
+| FRA | 113,0 | 121,8 | 123,2 | −1,4 |
+| USA | 123,0 | 128,5 | 140,7 | −12,2 |
+| CHN | 96,0 | 108,7 | 119,5 | −10,8 |
+| RUS | 23,0 | 36,1 | 29,1 | +7,0 |
+| BRA | 91,0 | 101,9 | 104,5 | −2,6 |
+| NGA | 36,0 | 24,4 | 32,2 | −7,8 |
+| IND | 81,0 | 73,2 | 77,0 | −3,8 |
+| DEU | 64,0 | 67,0 | 73,6 | −6,6 |
+| JPN | 236,0 | 208,6 | 190,1 | +18,5 |
+| ZAF | 76,0 | 85,3 | 79,7 | +5,6 |
+| MAR | 67,0 | 65,4 | 62,6 | +2,8 |
+| EGY | 86,0 | 60,2 | 75,0 | −14,8 |
+| SAU | 30,0 | 52,2 | 45,9 | +6,3 |
+| ARG | 79,0 | 43,5 | 56,7 | −13,2 |
+
+- Écarts de plus de 10 points qui restent (USA −12,2 ; CHN −10,8 ; JPN +18,5 ; EGY −14,8 ; ARG −13,2) : expliqués dans `docs/recherches/a_verifier.md`, sans toucher aux données.
+- **Fichiers principaux** : `src/engine/economy.ts`, `src/engine/constants.ts`, `src/engine/types.ts`, `src/engine/simulation.ts`, `src/store/gameStore.ts` (version 4), `src/data/profils_pays.json`, `src/engine/__tests__/realisme_03C.test.ts` (sections 13 et 14), `src/engine/__tests__/moteur.test.ts`, `src/data/__tests__/profils.test.ts`, `src/store/__tests__/gameStore.test.ts`, `AGENTS.md`, `docs/profils_pays.md`, `docs/recherches/a_verifier.md`, `JOURNAL.md`.
+- **État** : 176/176 tests verts, compilation (tsc) et build OK.
+
+
+## Audit 03C — budget et taux sans action = trajectoires du FMI, données 2025 (pas d'étape 04, pas de fusion dans main) — 2026-12-04
+- Demande du propriétaire : corriger **seulement** les 4 points de son audit (budget sans action, taux sans action, données de départ 2025, facteur de récession). Règles 18 à 22 respectées : **aucune donnée de recherche modifiée pour caler**, aucun mécanisme neutralisé.
+- **Sources** (consultées le 04/12/2026, API FMI DataMapper `https://www.imf.org/external/datamapper/api/v1/<série>/<pays>`), recopiées telles quelles dans `src/data/recherche_economique.ts` : FMI Fiscal Monitor oct. 2026 (recettes GGR_G01_GDP_PT, solde primaire GGXONLB_G01_GDP_PT, solde global GGXCNL_G01_GDP_PT) et WEO oct. 2026 (dette GGXWDG_NGDP, PIB NGDPD, population LP, chômage LUR). Tableaux : A `BUDGETS_FMI` (2025–2031), B `SOLDES_GLOBAUX_FMI` (2026–2030) et `DETTES_FMI` (2025–2030), C `TAUX_INTERET_NETS_FMI` (2025–2031), D `DONNEES_DEPART_FMI_2025`.
+- **Fait :**
+  1. **Sans action, le budget suit le FMI.** Recettes de base = tableau A de l'année ; dépenses de base hors intérêts = recettes − solde primaire (ex. Égypte 2026 : 16,5 − 3,1 = 13,4). Valeur de l'année en cours, puis celle de 2031 gardée. Les décisions du joueur s'**ajoutent** comme une variation ; multiplicateurs, Okun et popularité ne réagissent **qu'au joueur**, pas aux changements de la base. Les intérêts restent calculés par le moteur (taux × dette). Plafond des intérêts porté de 12 à 20 % du PIB (`CHARGE_INTERETS_MAX_PIB`) : l'Égypte paie déjà 14,5 % du PIB d'intérêts nets en 2026 selon le FMI.
+  2. **Sans action, le taux suit le tableau C** (taux implicite NET = (solde primaire − solde global) ÷ dette de l'année précédente). Les primes existantes s'ajoutent : dette au-dessus de la **dette FMI de l'année** (tableau B, et non plus la dette de départ), inflation au-dessus de la trajectoire, crise des marchés. Ce sont des intérêts **nets** (payés − reçus) : le Japon à 0,1 % est un vrai chiffre, non corrigé. Règle 21 et test section 13 : « taux à ±1 du départ » devient « taux à ±1 du tableau C de l'année ».
+  3. **`countries.json` : dette, PIB, population et chômage = tableau D** (FMI WEO oct. 2026, 2025), source notée ; aucun autre champ modifié. Madagascar et Nigéria : pas de chômage FMI → 2 et 4,3 gardés (noté dans `a_verifier.md`).
+  4. **Facteur de récession** : il ne se déclenche plus que si la croissance est **sous la trajectoire FMI de l'année** à cause du joueur ou d'un événement (nouveau champ `croissanceReference`, qui suit la trajectoire FMI avec la même vitesse que la croissance du pays). Une trajectoire négative seule (Arabie saoudite 2026 : −3,3 %) ne le déclenche plus. Arabie saoudite, dépenses ±5 : écart de PIB à 2 ans **+1,18 / −1,11** (avant : +1,81 / −1,77), comme les autres pays non avancés (1,11 à 1,31).
+- **Décisions du propriétaire appliquées** : Japon (dépenses ±5, sens inverse au début) **accepté** — avec la vraie dette 204,8 %, cela ne concerne plus que la **1re année** (−2,5 / +2,5), à 2 ans le sens est correct ; effet durable infrastructures/éducation **accepté** (limite 1 point gardée) ; Nigéria dépenses −5 dette à 0 **accepté** ; Brésil/Afrique du Sud Trésor à 0 **non accepté → résolu** : aucun Trésor ne baisse en 10 ans (minimum 98 % du départ), Afrique du Sud 78,4 → 75,4 %, **Brésil : pas de crise en 10 ans** (93,3 → 101,0 %).
+- **Tests** : nouvelle section 15 (`realisme_03C.test.ts`) : données = tableau D ; recettes 2026–2030 à ±0,5 du tableau A ; solde global à ±1 du tableau B ; dette à ±8 du tableau B (exceptions ARG, CHN, EGY expliquées par un calcul et bornées) ; aucun Trésor à 0 en 10 ans ; Afrique du Sud stable autour de 80 % ; base FMI sans effet budgétaire ; Arabie saoudite comme les autres pays. Section 13 : taux à ±1 du tableau C chaque année ; contrôle du sens de la dette ajouté dès la 1re année (exception Japon écrite). Tests de départ mis à jour (dette, taux, dépenses, solde = FMI), `CountrySelect` (Madagascar : 31,4 M d'habitants, 19 Md $), version de sauvegarde 5.
+- **Vérification règle 21** (15 pays × 10 ans, sans action + actions maintenues) :
+
+**Sans action** — dette (% du PIB) 0 → 1 → 5 → 10 ans ; croissance de l'année 1 / 5 / 10 ; inflation 1 / 5 / 10 ans ; chômage 0 → 10 ans ; taux effectif 0 → 1 → 5 → 10 ans ; Trésor minimum (% du départ) ; popularité à 10 ans :
+
+| Pays | Dette | Croissance | Inflation | Chômage | Taux | Trésor min | Popularité |
+|---|---|---|---|---|---|---|---|
+| MDG | 47,7 → 48,5 → 46,8 → 43,8 | 3,8 / 4,8 / 4,8 | 8,4 / 5,8 / 5,6 | 2,0 → 1,9 | 1,40 → 1,90 → 1,32 → 1,01 | 100 % | 49,6 |
+| FRA | 115,5 → 117,6 → 121,9 → 122,8 | 0,4 / 1,0 / 1,0 | 2,4 / 2,0 / 2,0 | 7,7 → 8,3 | 1,80 → 2,10 → 2,79 → 2,98 | 100 % | 46,8 |
+| USA | 124,4 → 125,5 → 134,1 → 150,4 | 2,3 / 1,8 / 1,6 | 3,6 / 2,0 / 2,0 | 4,3 → 5,0 | 2,60 → 2,90 → 3,57 → 3,69 | 100 % | 47,8 |
+| CHN | 98,6 → 101,1 → 110,2 → 118,2 | 4,6 / 3,4 / 3,2 | 1,0 / 1,9 / 1,9 | 5,1 → 5,1 | 1,10 → 1,08 → 1,03 → 0,99 | 100 % | 49,9 |
+| RUS | 16,6 → 18,7 → 26,8 → 35,9 | 0,9 / 0,9 / 0,8 | 6,1 / 4,1 / 4,1 | 2,2 → 3,7 | 1,50 → 6,40 → 4,68 → 4,65 | 100 % | 47,1 |
+| BRA | 93,3 → 95,2 → 98,8 → 101,0 | 2,2 / 2,4 / 2,4 | 4,4 / 3,1 / 3,1 | 6,0 → 6,0 | 8,40 → 8,29 → 7,13 → 7,00 | 100 % | 48,6 |
+| NGA | 36,1 → 34,6 → 29,2 → 25,0 | 4,2 / 4,0 / 4,1 | 15,6 / 11,3 / 10,6 | 4,3 → 4,3 | 6,50 → 6,50 → 7,47 → 7,52 | 100 % | 48,3 |
+| IND | 84,3 → 81,8 → 74,1 → 66,9 | 7,3 / 7,0 / 7,0 | 5,0 / 4,0 / 4,0 | 5,0 → 5,8 | 6,00 → 6,30 → 6,48 → 6,35 | 100 % | 53,8 |
+| DEU | 62,7 → 64,5 → 72,6 → 82,3 | 1,3 / 0,7 / 0,5 | 2,7 / 2,2 / 2,2 | 3,8 → 6,5 | 1,40 → 1,50 → 2,12 → 2,27 | 100 % | 47,6 |
+| JPN | 204,8 → 200,7 → 190,4 → 185,7 | 0,7 / 0,5 / 0,5 | 2,0 / 2,1 / 2,1 | 2,5 → 3,4 | 0,10 → 0,10 → 0,80 → 1,01 | 100 % | 46,6 |
+| ZAF | 78,4 → 78,7 → 77,8 → 75,4 | 1,0 / 1,7 / 1,7 | 4,4 / 3,1 / 3,1 | 32,4 → 32,9 | 7,10 → 6,90 → 6,43 → 6,35 | 100 % | 44,0 |
+| MAR | 66,6 → 66,9 → 64,9 → 61,3 | 4,6 / 4,2 / 4,1 | 0,9 / 1,9 / 1,9 | 13,0 → 10,5 | 3,60 → 3,40 → 3,46 → 3,47 | 100 % | 49,7 |
+| EGY | 86,8 → 84,5 → 65,4 → 43,0 | 5,1 / 4,8 / 4,8 | 13,3 / 6,8 / 5,9 | 7,3 → 5,8 | 10,80 → 16,70 → 9,19 → 7,62 | 100 % | 50,0 |
+| SAU | 31,8 → 38,7 → 47,4 → 58,2 | −3,2 / 3,7 / 3,4 | 1,9 / 2,1 / 2,1 | 3,2 → 4,4 | 0,80 → 1,70 → 2,70 → 2,91 | 98 % | 50,0 |
+| ARG | 80,1 → 67,7 → 44,1 → 26,0 | 1,8 / 3,3 / 3,2 | 32,5 / 9,9 / 7,6 | 7,4 → 6,9 | 1,70 → 1,60 → 4,85 → 3,80 | 100 % | 48,1 |
+
+**Impôts +5 maintenus** — écarts avec « sans action » : PIB (%) à 1 / 2 / 6 ans ; dette (points) à 1 / 2 / 10 ans ; recettes de l'année 1 (points de PIB) ; chômage à 2 ans ; plus grand écart de croissance des années 6 à 10 :
+
+| Pays | PIB 1a / 2a / 6a | Dette 1a / 2a / 10a | Recettes an 1 | Chômage 2a | Croissance an 6–10 (max) |
+|---|---|---|---|---|---|
+| MDG | −0,5 / −0,5 / −0,1 | −1,3 / −2,7 / −10,8 | +1,64 | +0,12 | +0,04 |
+| FRA | −0,8 / −0,9 / +0,0 | −2,2 / −5,0 / −31,3 | +3,23 | +0,28 | +0,10 |
+| USA | −0,8 / −0,9 / −0,0 | −2,1 / −4,7 / −30,5 | +3,20 | +0,39 | +0,11 |
+| CHN | −0,8 / −0,9 / +0,1 | −1,8 / −4,1 / −23,2 | +2,69 | +0,18 | +0,14 |
+| RUS | −0,6 / −0,7 / +0,1 | −2,1 / −4,2 / −21,5 | +2,22 | +0,09 | +0,11 |
+| BRA | −0,7 / −0,8 / +0,0 | −1,7 / −3,9 / −27,3 | +2,43 | +0,16 | +0,09 |
+| NGA | −0,6 / −0,7 / −0,1 | −1,6 / −3,1 / −11,7 | +1,92 | +0,14 | +0,05 |
+| IND | −0,6 / −0,7 / −0,1 | −1,5 / −3,3 / −16,5 | +2,16 | +0,17 | +0,06 |
+| DEU | −0,8 / −0,9 / +0,1 | −2,7 / −5,8 / −31,4 | +3,36 | +0,24 | +0,13 |
+| JPN | −0,8 / −0,9 / −0,1 | −1,5 / −4,2 / −26,3 | +3,34 | +0,14 | +0,07 |
+| ZAF | −0,7 / −0,9 / −0,1 | −1,9 / −4,4 / −25,4 | +2,59 | +0,29 | +0,07 |
+| MAR | −0,7 / −0,8 / −0,1 | −2,0 / −4,3 / −21,1 | +2,56 | +0,15 | +0,07 |
+| EGY | −0,6 / −0,7 / −0,1 | −1,5 / −3,3 / −14,2 | +2,10 | +0,13 | +0,06 |
+| SAU | −0,9 / −1,0 / +0,0 | −2,7 / −5,6 / −25,6 | +2,98 | +0,19 | +0,13 |
+| ARG | −0,7 / −0,9 / −0,1 | −0,7 / −2,0 / −18,8 | +2,32 | +0,16 | +0,07 |
+
+**Impôts −5 maintenus** — écarts avec « sans action » : PIB (%) à 1 / 2 / 6 ans ; dette (points) à 1 / 2 / 10 ans ; recettes de l'année 1 (points de PIB) ; chômage à 2 ans ; plus grand écart de croissance des années 6 à 10 :
+
+| Pays | PIB 1a / 2a / 6a | Dette 1a / 2a / 10a | Recettes an 1 | Chômage 2a | Croissance an 6–10 (max) |
+|---|---|---|---|---|---|
+| MDG | +0,5 / +0,6 / −0,0 | +1,4 / +2,9 / +12,0 | −1,81 | −0,11 | −0,08 |
+| FRA | +0,9 / +1,1 / −0,1 | +2,6 / +6,0 / +37,3 | −3,90 | −0,32 | −0,17 |
+| USA | +0,9 / +1,0 / −0,1 | +2,5 / +5,7 / +42,1 | −3,85 | −0,52 | −0,17 |
+| CHN | +0,9 / +1,0 / −0,1 | +2,1 / +4,7 / +24,8 | −3,13 | −0,20 | −0,15 |
+| RUS | +0,7 / +0,8 / −0,1 | +2,3 / +4,7 / +24,2 | −2,52 | −0,13 | −0,13 |
+| BRA | +0,8 / +0,9 / −0,1 | +1,9 / +4,5 / +28,0 | −2,78 | −0,16 | −0,14 |
+| NGA | +0,6 / +0,7 / +0,1 | +1,7 / +3,4 / +14,4 | −2,13 | −0,13 | −0,06 |
+| IND | +0,7 / +0,8 / +0,1 | +1,7 / +3,8 / +19,2 | −2,43 | −0,14 | −0,06 |
+| DEU | +1,0 / +1,1 / −0,1 | +3,3 / +7,0 / +37,9 | −4,09 | −0,30 | −0,18 |
+| JPN | +1,0 / +1,1 / +0,1 | +1,7 / +4,8 / +31,6 | −4,06 | −0,19 | −0,10 |
+| ZAF | +0,9 / +1,0 / −0,1 | +2,2 / +5,0 / +29,1 | −3,00 | −0,32 | −0,16 |
+| MAR | +0,8 / +1,0 / −0,1 | +2,3 / +4,9 / +26,0 | −2,95 | −0,20 | −0,14 |
+| EGY | +0,7 / +0,8 / +0,1 | +1,7 / +3,7 / +21,5 | −2,36 | −0,17 | −0,07 |
+| SAU | +1,0 / +1,2 / −0,0 | +3,2 / +6,5 / +30,1 | −3,53 | −0,21 | −0,16 |
+| ARG | +0,8 / +1,0 / +0,0 | +1,2 / +2,4 / +13,5 | −2,64 | −0,22 | −0,08 |
+
+**Dépenses +5 maintenus** — écarts avec « sans action » : PIB (%) à 1 / 2 / 6 ans ; dette (points) à 1 / 2 / 10 ans ; recettes de l'année 1 (points de PIB) ; chômage à 2 ans ; plus grand écart de croissance des années 6 à 10 :
+
+| Pays | PIB 1a / 2a / 6a | Dette 1a / 2a / 10a | Recettes an 1 | Chômage 2a | Croissance an 6–10 (max) |
+|---|---|---|---|---|---|
+| MDG | +1,0 / +1,1 / +0,2 | +4,2 / +8,3 / +33,1 | −0,01 | −0,21 | −0,07 |
+| FRA | +3,6 / +4,2 / +0,9 | +0,6 / +4,4 / +45,9 | +0,00 | −1,28 | −0,24 |
+| USA | +3,6 / +4,2 / +0,9 | +0,3 / +4,0 / +48,9 | −0,00 | −2,06 | −0,24 |
+| CHN | +1,0 / +1,2 / +0,5 | +3,7 / +7,9 / +39,5 | +0,00 | −0,24 | +0,08 |
+| RUS | +1,0 / +1,2 / +0,4 | +4,7 / +9,4 / +47,3 | +0,00 | −0,20 | −0,04 |
+| BRA | +1,0 / +1,2 / +0,4 | +3,9 / +8,5 / +51,6 | +0,00 | −0,23 | −0,03 |
+| NGA | +1,0 / +1,2 / +0,4 | +4,2 / +8,2 / +33,8 | −0,00 | −0,26 | +0,08 |
+| IND | +1,0 / +1,2 / +0,6 | +3,9 / +8,1 / +38,9 | −0,00 | −0,22 | +0,13 |
+| DEU | +3,6 / +4,2 / +0,9 | +2,5 / +6,7 / +46,0 | −0,00 | −1,19 | −0,25 |
+| JPN | +3,6 / +4,2 / +1,1 | −2,5 / +0,6 / +36,0 | −0,00 | −0,72 | +0,20 |
+| ZAF | +1,0 / +1,2 / +0,4 | +4,1 / +8,7 / +49,1 | −0,00 | −0,37 | +0,04 |
+| MAR | +1,0 / +1,2 / +0,5 | +4,1 / +8,6 / +43,5 | +0,00 | −0,25 | +0,06 |
+| EGY | +1,0 / +1,2 / +0,6 | +3,9 / +8,2 / +45,5 | −0,00 | −0,25 | +0,20 |
+| SAU | +1,0 / +1,2 / +0,5 | +4,7 / +9,4 / +41,6 | −0,00 | −0,23 | +0,07 |
+| ARG | +1,0 / +1,3 / +0,7 | +3,0 / +5,7 / +29,5 | −0,00 | −0,27 | +0,22 |
+
+**Dépenses −5 maintenus** — écarts avec « sans action » : PIB (%) à 1 / 2 / 6 ans ; dette (points) à 1 / 2 / 10 ans ; recettes de l'année 1 (points de PIB) ; chômage à 2 ans ; plus grand écart de croissance des années 6 à 10 :
+
+| Pays | PIB 1a / 2a / 6a | Dette 1a / 2a / 10a | Recettes an 1 | Chômage 2a | Croissance an 6–10 (max) |
+|---|---|---|---|---|---|
+| MDG | −1,0 / −1,1 / −0,5 | −3,8 / −7,5 / −29,8 | −0,01 | +0,25 | −0,17 |
+| FRA | −3,6 / −4,2 / −1,0 | −0,6 / −4,4 / −46,7 | +0,00 | +1,29 | −0,22 |
+| USA | −3,6 / −4,2 / −1,0 | −0,2 / −3,9 / −44,7 | −0,00 | +1,98 | +0,21 |
+| CHN | −1,0 / −1,1 / −0,6 | −3,8 / −8,0 / −40,6 | +0,00 | +0,25 | −0,15 |
+| RUS | −1,0 / −1,2 / −0,6 | −4,5 / −9,0 / −35,9 | +0,00 | +0,17 | −0,13 |
+| BRA | −1,0 / −1,1 / −0,6 | −4,0 / −8,6 / −51,6 | −0,00 | +0,22 | −0,17 |
+| NGA | −1,0 / −1,2 / −0,6 | −3,5 / −6,9 / −25,0 | +0,00 | +0,25 | −0,18 |
+| IND | −1,0 / −1,2 / −0,7 | −3,9 / −8,2 / −34,8 | −0,00 | +0,23 | −0,22 |
+| DEU | −3,6 / −4,2 / −0,9 | −2,6 / −6,8 / −44,7 | −0,00 | +1,17 | +0,21 |
+| JPN | −3,6 / −4,2 / −1,1 | +2,5 / −1,0 / −38,0 | +0,00 | +0,70 | −0,24 |
+| ZAF | −1,0 / −1,2 / −0,7 | −4,0 / −8,5 / −50,6 | −0,00 | +0,41 | −0,21 |
+| MAR | −1,0 / −1,2 / −0,8 | −4,0 / −8,4 / −40,3 | +0,00 | +0,24 | −0,23 |
+| EGY | −1,0 / −1,2 / −0,7 | −4,0 / −8,3 / −39,1 | −0,00 | +0,26 | −0,21 |
+| SAU | −1,0 / −1,1 / −0,5 | −4,7 / −9,5 / −41,1 | −0,00 | +0,23 | −0,12 |
+| ARG | −1,0 / −1,3 / −0,7 | −2,9 / −6,4 / −26,0 | +0,00 | +0,26 | −0,23 |
+
+**Dette simulée (sans action) vs dette FMI, fin de chaque année** (% du PIB ; simulée / FMI (écart)) :
+
+| Pays | 2026 | 2027 | 2028 | 2029 | 2030 |
+|---|---|---|---|---|---|
+| MDG | 48,5 / 49,8 (−1,3) | 48,2 / 50,6 (−2,4) | 47,8 / 50,9 (−3,1) | 47,4 / 50,9 (−3,5) | 46,8 / 49,9 (−3,1) |
+| FRA | 117,6 / 118,5 (−0,9) | 119,4 / 120,4 (−1,0) | 120,5 / 121,7 (−1,2) | 121,3 / 122,6 (−1,3) | 121,9 / 123,2 (−1,3) |
+| USA | 125,5 / 126,8 (−1,3) | 126,4 / 128,7 (−2,3) | 128,2 / 132,3 (−4,1) | 130,9 / 136,4 (−5,5) | 134,1 / 140,7 (−6,6) |
+| CHN | 101,1 / 104,4 (−3,3) | 103,9 / 109,1 (−5,2) | 106,3 / 113,2 (−6,9) | 108,2 / 116,4 (**−8,2**) | 110,2 / 119,5 (**−9,3**) |
+| RUS | 18,7 / 19,3 (−0,6) | 20,7 / 22,2 (−1,5) | 22,8 / 24,8 (−2,0) | 24,8 / 27,2 (−2,4) | 26,8 / 29,1 (−2,3) |
+| BRA | 95,2 / 97,0 (−1,8) | 96,9 / 99,3 (−2,4) | 97,6 / 101,3 (−3,7) | 98,2 / 103,2 (−5,0) | 98,8 / 104,5 (−5,7) |
+| NGA | 34,6 / 34,6 (−0,0) | 32,9 / 32,8 (+0,1) | 31,4 / 32,9 (−1,5) | 30,1 / 32,5 (−2,4) | 29,2 / 32,2 (−3,0) |
+| IND | 81,8 / 83,1 (−1,3) | 79,5 / 81,3 (−1,8) | 77,4 / 79,8 (−2,4) | 75,7 / 78,4 (−2,7) | 74,1 / 77,0 (−2,9) |
+| DEU | 64,5 / 64,6 (−0,1) | 66,6 / 66,9 (−0,3) | 68,5 / 69,3 (−0,8) | 70,6 / 71,5 (−0,9) | 72,6 / 73,6 (−1,0) |
+| JPN | 200,7 / 199,4 (+1,3) | 197,1 / 196,4 (+0,7) | 194,0 / 193,8 (+0,2) | 192,0 / 191,5 (+0,5) | 190,4 / 190,1 (+0,3) |
+| ZAF | 78,7 / 78,0 (+0,7) | 78,4 / 78,1 (+0,3) | 78,4 / 78,8 (−0,4) | 78,2 / 79,5 (−1,3) | 77,8 / 79,7 (−1,9) |
+| MAR | 66,9 / 66,6 (+0,3) | 66,8 / 66,2 (+0,6) | 66,3 / 65,3 (+1,0) | 65,6 / 63,9 (+1,7) | 64,9 / 62,6 (+2,3) |
+| EGY | 84,5 / 84,0 (+0,5) | 79,9 / 82,9 (−3,0) | 75,4 / 81,4 (−6,0) | 70,2 / 78,0 (−7,8) | 65,4 / 75,0 (**−9,6**) |
+| SAU | 38,7 / 35,4 (+3,3) | 42,1 / 37,3 (+4,8) | 43,7 / 40,2 (+3,5) | 45,3 / 43,1 (+2,2) | 47,4 / 45,9 (+1,5) |
+| ARG | 67,7 / 69,3 (−1,6) | 59,1 / 70,4 (**−11,3**) | 52,7 / 65,6 (**−12,9**) | 47,8 / 60,3 (**−12,5**) | 44,1 / 56,7 (**−12,6**) |
+
+**Recettes, solde global et taux : plus grand écart avec le FMI sur 2026–2030** (moyenne de chaque année ; limites des tests : ±0,5 / ±1 / ±1) :
+
+| Pays | Recettes (pts) | Solde global (pts) | Taux (pts, 2026–2035) |
+|---|---|---|---|
+| MDG | +0,01 | +0,08 | −0,07 |
+| FRA | +0,00 | +0,10 | −0,02 |
+| USA | +0,00 | +0,06 | −0,08 |
+| CHN | −0,00 | +0,34 | −0,35 |
+| RUS | −0,00 | −0,04 | +0,09 |
+| BRA | −0,00 | +0,37 | −0,19 |
+| NGA | +0,00 | +0,18 | +0,17 |
+| IND | −0,00 | +0,24 | −0,05 |
+| DEU | −0,00 | −0,11 | +0,14 |
+| JPN | −0,00 | +0,17 | +0,01 |
+| ZAF | +0,00 | +0,08 | −0,04 |
+| MAR | +0,00 | −0,09 | −0,04 |
+| EGY | +0,00 | +0,76 | −0,77 |
+| SAU | −0,00 | −0,15 | +0,01 |
+| ARG | +0,00 | +0,26 | +0,77 |
+
+- **Logique** : impôts +5 et dépenses −5 → dette plus basse à 1, 2 et 10 ans dans les 15 pays (sauf Japon dépenses −5 la 1re année, exception acceptée) ; impôts −5 et dépenses +5 → dette plus haute. Après 6 ans, aucune politique maintenue ne change la croissance de plus de **0,25 point**. Dette = dette locale + dette en devises à chaque mois (test). Taux à ±0,8 point du tableau C chaque année.
+- **Écarts de dette de plus de 8 points** (ARG 2027–2030 : −11,3 à −12,9 ; EGY 2030 : −9,6 ; CHN 2029–2030 : −8,2 / −9,3) : expliqués **avec un calcul** dans `docs/recherches/a_verifier.md` (croissance du PIB en monnaie courante du moteur plus forte que celle qu'implique le FMI ; pour l'Argentine, dépréciation du peso supposée par le FMI), sans toucher aux données.
+- **Autre point signalé** : popularité de l'Inde sans action ≈ 53,8 à 10 ans (chômage de départ FMI 5,0 sous le chômage structurel du profil 8) — limite du test 54,5 avec raison, à vérifier.
+- **Fichiers principaux** : `src/data/recherche_economique.ts`, `src/data/countries.json`, `src/engine/economy.ts`, `src/engine/simulation.ts`, `src/engine/types.ts`, `src/engine/constants.ts`, `src/store/gameStore.ts` (version 5), `src/engine/__tests__/realisme_03C.test.ts` (sections 13 et 15), `AGENTS.md` (règle 21), `docs/recherches/a_verifier.md`.
+- **État** : 185/185 tests verts, compilation (tsc) et build OK.

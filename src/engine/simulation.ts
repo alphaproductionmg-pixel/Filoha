@@ -35,15 +35,13 @@ import {
   TAUX_IMPOTS_EFFET_RICHESSE,
   TAUX_IMPOTS_MAX,
   TAUX_IMPOTS_MIN,
-  TAUX_INTERET_MONTANT,
   TRESOR_PART_PIB_INITIALE,
 } from './constants';
-import { majEconomie } from './economy';
+import { budgetSansAction, majEconomie, tauxInteretBase } from './economy';
 import {
   DONNEE_FISCALES,
   SCORES_STABILITE_WGI,
   TRAJECTOIRES_FMI,
-  TRAJECTOIRES_BUDGET_FMI,
 } from '../data/recherche_economique';
 import { arrondi, borne } from './helpers';
 import { majPolitique, risquesRenversement } from './politics';
@@ -65,7 +63,18 @@ import type {
 } from './types';
 
 /** Clés monétaires arrondies à 4 décimales pour garder la précision de la dette. */
-const CLES_MONETAIRES = ['pib', 'tresor', 'dette'];
+const CLES_MONETAIRES = ['pib', 'pibNominal', 'tresor', 'dette', 'detteLocale', 'detteDevises'];
+/**
+ * États internes du moteur arrondis à 6 décimales : un arrondi à 0,01 bloquait
+ * les petites variations mensuelles (taux effectif, effet budgétaire).
+ */
+const CLES_PRECISES = [
+  'tauxInteretEfficace',
+  'impulsionBudgetMontee',
+  'impulsionBudget',
+  'ajustementBudget',
+  'ecartPibBudget',
+];
 
 /** PIB par habitant du pays, en dollars. */
 function pibParHab(pays: Country): number {
@@ -161,6 +170,24 @@ function mentaliteDe(pays: Country): ProfilPays['mentalite'] {
 }
 
 /**
+ * La partie commence en janvier 2026 ; les données de départ sont celles de
+ * 2025 (FMI). Le budget et le taux de départ sont donc ceux de 2025 ; dès le
+ * premier mois, le moteur passe aux valeurs FMI de 2026.
+ */
+const ANNEE_DONNEES_DEPART = 2025;
+
+/**
+ * Taux d'intérêt de départ : taux implicite NET du FMI 2025 (tableau C) ; à
+ * défaut, intérêts de départ du profil ÷ dette.
+ */
+function tauxDepart(pays: Country, economie: ProfilPays['economie_structurelle']): number {
+  return (
+    tauxInteretBase(pays.id, ANNEE_DONNEES_DEPART) ??
+    (economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100
+  );
+}
+
+/**
  * Statistiques de départ du pays, calculées à partir de ses données
  * réalistes et de son profil (aucun chiffre en dur) : tout vient de
  * countries.json, profils_pays.json et des coefficients de constants.ts.
@@ -198,6 +225,9 @@ export function statistiquesInitiales(
     BORNES.tensions.max,
   );
 
+  const detteDepart = (pays.pib_milliards * pays.dette_pourcent_pib) / 100;
+  const detteDevisesDepart = detteDepart * (economie.part_dette_devises / 100);
+
   const stats: Statistiques = {
     // Effet « lune de miel » : la popularité démarre au-dessus de 50 au début
     // du mandat, puis s'use progressivement (étape 03C).
@@ -208,25 +238,26 @@ export function statistiquesInitiales(
     pibNominal: pays.pib_milliards,
     croissance: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
     tresor: arrondi(pays.pib_milliards * TRESOR_PART_PIB_INITIALE, 4),
-    dette: arrondi((pays.pib_milliards * pays.dette_pourcent_pib) / 100, 4),
+    // Dette totale = dette locale + dette en devises (audit défaut 2).
+    // Arrondis séparés puis somme exacte : l'égalité est vraie dès le départ.
+    dette: arrondi(arrondi(detteDepart - detteDevisesDepart, 4) + arrondi(detteDevisesDepart, 4), 4),
+    detteLocale: arrondi(detteDepart - detteDevisesDepart, 4),
     // Dette en devises : part de la dette en devises étrangères, en milliards
-    // de dollars (valuation locale). Départ = dette × part_dette_devises %.
-    detteDevises: arrondi(
-      (pays.pib_milliards * pays.dette_pourcent_pib / 100) * (economie.part_dette_devises / 100),
-      4,
-    ),
-    // Taux d'intérêt effectif de départ = taux implicite NET FMI 2025 (tableau
-    // C). Le taux du marché est calculé à chaque mois dans majEconomie
-    // (taux de base FMI + primes).
-    tauxInteretEfficace:
-      TRAJECTOIRES_BUDGET_FMI[pays.id]?.tauxInteret[2025] ??
-      (economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100,
+    // de dollars (valeur en monnaie locale). Départ = dette × part_dette_devises %.
+    detteDevises: arrondi(detteDevisesDepart, 4),
+    // Taux d'intérêt effectif de départ = taux implicite NET du FMI 2025
+    // (audit 03C, correction 2). Ensuite : taux de base FMI de l'année + prime
+    // (majEconomie).
+    tauxInteretEfficace: tauxDepart(pays, economie),
     inflation: TRAJECTOIRES_FMI[pays.id]?.inflation['2026'] ?? pays.inflation,
     chomage: pays.chomage,
-    reponseDepensesBudget: 0,
-    reponseDepensesLente: 0,
-    reponseImpotsBudget: 0,
-    reponseImpotsLente: 0,
+    // Effet budgétaire sur le niveau du PIB : nul au départ (audit défaut 1).
+    impulsionBudgetMontee: 0,
+    impulsionBudget: 0,
+    ajustementBudget: 0,
+    ecartPibBudget: 0,
+    croissanceHorsBudget: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
+    croissanceReference: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
     corruption: pays.corruption,
     criminalite,
     sante: borne(developpement, BORNES.sante.min, BORNES.sante.max),
@@ -285,17 +316,15 @@ export function politiqueFiscaleInitiale(pays: Country): PolitiqueFiscale {
     TAUX_IMPOTS_MAX,
   );
   const economie = economieDe(pays);
-  // Recettes de départ RÉELLES (FMI Fiscal Monitor 2026, % PIB).
-  const recettesPourcentPib = DONNEE_FISCALES[pays.id]?.recettes ?? 20;
-  // Taux implicite NET FMI 2025 (tableau C). Intérêts annuels de la dette de
-  // départ, en % du PIB : intérêts NETS payés en 2024 (FMI WEO 2026).
-  const tauxInteretFmi2025 = TRAJECTOIRES_BUDGET_FMI[pays.id]?.tauxInteret[2025];
-  const interetsPourcentPib =
-    tauxInteretFmi2025 != null
-      ? (tauxInteretFmi2025 * pays.dette_pourcent_pib) / 100
-      : economie.interets_pourcent_pib_depart;
-  // Dépenses des ministères (hors intérêts) = recettes − solde réel − intérêts.
-  const depenses = recettesPourcentPib - economie.solde_budget_pourcent_pib - interetsPourcentPib;
+  // Dépenses des ministères (hors intérêts) au départ = base FMI 2025 :
+  // recettes − solde primaire (audit 03C, correction 1).
+  // À défaut : recettes réelles − solde réel − intérêts du profil.
+  const base = budgetSansAction(pays.id, ANNEE_DONNEES_DEPART);
+  const depenses =
+    base?.depensesHorsInterets ??
+    (DONNEE_FISCALES[pays.id]?.recettes ?? 20) -
+      economie.solde_budget_pourcent_pib -
+      economie.interets_pourcent_pib_depart;
   return {
     tauxImpots: arrondi(tauxImpots, 2),
     depensesPubliquesPourcentPib: arrondi(depenses, 2),
@@ -320,8 +349,10 @@ export function initialiserPartie(
   const economie = economieDe(pays);
 
   const reperes: ReperesPays = {
-    // Recettes de départ RÉELLES (FMI) : point de départ des variations.
-    recettesPourcent: DONNEE_FISCALES[pays.id]?.recettes ?? 20,
+    // Recettes de départ RÉELLES (FMI 2025).
+    // Ensuite, la base suit la trajectoire FMI mois par mois (majEconomie).
+    recettesPourcent:
+      budgetSansAction(pays.id, ANNEE_DONNEES_DEPART)?.recettes ?? DONNEE_FISCALES[pays.id]?.recettes ?? 20,
     tauxImpots: politiqueFiscale.tauxImpots,
     depensesPubliques: politiqueFiscale.depensesPubliquesPourcentPib,
     // Croissance potentielle = valeur 2030 de la trajectoire FMI (ancre de
@@ -329,23 +360,12 @@ export function initialiserPartie(
     croissancePotentielle: TRAJECTOIRES_FMI[pays.id]?.croissance['2030'] ?? pays.croissance,
     croissanceInitiale: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
     dettePourcent: pays.dette_pourcent_pib,
-    // Intérêts de départ et taux implicite NET FMI 2025 (tableau C).
-    interetsDepartPourcent:
-      TRAJECTOIRES_BUDGET_FMI[pays.id] != null
-        ? (TRAJECTOIRES_BUDGET_FMI[pays.id]!.tauxInteret[2025] * pays.dette_pourcent_pib) / 100
-        : economie.interets_pourcent_pib_depart,
-    tauxInteretDepart:
-      TRAJECTOIRES_BUDGET_FMI[pays.id]?.tauxInteret[2025] ??
-      ((economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100),
+    // Intérêts de départ du profil (2024, recherche 03C) et taux de départ
+    // (taux NET du FMI, audit 03C correction 2).
+    interetsDepartPourcent: economie.interets_pourcent_pib_depart,
+    tauxInteretDepart: statistiques.tauxInteretEfficace,
     dureeMoyenneDette: economie.duree_moyenne_dette_ans,
     partDetteDevises: economie.part_dette_devises,
-    // Excès de dette au départ (normalisé 0–1) : pour le calcul de la
-    // variation de la prime de risque depuis le départ (étape 03C, correction 1).
-    excesDetreDepart: borne(
-      (pays.dette_pourcent_pib - economie.tolerance_dette_marches) / TAUX_INTERET_MONTANT,
-      0,
-      1,
-    ),
     corruption: pays.corruption,
     // Chômage structurel : celui du profil (identité du pays).
     chomage: economie.chomage_structurel,
@@ -377,13 +397,14 @@ function arrondirStatistiques(stats: Statistiques): void {
   for (const cle of cles) {
     const valeur = stats[cle];
     if (cle === 'population') {
-      // 1 décimale (pas l'entier) : un arrondi à l'entier mensuel figerait
-      // la croissance démographique (237,6 → +2,4 %/an → 238,08 → 238…).
-      stats[cle] = Math.round(valeur * 10) / 10;
+      stats[cle] = Math.round(valeur);
     } else {
-      stats[cle] = arrondi(valeur, CLES_MONETAIRES.includes(cle) ? 4 : 2);
+      const decimales = CLES_PRECISES.includes(cle) ? 6 : CLES_MONETAIRES.includes(cle) ? 4 : 2;
+      stats[cle] = arrondi(valeur, decimales);
     }
   }
+  // Dette totale = dette locale + dette en devises, exactement (audit défaut 2).
+  stats.dette = arrondi(stats.detteLocale + stats.detteDevises, 4);
 }
 
 /**
@@ -415,6 +436,7 @@ export function nextTurn(
     gen,
     etat.pays.id,
     etat.date.annee,
+    etat.date.mois,
   );
   // 2. Société : santé, éducation, infrastructures, environnement, criminalité,
   //    population (démographie propre au pays). L'efficacité des dépenses est
@@ -527,6 +549,14 @@ export function appliquerEffetsDifferes(
         nouvellesStats[cle as keyof Statistiques] = borne(cible, b.min, b.max);
       } else {
         nouvellesStats[cle as keyof Statistiques] = Math.max(cible, 0);
+      }
+      // Dette totale = dette locale + dette en devises (audit défaut 2) : un
+      // effet sur une partie de la dette met à jour la dette totale (et un
+      // effet sur la dette totale porte sur la dette locale).
+      if (cle === 'dette') {
+        nouvellesStats.detteLocale = nouvellesStats.dette - nouvellesStats.detteDevises;
+      } else if (cle === 'detteLocale' || cle === 'detteDevises') {
+        nouvellesStats.dette = nouvellesStats.detteLocale + nouvellesStats.detteDevises;
       }
       // Nouveau objet (l'état fourni n'est jamais modifié).
       appliques.push({ ...effet, applique: true });

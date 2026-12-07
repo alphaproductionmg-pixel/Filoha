@@ -22,12 +22,15 @@ describe('Formules économiques (cahier des charges, 2.3)', () => {
   });
 
   it("lève un plafond progressif sur les hausses d'impôts seulement", () => {
-    // Hausse : rendement décroissant vers le plafond de jeu (départ + 10 pts).
+    // Audit 03C, défaut 3 : plafond = recettes de départ + 10 points (marge),
+    // jamais en dessous du départ ; rendement décroissant.
     const h1 = recettesPourcentPib(18, 5, 1);
     const h2 = recettesPourcentPib(18, 10, 1);
     expect(h2).toBeGreaterThan(h1);
     expect(h1).toBeLessThan(23); // moins que 18 + 5
-    expect(h2).toBeLessThan(28); // sous le plafond de jeu (18 + 10)
+    expect(h1 - 18).toBeGreaterThan(h2 - h1); // les 5 premiers points rapportent plus que les 5 suivants
+    expect(h2).toBeLessThan(28); // sous le plafond 18 + 10
+    expect(recettesPourcentPib(18, 100, 1)).toBeLessThanOrEqual(28);
     // Baisse : pas de plancher, la baisse est linéaire.
     expect(recettesPourcentPib(18, -10, 1)).toBeCloseTo(8, 3);
   });
@@ -39,26 +42,26 @@ describe('Formules économiques (cahier des charges, 2.3)', () => {
     expect(eff0).toBeCloseTo(18, 3);
   });
 
-  it('augmente le taux d’intérêt quand la dette dépasse la trajectoire FMI', () => {
-    // Taux de base 0, dette traj FMI 90, inflation 0 pour isoler la composante « risque ».
-    // Une dette qui suit le FMI ne paie pas de prime (règle 20).
-    expect(tauxInteretMarche(0, 50, 90, 0, 0)).toBeCloseTo(0, 2);
-    expect(tauxInteretMarche(0, 90, 90, 0, 0)).toBeCloseTo(0, 2);
-    expect(tauxInteretMarche(0, 120, 90, 0, 0)).toBeGreaterThan(tauxInteretMarche(0, 50, 90, 0, 0));
-    expect(tauxInteretMarche(0, 150, 90, 0, 0)).toBeCloseTo(4, 2); // plafond de risque atteint
-    expect(tauxInteretMarche(0, 255, 90, 0, 0)).toBeLessThanOrEqual(4);
-    // Le Japon qui suit le FMI paie un taux de risque bas (tableau C, traj dette).
-    expect(tauxInteretMarche(0, 199, 199, 0, 0)).toBeCloseTo(0, 2);
+  it('augmente le taux d’intérêt quand la dette dépasse la tolérance des marchés', () => {
+    // Taux de départ 0, exces de départ 0 et inflation 0 pour isoler la composante « risque ».
+    expect(tauxInteretMarche(0, 0, 50, 90, 0, 0)).toBeCloseTo(0, 2);
+    expect(tauxInteretMarche(0, 0, 120, 90, 0, 0)).toBeGreaterThan(tauxInteretMarche(0, 0, 50, 90, 0, 0));
+    expect(tauxInteretMarche(0, 0, 150, 90, 0, 0)).toBeCloseTo(4, 2); // plafond de risque atteint
+    expect(tauxInteretMarche(0, 0, 255, 90, 0, 0)).toBeLessThanOrEqual(4);
+    // Le Japon (tolérance 260) garde un taux de risque bas même avec une dette énorme.
+    expect(tauxInteretMarche(0, 0, 250, 260, 0, 0)).toBeCloseTo(0, 2);
+    // L'Argentine (tolérance 10) paie très cher très vite en risque.
+    expect(tauxInteretMarche(0, 0, 70, 10, 0, 0)).toBeCloseTo(4, 2);
   });
 
   it("inclut l'inflation dans le taux d'intérêt nominal (étape 03C, point 2)", () => {
-    // Le taux du marché = taux de base FMI + écart d'inflation vs la trajectoire
-    // FMI (partiellement, via TRANSMISSION_INFLATION) : une inflation forte fait
-    // monter le coût nominal de la dette (empêche la dette de fondre).
-    const base = tauxInteretMarche(2, 50, 50, 0, 0);
-    expect(tauxInteretMarche(2, 50, 50, 10, 0)).toBeCloseTo(base + TRANSMISSION_INFLATION * 10, 2);
+    // Le taux du marché = taux implicite de départ + écart d'inflation depuis
+    // le départ (partiellement, via TRANSMISSION_INFLATION) : une inflation
+    // forte fait monter le coût nominal de la dette (empêche la dette de fondre).
+    const base = tauxInteretMarche(2, 0, 50, 90, 0, 0);
+    expect(tauxInteretMarche(2, 0, 50, 90, 10, 0)).toBeCloseTo(base + TRANSMISSION_INFLATION * 10, 2);
     // Un pays à forte inflation paie un taux nominal beaucoup plus élevé.
-    expect(tauxInteretMarche(8, 70, 70, 25, 0)).toBeGreaterThan(tauxInteretMarche(8, 70, 70, 5, 0));
+    expect(tauxInteretMarche(8, 0, 70, 10, 25, 0)).toBeGreaterThan(tauxInteretMarche(8, 0, 70, 10, 5, 0));
   });
 
   it('fait baisser la popularité quand les impôts montent', () => {
@@ -194,8 +197,8 @@ describe('Difficultés et variations', () => {
       const avant = etat.statistiques.population;
       etat = nextTurn(etat).etat;
       const apres = etat.statistiques.population;
-      // Moins de 1,5 % de variation par mois (pays à forte croissance démographique).
-      expect(Math.abs(apres - avant) / avant).toBeLessThanOrEqual(0.015);
+      // Moins de 0,5 % de variation par mois.
+      expect(Math.abs(apres - avant) / avant).toBeLessThanOrEqual(0.005);
     }
 
     // Entre −10 % et +50 % en 10 ans : jamais d'explosion ni d'effondrement.

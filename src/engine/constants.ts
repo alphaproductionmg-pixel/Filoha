@@ -32,8 +32,23 @@ export const PIB_HAB_REFERENCE = 500;
 
 /** Trésor initial : réserve de l'État en part du PIB (5 %). */
 export const TRESOR_PART_PIB_INITIALE = 0.05;
-/** Au-delà de cette part du PIB en réserve, le surplus rembourse automatiquement la dette. */
-export const TRESOR_PART_PIB_MAX = 0.2;
+/**
+ * Plafond du Trésor = son niveau de départ (étape 03C, audit défaut 5). Un
+ * vrai État garde une réserve de trésorerie modeste et rembourse sa dette avec
+ * un excédent : au-delà de ce plafond, l'excédent rembourse la dette.
+ * Valeur de jeu (estimation, voir docs/recherches/a_verifier.md).
+ */
+export const TRESOR_PART_PIB_MAX = TRESOR_PART_PIB_INITIALE;
+
+/**
+ * Hausse d'impôts : marge maximale de recettes supplémentaires, en points de
+ * PIB AU-DESSUS des recettes réelles de départ (étape 03C, audit défaut 3).
+ * Le plafond se mesure toujours à partir des recettes de départ (règle 20) :
+ * il ne peut jamais être en dessous. L'efficacité d'une hausse diminue
+ * progressivement (forte au début, nulle vers départ + 10 points).
+ * CHOIX DE JEU, sans source exacte (voir docs/recherches/a_verifier.md).
+ */
+export const MARGE_HAUSSE_RECETTES_PIB = 10;
 
 /** Pression fiscale de référence (recettes publiques en % du PIB) : repère de popularité et de croissance. */
 export const TAUX_IMPOTS_REPERE = 18;
@@ -86,11 +101,13 @@ export const CRISE_MARCHES_SEUIL_ECART = 0.25;
  */
 export const CRISE_MARCHES_SEUIL_DETTE = 15;
 /**
- * Plafond des intérêts en % du PIB : relevé de 4 à 12 pour laisser le réalisme
- * (Brésil ~8 %, Égypte > 10 %, Argentine élevé). Indispensable : un plafond trop
- * bas fait fondre la dette dans les pays à forte inflation (étape 03C).
+ * Plafond des intérêts en % du PIB : garde-fou contre les valeurs absurdes
+ * seulement (valeur de jeu). Il doit rester AU-DESSUS des vrais chiffres :
+ * relevé de 12 à 20 (audit 03C, correction 2) car le FMI prévoit des intérêts
+ * nets de 14,5 % du PIB pour l'Égypte en 2026 (solde primaire +3,1 − solde
+ * global −11,4) ; le plafond de 12 coupait 2,5 points de vrais intérêts.
  */
-export const CHARGE_INTERETS_MAX_PIB = 12;
+export const CHARGE_INTERETS_MAX_PIB = 20;
 
 /* ------------------------- Croissance ----------------------------- */
 
@@ -109,31 +126,29 @@ export const CROISSANCE_EFFET_STABILITE = 0.02;
 export const CROISSANCE_EFFET_CORRUPTION = 0.02;
 
 /**
- * Multiplicateurs budgétaires (problème 3, FMI TNM/14/04) : une variation des
- * dépenses ou des impôts change la croissance par rapport à la trajectoire
- * FMI. Les multiplicateurs valent pour la 1re année ; l'effet se renforce
- * légèrement la 2e année puis disparaît en ~5 ans (décroissance IIR,
- * BUDGET_DECROISSANCE).
- * Les valeurs par groupe (avancés / émergents-pauvres) sont dans
+ * Multiplicateurs budgétaires (FMI, Batini et al. 2014, TNM/14/04) : une
+ * variation des dépenses ou des recettes crée un écart de NIVEAU du PIB
+ * (pas de taux de croissance — audit défaut 1). Forme de la réponse à une
+ * mesure MAINTENUE, d'après la source : environ multiplicateur × variation la
+ * 1re année, maximum la 2e année (10 à 30 % de plus), puis l'écart disparaît
+ * en ~5 ans « même si les mesures sont permanentes ».
+ * Les multiplicateurs par groupe (avancés / émergents-pauvres) sont dans
  * src/data/recherche_economique.ts (données de recherche, règle 18).
+ *
+ * Les 3 réglages ci-dessous donnent cette forme (calibrage, valeurs de jeu) :
+ * écart de niveau du PIB pour une mesure maintenue, en multiples de
+ * « multiplicateur × variation » = 0,95 (1 an), 1,08 (2 ans, +14 %), 0,71
+ * (3 ans), 0,37 (4 ans), 0,17 (5 ans), 0,07 (6 ans), 0 (10 ans). Jamais de
+ * rebond de signe contraire. Effet sur la croissance de chaque année : +0,95,
+ * +0,13, −0,37, −0,34, −0,20, −0,10 (plus forte au début, légèrement plus
+ * faible quand l'effet s'efface).
  */
-/**
- * Décroissance mensuelle de la réponse au choc budgétaire (IIR). 0,90 → l'effet
- * disparaît en ~5 ans. Réutilisée comme vitesse de convergence des composantes
- * du multiplicateur de niveau (problème 1).
- */
-export const BUDGET_DECROISSANCE = 0.90;
-/**
- * Vitesse de convergence de la composante RAPIDE du multiplicateur de niveau
- * (problème 1). 0,25/mois → la composante rapide atteint le choc en ~4 mois.
- */
-export const BUDGET_K_RAPIDE = 0.25;
-/**
- * Vitesse de convergence de la composante LENTE du multiplicateur de niveau
- * (problème 1). 0,02/mois → dissipation en ~5 ans : l'écart de niveau remonte
- * puis redescend vers 0 (l'effet sur la production disparaît, FMI TNM/14/04).
- */
-export const BUDGET_K_LENTE = 0.02;
+/** Vitesse mensuelle d'arrivée de l'impulsion budgétaire dans l'économie (~1 an). */
+export const BUDGET_VITESSE_IMPULSION = 0.1;
+/** Vitesse mensuelle d'ajustement de l'économie qui efface l'effet (~5 ans). */
+export const BUDGET_VITESSE_AJUSTEMENT = 0.09;
+/** Échelle de l'écart de niveau : 1re année ≈ multiplicateur × variation. */
+export const BUDGET_ECHELLE_ECART = 4.1;
 /**
  * Facteur de récession des multiplicateurs : plus fort quand la croissance
  * est en dessous de la trajectoire (jusqu'à ×1,7 aux États-Unis, Auerbach et

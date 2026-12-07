@@ -20,11 +20,9 @@ describe('Écran Choix du pays (étape 02)', () => {
 
     const cartes = screen.getAllByTestId('carte-pays');
     expect(cartes).toHaveLength(15);
-    // Madagascar est bien affiché avec ses informations (FMI WEO 2026).
-    // Note : le textContent concatène les spans voisins sans espace
-    // (« 31,4 MPIB… »), donc on vérifie la valeur population et le PIB séparément.
+    // Madagascar est bien affiché avec ses informations.
     const madagascar = cartes.find((carte) => carte.textContent?.includes('Madagascar'))!;
-    expect(madagascar.textContent).toContain('31,4');
+    expect(madagascar.textContent).toContain('31,4 M');
     expect(madagascar.textContent).toContain('19 Md $');
     expect(madagascar.textContent).toContain('Difficile');
     expect(madagascar.textContent).toContain('République semi-présidentielle');
