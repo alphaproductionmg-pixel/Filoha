@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Lock } from 'lucide-react';
+import BulleVerrou from './BulleVerrou';
 
 interface ProprietesBoutonV4 {
   /** Icône (emoji, via le registre d'icônes). */
@@ -17,14 +17,20 @@ interface ProprietesBoutonV4 {
   pastille?: boolean;
   /** Libellés en majuscules (petits boutons du bas). */
   majuscules?: boolean;
+  /** Forme du gros bouton : rond (3 boutons) ou carré (le 4e). */
+  forme?: 'rond' | 'carre';
+  /** Bouton compact (colonne droite : largeur de la colonne, icône 24 px,
+   *  nom 10 px, carré). */
+  compact?: boolean;
 }
 
 /**
- * Gros bouton de la disposition V4 (étape 04, corrections série 2).
+ * Bouton de la disposition V4 (corrections série 3, point B5).
  * Style « Cash Masters » : relief brillant, textes blancs à contour.
  * Bouton verrouillé : grisé + cadenas, MAIS cliquable (aria-disabled, pas
- * `disabled`) : au toucher affiche « Pas encore disponible » pendant 2 s
- * (pas de date, pas de promesse — règle de l'utilisateur, point A3).
+ * `disabled`) : au toucher affiche « Pas encore disponible » dans une petite
+ * bulle FLOTTANTE (position fixe, bas de l'écran) qui ne déplace rien et
+ * disparaît après 2 s (point A2 — pas de date, pas de promesse).
  */
 export default function BoutonV4({
   icone,
@@ -34,8 +40,9 @@ export default function BoutonV4({
   onClick,
   pastille = false,
   majuscules = false,
+  forme = 'carre',
+  compact = false,
 }: ProprietesBoutonV4) {
-  const { t } = useTranslation();
   const [messageVerrouille, setMessageVerrouille] = useState(false);
 
   // Le message « Pas encore disponible » disparaît après 2 s (point A3).
@@ -54,7 +61,7 @@ export default function BoutonV4({
   };
 
   const styleBase =
-    'relative flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-3 text-center ' +
+    'relative flex w-full flex-col items-center justify-center gap-1 px-2 py-3 text-center ' +
     'transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold ' +
     'shadow-lg shadow-black/40';
   const style = verrouille
@@ -62,38 +69,39 @@ export default function BoutonV4({
     : actif
       ? 'bg-gold text-night border border-gold-clair hover:bg-gold-clair'
       : 'bg-card text-light border border-gold/60 hover:border-gold';
+  const styleArrondi = forme === 'rond' ? 'rounded-full' : compact ? 'rounded-xl' : 'rounded-2xl';
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex w-full flex-col gap-1">
       <button
         type="button"
         onClick={handleClick}
         aria-disabled={verrouille}
         aria-pressed={actif}
-        className={`${styleBase} ${style} ${verrouille ? 'cursor-not-allowed' : ''}`}
+        aria-label={libelle}
+        className={`${styleBase} ${styleArrondi} ${style} ${verrouille ? 'cursor-not-allowed' : ''}`}
       >
         {pastille && (
           <span className="absolute right-1 top-1 rounded-full bg-down px-1 text-[10px] font-bold text-white" aria-hidden>
             !
           </span>
         )}
-        <span className="text-2xl" aria-hidden>
+        <span
+          className={`${compact ? 'text-[24px]' : 'text-2xl'}`}
+          aria-hidden
+        >
           {icone}
         </span>
         <span
-          className={`font-titre text-[11px] font-semibold leading-tight ${
-            majuscules ? 'uppercase tracking-wide' : ''
+          className={`font-titre font-semibold leading-tight whitespace-nowrap ${
+            majuscules ? 'text-[9px] uppercase tracking-wide' : compact ? 'text-[10px]' : 'text-[11px]'
           }`}
         >
           {libelle}
         </span>
         {verrouille && <Lock size={12} aria-hidden />}
       </button>
-      {messageVerrouille && verrouille && (
-        <span className="text-[10px] font-semibold text-gold-clair">
-          {t('panneau.pas_encore_disponible')}
-        </span>
-      )}
+      <BulleVerrou activé={messageVerrouille && verrouille} />
     </div>
   );
 }

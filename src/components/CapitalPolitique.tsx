@@ -9,6 +9,7 @@ import { ACTION_DISCOURS_NATION } from '../engine/capital';
 import type { GameState } from '../engine/types';
 import Card from './Card';
 import Button from './Button';
+import BulleVerrou from './BulleVerrou';
 
 interface ProprietesCapital {
   /** État de partie (capital actuel, tour, dernier discours). */
@@ -77,11 +78,7 @@ export default function CapitalPolitique({ etat, onDiscours }: ProprietesCapital
       >
         {t('capital.discours', { cout })}
       </Button>
-      {messageVerrouille && (
-        <p className="text-xs font-semibold text-gold-clair">
-          {t('panneau.pas_encore_disponible')}
-        </p>
-      )}
+      {messageVerrouille && <BulleVerrou activé={messageVerrouille} />}
       {!disponible && !messageVerrouille && (
         <p className="text-xs text-slate-400">{t('capital.discours_verrouille')}</p>
       )}

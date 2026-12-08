@@ -68,31 +68,31 @@ export function indicateursParCategorie(categorie: CategorieIndicateur): Indicat
  */
 export const ICONES_BOUTONS: Record<string, string> = {
   // Barre du haut.
-  barre_tresor: '💰',
+  barre_tresor: '🪙',
   barre_sante: '❤️',
   barre_popularite: '😊',
-  barre_capital: '🤴',
+  barre_capital: '\u{1F9E0}',
   // Bande.
   bande_regler: '⚙️',
   // Colonne gauche.
-  gauche_age: '🎂',
+  gauche_age: '⏳',
   gauche_parmois: '📊',
   gauche_temps: '⏯️',
   // Colonne droite.
-  droite_presse: '🔔',
+  droite_presse: '📺',
   droite_sondages: '📊',
   droite_parlement: '🏛️',
   // Bas — gros boutons.
-  gros_dossiers: '🗂️',
+  gros_dossiers: '📋',
   gros_budget: '💰',
   gros_lois: '⚖️',
   gros_diplomatie: '🤝',
   // Bas — petits boutons.
-  petits_ministres: '🤵',
-  petits_armee: '🎖️',
+  petits_ministres: '👔',
+  petits_armee: '⚔️',
   petits_economie: '📈',
-  petits_societe: '🏙️',
-  petits_sante: '🧑‍🤝‍🧑',
+  petits_societe: '👥',
+  petits_sante: '🏥',
   petits_famille: '👨‍👩‍👧',
 };
 

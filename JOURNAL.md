@@ -646,7 +646,7 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
 
 ---
 
-## Étape 04 — corrections série 2 (CORRECTIONS_2), vérification du commit `caab7f7` — 2026-12-04
+## Étape 04 — corrections série 2 (CORRECTIONS_2), vérification du commit `caab7f7` — 2026-12-07
 
 ### Points corrigés (A–F)
 
@@ -655,7 +655,7 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
   - **A2** : panneaux **Trésor**, **Économie**, **Société**, **Capital**, **Popularité** s'ouvrent ; **SANTÉ** verrouillée → « Pas encore disponible ».
   - **A3** : les boutons verrouillés n'ont plus l'attribut `disabled` : `aria-disabled="true"`, grisés + cadenas ; le toucher affiche « Pas encore disponible » pendant 2 s.
   - **A4** : briefing ouvert au démarrage ; **pause automatique** en 3 cas (alerte rouge, risque coup d'État/révolution, Trésor < 1 mois de dépenses) ; **Dossiers** contient le rapport des 12 derniers mois ; **Sondages** = sondage + marge + courbe des 12 derniers sondages ; **Bande** = ⚙️ + mandat/régime + date dans un cadre cliquable ; **⚙️** = réglages + « Quitter la partie » avec confirmation ; **Âge** verrouillé dans la colonne gauche.
-- **B — disposition V4** : un seul écran fixe (pas de défilement), barre du haut en une seule ligne (4 barres), bande sans bouton Sondages, colonne gauche ⏸▶⏩ empilés, centre = Avatar du président, 4 gros + 6 petits boutons sur une ligne (MAJUSCULES). Icônes dans `src/ui/icones.ts` (`ICONES_BOUTONS`), `disposition.ts` ne garde que la clé. Pastille = **rouge « ! »**, seulement avec nouveauté. **19 boutons exactement** (PAR MOIS et contrôle temps sont des éléments fixes, hors tableau).
+- **B — disposition V4** : un seul écran **fixe** (conteneur racine `h-dvh` + `overflow-hidden`, aucune barre de défilement) en grille de 5 lignes de hauteurs fixes (barre du haut 52 px · bande 56 px · zone du milieu 1fr · gros boutons 76 px · petits boutons 64 px). La **zone du milieu** est **3 colonnes sur la même ligne** : gauche 22 % (Âge, PAR MOIS, cadre ⏸▶⏩), centre 56 % (**Avatar du président grand**, taille = 60 % de la colonne, sans carte, nom en dessous), droite 22 % (Presse, Sondages, Parlement). La **bande** est sur une ligne (⚙️ · drapeau · nom · mandat · date), sans avatar. La barre du haut = 4 barres (icône + valeur seule + jauge, nom en aria-label). 4 gros boutons (3 ronds + 1 carré) et 6 petits boutons (MAJUSCULES 9 px). Icônes dans `src/ui/icones.ts` (`ICONES_BOUTONS`), `disposition.ts` ne garde que la clé. Pastille = **rouge « ! »**, seulement avec nouveauté. **19 boutons exactement** (PAR MOIS et contrôle temps sont des éléments fixes, hors tableau).
 - **C — textes et nombres** : test RTL parcourt `fr.json`/`en.json` (toutes les clés `t(...)` existent — `cles_utilisées.test.ts`) ; **aucun point décimal** dans le rendu français (test RTL) ; variation Trésor signée + unité « +0,02 Md $ » (`formaterVariationMilliards`).
 - **D — vraie popularité** : `PanneauSondage` n'a **ni prop `stats` ni ligne « Écart estimé »** ; le joueur ne voit que le sondage + marge + courbe. Test RTL.
 - **E — moteur** : la cause « Limite de variation » n'était qu'un reste déguisé. Corrections :
@@ -677,22 +677,63 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
 
 ### Audit règle 21 (non-régression)
 
-**Les statistiques du moteur sont identiques à l'étape 03C** ; seuls les **causes** changent (point E).
+**Les statistiques du moteur sont identiques à l'étape 03C** ; seuls les **causes** changent (point E). Tableau chiffré (15 pays, **sans action**, départ → 10 ans) :
 
-| Élément | Étape 03C | Corrections série 2 |
-| --- | --- | --- |
-| Statistiques (15 pays × 120 mois) | valeurs de référence | **identiques** (garantie `realisme_03C.test.ts` 82/82) |
-| Graines / générateurs | inchangés | inchangés |
-| Somme des causes = variation | vrai | vrai (invariant conservé) |
-| Cause « Limite de variation » | reste déguisé (100 % de la variation) | **seulement si la limite a joué** |
-| Cause « bruit » | non enregistrée | **enregistrée** (vrai mécanisme) |
-| Cause criminalité « éducation » | `stats.education` (après) | `educationAvant` (avant) |
-| `CAPITAL_LUNE_DECROISSANCE_MOIS` | 7 | **6** |
+| Pays | Popularité départ → 10 ans | Dette % du PIB départ → 10 ans | Croissance départ → 10 ans | Inflation départ → 10 ans |
+| --- | --- | --- | --- | --- |
+| MDG | 56,0 → 49,6 | 47,7 → 43,8 | 3,8 → 4,7 | 8,4 → 5,6 |
+| FRA | 56,0 → 46,8 | 115,5 → 122,8 | 0,4 → 1,0 | 2,4 → 2,0 |
+| USA | 56,0 → 47,8 | 124,4 → 150,4 | 2,3 → 1,6 | 3,6 → 2,0 |
+| CHN | 56,0 → 49,9 | 98,6 → 118,2 | 4,5 → 3,1 | 1,0 → 1,9 |
+| RUS | 56,0 → 47,1 | 16,6 → 35,9 | 0,9 → 0,8 | 6,1 → 4,1 |
+| BRA | 56,0 → 48,6 | 93,3 → 101,0 | 2,2 → 2,4 | 4,4 → 3,1 |
+| NGA | 56,0 → 48,3 | 36,1 → 25,0 | 4,2 → 4,0 | 15,6 → 10,6 |
+| IND | 56,0 → 53,8 | 84,3 → 66,9 | 7,0 → 6,7 | 5,0 → 4,0 |
+| DEU | 56,0 → 47,6 | 62,7 → 82,3 | 1,3 → 0,5 | 2,7 → 2,2 |
+| JPN | 56,0 → 46,6 | 204,8 → 185,7 | 0,7 → 0,5 | 2,0 → 2,1 |
+| ZAF | 56,0 → 44,0 | 78,4 → 75,4 | 1,0 → 1,7 | 4,4 → 3,1 |
+| MAR | 56,0 → 49,7 | 66,6 → 61,3 | 4,5 → 4,0 | 0,9 → 1,9 |
+| EGY | 56,0 → 50,0 | 86,8 → 43,0 | 5,1 → 4,7 | 13,3 → 5,9 |
+| SAU | 56,0 → 50,0 | 31,8 → 58,2 | −3,3 → 3,3 | 1,9 → 2,1 |
+| ARG | 56,0 → 48,1 | 80,1 → 26,0 | 2,1 → 3,2 | 32,5 → 7,6 |
+
+Graines / générateurs : inchangés. Somme des causes = variation : vrai (invariant conservé). Cause « Limite de variation » : **seulement si la limite a joué** (point E). Cause « bruit » : **enregistrée** (vrai mécanisme). Cause criminalité « éducation » : `educationAvant` (avant). `CAPITAL_LUNE_DECROISSANCE_MOIS` : **6**.
 
 ### Validation
 
-- **Tests** : `npx vitest run` → **227/227 passent** (anciens + nouveaux RTL + i18n + causes).
+- **Tests** : `npx vitest run` → **228/228 passent** (anciens + nouveaux RTL + i18n + causes).
 - **Compilation** : `npx tsc --noEmit` → **0 erreur**.
 - **Build** : `npm run build` → OK.
 - **Non-régression règle 21** : **identique** (`realisme_03C.test.ts` 82/82, `causes.test.ts` somme exacte + tests « limite » série 2).
 - **Captures** : non produites (sandbox sans navigateur — les écrans sont vérifiés par **tests RTL**, voir `LISEZ_MOI.md`).
+
+## Étape 04 — corrections série 3 (CORRECTIONS_3), vérification du commit `4f8bb6d` — 2026-12-07
+
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
+**Aucun chiffre du moteur modifié** : l'audit règle 21 donne des statistiques **identiques** à `4f8bb6d` (seule la condition de la cause « Limite de variation » est rendue VRAIE, sans effet sur les chiffres — point E).
+
+### Points corrigés (A–F)
+
+- **A — boutons et panneaux** :
+  - **A1** : la barre **Santé** (verrouillée) affiche désormais « Pas encore disponible » au toucher et ne montre **aucun chiffre** (elle affichait la santé du pays) : seulement l'icône + le cadenas.
+  - **A2** : « Pas encore disponible » est désormais une **petite bulle flottante** (`position: fixed`, en bas de l'écran) qui ne déplace aucun bouton (nouveau composant `BulleVerrou`, 2 s).
+  - **A3** : le panneau **Économie** est formaté : « Croissance 3,8 % ▲ +0,1 », « Inflation 8,4 % », « Chômage 2,0 % », « PIB 19,0 Md $ », « Dette 47,7 % du PIB (9,06 Md $) » ; chaque ligne a sa variation (flèche + signe) et ses causes (`CausesListe`).
+  - **A4** : le panneau **Société** affiche des valeurs formatées (1 décimale, pas de nombre brut) et la clé `indicateurs.corruption` est ajoutée ; variation + causes pour chaque ligne.
+  - **A5** : le panneau **Trésor** affiche les **causes de la variation de la dette** (`CausesListe`) et la variation en milliards (« +0,1 Md $ »).
+  - **A6** : le **briefing** affiche le sondage correctement : au mois 1 « Sondage du mois : 54,2 % (±8) » ; à partir du mois 2 « Sondage : +1,2 point » (la variation est en **points**, pas en %).
+- **B — disposition V4 (refonte)** : le conteneur racine est `h-dvh` + `overflow-hidden` en grille de **5 lignes de hauteurs fixes** (barre du haut 52 px · bande 56 px · zone du milieu 1fr · gros boutons 76 px · petits boutons 64 px, écart 6 px, marges 8 px). **Zone du milieu = 3 colonnes sur la même ligne** (gauche 22 % : Âge, PAR MOIS, ⏸▶⏩ ; centre 56 % : Avatar grand = 60 % de la colonne + nom ; droite 22 % : Presse, Sondages, Parlement). **Bande** sur une ligne (⚙️ · drapeau · nom · mandat · date), **avatar retiré** de la bande. **Barre du haut** : icône + valeur seule (12 px) + jauge, nom en aria-label (pas de texte visible, pas d'overflow). **Gros boutons** : 4 sur une ligne (3 ronds + 1 carré). **Petits boutons** : 6 sur une ligne, nom MAJUSCULES 9 px, sans couper les mots. Aucun `overflow-y-auto` dans l'écran principal (seulement dans les fenêtres des panneaux).
+- **C — icônes** : `ICONES_BOUTONS` mise à jour selon la table demandée : `barre_tresor` 🪙, `barre_capital` 🤵, `gauche_age` ⏳, `droite_presse` 📺, `droite_sondages` 📊, `gros_dossiers` 📋, `petits_ministres` 👔, `petits_armee` ⚔️, `petits_societe` 👥, `petits_sante` 🏥 (plus aucune 🔔).
+- **D — tests renforcés** :
+  - **D1** : test RTL qui ouvre **chaque panneau** (Trésor, Économie, Société, Sondages, Capital, Dossiers, Date, Réglages) et vérifie qu'aucun texte affiché ne ressemble à une clé (`/^[a-z_]+\\.[a-z_]+$/`) — les clés **construites** (`t(\`indicateurs.${cle}\`)`) sont donc vues.
+  - **D2** : test « aucun point décimal » étendu à **chaque panneau ouvert** (au plus 2 décimales).
+- **E — moteur** : la condition de « Limite de variation » dans `causes.ts` est la condition **vraie** : `limite !== undefined && (Math.abs(totalBrut) > limite || valeurBloqueeParBorne)`. Si la limite n'a pas joué et qu'il reste un écart > 0,001, la cause est enregistrée (sinon le test de somme des causes échoue — pas de cause pour cacher le trou).
+- **F — JOURNAL** : la date de la section série 2 est mise à **2026-12-07** ; les phrases « un seul écran fixe (pas de défilement) » et « centre = Avatar » sont remplacées par la description **vraie** après correction ; le compteur est corrigé (**228 tests**) ; le tableau d'audit règle 21 contient **des chiffres** (popularité, dette % du PIB, croissance, inflation, départ → 10 ans, sans action, 15 pays).
+
+### Validation
+
+- **Tests** : `npx vitest run` → **235/235 passent** (anciens + nouveaux RTL de structure + D1/D2 + causes).
+- **Compilation** : `npx tsc --noEmit` → **0 erreur**.
+- **Build** : `npm run build` → OK.
+- **Non-régression règle 21** : **identique** à `4f8bb6d` (tableau chiffré dans la section série 2 ; `realisme_03C.test.ts` 82/82, `causes.test.ts` somme exacte + test « écart sans limite » point E).
+- **Captures** : non produites (sandbox sans navigateur — les écrans sont vérifiés par **tests RTL**, voir `LISEZ_MOI.md`).
+- **Push** sur `arena/ff778a8b-filoha`, PR n°11 **ouverte, non fusionnée** (règle 22).

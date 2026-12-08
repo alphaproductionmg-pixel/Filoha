@@ -4,7 +4,7 @@ import {
   formaterDette,
   formaterMilliards,
   formaterPourcent,
-  formaterVariation,
+  formaterVariationMilliards,
 } from '../utils/format';
 import type { ChangementStat, FinancesMois, Langue } from '../engine/types';
 import Card from './Card';
@@ -64,7 +64,7 @@ export default function PanneauTresor({ finances, changementDette, langue, onFer
                 <span
                   className={`text-xs font-bold ${changementDette.delta > 0 ? 'text-up' : 'text-down'}`}
                 >
-                  {formaterVariation(changementDette.delta, 2, langue)}
+                  {formaterVariationMilliards(changementDette.delta, langue)}
                 </span>
               )}
             </span>

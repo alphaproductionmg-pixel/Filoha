@@ -28,21 +28,28 @@ interface ProprietesAvatar {
   id: string;
   /** Taille du cercle en pixels. */
   taille?: number;
+  /** Taille du cercle en pourcentage de la largeur du conteneur
+   *  (point B2 : l'avatar du président est grand — 60 % du centre). */
+  taillePourcent?: number;
 }
 
 /**
  * Avatar du président : une simple forme ronde avec une icône.
  * Règle AGENTS.md : pas de vraies photos, formes libres de droits uniquement.
  */
-export default function Avatar({ id, taille = 48 }: ProprietesAvatar) {
+export default function Avatar({ id, taille = 48, taillePourcent }: ProprietesAvatar) {
   const { Icône, fond } = avatarParId(id);
+  const dimension =
+    taillePourcent !== undefined ? `${taillePourcent}%` : taille;
+  const tailleIcone =
+    taillePourcent !== undefined ? `${taillePourcent * 0.5}%` : taille * 0.5;
   return (
     <span
       className="inline-flex items-center justify-center rounded-full text-white"
-      style={{ width: taille, height: taille, backgroundColor: fond }}
+      style={{ width: dimension, height: dimension, backgroundColor: fond }}
       aria-hidden
     >
-      <Icône size={taille * 0.5} />
+      <Icône style={{ width: tailleIcone, height: tailleIcone }} />
     </span>
   );
 }

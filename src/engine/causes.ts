@@ -162,11 +162,14 @@ export function enregistrerConvergence(
   // une borne min/max. Dans les cas ordinaires, aucune limite n'apparaît.
   const mouvementConvergenceApplique = variationAppliquee - bruitValeur;
   const limiteOmise = mouvementConvergenceApplique - totalBrut;
-  if (
-    limite !== undefined &&
-    (Math.abs(totalBrut) > limite || Math.abs(limiteOmise) > 1e-9) &&
-    Math.abs(limiteOmise) > 1e-9
-  ) {
+  // « Valeur bloquée par une borne » : la limite a omis une part non nulle.
+  const valeurBloqueeParBorne = Math.abs(limiteOmise) > 1e-9;
+  // Condition VRAIE (corrections série 3, point E) : la cause « Limite de
+  // variation » s'enregistre seulement si la limite a VRAIMENT joué —
+  // soit le mouvement brut dépasse le plafond, soit la valeur a été bloquée
+  // par une borne (écart omis > 0). Sinon, un écart resterait sans cause
+  // et le test de somme des causes échouerait (pas de cause pour cacher).
+  if (limite !== undefined && (Math.abs(totalBrut) > limite || valeurBloqueeParBorne)) {
     registre.ajouter(statistique, CAUSE_LIMITE, limiteOmise);
   }
   // Invariant : retour + composantes + bruit + limite = variationAppliquee.

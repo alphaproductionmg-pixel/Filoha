@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { metaIndicateur } from '../ui/icones';
+import { formaterDette, formaterMilliards } from '../utils/format';
 import type { ChangementStat, Langue, Statistiques } from '../engine/types';
 import PanneauIndicateurs, { type LigneIndicateur } from './PanneauIndicateurs';
 
@@ -18,8 +19,11 @@ interface ProprietesPanneauEconomie {
 const CLES = ['croissance', 'inflation', 'chomage', 'pib', 'dette'];
 
 /**
- * Panneau Économie (étape 04 / corrections série 2, point A2). Croissance,
- * inflation, chômage, PIB, dette, chacun avec sa variation et ses causes.
+ * Panneau Économie (étape 04 / corrections série 3, point A3). Croissance,
+ * inflation, chômage, PIB, dette, chacun avec sa variation du mois et ses
+ * causes. Toutes les valeurs sont formatées (virgule, unités) :
+ * « Croissance 3,8 % ▲ +0,1 », « Inflation 8,4 % », « Chômage 2,0 % »,
+ * « PIB 19,0 Md $ », « Dette 47,7 % du PIB (9,06 Md $) ».
  */
 export default function PanneauEconomie({ stats, changements, langue, onFermer }: ProprietesPanneauEconomie) {
   const { t } = useTranslation();
@@ -27,13 +31,25 @@ export default function PanneauEconomie({ stats, changements, langue, onFermer }
   const lignes: LigneIndicateur[] = CLES.map((cle) => {
     const meta = metaIndicateur(cle);
     const changement = parCle.get(cle);
-    return {
+    const ligne: LigneIndicateur = {
       cle,
       libelle: meta?.étiquette ?? `indicateurs.${cle}`,
       valeur: stats[cle as keyof Statistiques] as number,
       delta: changement?.delta,
       causes: changement?.causes,
     };
+    if (cle === 'croissance' || cle === 'inflation' || cle === 'chomage') {
+      ligne.formatage = 'pourcent';
+    } else if (cle === 'pib') {
+      ligne.formatage = 'milliards';
+      ligne.uniteVariation = 'milliards';
+    } else if (cle === 'dette') {
+      // Dette : % du PIB + montant en milliards (point A3).
+      const dettePourcentPib = (stats.dette / stats.pibNominal) * 100;
+      ligne.texteValeur = `${formaterDette(dettePourcentPib, langue)} (${formaterMilliards(stats.dette, langue)})`;
+      ligne.uniteVariation = 'milliards';
+    }
+    return ligne;
   });
 
   return (

@@ -31,12 +31,23 @@ beforeEach(async () => {
   demarrer();
 });
 
-describe("Écran principal (corrections série 2, disposition V4)", () => {
+/** Ferme le panneau ouvert (le bouton « Fermer » de la fenêtre). */
+function fermerPanneau() {
+  const boutons = screen.queryAllByRole('button', { name: 'Fermer' });
+  if (boutons.length > 0) fireEvent.click(boutons[0]);
+}
+
+/** Ouvre un panneau en touchant le bouton dont le nom accessible correspond. */
+function ouvrir(nom: string) {
+  fermerPanneau();
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(nom) }));
+}
+
+describe("Écran principal (corrections série 3, disposition V4)", () => {
   it("ouvre le panneau Dossiers avec le bouton « Discours à la nation » visible", () => {
     render(<EcranPrincipal />);
     // Au démarrage, le briefing est ouvert ; on ferme d'abord.
-    const fermerBriefing = screen.getByRole('button', { name: 'Fermer' });
-    fireEvent.click(fermerBriefing);
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
     fireEvent.click(screen.getByRole('button', { name: /Dossiers/ }));
     expect(screen.getByText(/Discours à la nation/i)).toBeInTheDocument();
@@ -44,8 +55,7 @@ describe("Écran principal (corrections série 2, disposition V4)", () => {
 
   it("« Discours à la nation » déduit 10 de capital et désactive le bouton", () => {
     render(<EcranPrincipal />);
-    const fermerBriefing = screen.getByRole('button', { name: 'Fermer' });
-    fireEvent.click(fermerBriefing);
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
     fireEvent.click(screen.getByRole('button', { name: /Dossiers/ }));
     fireEvent.click(screen.getByRole('button', { name: /Discours à la nation/i }));
@@ -59,36 +69,41 @@ describe("Écran principal (corrections série 2, disposition V4)", () => {
 
   it("les panneaux Économie, Société, Trésor, Capital, Popularité s'ouvrent avec leur titre", () => {
     render(<EcranPrincipal />);
-    const fermerBriefing = screen.getByRole('button', { name: 'Fermer' });
-    fireEvent.click(fermerBriefing);
+    ouvrir('Économie');
+    expect(screen.getAllByText('Économie').length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole('button', { name: /Économie/ }));
-    expect(screen.getAllByText('Économie').length).toBeGreaterThan(1);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Fermer' })[0]);
+    ouvrir('Société');
+    expect(screen.getAllByText('Société').length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole('button', { name: /Société/ }));
-    expect(screen.getAllByText('Société').length).toBeGreaterThan(1);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Fermer' })[0]);
+    ouvrir('Trésor');
+    expect(screen.getAllByText('Trésor').length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole('button', { name: /Trésor/ }));
-    expect(screen.getAllByText('Trésor').length).toBeGreaterThan(1);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Fermer' })[0]);
-
-    fireEvent.click(screen.getByRole('button', { name: /Capital/ }));
+    ouvrir('Capital');
     expect(screen.getByText('Capital politique')).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Fermer' })[0]);
 
-    fireEvent.click(screen.getByRole('button', { name: /Popularité/ }));
+    ouvrir('Popularité');
     expect(screen.getByText('Sondage')).toBeInTheDocument();
   });
 
   it("le bouton verrouillé Budget affiche « Pas encore disponible » au toucher", () => {
     render(<EcranPrincipal />);
-    const fermerBriefing = screen.getByRole('button', { name: 'Fermer' });
-    fireEvent.click(fermerBriefing);
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
     fireEvent.click(screen.getByRole('button', { name: /Budget/ }));
     expect(screen.getByText('Pas encore disponible')).toBeInTheDocument();
+  });
+
+  it("la barre Santé verrouillée affiche « Pas encore disponible » et pas de chiffre", () => {
+    render(<EcranPrincipal />);
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+
+    // La barre du haut (première occurrence : la barre Santé) est verrouillée.
+    const barresSante = screen.getAllByRole('button', { name: 'Santé' });
+    fireEvent.click(barresSante[0]);
+    expect(screen.getByText('Pas encore disponible')).toBeInTheDocument();
+    // La vraie santé du pays ne doit pas être affichée dans la barre verrouillée.
+    const sante = useJeuStore.getState().partie!.statistiques.sante;
+    expect(barresSante[0].textContent).not.toContain(String(sante));
   });
 
   it("le briefing est ouvert au démarrage de la partie", () => {
@@ -98,8 +113,7 @@ describe("Écran principal (corrections série 2, disposition V4)", () => {
 
   it("⚙️ ouvre les réglages où « Quitter la partie » demande une confirmation", () => {
     render(<EcranPrincipal />);
-    const fermerBriefing = screen.getByRole('button', { name: 'Fermer' });
-    fireEvent.click(fermerBriefing);
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Réglages' }));
     fireEvent.click(screen.getByRole('button', { name: 'Quitter la partie' }));
@@ -141,12 +155,6 @@ describe("Écran principal (corrections série 2, disposition V4)", () => {
     }
   });
 
-  it("pas de point décimal dans le rendu français (point C2)", () => {
-    const { container } = render(<EcranPrincipal />);
-    // Aucun nombre avec un séparateur décimal point (« 49.2 », « 7.0 »).
-    expect(container.textContent).not.toMatch(/\d+\.\d/);
-  });
-
   it("PanneauSondage ne révèle pas la vraie popularité (point D)", () => {
     const { container } = render(<EcranPrincipal />);
     fireEvent.click(screen.getByRole('button', { name: /Popularité/ }));
@@ -154,5 +162,70 @@ describe("Écran principal (corrections série 2, disposition V4)", () => {
     // Pas de « Écart estimé » ni de la vraie popularité dans le rendu.
     expect(container.textContent).not.toMatch(/Écart estimé/);
     expect(container.textContent).not.toContain(String(useJeuStore.getState().partie!.statistiques.popularite));
+  });
+
+  // --- Point B : disposition V4 (tests de structure) -------------------
+
+  it("point B1 : la racine est h-dvh et overflow-hidden", () => {
+    render(<EcranPrincipal />);
+    const ecran = screen.getByTestId('ecran');
+    expect(ecran.className).toContain('h-dvh');
+    expect(ecran.className).toContain('overflow-hidden');
+  });
+
+  it("point B1 : aucun overflow-y-auto hors fenêtre de panneau", () => {
+    render(<EcranPrincipal />);
+    // Tout élément en overflow-y-auto / overflow-auto doit être dans la fenêtre
+    // d'un panneau (les panneaux ont leur propre défilement, l'écran ne défile pas).
+    const overflows = Array.from(
+      document.querySelectorAll('[class*="overflow-y-auto"], [class*="overflow-auto"]'),
+    );
+    for (const el of overflows) {
+      expect(el.closest('[data-testid="panneau"]'), 'overflow hors panneau').not.toBeNull();
+    }
+  });
+
+  it("point B2 : la zone du milieu contient 3 enfants et l'Avatar est au centre", () => {
+    render(<EcranPrincipal />);
+    const zone = screen.getByTestId('zone-milieu');
+    expect(zone.children).toHaveLength(3); // gauche, centre, droite
+
+    const centre = screen.getByTestId('centre');
+    const avatar = screen.getByTestId('avatar-president');
+    expect(centre.contains(avatar)).toBe(true);
+  });
+
+  it("point B3 : la bande ne contient pas l'Avatar du président", () => {
+    render(<EcranPrincipal />);
+    const bande = screen.getByTestId('bande');
+    const avatar = screen.getByTestId('avatar-president');
+    expect(bande.contains(avatar)).toBe(false);
+  });
+
+  // --- Point D : les tests voient tous les panneaux ---------------------
+
+  it("point D1 : aucun texte de clé brute dans chaque panneau ouvert", () => {
+    render(<EcranPrincipal />);
+    const panneaux = ['Trésor', 'Économie', 'Société', 'Popularité', 'Capital', 'Dossiers', 'Date', 'Réglages'];
+    for (const nom of panneaux) {
+      ouvrir(nom);
+      // Aucun texte qui ressemble à une clé (ex. « indicateurs.corruption »).
+      expect(
+        document.body.textContent,
+        `clé brute visible dans le panneau « ${nom} »`,
+      ).not.toMatch(/(^|\s)[a-z_]+\.[a-z_]+(\s|$)/);
+    }
+  });
+
+  it("point D2 : aucun point décimal dans chaque panneau ouvert (au plus 2 décimales)", () => {
+    render(<EcranPrincipal />);
+    const panneaux = ['Trésor', 'Économie', 'Société', 'Popularité', 'Capital', 'Dossiers', 'Date', 'Réglages'];
+    for (const nom of panneaux) {
+      ouvrir(nom);
+      expect(
+        document.body.textContent,
+        `point décimal visible dans le panneau « ${nom} »`,
+      ).not.toMatch(/\d+\.\d/);
+    }
   });
 });

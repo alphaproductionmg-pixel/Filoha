@@ -24,11 +24,17 @@ import type { RapportMensuel } from '../engine/types';
 import { useJeuStore } from '../store/gameStore';
 
 /**
- * Écran principal de la partie (disposition V4, corrections série 2).
- * UN SEUL écran fixe (hauteur = écran, pas de défilement) : barre du haut (4
- * barres sur une ligne), bande, colonne gauche, colonne droite, centre
- * (président), 4 gros + 6 petits boutons. Les panneaux s'ouvrent en fenêtre
- * par-dessus l'écran (avec ✕). Pause automatique en cas d'alerte.
+ * Écran principal de la partie (disposition V4, corrections série 3, point B).
+ * UN SEUL écran FIXE : le conteneur racine est `h-dvh` avec `overflow-hidden`
+ * et une grille de 5 lignes de hauteurs fixes : barre du haut (52 px) · bande
+ * (56 px) · zone du milieu (le reste, 1fr) · gros boutons (76 px) · petits
+ * boutons (64 px). Aucun `overflow-y-auto` dans l'écran principal (seulement
+ * dans les fenêtres des panneaux).
+ * La zone du milieu est une grille de 3 colonnes sur la même ligne :
+ * gauche 22 % (Âge, PAR MOIS, ⏸▶⏩), centre 56 % (Avatar grand + nom),
+ * droite 22 % (Presse, Sondages, Parlement).
+ * Les panneaux s'ouvrent en fenêtre par-dessus l'écran (avec ✕). Pause
+ * automatique en cas d'alerte.
  */
 export default function EcranPrincipal() {
   const { t, i18n } = useTranslation();
@@ -49,8 +55,14 @@ export default function EcranPrincipal() {
     return map;
   }, [rapport]);
 
+  // Sondage du rapport précédent (pour la variation du sondage en briefing).
+  const sondagePrecedent = useMemo(
+    () => rapports[rapports.length - 2]?.sondage ?? null,
+    [rapports],
+  );
+
   // Alerte active : alerte rouge (briefing), risque coup d'État/révolution,
-  // ou Trésor sous 1 mois de dépenses (pause automatique, point A4.2).
+  // ou Trésor sous 1 mois de dépenses (pause automatique).
   const alerteActive = useMemo(() => {
     if (!rapport) return false;
     const tresor = changementPour.get('tresor');
@@ -114,12 +126,23 @@ export default function EcranPrincipal() {
   // Pastille « ! » rouge sur Dossiers : briefing à lire (pas d'alerte ouverte).
   const pastilleDossiers = !briefingLu.current && !alerteActive;
 
+  // Forme des gros boutons (point B5 : 3 ronds, 1 carré — dans l'ordre d'affichage).
+  const formeGros: Record<string, 'rond' | 'carre'> = {
+    gros_dossiers: 'rond',
+    gros_budget: 'rond',
+    gros_lois: 'rond',
+    gros_diplomatie: 'carre',
+  };
+
   return (
-    <div className="flex h-dvh w-full flex-col overflow-hidden bg-night">
-      {/* Conteneur principal (pas de défilement : un seul écran). */}
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-2 overflow-hidden px-2 py-2">
-        {/* 1. Barre du haut : 4 barres sur une seule ligne. */}
-        <div className="grid grid-cols-4 gap-1.5">
+    <div
+      data-testid="ecran"
+      className="flex h-dvh w-full flex-col overflow-hidden bg-night"
+    >
+      {/* Conteneur principal : grille de 5 lignes de hauteurs fixes. */}
+      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-[6px] overflow-hidden px-2 py-2">
+        {/* 1. Barre du haut : 4 barres sur une seule ligne (52 px). */}
+        <div className="grid h-[52px] grid-cols-4 gap-1.5">
           {barres.map((b) => {
             if (b.id === 'barre_tresor') {
               const c = changementPour.get('tresor');
@@ -130,11 +153,10 @@ export default function EcranPrincipal() {
                   libelle={b.libelle}
                   valeur={stats.tresor}
                   unite="milliards"
-                  delta={c?.delta}
-                  uniteVariation="milliards"
                   positif={(c?.delta ?? 0) >= 0}
                   actif={panneau === 'tresor'}
                   onClick={() => ouvrirPanneau(b.panneau)}
+                  largeur={(stats.tresor / stats.pibNominal) * 100}
                   langue={langue}
                 />
               );
@@ -159,7 +181,6 @@ export default function EcranPrincipal() {
                   sondage={rapport.sondage}
                   actif={panneau === 'sondage'}
                   onClick={() => ouvrirPanneau(b.panneau)}
-                  langue={langue}
                 />
               );
             }
@@ -174,13 +195,14 @@ export default function EcranPrincipal() {
                 positif
                 actif={panneau === 'capital'}
                 onClick={() => ouvrirPanneau(b.panneau)}
+                largeur={partie.capitalPolitique}
                 langue={langue}
               />
             );
           })}
         </div>
 
-        {/* 2. Bande. */}
+        {/* 2. Bande : une ligne (56 px). */}
         <Bandeau
           partie={{
             president: partie.president,
@@ -193,11 +215,13 @@ export default function EcranPrincipal() {
           onOuvrirReglages={() => setPanneau('regler')}
         />
 
-        {/* 3 + 4. Colonne gauche / droite. */}
-        <div className="grid grid-cols-2 gap-1.5">
-          {/* Colonne gauche : âge (bouton), puis PAR MOIS et le contrôle temps
-              empilés dans un cadre vertical (éléments fixes, hors tableau des boutons). */}
-          <div className="flex flex-col gap-1.5">
+        {/* 3. Zone du milieu : 3 colonnes sur la même ligne (22 / 56 / 22 %). */}
+        <div
+          data-testid="zone-milieu"
+          className="grid min-h-0 flex-1 grid-cols-[22%_56%_22%] gap-[6px]"
+        >
+          {/* Colonne gauche : Âge (verrouillé), PAR MOIS, cadre ⏸▶⏩. */}
+          <div data-testid="colonne-gauche" className="flex min-h-0 flex-col gap-[6px]">
             {gauche.map((b) => (
               <BoutonV4
                 key={b.id}
@@ -217,8 +241,19 @@ export default function EcranPrincipal() {
             <ControleTemps mode={modeTemps} onChanger={setModeTemps} />
           </div>
 
-          {/* Colonne droite. */}
-          <div className="flex flex-col gap-1.5">
+          {/* Centre : Avatar grand (60 % de la colonne) + nom, sans carte. */}
+          <div
+            data-testid="centre"
+            className="flex min-h-0 flex-col items-center justify-center gap-2 p-1"
+          >
+            <div data-testid="avatar-president" className="flex w-full justify-center">
+              <Avatar id={partie.president.avatar} taillePourcent={60} />
+            </div>
+            <span className="font-titre text-sm font-bold text-light">{partie.president.nom}</span>
+          </div>
+
+          {/* Colonne droite : Presse, Sondages, Parlement (boutons compacts). */}
+          <div data-testid="colonne-droite" className="flex min-h-0 flex-col gap-[6px]">
             {droite.map((b) => (
               <BoutonV4
                 key={b.id}
@@ -226,21 +261,15 @@ export default function EcranPrincipal() {
                 libelle={t(b.libelle)}
                 verrouille={b.statut === 'verrouille'}
                 actif={panneau === b.panneau}
+                compact
                 onClick={() => ouvrirPanneau(b.panneau)}
               />
             ))}
           </div>
         </div>
 
-        {/* 5. Centre : le président (Avatar plus grand). */}
-        <div className="flex flex-1 flex-col items-center justify-center gap-1 rounded-2xl border border-gold/30 bg-gradient-to-b from-card to-bg p-2">
-          <Avatar id={partie.president.avatar} taille={72} />
-          <span className="font-titre text-sm font-bold text-light">{partie.president.nom}</span>
-          <span className="text-[11px] text-slate-400">{partie.pays.nom[langue]}</span>
-        </div>
-
-        {/* 6. Bas : gros boutons sur une ligne. */}
-        <div className="grid grid-cols-4 gap-1.5">
+        {/* 4. Gros boutons : 4 sur une ligne (76 px). */}
+        <div className="grid h-[76px] grid-cols-4 gap-1.5">
           {gros.map((b) => (
             <BoutonV4
               key={b.id}
@@ -248,14 +277,15 @@ export default function EcranPrincipal() {
               libelle={t(b.libelle)}
               verrouille={b.statut === 'verrouille'}
               actif={panneau === b.panneau}
+              forme={formeGros[b.id] ?? 'carre'}
               pastille={b.id === 'gros_dossiers' && pastilleDossiers}
               onClick={b.id === 'gros_dossiers' ? ouvrirDossiers : () => ouvrirPanneau(b.panneau)}
             />
           ))}
         </div>
 
-        {/* 7. Bas : petits boutons sur une ligne (MAJUSCULES). */}
-        <div className="grid grid-cols-6 gap-1">
+        {/* 5. Petits boutons : 6 sur une ligne (64 px), MAJUSCULES 9 px. */}
+        <div className="grid h-[64px] grid-cols-6 gap-1">
           {petits.map((b) => (
             <BoutonV4
               key={b.id}
@@ -272,7 +302,10 @@ export default function EcranPrincipal() {
 
       {/* Panneau ouvert : fenêtre par-dessus l'écran (avec ✕). */}
       {panneau && (
-        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/60 p-3">
+        <div
+          data-testid="panneau"
+          className="fixed inset-0 z-20 flex items-center justify-center bg-black/60 p-3"
+        >
           <div className="w-full max-w-sm">
             {panneau === 'tresor' && (
               <PanneauTresor
@@ -332,7 +365,13 @@ export default function EcranPrincipal() {
               </div>
             )}
             {panneau === 'briefing' && (
-              <Briefing rapport={rapport} paysId={partie.pays.id} onFermer={() => setPanneau(null)} />
+              <Briefing
+                rapport={rapport}
+                paysId={partie.pays.id}
+                langue={langue}
+                sondagePrecedent={sondagePrecedent}
+                onFermer={() => setPanneau(null)}
+              />
             )}
             {panneau === 'age' && <PanneauAge onFermer={() => setPanneau(null)} />}
             {panneau === 'date' && (

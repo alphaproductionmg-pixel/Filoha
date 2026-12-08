@@ -1,6 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react';
-import { formaterVariation } from '../utils/format';
+import { ChevronUp, ChevronDown, X } from 'lucide-react';
+import {
+  formaterIndice,
+  formaterMilliards,
+  formaterPourcent,
+  formaterVariation,
+  formaterVariationMilliards,
+} from '../utils/format';
 import type { Langue } from '../engine/types';
 import type { CauseStat } from '../engine/causes';
 import Card from './Card';
@@ -18,6 +24,12 @@ export interface LigneIndicateur {
   delta?: number;
   /** Causes de la variation (si disponibles). */
   causes?: CauseStat[];
+  /** Forme de la valeur affichée (défaut « indice »). */
+  formatage?: 'indice' | 'pourcent' | 'milliards';
+  /** Texte de la valeur déjà formate (remplace `formatage` ; ex. dette). */
+  texteValeur?: string;
+  /** Forme de la variation (défaut « indice »). */
+  uniteVariation?: 'milliards' | 'indice';
 }
 
 interface ProprietesPanneauIndicateurs {
@@ -31,10 +43,26 @@ interface ProprietesPanneauIndicateurs {
   onFermer: () => void;
 }
 
+/** Formate la valeur d'une ligne selon son `formatage`. */
+function formaterValeurLigne(ligne: LigneIndicateur, langue: Langue): string {
+  if (ligne.texteValeur !== undefined) return ligne.texteValeur;
+  switch (ligne.formatage) {
+    case 'pourcent':
+      return formaterPourcent(ligne.valeur, langue);
+    case 'milliards':
+      return formaterMilliards(ligne.valeur, langue);
+    case 'indice':
+    default:
+      return formaterIndice(ligne.valeur, langue);
+  }
+}
+
 /**
  * Panneau générique de statistiques (économiques ou sociales), lecture seule,
- * avec la variation du mois et les causes (étape 04, point 4 / corrections
- * série 2, point A2).
+ * avec la variation du mois (flèche + signe, en points ou en milliards) et
+ * les causes (étape 04, point 4 / corrections série 3, points A3/A4).
+ * Aucun nombre brut : toutes les valeurs passent par `format.ts` (virgule,
+ * unités, 1 décimale pour les indices, 2 pour les milliards).
  */
 export default function PanneauIndicateurs({ titre, lignes, langue, onFermer }: ProprietesPanneauIndicateurs) {
   const { t } = useTranslation();
@@ -57,12 +85,23 @@ export default function PanneauIndicateurs({ titre, lignes, langue, onFermer }: 
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-sm font-semibold text-slate-200">{t(ligne.libelle)}</span>
               <span className="flex items-baseline gap-2">
-                <span className="font-titre text-sm font-bold text-light">{ligne.valeur}</span>
+                <span className="font-titre text-sm font-bold text-light">
+                  {formaterValeurLigne(ligne, langue)}
+                </span>
                 {ligne.delta !== undefined && ligne.delta !== 0 && (
                   <span
-                    className={`text-xs font-bold ${ligne.delta > 0 ? 'text-up' : 'text-down'}`}
+                    className={`flex items-center gap-0.5 text-xs font-bold ${
+                      ligne.delta > 0 ? 'text-up' : 'text-down'
+                    }`}
                   >
-                    {formaterVariation(ligne.delta, 2, langue)}
+                    {ligne.delta > 0 ? (
+                      <ChevronUp size={12} aria-hidden />
+                    ) : (
+                      <ChevronDown size={12} aria-hidden />
+                    )}
+                    {ligne.uniteVariation === 'milliards'
+                      ? formaterVariationMilliards(ligne.delta, langue)
+                      : formaterVariation(ligne.delta, 1, langue)}
                   </span>
                 )}
               </span>

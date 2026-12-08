@@ -142,4 +142,19 @@ describe('Rapport « pourquoi » (étape 04, point 4)', () => {
       }
     }
   });
+
+  it('point E : un écart > 0,001 sans limite jouée doit avoir sa cause (pas de trou)', () => {
+    // La limite n'a pas joué (|mouvement brut| ≤ limite), mais un écart
+    // > 0,001 reste entre la variation appliquée et le mouvement brut.
+    // La cause « Limite de variation » doit l'enregistrer : sinon la somme
+    // des causes ne serait pas égale à la variation et le test de somme
+    // échouerait (pas de cause pour cacher le trou).
+    const registre = new RegistreCauses();
+    // retour brut = 1 × (10 − 10) = 0 ; variation appliquée = 5 ; limite = 100.
+    enregistrerConvergence(registre, 'test', 5, 1, 10, 10, [], 100);
+    const causes = registre.causesPour('test');
+    const somme = causes.reduce((acc, c) => acc + c.valeur, 0);
+    expect(causes.some((c) => c.cause === CAUSE_LIMITE)).toBe(true);
+    expect(somme).toBeCloseTo(5, 5);
+  });
 });

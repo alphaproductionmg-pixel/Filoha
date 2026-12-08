@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import type { Country, Langue, President, Regime } from '../engine/types';
-import Avatar from './Avatar';
 import Flag from './Flag';
 
 interface ProprietesBandeau {
-  /** Président, pays, date actuelle. */
+  /** Président, pays, date actuelle (l'avatar n'est plus dans la bande —
+   *  il est déjà affiché au centre, point B3). */
   partie: {
     president: President;
     pays: Country;
@@ -21,10 +21,11 @@ interface ProprietesBandeau {
 }
 
 /**
- * Bandeau de l'écran principal (disposition V4, corrections série 2).
- * ⚙️ (réglages), nom du président, drapeau, « Mandat 1 · Mois X / Y » (si
- * durée de mandat > 0) ou le type de régime, et la date dans un cadre à
- * droite (toucher la date ouvre le panneau Date).
+ * Bandeau de l'écran principal (disposition V4, corrections série 3,
+ * point B3). Une seule ligne de 56 px : ⚙️ (réglages) · drapeau · nom ·
+ * « Mandat 1 · Mois 1 / 60 » (taille 11 px, coupé avec « … » si trop long)
+ * · date dans un cadre à droite. L'avatar du président est retiré de la
+ * bande : il est déjà affiché au centre (le nom n'apparaît pas deux fois).
  */
 export default function Bandeau({
   partie,
@@ -46,7 +47,10 @@ export default function Bandeau({
       : t(`regimes.${regime}`);
 
   return (
-    <div className="flex items-center justify-between gap-2 rounded-xl border border-gold/40 bg-card p-3">
+    <div
+      data-testid="bande"
+      className="flex h-14 items-center gap-2 overflow-hidden rounded-xl border border-gold/40 bg-card p-2"
+    >
       <button
         type="button"
         onClick={onOuvrirReglages}
@@ -55,27 +59,20 @@ export default function Bandeau({
       >
         ⚙️
       </button>
-      <div className="flex items-center gap-2">
-        <Avatar id={partie.president.avatar} taille={36} />
-        <div className="flex flex-col">
-          <span className="font-titre text-sm font-bold text-light">{partie.president.nom}</span>
-          <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
-            <Flag pays={partie.pays} className="h-4 w-6" />
-            {partie.pays.nom[langue]}
-          </span>
-        </div>
+      <Flag pays={partie.pays} className="h-4 w-6 shrink-0" />
+      <div className="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-semibold text-slate-200">
+        <span className="truncate">{partie.pays.nom[langue]}</span>
+        <span className="shrink-0 text-slate-500">·</span>
+        <span className="truncate text-gold">{mandat}</span>
       </div>
-      <div className="flex flex-col items-end gap-1">
-        <span className="text-[11px] font-semibold text-gold">{mandat}</span>
-        <button
-          type="button"
-          onClick={onOuvrirDate}
-          className="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs font-semibold text-light hover:bg-white/10"
-          aria-label={t('bande.date')}
-        >
-          {date}
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onOuvrirDate}
+        className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs font-semibold text-light hover:bg-white/10"
+        aria-label={t('bande.date')}
+      >
+        {date}
+      </button>
     </div>
   );
 }
