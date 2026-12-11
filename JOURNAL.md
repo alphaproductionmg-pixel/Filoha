@@ -736,7 +736,7 @@ Graines / générateurs : inchangés. Somme des causes = variation : vrai (invar
 - **Build** : `npm run build` → OK.
 - **Non-régression règle 21** : **identique** à `4f8bb6d` (tableau chiffré dans la section série 2 ; `realisme_03C.test.ts` 82/82, `causes.test.ts` somme exacte + test « écart sans limite » point E).
 - **Captures** : non produites (sandbox sans navigateur — les écrans sont vérifiés par **tests RTL**, voir `LISEZ_MOI.md`).
-- **Push** sur `arena/ff778a8b-filoha`, PR n°11 **ouverte, non fusionnée** (règle 22).
+- **Push** sur `arena/ff778a8b-filoha`, PR n°12 **ouverte, non fusionnée** (règle 22).
 
 ## Étape 04 — corrections série 4 (CORRECTIONS_4), vérification du commit `f38d72a` — 2026-12-07
 
@@ -765,7 +765,7 @@ Graines / générateurs : inchangés. Somme des causes = variation : vrai (invar
 - **Build** : `npm run build` → OK.
 - **Non-régression règle 21** : **identique** à `f38d72a` (tableau chiffré dans la section série 3 ; `realisme_03C.test.ts` 82/82, `causes.test.ts` somme exacte).
 - **Captures** : non produites (sandbox sans navigateur — les écrans sont vérifiés par **tests RTL**, voir `LISEZ_MOI.md`).
-- **Push** sur `arena/ff778a8b-filoha`, PR n°11 **ouverte, non fusionnée** (règle 22).
+- **Push** sur `arena/ff778a8b-filoha`, PR n°12 **ouverte, non fusionnée** (règle 22).
 
 ## Étape 04 — corrections série 5 (CORRECTIONS_5), vérification du commit `3dd9933` — 2026-12-11
 
@@ -794,7 +794,7 @@ Le correctif a été appliqué **tel quel** (patch `git apply`), sans modificati
 - **Tests** : **245/245**, **5 fois de suite**.
 - **Build** : `npm run build` → OK.
 - **Audit règle 21** : **identique** à `3dd9933` (le moteur n'est pas touché — seuls `Bandeau.tsx`, `BoutonV4.tsx`, `icones.ts`, `icones.test.ts`, `serie5.test.tsx`, `EcranPrincipal.test.tsx`).
-- **Push** sur `arena/ff778a8b-filoha`, PR n°11 **ouverte, non fusionnée** (règle 22).
+- **Push** sur `arena/ff778a8b-filoha`, PR n°12 **ouverte, non fusionnée** (règle 22).
 
 ## Étape 04 — Icones images (ICONES), vérification du commit `a291207` — 2026-12-11
 
@@ -823,4 +823,4 @@ Le correctif a été **téléchargé** (`ETAPE_04_ICONES.patch`, jamais recopié
 - **Tests** : `npx vitest run` → **248/248**.
 - **Build** : `npm run build` → OK.
 - **Audit règle 21** : **identique** à `a291207` (le moteur n'est pas touché — seuls les fichiers d'icônes/interface : `Bandeau.tsx`, `BarrePopularite.tsx`, `BarreStat.tsx`, `BoutonV4.tsx`, `ControleTemps.tsx`, `IconeImage.tsx`, `icones.ts`, `icones.test.ts`, `serie5.test.tsx`, `src/assets/icones/`).
-- **Push** sur `arena/ff778a8b-filoha`, PR n°11 **ouverte, non fusionnée** (règle 22).
+- **Push** sur `arena/ff778a8b-filoha`, PR n°12 **ouverte, non fusionnée** (règle 22).
