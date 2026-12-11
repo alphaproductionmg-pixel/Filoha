@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Lock } from 'lucide-react';
 import BulleVerrou from './BulleVerrou';
+import IconeImage from './IconeImage';
 
 interface ProprietesBoutonV4 {
   /** Icône (emoji, via le registre d'icônes). */
@@ -86,12 +87,7 @@ export default function BoutonV4({
             !
           </span>
         )}
-        <span
-          className={`leading-none ${compact || majuscules ? 'text-[20px]' : 'text-[26px]'}`}
-          aria-hidden
-        >
-          {icone}
-        </span>
+        <IconeImage nom={icone} taille={majuscules ? 28 : compact ? 38 : 40} />
         <span
           className={`font-titre font-semibold leading-tight whitespace-nowrap ${
             majuscules ? 'text-[9px] uppercase tracking-wide' : compact ? 'text-[10px]' : 'text-[11px]'

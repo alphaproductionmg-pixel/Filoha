@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { Country, Langue, President, Regime } from '../engine/types';
+import IconeImage from './IconeImage';
+import { iconeBouton } from '../ui/icones';
 import Flag from './Flag';
 
 interface ProprietesBandeau {
@@ -57,7 +59,7 @@ export default function Bandeau({
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-lg hover:bg-white/10"
         aria-label={t('bande.regler')}
       >
-        ⚙️
+        <IconeImage nom={iconeBouton('bande_regler')} taille={26} />
       </button>
       <span role="img" aria-label={partie.pays.nom[langue]} className="flex shrink-0">
         <Flag pays={partie.pays} className="h-4 w-6 shrink-0" />

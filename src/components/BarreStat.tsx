@@ -7,6 +7,7 @@ import {
 } from '../utils/format';
 import type { Langue } from '../engine/types';
 import BulleVerrou from './BulleVerrou';
+import IconeImage from './IconeImage';
 
 interface ProprietesBarreStat {
   /** Icône (emoji) de la barre. */
@@ -92,11 +93,11 @@ export default function BarreStat({
     >
       <div className="flex items-center justify-between gap-1">
         <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-300">
-          <span aria-hidden>{icone}</span>
+          <IconeImage nom={icone} taille={18} />
           {verrouille && <Lock size={11} aria-hidden />}
         </span>
         {!verrouille && (
-          <span className="font-titre text-[12px] font-bold text-light">{texteValeur}</span>
+          <span className="whitespace-nowrap font-titre text-[11px] font-bold text-light min-[360px]:text-[12px]">{texteValeur}</span>
         )}
       </div>
       {!verrouille && (

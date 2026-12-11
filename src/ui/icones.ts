@@ -59,44 +59,65 @@ export function indicateursParCategorie(categorie: CategorieIndicateur): Indicat
 }
 
 /**
- * Registre des ICÔNES des boutons de la disposition V4 (corrections série 2,
- * point B7). UN SEUL registre : les emojis vivent ici, et `disposition.ts`
- * ne contient que la CLÉ de l'icône (pas l'emoji). Aucun bouton n'utilise
- * l'icône par défaut (🔧).
- *
- * Emojis provisoires (pas de reprises du décor de l'image de référence).
+ * Registre des ICONES des boutons de la disposition V4.
+ * Chaque icone est une IMAGE (fichier `src/assets/icones/<nom>.webp`), creee par
+ * le proprietaire. `disposition.ts` contient la CLE du bouton ; ce registre donne
+ * le NOM du fichier image. Changer une icone = remplacer le fichier (meme nom).
+ * Les noms sont en lettres simples (a-z) uniquement.
  */
+const FICHIERS_ICONES = import.meta.glob('../assets/icones/*.webp', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>;
+
+/** Adresse (URL) de chaque image d'icone, par nom de fichier sans extension. */
+export const IMAGES_ICONES: Record<string, string> = Object.fromEntries(
+  Object.entries(FICHIERS_ICONES).map(([chemin, url]) => [
+    chemin.replace(/^.*\//, '').replace(/\.webp$/, ''),
+    url,
+  ]),
+);
+
+/** Cle du bouton -> nom du fichier image (sans extension). */
 export const ICONES_BOUTONS: Record<string, string> = {
-  // Barre du haut (série 4, point 4 — liste exacte attendue par le test).
-  barre_tresor: '💵',
-  barre_sante: '❤️',
-  barre_popularite: '😊',
-  barre_capital: '\\u{1F9E0}',
+  // Barre du haut.
+  barre_tresor: 'tresor',
+  barre_sante: 'sante',
+  barre_popularite: 'popularite',
+  barre_capital: 'capital',
   // Bande.
-  bande_regler: '⚙️',
+  bande_regler: 'reglages',
   // Colonne gauche.
-  gauche_age: '⏳',
-  gauche_parmois: '📊',
-  gauche_temps: '⏯️',
+  gauche_age: 'age',
+  gauche_parmois: 'parmois',
+  // Controle du temps.
+  temps_pause: 'pause',
+  temps_jouer: 'lecture',
+  temps_accelerer: 'avance',
   // Colonne droite.
-  droite_presse: '📰',
-  droite_sondages: '📋',
-  droite_parlement: '🏛️',
-  // Bas — gros boutons.
-  gros_dossiers: '📁',
-  gros_budget: '💰',
-  gros_lois: '⚖️',
-  gros_diplomatie: '🤝',
-  // Bas — petits boutons.
-  petits_ministres: '👔',
-  petits_armee: '🪖',
-  petits_economie: '📈',
-  petits_societe: '👥',
-  petits_sante: '🩺',
-  petits_famille: '👨‍👩‍👧',
+  droite_presse: 'presse',
+  droite_sondages: 'sondages',
+  droite_parlement: 'parlement',
+  // Bas : gros boutons.
+  gros_dossiers: 'dossiers',
+  gros_budget: 'budget',
+  gros_lois: 'lois',
+  gros_diplomatie: 'diplomatie',
+  // Bas : petits boutons.
+  petits_ministres: 'ministres',
+  petits_armee: 'armee',
+  petits_economie: 'economie',
+  petits_societe: 'societe',
+  petits_sante: 'santepub',
+  petits_famille: 'famille',
 };
 
-/** Icône d'un bouton par sa clé (repli : 🔧 = icône par défaut, jamais utilisée). */
+/** Nom de l'image d'un bouton par sa cle (repli : reglages, jamais utilise). */
 export function iconeBouton(cle: string): string {
-  return ICONES_BOUTONS[cle] ?? '🔧';
+  return ICONES_BOUTONS[cle] ?? 'reglages';
+}
+
+/** URL de l'image d'une icone par son nom ('' si le fichier n'existe pas). */
+export function urlIcone(nom: string): string {
+  return IMAGES_ICONES[nom] ?? '';
 }

@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { SondageMensuel } from '../engine/types';
+import { iconeBouton } from '../ui/icones';
+import IconeImage from './IconeImage';
 
 interface ProprietesBarre {
   /** Sondage du mois : le chiffre affiché est le sondage, pas la valeur exacte. */
@@ -38,9 +40,9 @@ export default function BarrePopularite({ sondage, actif = false, onClick }: Pro
     >
       <div className="flex items-center justify-between gap-1">
         <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-300">
-          <span aria-hidden>😊</span>
+          <IconeImage nom={iconeBouton('barre_popularite')} taille={18} />
         </span>
-        <span className="font-titre text-[12px] font-bold text-light">
+        <span className="whitespace-nowrap font-titre text-[12px] font-bold text-light">
           {Math.round(valeur)}
           <span className="ml-1 text-[10px] font-normal text-slate-400">
             ±{Math.round(marge)}

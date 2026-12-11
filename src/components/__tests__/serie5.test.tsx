@@ -14,7 +14,7 @@ afterEach(cleanup);
 
 describe('Série 5 — BoutonV4', () => {
   it("l'enveloppe du bouton prend la hauteur de sa case (h-full min-h-0)", () => {
-    const { container } = render(<BoutonV4 icone="📁" libelle="Dossiers" />);
+    const { container } = render(<BoutonV4 icone="dossiers" libelle="Dossiers" />);
     const enveloppe = container.firstElementChild as HTMLElement;
     expect(enveloppe.className).toContain('h-full');
     expect(enveloppe.className).toContain('min-h-0');
@@ -25,18 +25,20 @@ describe('Série 5 — BoutonV4', () => {
   });
 
   it('le cadenas est dans le coin (absolute), il ne prend pas de ligne', () => {
-    render(<BoutonV4 icone="🪖" libelle="Armée" verrouille majuscules />);
+    render(<BoutonV4 icone="armee" libelle="Armée" verrouille majuscules />);
     const cadenas = screen.getByTestId('cadenas');
     expect(cadenas.getAttribute('class')).toContain('absolute');
   });
 
-  it("petits boutons (majuscules) : icône 20 px", () => {
-    render(<BoutonV4 icone="🪖" libelle="Armée" majuscules />);
-    expect(screen.getByText('🪖').className).toContain('text-[20px]');
+  it("petits boutons (majuscules) : image de 28 px", () => {
+    const { container } = render(<BoutonV4 icone="armee" libelle="Armée" majuscules />);
+    const img = container.querySelector('img[data-icone="armee"]') as HTMLImageElement;
+    expect(img).not.toBeNull();
+    expect(img.getAttribute('width')).toBe('28');
   });
 
-  it('Capital = 🤵 (U+1F9E0)', () => {
-    expect(ICONES_BOUTONS.barre_capital).toBe('\\u{1F9E0}');
+  it("Capital = image 'capital'", () => {
+    expect(ICONES_BOUTONS.barre_capital).toBe('capital');
   });
 });
 
