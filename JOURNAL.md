@@ -924,4 +924,4 @@ Le vérificateur a relevé **3 défauts bloquants** sur le commit `dc280d7` ; la
 | ARG | santé +20 % | 928 | 48.8 | 31.7 | 7.56 | 57.0 |
 | ARG | défense −30 % | 925 | 48.1 | 24.8 | 7.56 | 50.5 |
 
-- **Push** sur `arena/ff778a8b-filoha`, **PR n°13** « Étape 05 — budget détaillé » **ouverte, non fusionnée** : https://github.com/alphaproductionmg-pixel/Filoha/pull/13 — commit `<HASH>` (règle 22).
+- **Push** sur `arena/ff778a8b-filoha`, **PR n°13** « Étape 05 — budget détaillé » **ouverte, non fusionnée** : https://github.com/alphaproductionmg-pixel/Filoha/pull/13 — commit `cf4bfe` (règle 22).
