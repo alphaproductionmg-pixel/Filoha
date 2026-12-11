@@ -1,8 +1,9 @@
 import { create } from 'zustand';
-import { initialiserPartie, nextTurn, rapportDepart } from '../engine/simulation';
+import { initialiserPartie, nextTurn, rapportDepart, validerBudget } from '../engine/simulation';
 import { CAPITAL_DEPART } from '../engine/constants';
 import { ACTION_DISCOURS_NATION, depenserCapital, effetsDiscours } from '../engine/capital';
-import type { Country, GameState, ModeDepart, NiveauDeJeu, President, RapportMensuel } from '../engine/types';
+import { budgetVide } from '../engine/budget';
+import type { BudgetDetaille, Country, GameState, ModeDepart, NiveauDeJeu, President, RapportMensuel } from '../engine/types';
 
 /** État de la partie au démarrage : janvier 2026, 1 tour = 1 mois. */
 const DATE_DEBUT = { mois: 1, annee: 2026 } as const;
@@ -14,9 +15,10 @@ const DATE_DEBUT = { mois: 1, annee: 2026 } as const;
  * et de l'effet budgétaire sur le niveau du PIB (`ecartPibBudget`…). Passée à 5
  * (audit 03C, trajectoires FMI) : ajout de `croissanceReference`, retrait de
  * `reperes.excesDetreDepart`, nouvelles données de départ 2025. Passée à 6
- * (corrections étape 04) : le champ `cause` sur les effets différés.
+ * (corrections étape 04) : le champ `cause` sur les effets différés. Passée à
+ * 7 (étape 05) : ajout du `budget` détaillé (impôts + postes de dépenses).
  */
-const VERSION_ETAT = 6;
+const VERSION_ETAT = 7;
 
 /** État global du jeu (Zustand). */
 interface EtatJeu {
@@ -47,6 +49,13 @@ interface EtatJeu {
    * bouton se trouve dans Dossiers). Renvoie le résultat de la dépense.
    */
   faireDiscours: () => { accepte: boolean; raison: string; capital: number };
+  /**
+   * Valider le budget détaillé (étape 05, plan §5). Coûte 10 capital politique
+   * fixe (COUTS_ACTIONS.budget) ; appliqué au début du mois suivant (le choc
+   * de prix de la TVA/accises est stocké dans l'état). UNIQUE lieu de
+   * validation : le bouton Valider de l'écran Budget.
+   */
+  validerBudget: (budget: BudgetDetaille) => { accepte: boolean; raison: string };
 }
 
 /**
@@ -77,6 +86,11 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
       effetsDifferes: [],
       capitalPolitique: CAPITAL_DEPART,
       dernierDiscoursMois: -1,
+      // Étape 05 : budget détaillé (toutes les variations à 0 au départ).
+      budget: budgetVide(),
+      // Étape 05 : aucun choc de prix en cours au départ.
+      chocsPrix: [],
+      chocPrixApplique: 0,
     };
     // Correction A1 : un premier briefing + un premier sondage au mois 1,
     // avant tout tour (la partie démarre en pause, briefing ouvert).
@@ -116,5 +130,16 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
       },
     });
     return res;
+  },
+  validerBudget: (budget) => {
+    const etat = get();
+    const partie = etat.partie;
+    if (!partie) return { accepte: false, raison: 'erreur_action_inconnue' };
+    // Validation + dépense : `validerBudget` déduit le capital et stocke le
+    // choc de prix pour 12 mois (le budget s'applique au début du mois suivant).
+    const res = validerBudget(partie, budget);
+    if (!res.accepte || !res.etat) return { accepte: false, raison: res.raison };
+    set({ partie: res.etat });
+    return { accepte: true, raison: '' };
   },
 }));

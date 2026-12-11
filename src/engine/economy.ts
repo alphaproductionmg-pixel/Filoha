@@ -281,6 +281,11 @@ export function majEconomie(
   annee: number,
   mois: number = 1,
   registre: RegistreCauses = new RegistreCauses(),
+  // Étape 05, plan §4c : chocs de prix de la TVA/accises (points d'inflation
+  // annuelle). `chocPrixAvant` = part déjà incluse dans stats.inflation (mois
+  // précédent) ; `chocPrixApres` = part à inclure ce mois-ci. 0 sans action.
+  chocPrixAvant = 0,
+  chocPrixApres = 0,
 ): ResultatEconomie {
   // PIB NOMINAL du mois : la valeur stockée (indexée chaque mois sur la
   // croissance réelle + inflation). Les finances publiques (recettes, dette,
@@ -536,7 +541,11 @@ export function majEconomie(
   const multRecettes = groupe?.multiplicateurRecettes ?? 0.25;
   // Variation de recettes due au JOUEUR (par rapport à la base FMI du mois) :
   // le changement de la base n'est pas une décision du joueur.
-  const deltaRecettes = recettesPourcent - recettesBase;
+  // Étape 05, plan §4b : cette variation est PONDÉRÉE selon le TYPE d'impôt
+  // (classement OCDE, Arnold 2008 : les impôts nuisibles freinent plus la
+  // croissance) via `facteurCroissanceImpots` (1 = neutre).
+  const deltaRecettes =
+    (recettesPourcent - recettesBase) * (fiscale.facteurCroissanceImpots ?? 1);
   // Facteur de récession : multiplicateurs plus forts quand l'économie est
   // sous son potentiel par MANQUE DE DEMANDE (jusqu'à ×1,7, Auerbach et
   // Gorodnichenko 2012). Il se déclenche seulement quand la croissance est
@@ -607,16 +616,24 @@ export function majEconomie(
       (deficitAnnuelActuel - deficitSansAction) * INFLATION_EFFET_DEFICIT,
       INFLATION_EFFET_DEFICIT_MAX,
     );
+  // Étape 05, plan §4c : la TVA/accises change le NIVEAU des prix une fois
+  // (FMI Benedek 2015, passage presque total) : l'inflation annuelle reçoit
+  // +choc pendant 12 mois, puis le choc disparaît d'un coup (effet de base).
+  // Le choc est donc HORS de la convergence : on fait converger l'inflation
+  // « sous-jacente » (sans choc), puis on ajoute le choc du mois.
   const inflationAvant = stats.inflation;
+  const sousJacenteAvant = inflationAvant - chocPrixAvant;
   stats.inflation = borne(
-    stats.inflation +
+    sousJacenteAvant +
       variationLimitee(
-        (cibleInflation - stats.inflation) * INFLATION_CONVERGENCE,
+        (cibleInflation - sousJacenteAvant) * INFLATION_CONVERGENCE,
         INFLATION_VARIATION_MAX,
-      ),
+      ) +
+      chocPrixApres,
     BORNES.inflation.min,
     BORNES.inflation.max,
   );
+  const variationChoc = chocPrixApres - chocPrixAvant;
   // Causes de l'inflation : trajectoire FMI + déficit supplémentaire du joueur.
   const primeDeficit = Math.min(
     (deficitAnnuelActuel - deficitSansAction) * INFLATION_EFFET_DEFICIT,
@@ -628,18 +645,19 @@ export function majEconomie(
   enregistrerConvergence(
     registre,
     'inflation',
-    stats.inflation - inflationAvant,
+    stats.inflation - inflationAvant - variationChoc,
     INFLATION_CONVERGENCE,
     inflationTraj,
-    inflationAvant,
-    [
-      { cause: 'deficit', valeur: primeDeficit },
-    ],
+    sousJacenteAvant,
+    [{ cause: 'deficit', valeur: primeDeficit }],
     INFLATION_VARIATION_MAX,
     1,
     0,
     stats.inflation === BORNES.inflation.min || stats.inflation === BORNES.inflation.max,
   );
+  // Étape 05 : le choc de prix TVA/accises est une cause à part, nommée
+  // (plan §6) : il entre (+choc) puis sort (−choc) 12 mois plus tard.
+  registre.ajouter('inflation', 'budget_tva_accises', variationChoc);
 
   // 6. Chômage (loi d'Okun, Ball et al. 2017) :
   //    - partie budgétaire : le chômage suit l'ÉCART DE NIVEAU du PIB dû au

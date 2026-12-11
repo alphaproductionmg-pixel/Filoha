@@ -1,6 +1,7 @@
 import { paysParId } from '../../data/countries';
 import { initialiserPartie } from '../simulation';
 import { CAPITAL_DEPART } from '../constants';
+import { budgetVide } from '../budget';
 import type { GameState, President } from '../types';
 
 /** Président fictif pour les tests du moteur. */
@@ -33,6 +34,10 @@ export function etatPour(idPays: string, modifications: Partial<GameState> = {})
     effetsDifferes: [],
     capitalPolitique: CAPITAL_DEPART,
     dernierDiscoursMois: -1,
+    // Étape 05 : budget détaillé (vide au départ) et aucun choc de prix.
+    budget: budgetVide(),
+    chocsPrix: [],
+    chocPrixApplique: 0,
     ...modifications,
   };
 }

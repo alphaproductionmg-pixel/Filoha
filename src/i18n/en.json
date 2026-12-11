@@ -168,7 +168,14 @@
     "discours_nation": "Speech to the nation",
     "effet_differe": "Deferred effect",
     "retour_normale": "Return to normal",
-    "limite_variation": "Variation limit"
+    "limite_variation": "Variation limit",
+    "budget_sante": "Health Budget",
+    "budget_education": "Education Budget",
+    "budget_economie": "Economy Budget",
+    "budget_securite": "Security Budget",
+    "budget_defense": "Defense Budget",
+    "budget_social": "Social Budget",
+    "budget_tva_accises": "VAT and excise duties"
   },
   "temps": {
     "pause": "Pause",
@@ -265,5 +272,24 @@
     "economie": "Economy",
     "societe": "Society",
     "rapport12": "Report of the last 12 months"
+  },
+  "budget": {
+    "recettes": "Revenues",
+    "depenses": "Expenditure",
+    "solde": "Balance",
+    "onglet_recettes": "Revenues",
+    "onglet_depenses": "Expenditure",
+    "montant_an": "per year",
+    "variation": "Change",
+    "fixe": "Fixed",
+    "interet": "Debt interest",
+    "valider": "Validate budget",
+    "annuler": "Cancel",
+    "capital_insuffisant": "Insufficient political capital",
+    "pas_de_changement": "No pending change",
+    "en_vigueur": "New budget in force",
+    "grisee": "Greyed out",
+    "inclus": "included in",
+    "aperçu": "Preview of new balance"
   }
 }

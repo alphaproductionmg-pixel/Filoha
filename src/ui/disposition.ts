@@ -95,7 +95,7 @@ export const BOUTONS: BoutonDisposition[] = [
 
   // 6. Bas — gros boutons.
   { id: 'gros_dossiers', zone: 'basGrosBoutons', ordre: 0, iconeCle: 'gros_dossiers', libelle: 'gros.dossiers', panneau: 'dossiers', statut: 'actif' },
-  { id: 'gros_budget', zone: 'basGrosBoutons', ordre: 1, iconeCle: 'gros_budget', libelle: 'gros.budget', panneau: null, statut: 'verrouille' },
+  { id: 'gros_budget', zone: 'basGrosBoutons', ordre: 1, iconeCle: 'gros_budget', libelle: 'gros.budget', panneau: 'budget', statut: 'actif' },
   { id: 'gros_lois', zone: 'basGrosBoutons', ordre: 2, iconeCle: 'gros_lois', libelle: 'gros.lois', panneau: null, statut: 'verrouille' },
   { id: 'gros_diplomatie', zone: 'basGrosBoutons', ordre: 3, iconeCle: 'gros_diplomatie', libelle: 'gros.diplomatie', panneau: null, statut: 'verrouille' },
 

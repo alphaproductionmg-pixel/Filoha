@@ -14,6 +14,7 @@ import {
   CIBLE_CRIMINALITE_EFFET_CHOMAGE,
   CIBLE_CRIMINALITE_EFFET_CORRUPTION,
   CIBLE_CRIMINALITE_EFFET_EDUCATION,
+  CIBLE_CRIMINALITE_EFFET_SECURITE,
   CIBLE_CRIMINALITE_SEUIL_CHOMAGE,
   CIBLE_ENVIRONNEMENT_BONUS_BUDGET_FAIBLE,
   CIBLE_ENVIRONNEMENT_EFFET_CORRUPTION,
@@ -32,8 +33,10 @@ import {
 } from './constants';
 import { borne, bruit, variationLimitee } from './helpers';
 import { RegistreCauses, enregistrerCauses, enregistrerConvergence } from './causes';
+import { budgetVide, ecartEquivalentPoste } from './budget';
 import type { GenerateurNombre } from './random';
 import type {
+  BudgetDetaille,
   EconomieStructurelle,
   PolitiqueFiscale,
   ReperesPays,
@@ -54,34 +57,52 @@ export function majSociete(
   gen: GenerateurNombre,
   capaciteEtat = 100,
   registre: RegistreCauses = new RegistreCauses(),
+  budget: BudgetDetaille = budgetVide(),
+  paysId: string = '',
 ): void {
   // Écarts de politique budgétaire et de corruption par rapport au départ du pays.
-  const ecartDepenses = fiscale.depensesPubliquesPourcentPib - reperes.depensesPubliques;
+  // Étape 05 : les effets sur les indices sociaux utilisent des écarts PAR
+  // POSTE du budget (plan §4a). Le total n'est conservé que pour le bonus
+  // environnement « budget faible » (ci-dessous).
   const ecartCorruption = stats.corruption - reperes.corruption;
+  // Étape 05 : si le budget est VIDE (toutes les variations à 0 — cas des
+  // appels directs sur le levier fiscale, comme les tests du moteur), on
+  // conserve l'écart TOTAL des dépenses (comme avant l'étape 05) : sans
+  // action, les chiffres restent identiques (règle d'or 1).
+  const budgetActif = Object.values(budget.variationsPostes).some((v) => v !== 0);
+  const ecartDepenses = fiscale.depensesPubliquesPourcentPib - reperes.depensesPubliques;
 
   // Capacité de l'État (« annoncer ≠ réaliser ») : une capacité faible réduit
   // l'efficacité des dépenses publiques sur les indices sociaux (étape 03C,
   // feuille de route §2.5). Effet maximal à capacité 0, nul à capacité 100.
   const facteurCapacité = 1 - (CAPACITE_ETAT_EFFET_MAX * (1 - capaciteEtat / 100));
 
+  // Écarts équivalents PAR POSTE (points de PIB, borne à [-10 ; +10]) : si
+  // toutes les lignes bougent du même %, chacun vaut l'ancien écart total
+  // (règle d'or). (Défense et social sont gérés dans politics.ts, plan §4a.)
+  const eqSante = budgetActif ? ecartEquivalentPoste(paysId, reperes, budget, 'sante') : ecartDepenses;
+  const eqEducation = budgetActif ? ecartEquivalentPoste(paysId, reperes, budget, 'education') : ecartDepenses;
+  const eqEconomie = budgetActif ? ecartEquivalentPoste(paysId, reperes, budget, 'economie') : ecartDepenses;
+  const eqSecurite = budgetActif ? ecartEquivalentPoste(paysId, reperes, budget, 'securite') : 0;
+
   // 1. Cibles du mois : niveau de départ du pays + effet des décisions et de la conjoncture.
   const cibleSante = borne(
     reperes.sante +
-      ecartDepenses * CIBLE_SANTE_EFFET_DEPENSES * facteurCapacité -
+      eqSante * CIBLE_SANTE_EFFET_DEPENSES * facteurCapacité -
       ecartCorruption * CIBLE_SANTE_EFFET_CORRUPTION,
     BORNES.sante.min,
     BORNES.sante.max,
   );
   const cibleEducation = borne(
     reperes.education +
-      ecartDepenses * CIBLE_SANTE_EFFET_DEPENSES * facteurCapacité -
+      eqEducation * CIBLE_SANTE_EFFET_DEPENSES * facteurCapacité -
       ecartCorruption * CIBLE_SANTE_EFFET_CORRUPTION,
     BORNES.education.min,
     BORNES.education.max,
   );
   const cibleInfrastructures = borne(
     reperes.infrastructures +
-      ecartDepenses * CIBLE_INFRASTRUCTURES_EFFET_DEPENSES * facteurCapacité -
+      eqEconomie * CIBLE_INFRASTRUCTURES_EFFET_DEPENSES * facteurCapacité -
       ecartCorruption * CIBLE_INFRASTRUCTURES_EFFET_CORRUPTION,
     BORNES.infrastructures.min,
     BORNES.infrastructures.max,
@@ -101,7 +122,9 @@ export function majSociete(
       ecartCorruption * CIBLE_CRIMINALITE_EFFET_CORRUPTION +
       (Math.max(stats.chomage - 8, 0) - Math.max(reperes.chomage - 8, 0)) *
         CIBLE_CRIMINALITE_EFFET_CHOMAGE -
-      (stats.education - reperes.education) * CIBLE_CRIMINALITE_EFFET_EDUCATION,
+      (stats.education - reperes.education) * CIBLE_CRIMINALITE_EFFET_EDUCATION -
+      // Étape 05 : la sécurité réduit la criminalité (plan §4a, choix de jeu).
+      eqSecurite * CIBLE_CRIMINALITE_EFFET_SECURITE * facteurCapacité,
     BORNES.criminalite.min,
     BORNES.criminalite.max,
   );
@@ -132,7 +155,8 @@ export function majSociete(
     reperes.sante,
     santeAvant,
     [
-      { cause: 'depenses', valeur: ecartDepenses * CIBLE_SANTE_EFFET_DEPENSES * facteurCapacité },
+      // Étape 05 : la cause budgétaire porte le nom du POSTE (plan §6).
+      { cause: 'budget_sante', valeur: eqSante * CIBLE_SANTE_EFFET_DEPENSES * facteurCapacité },
       { cause: 'corruption', valeur: -ecartCorruption * CIBLE_SANTE_EFFET_CORRUPTION },
     ],
     SOCIETE_VARIATION_MAX,
@@ -156,7 +180,8 @@ export function majSociete(
     reperes.education,
     educationAvant,
     [
-      { cause: 'depenses', valeur: ecartDepenses * CIBLE_SANTE_EFFET_DEPENSES * facteurCapacité },
+      // Étape 05 : la cause budgétaire porte le nom du POSTE (plan §6).
+      { cause: 'budget_education', valeur: eqEducation * CIBLE_SANTE_EFFET_DEPENSES * facteurCapacité },
       { cause: 'corruption', valeur: -ecartCorruption * CIBLE_SANTE_EFFET_CORRUPTION },
     ],
     SOCIETE_VARIATION_MAX,
@@ -179,7 +204,8 @@ export function majSociete(
     reperes.infrastructures,
     infrastructuresAvant,
     [
-      { cause: 'depenses', valeur: ecartDepenses * CIBLE_INFRASTRUCTURES_EFFET_DEPENSES * facteurCapacité },
+      // Étape 05 : la cause budgétaire porte le nom du POSTE (plan §6).
+      { cause: 'budget_economie', valeur: eqEconomie * CIBLE_INFRASTRUCTURES_EFFET_DEPENSES * facteurCapacité },
       { cause: 'corruption', valeur: -ecartCorruption * CIBLE_INFRASTRUCTURES_EFFET_CORRUPTION },
     ],
     SOCIETE_VARIATION_MAX,
@@ -236,6 +262,8 @@ export function majSociete(
       // avec l'éducation AVANT sa mise à jour (educationAvant) ; la cause doit
       // utiliser la même valeur (pas l'éducation déjà mise à jour).
       { cause: 'education', valeur: -(educationAvant - reperes.education) * CIBLE_CRIMINALITE_EFFET_EDUCATION },
+      // Étape 05 : la cause budgétaire porte le nom du POSTE (plan §6).
+      { cause: 'budget_securite', valeur: -eqSecurite * CIBLE_CRIMINALITE_EFFET_SECURITE * facteurCapacité },
     ],
     SOCIETE_VARIATION_MAX,
     1,

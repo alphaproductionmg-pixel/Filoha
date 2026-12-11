@@ -60,10 +60,12 @@ import {
   STABILITE_EFFET_LIBERTE,
   STABILITE_EFFET_POPULARITE,
   STABILITE_VARIATION_MAX,
+  SOUTIEN_ARMEE_EFFET_BUDGET,
   TENSIONS_CONVERGENCE,
   TENSIONS_EFFET_CHOMAGE,
   TENSIONS_EFFET_INFLATION,
   TENSIONS_EFFET_POPULARITE,
+  TENSIONS_EFFET_SOCIAL,
   TENSIONS_VARIATION_MAX,
   USURE_DECROISSANCE_MOIS,
   USURE_EFFET_CONFIANCE,
@@ -72,8 +74,10 @@ import {
 } from './constants';
 import { arrondi, borne, bruit, variationLimitee } from './helpers';
 import { RegistreCauses, enregistrerConvergence } from './causes';
+import { budgetVide, ecartEquivalentPoste } from './budget';
 import type { GenerateurNombre } from './random';
 import type {
+  BudgetDetaille,
   Difficulte,
   Mentalite,
   NiveauDeJeu,
@@ -149,7 +153,16 @@ export function majPolitique(
   typeSysteme: TypeSystemePolitique = 'presidentiel',
   niveauDeJeu: NiveauDeJeu = 'réaliste',
   registre: RegistreCauses = new RegistreCauses(),
+  // Étape 05 : budget détaillé (plan §4a : défense → soutien armée,
+  // social → tensions). Par défaut : budget vide (aucun effet nouveau).
+  budget: BudgetDetaille = budgetVide(),
+  paysId: string = '',
 ): void {
+  // Écarts équivalents PAR POSTE (points de PIB) pour les effets nouveaux
+  // (défense, social). Si toutes les lignes bougent du même %, ils valent
+  // l'ancien écart total (règle d'or).
+  const eqDefense = ecartEquivalentPoste(paysId, reperes, budget, 'defense');
+  const eqSocial = ecartEquivalentPoste(paysId, reperes, budget, 'social');
   // 1. Popularité : chômage (−), inflation (−), impôts élevés (−), santé/éducation (+),
   //    sécurité (+). Les SENSIBILITÉS du pays (mentalité, docs/profils_pays.md)
   //    multiplient chaque effet : une même décision n'a pas le même effet partout.
@@ -308,10 +321,13 @@ export function majPolitique(
     stats.stabilite === BORNES.stabilite.min || stats.stabilite === BORNES.stabilite.max,
   );
 
-  // 3. Soutien de l'armée : revient très lentement vers l'équilibre du pays.
+  // 3. Soutien de l'armée : revient très lentement vers l'équilibre du pays,
+  //    corrigé par l'écart équivalent du poste Défense (étape 05, plan §4a ;
+  //    Powell 2012 : mieux payer l'armée réduit le risque de coup d'État).
   const soutienArmeeAvant = stats.soutienArmee;
   const convergenceArmee =
-    (reperes.soutienArmee - stats.soutienArmee) * SOUTIEN_ARMEE_CONVERGENCE;
+    (reperes.soutienArmee + eqDefense * SOUTIEN_ARMEE_EFFET_BUDGET - stats.soutienArmee) *
+    SOUTIEN_ARMEE_CONVERGENCE;
   const bruitArmee = bruit(gen, SOUTIEN_ARMEE_BRUIT);
   stats.soutienArmee = borne(
     stats.soutienArmee +
@@ -330,8 +346,12 @@ export function majPolitique(
     0,
     0,
     [
-      { cause: 'pays', valeur: convergenceArmee },
+      // « pays » = retour vers l'équilibre du pays SANS la part du budget
+      // (sinon la part Défense serait comptée deux fois).
+      { cause: 'pays', valeur: convergenceArmee - eqDefense * SOUTIEN_ARMEE_EFFET_BUDGET * SOUTIEN_ARMEE_CONVERGENCE },
       { cause: 'bruit', valeur: bruitArmee },
+      // Étape 05 : la cause budgétaire porte le nom du POSTE (plan §6).
+      { cause: 'budget_defense', valeur: eqDefense * SOUTIEN_ARMEE_EFFET_BUDGET * SOUTIEN_ARMEE_CONVERGENCE },
     ],
     SOUTIEN_ARMEE_VARIATION_MAX,
     1,
@@ -373,11 +393,13 @@ export function majPolitique(
   //    pays (culture de contestation), qui augmente avec le chômage au-dessus
   //    du structurel, l'inflation, et diminue quand la popularité est forte.
   //    Séparées de la stabilité (étape 03C, docs/feuille_de_route.md §2.5).
+  //    Étape 05 : les dépenses sociales réduisent les tensions (plan §4a).
   const cibleTensions = borne(
     reperes.tensions +
       (stats.chomage - reperes.chomage) * TENSIONS_EFFET_CHOMAGE +
       (stats.inflation - reperes.inflation) * TENSIONS_EFFET_INFLATION -
-      (stats.popularite - POPULARITE_REPERE) * TENSIONS_EFFET_POPULARITE,
+      (stats.popularite - POPULARITE_REPERE) * TENSIONS_EFFET_POPULARITE -
+      eqSocial * TENSIONS_EFFET_SOCIAL,
     BORNES.tensions.min,
     BORNES.tensions.max,
   );
@@ -399,6 +421,8 @@ export function majPolitique(
       { cause: 'chomage', valeur: (stats.chomage - reperes.chomage) * TENSIONS_EFFET_CHOMAGE },
       { cause: 'inflation', valeur: (stats.inflation - reperes.inflation) * TENSIONS_EFFET_INFLATION },
       { cause: 'popularite', valeur: -(stats.popularite - POPULARITE_REPERE) * TENSIONS_EFFET_POPULARITE },
+      // Étape 05 : la cause budgétaire porte le nom du POSTE (plan §6).
+      { cause: 'budget_social', valeur: -eqSocial * TENSIONS_EFFET_SOCIAL },
     ],
     TENSIONS_VARIATION_MAX,
     1,

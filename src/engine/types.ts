@@ -260,6 +260,14 @@ export interface PolitiqueFiscale {
   tauxImpots: number;
   /** Dépenses publiques annuelles hors intérêts de la dette, en % du PIB. */
   depensesPubliquesPourcentPib: number;
+  /**
+   * Facteur de croissance selon le TYPE d'impot (plan étape 05, §4b ;
+   * classement OCDE, Arnold 2008) : 1 = neutre (défaut). Il pondère les
+   * recettes RÉELLEMENT collectées pour le calcul de l'effet budgétaire sur
+   * la croissance (les impôts nuisibles freinent plus le PIB). Calculé par
+   * `agregerBudget` à partir des lignes du budget détaillé.
+   */
+  facteurCroissanceImpots?: number;
 }
 
 /* ------------------------------------------------------------------ */
@@ -635,6 +643,23 @@ export interface GameState {
   /** Tour du dernier « Discours à la nation » (-1 si jamais) : gère l'intervalle
    *  de 3 mois entre deux discours (étape 04, point 6). */
   dernierDiscoursMois: number;
+  /**
+   * Budget détaillé (étape 05) : variations choisies par le joueur pour chaque
+   * ligne d'impôts et de dépenses. Au départ : `budgetVide()` (toutes les
+   * variations à 0). Copié par la simulation comme les autres champs (§7).
+   */
+  budget: BudgetDetaille;
+  /**
+   * Chocs de prix de la TVA/accises en cours (étape 05, plan §4c). Chaque
+   * validation qui CHANGE la TVA ou les accises ajoute UN choc égal à la
+   * DIFFÉRENCE avec le budget précédent (jamais le total : pas de double
+   * compte). Un choc s'ajoute à l'inflation annuelle pendant 12 mois (effet
+   * de niveau des prix, FMI Benedek 2015), puis disparaît d'un coup.
+   */
+  chocsPrix: ChocPrix[];
+  /** Somme des chocs de prix DÉJÀ incluse dans `statistiques.inflation`
+   *  (appliquée au dernier tour). 0 sans choc. */
+  chocPrixApplique: number;
 }
 
 /** Un changement d'une statistique, pour le rapport mensuel. */
@@ -700,4 +725,29 @@ export interface RapportMensuel {
   risques: RisquesMois;
   /** Sondage du mois (affiché dans la barre Popularité et le panneau Sondages). */
   sondage: SondageMensuel;
+}
+
+/* ------------------------------------------------------------------ */
+/* Budget detaille (etape 05)                                          */
+/* ------------------------------------------------------------------ */
+
+/** Impots modifiables par le joueur. */
+export type CleImpot = 'ir' | 'is' | 'cotisations' | 'tva' | 'accises' | 'douane' | 'autresImpots';
+/** Recettes non modifiables (dependent du petrole et des entreprises publiques). */
+export type CleRecetteFixe = 'petrole' | 'nonFiscal';
+/** Toutes les lignes de recettes (tableau R). */
+export type CleRecette = CleImpot | CleRecetteFixe;
+/** Postes de depenses (tableau D, hors interets). */
+export type ClePoste = 'sante' | 'education' | 'defense' | 'securite' | 'social' | 'economie' | 'administration';
+
+/** Un choc de prix TVA/accises : points d'inflation, et mois restant a appliquer. */
+export interface ChocPrix {
+  valeur: number;
+  moisRestants: number;
+}
+
+/** Choix du joueur : variation de chaque ligne en %, de -50 a +50, par pas de 5. */
+export interface BudgetDetaille {
+  variationsImpots: Record<CleImpot, number>;
+  variationsPostes: Record<ClePoste, number>;
 }

@@ -214,6 +214,17 @@ export const CIBLE_CRIMINALITE_SEUIL_CHOMAGE = 8;
 export const CIBLE_CRIMINALITE_EFFET_CHOMAGE = 0.8;
 export const CIBLE_CRIMINALITE_EFFET_EDUCATION = 0.1;
 /**
+ * Étape 05, plan §4a — effets PAR POSTE de dépenses (choix de jeu) :
+ * une hausse de dépenses d'un poste crée un « écart équivalent » (points de
+ * PIB) qui pousse l'indice concerné vers sa cible.
+ */
+/** Sécurité → criminalité : un écart de dépenses sécurité réduit la criminalité. */
+export const CIBLE_CRIMINALITE_EFFET_SECURITE = 1.0;
+/** Défense → soutien de l'armée : un écart de dépenses défense augmente le soutien (Powell 2012). */
+export const SOUTIEN_ARMEE_EFFET_BUDGET = 1.0;
+/** Social → tensions sociales : un écart de dépenses sociales réduit les tensions. */
+export const TENSIONS_EFFET_SOCIAL = 0.5;
+/**
  * Population : la croissance démographique de référence est celle du pays
  * (profil, ex. Japon −0,5 %, Nigéria +2,4 %) ; l'écart de santé la corrige
  * légèrement. Bornes de sécurité très larges.
@@ -524,6 +535,8 @@ export const CAPITAL_MULTIPLICATEUR_NIVEAU = {
  *  suivantes ajouteront des lignes sans toucher au code (AGENTS.md). */
 export const COUTS_ACTIONS: Record<string, number> = {
   discours_nation: 10,
+  /** Etape 05 : valider un budget (cout fixe, sans multiplicateur de niveau). */
+  budget: 10,
 };
 
 /** Retrouve le coût d'une action en capital politique. */
