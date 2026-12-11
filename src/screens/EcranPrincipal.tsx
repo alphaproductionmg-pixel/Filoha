@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Avatar from '../components/Avatar';
 import BarreStat from '../components/BarreStat';
@@ -18,11 +18,17 @@ import PanneauSondage from '../components/PanneauSondage';
 import PanneauTresor from '../components/PanneauTresor';
 import PanneauRapport12 from '../components/PanneauRapport12';
 import PanneauReglages from '../components/PanneauReglages';
+import PanneauSauvegarde from '../components/PanneauSauvegarde';
 import { boutonsPourZone } from '../ui/disposition';
 import { iconeBouton } from '../ui/icones';
 import { BRIEFING_ALERTES_TRESOR_MOIS } from '../engine/constants';
 import type { RapportMensuel } from '../engine/types';
 import { useJeuStore } from '../store/gameStore';
+
+interface ProprietesEcranPrincipal {
+  onChargerPartie?: () => void;
+  onMenuPrincipal?: () => void;
+}
 
 /**
  * Écran principal de la partie (disposition V4, corrections série 3, point B).
@@ -37,7 +43,7 @@ import { useJeuStore } from '../store/gameStore';
  * Les panneaux s'ouvrent en fenêtre par-dessus l'écran (avec ✕). Pause
  * automatique en cas d'alerte.
  */
-export default function EcranPrincipal() {
+export default function EcranPrincipal({ onChargerPartie = () => undefined, onMenuPrincipal = () => undefined }: ProprietesEcranPrincipal) {
   const { t, i18n } = useTranslation();
   const langue = i18n.language.startsWith('en') ? 'en' : 'fr';
   const partie = useJeuStore((etat) => etat.partie);
@@ -45,9 +51,12 @@ export default function EcranPrincipal() {
   const rapports = useJeuStore((etat) => etat.rapports);
   const faireDiscours = useJeuStore((etat) => etat.faireDiscours);
   const validerBudgetStore = useJeuStore((etat) => etat.validerBudget);
-  const quitterPartie = useJeuStore((etat) => etat.quitterPartie);
+  const sauvegarderAuto = useJeuStore((etat) => etat.sauvegarderAuto);
   const [modeTemps, setModeTemps] = useState<ModeTemps>('pause');
+  const modeAvantReglages = useRef<ModeTemps>('pause');
   const [panneau, setPanneau] = useState<string | null>(null);
+  const [sauvegardeReussie, setSauvegardeReussie] = useState(false);
+  const effacerMessageSauvegarde = useCallback(() => setSauvegardeReussie(false), []);
   const briefingLu = useRef(false);
 
   // Changement du mois pour un indicateur (du rapport).
@@ -124,6 +133,25 @@ export default function EcranPrincipal() {
   };
 
   const changerLangue = (l: 'fr' | 'en') => i18n.changeLanguage(l);
+  const ouvrirReglages = () => {
+    modeAvantReglages.current = modeTemps;
+    setModeTemps('pause');
+    setPanneau('regler');
+  };
+  const reprendreJeu = () => {
+    setPanneau(null);
+    setModeTemps(modeAvantReglages.current);
+  };
+
+  useEffect(() => {
+    const gererVisibilite = () => {
+      if (document.visibilityState !== 'hidden') return;
+      setModeTemps('pause');
+      void sauvegarderAuto();
+    };
+    document.addEventListener('visibilitychange', gererVisibilite);
+    return () => document.removeEventListener('visibilitychange', gererVisibilite);
+  }, [sauvegarderAuto]);
 
   // Pastille « ! » rouge sur Dossiers : briefing à lire (pas d'alerte ouverte).
   const pastilleDossiers = !briefingLu.current && !alerteActive;
@@ -214,7 +242,7 @@ export default function EcranPrincipal() {
           dureeMandat={partie.pays.duree_mandat}
           regime={partie.pays.regime}
           onOuvrirDate={() => setPanneau('date')}
-          onOuvrirReglages={() => setPanneau('regler')}
+          onOuvrirReglages={ouvrirReglages}
         />
 
         {/* 3. Zone du milieu : 3 colonnes sur la même ligne.
@@ -402,8 +430,19 @@ export default function EcranPrincipal() {
               <PanneauReglages
                 langue={langue}
                 onChangerLangue={changerLangue}
-                onQuitter={quitterPartie}
+                onReprendre={reprendreJeu}
+                onSauvegarder={() => setPanneau('sauvegarder')}
+                onCharger={onChargerPartie}
+                onMenuPrincipal={onMenuPrincipal}
+                sauvegardeReussie={sauvegardeReussie}
+                onEffacerMessageSauvegarde={effacerMessageSauvegarde}
                 onFermer={() => setPanneau(null)}
+              />
+            )}
+            {panneau === 'sauvegarder' && (
+              <PanneauSauvegarde
+                onFermer={() => setPanneau('regler')}
+                onSucces={() => { setSauvegardeReussie(true); setPanneau('regler'); }}
               />
             )}
           </div>

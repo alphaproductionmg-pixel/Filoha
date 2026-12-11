@@ -966,3 +966,65 @@ TOUT EST OK (0 point(s) ATTENTION a lire).
 === RESUME ECRAN ===
 [OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.
 ```
+
+## Étape 06 — Sauvegarde et chargement — 2026-12-11
+
+- Fait : stockage asynchrone interchangeable (`lire` / `ecrire` / `effacer`), sauvegardes automatiques après chaque mois et à l'arrière-plan, 3 emplacements manuels, export/import JSON, chargement avec sauvegarde des 12 rapports, migrations vers `VERSION_ETAT = 8`, gestion des sauvegardes vides/abîmées/futures sans exception. Le menu principal et le menu pause permettent de continuer, charger, sauvegarder et revenir sans écran noir. Ajout FR/EN ; corrections du libellé du Briefing et du format de variation de population.
+- Fichiers principaux : `src/utils/storage.ts`, `src/engine/migrations.ts`, `src/engine/constants.ts`, `src/store/gameStore.ts`, `src/App.tsx`, `src/screens/ChargerPartie.tsx`, `src/components/PanneauSauvegarde.tsx`, `src/components/Briefing.tsx`, `src/i18n/fr.json`, `src/i18n/en.json`.
+- Tests : reprise profondément identique de l'état et des rapports sur les **15 pays** (37 mois + sauvegarde/chargement + 83 mois), même contrôle avec TVA +10 % et santé +20 % pour MDG/FRA/NGA au tour 10, migrations puis 24 mois, limite 200 Ko, 4 emplacements, export/import, erreurs de stockage, Briefing, auto-sauvegarde, arrière-plan et parcours menu Continuer.
+- Taille mesurée après 120 mois : inférieure à 200 000 octets ; les 12 derniers rapports sont présents dans le fichier.
+- Vérification manuelle navigateur : à 320×568, 2 mois accélérés → ⚙️ → Sauvegarder dans l'emplacement 1 → Menu principal → rechargement → Continuer ; date restaurée **03/2026**.
+
+### Audit règle 21 — sans action, après 10 ans (fin de simulation)
+
+| Pays | Popularité | Stabilité | Dette % PIB | Croissance | Inflation | Chômage | Reprise après sauvegarde identique |
+|---|---:|---:|---:|---:|---:|---:|:---:|
+| MDG | 49,6 | 48,9 | 43,8 | 4,7 | 5,6 | 1,9 | oui |
+| FRA | 46,8 | 62,1 | 123 | 1,0 | 2,0 | 8,3 | oui |
+| USA | 47,8 | 63,3 | 150 | 1,6 | 2,0 | 5,0 | oui |
+| CHN | 49,9 | 64,5 | 118 | 3,1 | 1,9 | 5,1 | oui |
+| RUS | 47,1 | 48,7 | 35,9 | 0,8 | 4,1 | 3,7 | oui |
+| BRA | 48,6 | 58,6 | 101 | 2,4 | 3,1 | 6,0 | oui |
+| NGA | 48,3 | 32,9 | 25,0 | 4,0 | 10,6 | 4,3 | oui |
+| IND | 53,8 | 54,3 | 66,9 | 6,7 | 4,0 | 5,8 | oui |
+| DEU | 47,6 | 68,7 | 82,3 | 0,5 | 2,2 | 6,5 | oui |
+| JPN | 46,6 | 86,8 | 186 | 0,5 | 2,1 | 3,4 | oui |
+| ZAF | 44,0 | 55,6 | 75,4 | 1,7 | 3,1 | 32,9 | oui |
+| MAR | 49,7 | 57,5 | 61,3 | 4,0 | 1,9 | 10,5 | oui |
+| EGY | 50,0 | 49,1 | 43,0 | 4,7 | 5,9 | 5,8 | oui |
+| SAU | 50,0 | 65,5 | 58,2 | 3,3 | 2,1 | 4,4 | oui |
+| ARG | 48,1 | 65,4 | 26,0 | 3,2 | 7,6 | 6,9 | oui |
+
+- Alertes de réalisme : **aucune nouvelle alerte** par rapport à la référence. Les 2 alertes déjà connues restent identiques : puissance militaire USA au plafond (donnée réelle) et inflation ARG qui suit la trajectoire FMI.
+- Envoi sur la branche de session `arena/2a0e594b-filoha` : commit de code `bdadb3e`, PR n°15 « Étape 06 — sauvegarde et chargement » : https://github.com/alphaproductionmg-pixel/Filoha/pull/15 (ouverte, non fusionnée).
+- Corrections vérificateur (commit `baae790`) : confirmation « Partie sauvegardée. » / « Game saved. » pendant 2 secondes dans Réglages avec rôle status, export `filoha_<PAYS>_<emplacement>.json`, actions de chargement sur une grille de trois colonnes, titres non tronqués et libellés aria FR/EN. Tests : 300 réussis trois fois ; vérificateur complet OK, audit identique à la référence, build OK ; contrôle écran 320×568, 360×640 et 412×915 OK, sans erreur ni débordement.
+
+**Outil 1 — résumé `npm run verifier` (commit `bdadb3e`) :**
+```
+Verification Filoha - commit bdadb3e - 2026-12-11
+| Controle | Resultat |
+|---|---|
+| 1. TypeScript (tsc --noEmit) | OK (0 erreur) |
+| 2. Tests (vitest x3) | OK (298 tests verts, 3 fois de suite) |
+| 3. Build (npm run build) | OK |
+| 4. Audit 15 pays x 10 ans | OK (IDENTIQUE a la reference) |
+| 4b. Alertes de realisme (audit A) | OK (aucune nouvelle alerte (2 deja connue(s))) |
+| 5. Fichiers proteges | OK (3 fichier(s) intact(s)) |
+| 6. Regles du code | OK (hasard, console, emoji, localhost) |
+| 7. Traductions FR / EN | OK (255 cles identiques) |
+| 8a. Branche a jour avec main | OK |
+| 8b. Tout est commite | OK |
+
+TOUT EST OK (0 point(s) ATTENTION a lire). Tu peux pousser et ouvrir la PR.
+```
+
+**Outil 2 — résumé écran (`python3 scripts/verifier_ecran.py`, 320×568 / 360×640 / 412×915) :**
+```
+(navigateur de secours : /tmp/chromium)
+[320x568] ecran 320x568 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[360x640] ecran 360x640 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[412x915] ecran 412x915 | icones 23/23 | boutons testes 23 | erreurs JS 0
+
+=== RESUME ECRAN ===
+[OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.
+```
