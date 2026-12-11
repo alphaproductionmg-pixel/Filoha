@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pause, Play, FastForward } from 'lucide-react';
 import { TEMPS_ACCELERE_SECONDES, TEMPS_UN_MOIS_SECONDES } from '../engine/constants';
 import { useJeuStore } from '../store/gameStore';
+import { iconeBouton } from '../ui/icones';
+import IconeImage from './IconeImage';
 
 /** États du bouton temporel : pause, lecture normale, lecture accélérée. */
 export type ModeTemps = 'pause' | 'normal' | 'accelere';
@@ -46,15 +47,15 @@ export default function ControleTemps({ mode, onChanger }: ProprietesControleTem
     };
   }, [mode]);
 
-  const boutons: { mode: ModeTemps; icone: typeof Pause; libelle: string }[] = [
-    { mode: 'pause', icone: Pause, libelle: 'temps.pause' },
-    { mode: 'normal', icone: Play, libelle: 'temps.jouer' },
-    { mode: 'accelere', icone: FastForward, libelle: 'temps.accelerer' },
+  const boutons: { mode: ModeTemps; icone: string; libelle: string }[] = [
+    { mode: 'pause', icone: iconeBouton('temps_pause'), libelle: 'temps.pause' },
+    { mode: 'normal', icone: iconeBouton('temps_jouer'), libelle: 'temps.jouer' },
+    { mode: 'accelere', icone: iconeBouton('temps_accelerer'), libelle: 'temps.accelerer' },
   ];
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-card p-2">
-      {boutons.map(({ mode: m, icone: Icone, libelle }) => {
+      {boutons.map(({ mode: m, icone, libelle }) => {
         const actif = mode === m;
         return (
           <button
@@ -69,7 +70,7 @@ export default function ControleTemps({ mode, onChanger }: ProprietesControleTem
                 : 'border-white/10 bg-white/5 text-light hover:border-gold/60'
             }`}
           >
-            <Icone size={20} aria-hidden />
+            <IconeImage nom={icone} taille={24} />
           </button>
         );
       })}

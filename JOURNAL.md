@@ -795,3 +795,32 @@ Le correctif a été appliqué **tel quel** (patch `git apply`), sans modificati
 - **Build** : `npm run build` → OK.
 - **Audit règle 21** : **identique** à `3dd9933` (le moteur n'est pas touché — seuls `Bandeau.tsx`, `BoutonV4.tsx`, `icones.ts`, `icones.test.ts`, `serie5.test.tsx`, `EcranPrincipal.test.tsx`).
 - **Push** sur `arena/ff778a8b-filoha`, PR n°11 **ouverte, non fusionnée** (règle 22).
+
+## Étape 04 — Icones images (ICONES), vérification du commit `a291207` — 2026-12-11
+
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
+Le correctif a été **téléchargé** (`ETAPE_04_ICONES.patch`, jamais recopié à la main) et appliqué **tel quel** via `git apply`. SHA-256 du patch vérifié **exactement** : `e7ec9c37759f06db86bf425bd4ea3d49761895adc03fe10e9d682741d2492cc4`. Le fichier `.patch` a été supprimé après application (non commité).
+
+### Les 6 points du correctif
+
+1. **23 images** `src/assets/icones/*.webp` (128 × 128, 107 Ko au total), créées par le propriétaire.
+2. **`src/ui/icones.ts`** : `ICONES_BOUTONS` donne désormais le **nom du fichier image** (lettres a-z) ; ajout de `IMAGES_ICONES` (via `import.meta.glob`) et `urlIcone()`. **Plus aucun emoji.**
+3. **Nouveau composant** `src/components/IconeImage.tsx`.
+4. **Images utilisées** : `BoutonV4` (28 / 38 / 40 px), `BarreStat` et `BarrePopularite` (18 px), `Bandeau` (réglages 26 px), `ControleTemps` (pause / lecture / avance 24 px, lucide retiré).
+5. **« 0,95 Md $ »** ne passe plus sur 2 lignes (`whitespace-nowrap`, 11 px sous 360 px).
+6. **Tests** : `icones.test.ts` réécrit (liste exacte, les 23 images existent, noms a-z, chaque bouton a son image) ; `serie5.test.tsx` adapté. **248 tests.**
+
+### Contrôles après application (point 5)
+
+- `ls src/assets/icones | wc -l` → **23** ✓
+- `sha256sum src/ui/icones.ts` → `fd712e32151571827bd552c021a6f646bce906331e856b0541cfc17b3f5aa4b7` ✓
+- `sha256sum src/components/IconeImage.tsx` → `39f4bd64113ce333de17a4770913f59e1b4bd21c3c3f69d53bf03d9b89fb4a69` ✓
+- `sha256sum src/components/BoutonV4.tsx` → `11df4f2417c63289c30316034089cf90cae9c3f642b3aafcbbd2b11417d0869d` ✓
+
+### Validation
+
+- **tsc** : `npx tsc --noEmit` → **0 erreur**.
+- **Tests** : `npx vitest run` → **248/248**.
+- **Build** : `npm run build` → OK.
+- **Audit règle 21** : **identique** à `a291207` (le moteur n'est pas touché — seuls les fichiers d'icônes/interface : `Bandeau.tsx`, `BarrePopularite.tsx`, `BarreStat.tsx`, `BoutonV4.tsx`, `ControleTemps.tsx`, `IconeImage.tsx`, `icones.ts`, `icones.test.ts`, `serie5.test.tsx`, `src/assets/icones/`).
+- **Push** sur `arena/ff778a8b-filoha`, PR n°11 **ouverte, non fusionnée** (règle 22).
