@@ -14,7 +14,10 @@ npm run build && python scripts/verifier_ecran.py   # vrai navigateur, 3 tailles
 - Colle les **deux résumés** dans `JOURNAL.md` et dans la description de la PR.
 - `verifier_ecran.py` demande Playwright une seule fois :
   `pip install playwright` puis `python -m playwright install --with-deps chromium`.
-  Si c'est impossible dans ton environnement, écris-le dans la PR (ne saute pas l'étape en silence).
+  Si le téléchargement de Chromium est bloqué (réseau limité, pas de droits root) :
+  `sh scripts/installer_navigateur.sh` (Chromium 147 via le registre npm, rien n'est ajouté
+  au projet). `verifier_ecran.py` utilise alors ce navigateur tout seul.
+  Si même cela échoue, écris-le dans la PR (ne saute pas l'étape en silence).
 - **Audit différent de la référence** : c'est un ECHEC, sauf si le plan de l'étape dit
   que les résultats « sans action » changent. Dans ce cas seulement :
   `npm run verifier -- --nouvelle-reference`, et explique dans `JOURNAL.md` **quelles**

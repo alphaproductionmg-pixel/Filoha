@@ -6,6 +6,9 @@ Outil ecrit par le verificateur : ne pas le modifier sans demande.
 Prerequis (une seule fois) :
     pip install playwright
     python -m playwright install --with-deps chromium
+  Si le telechargement de Chromium est bloque (reseau limite), utilise a la place :
+    sh scripts/installer_navigateur.sh
+  (Chromium 147 via le registre npm, extrait dans /tmp/chromium ; l'outil le trouve tout seul.)
 
 Utilisation (apres `npm run build`) :
     python scripts/verifier_ecran.py
@@ -144,6 +147,29 @@ def port_occupe():
         return s.connect_ex(("127.0.0.1", PORT)) == 0
 
 
+# Chromium de secours (scripts/installer_navigateur.sh) : binaire + bibliotheques.
+CHROMIUM_SECOURS = os.environ.get("FILOHA_CHROMIUM", "/tmp/chromium")
+LIBS_SECOURS = os.environ.get("FILOHA_CHROMIUM_LIBS", "/tmp/al2023/lib")
+
+
+async def lancer_navigateur(pw):
+    """Chromium de Playwright s'il est installe, sinon le Chromium de secours."""
+    try:
+        return await pw.chromium.launch()
+    except Exception as erreur_normale:
+        if not os.path.exists(CHROMIUM_SECOURS):
+            print("[ECHEC] aucun navigateur : lance « python3 -m playwright install chromium »,")
+            print("        ou si le telechargement est bloque : « sh scripts/installer_navigateur.sh »")
+            print("        (" + str(erreur_normale).splitlines()[0][:150] + ")")
+            return None
+        env = dict(os.environ)
+        env["LD_LIBRARY_PATH"] = LIBS_SECOURS + (":" + env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else "")
+        print(f"(navigateur de secours : {CHROMIUM_SECOURS})")
+        return await pw.chromium.launch(
+            executable_path=CHROMIUM_SECOURS, env=env, args=["--no-sandbox", "--no-zygote"]
+        )
+
+
 async def principal():
     os.makedirs(SORTIE, exist_ok=True)
     # Un ancien serveur sur le meme port ferait tester une ANCIENNE version.
@@ -161,7 +187,9 @@ async def principal():
             print("[ECHEC] le serveur ne demarre pas : lance d'abord « npm run build »")
             return 1
         async with async_playwright() as pw:
-            navigateur = await pw.chromium.launch()
+            navigateur = await lancer_navigateur(pw)
+            if navigateur is None:
+                return 1
             for largeur, hauteur in TAILLES:
                 await verifier_taille(navigateur, largeur, hauteur, problemes)
             await navigateur.close()
