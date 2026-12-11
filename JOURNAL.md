@@ -996,6 +996,7 @@ TOUT EST OK (0 point(s) ATTENTION a lire).
 | ARG | 48,1 | 65,4 | 26,0 | 3,2 | 7,6 | 6,9 | oui |
 
 - Alertes de réalisme : **aucune nouvelle alerte** par rapport à la référence. Les 2 alertes déjà connues restent identiques : puissance militaire USA au plafond (donnée réelle) et inflation ARG qui suit la trajectoire FMI.
+- Envoi sur la branche de session `arena/2a0e594b-filoha` : commit de code `bdadb3e`, PR n°15 « Étape 06 — sauvegarde et chargement » : https://github.com/alphaproductionmg-pixel/Filoha/pull/15 (ouverte, non fusionnée).
 
 **Outil 1 — résumé `npm run verifier` (commit `bdadb3e`) :**
 ```
