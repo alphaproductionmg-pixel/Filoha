@@ -1,0 +1,355 @@
+=== A. SANS ACTION, 10 ANS (départ → 1 an → 5 ans → 10 ans) ===
+--- MDG ---
+  dette%PIB 47.7 → 48.5 → 46.8 → 43.8 | trésor%PIB 5.0 → 4.4 → 2.8 → 1.7 | taux 1.4 → 1.9 → 1.3 → 1.0
+  popularite         56.0 → 53.6 → 49.8 → 49.6
+  stabilite          48.9 → 49.8 → 49.2 → 48.9
+  tensions           52.0 → 51.5 → 51.2 → 51.3
+  croissance         3.8 → 3.6 → 4.6 → 4.7
+  inflation          8.4 → 8.4 → 5.8 → 5.6
+  chomage            2.0 → 2.0 → 1.8 → 1.9
+  tresor             0.9 → 0.9 → 0.9 → 0.9
+  corruption         75.0 → 75.0 → 75.0 → 75.0
+  criminalite        37.5 → 37.5 → 37.5 → 37.5
+  sante              21.7 → 21.6 → 21.9 → 21.9
+  education          26.7 → 26.7 → 26.8 → 26.9
+  infrastructures    21.7 → 21.5 → 21.6 → 21.9
+  environnement      48.0 → 48.1 → 47.3 → 46.7
+  puissanceMilitaire 15.0 → 15.0 → 15.0 → 15.0
+  liberte            40.8 → 40.8 → 40.8 → 40.8
+  soutienArmee       54.0 → 54.9 → 54.6 → 54.2
+  soutienParlement   56.3 → 57.9 → 56.3 → 56.0
+--- FRA ---
+  dette%PIB 116 → 118 → 122 → 123 | trésor%PIB 5.0 → 4.9 → 4.3 → 3.7 | taux 1.8 → 2.1 → 2.8 → 3.0
+  popularite         56.0 → 53.6 → 48.5 → 46.8
+  stabilite          62.8 → 63.7 → 62.9 → 62.1
+  tensions           64.0 → 63.8 → 64.2 → 64.6
+  croissance         0.4 → 0.3 → 0.9 → 1.0
+  inflation          2.4 → 2.4 → 2.0 → 2.0
+  chomage            7.7 → 7.8 → 7.9 → 8.3
+  tresor             169 → 169 → 169 → 169
+  corruption         34.0 → 34.0 → 34.0 → 34.0
+  criminalite        25.2 → 25.2 → 25.2 → 25.4
+  sante              61.3 → 61.2 → 61.5 → 61.5
+  education          66.3 → 66.2 → 66.4 → 66.4
+  infrastructures    61.3 → 61.1 → 61.1 → 61.5
+  environnement      45.3 → 45.3 → 44.7 → 44.4
+  puissanceMilitaire 45.0 → 45.0 → 45.0 → 45.0
+  liberte            46.9 → 46.9 → 46.9 → 46.9
+  soutienArmee       47.0 → 47.8 → 47.5 → 47.2
+  soutienParlement   50.1 → 51.8 → 49.5 → 48.5
+--- USA ---
+  dette%PIB 124 → 126 → 134 → 150 | trésor%PIB 5.0 → 4.7 → 3.9 → 3.3 | taux 2.6 → 2.9 → 3.6 → 3.7
+  popularite         56.0 → 54.6 → 50.1 → 47.8
+  stabilite          63.6 → 64.7 → 64.2 → 63.3
+  tensions           43.0 → 42.7 → 42.7 → 43.2
+  croissance         2.3 → 2.2 → 1.7 → 1.6
+  inflation          3.6 → 3.6 → 2.0 → 2.0
+  chomage            4.3 → 4.3 → 4.4 → 5.0
+  tresor             1543 → 1543 → 1543 → 1543
+  corruption         36.0 → 36.0 → 36.0 → 36.0
+  criminalite        25.8 → 25.8 → 25.8 → 25.8
+  sante              66.8 → 66.7 → 66.9 → 67.0
+  education          71.8 → 71.7 → 71.9 → 71.9
+  infrastructures    66.8 → 66.6 → 66.6 → 67.0
+  environnement      44.8 → 44.8 → 45.2 → 45.7
+  puissanceMilitaire 100 → 100 → 100 → 100
+  liberte            49.6 → 49.6 → 49.6 → 49.6
+  soutienArmee       57.8 → 58.7 → 58.4 → 58.0
+  soutienParlement   50.4 → 52.3 → 50.7 → 49.4
+--- CHN ---
+  dette%PIB 98.6 → 101 → 110 → 118 | trésor%PIB 5.0 → 4.7 → 3.8 → 3.0 | taux 1.1 → 1.1 → 1.0 → 1.0
+  popularite         56.0 → 54.7 → 51.2 → 49.9
+  stabilite          64.4 → 65.4 → 65.2 → 64.5
+  tensions           22.0 → 21.6 → 21.4 → 21.9
+  croissance         4.5 → 4.4 → 3.2 → 3.1
+  inflation          1.0 → 1.0 → 1.9 → 1.9
+  chomage            5.1 → 4.9 → 4.7 → 5.1
+  tresor             981 → 981 → 981 → 981
+  corruption         57.0 → 57.0 → 57.0 → 57.0
+  criminalite        32.1 → 32.1 → 32.1 → 32.1
+  sante              50.0 → 49.9 → 50.1 → 50.2
+  education          55.0 → 54.9 → 55.1 → 55.1
+  infrastructures    50.0 → 49.8 → 49.8 → 50.2
+  environnement      44.5 → 44.5 → 45.6 → 46.4
+  puissanceMilitaire 95.0 → 95.0 → 95.0 → 95.0
+  liberte            13.5 → 13.4 → 13.4 → 13.4
+  soutienArmee       63.0 → 63.9 → 63.6 → 63.2
+  soutienParlement   68.5 → 70.5 → 69.3 → 68.5
+--- RUS ---
+  dette%PIB 16.6 → 18.7 → 26.8 → 35.9 | trésor%PIB 5.0 → 4.7 → 3.7 → 2.9 | taux 1.5 → 6.4 → 4.7 → 4.7
+  popularite         56.0 → 54.0 → 49.3 → 47.1
+  stabilite          49.3 → 50.2 → 49.5 → 48.7
+  tensions           19.0 → 18.6 → 18.8 → 19.4
+  croissance         0.9 → 0.8 → 0.8 → 0.8
+  inflation          6.1 → 6.1 → 4.1 → 4.1
+  chomage            2.2 → 2.5 → 3.1 → 3.7
+  tresor             129 → 129 → 129 → 129
+  corruption         78.0 → 78.0 → 78.0 → 78.0
+  criminalite        38.4 → 38.4 → 38.4 → 38.4
+  sante              52.2 → 52.1 → 52.4 → 52.4
+  education          57.2 → 57.1 → 57.3 → 57.3
+  infrastructures    52.2 → 52.0 → 52.0 → 52.4
+  environnement      39.3 → 39.3 → 39.4 → 39.4
+  puissanceMilitaire 90.0 → 90.0 → 90.0 → 90.0
+  liberte            43.3 → 43.3 → 43.3 → 43.3
+  soutienArmee       61.0 → 61.9 → 61.6 → 61.3
+  soutienParlement   56.7 → 58.5 → 56.6 → 55.3
+--- BRA ---
+  dette%PIB 93.3 → 95.2 → 98.8 → 101 | trésor%PIB 5.0 → 4.7 → 3.7 → 2.8 | taux 8.4 → 8.3 → 7.1 → 7.0
+  popularite         56.0 → 54.0 → 49.6 → 48.6
+  stabilite          58.8 → 59.7 → 59.2 → 58.6
+  tensions           49.0 → 48.8 → 48.8 → 49.0
+  croissance         2.2 → 2.1 → 2.3 → 2.4
+  inflation          4.4 → 4.4 → 3.1 → 3.1
+  chomage            6.0 → 5.9 → 5.8 → 6.0
+  tresor             114 → 114 → 114 → 114
+  corruption         65.0 → 65.0 → 65.0 → 65.0
+  criminalite        34.5 → 34.5 → 34.5 → 34.5
+  sante              47.6 → 47.5 → 47.7 → 47.8
+  education          52.6 → 52.5 → 52.6 → 52.7
+  infrastructures    47.6 → 47.4 → 47.4 → 47.8
+  environnement      42.5 → 42.5 → 42.5 → 42.3
+  puissanceMilitaire 40.0 → 40.0 → 40.0 → 40.0
+  liberte            45.3 → 45.3 → 45.3 → 45.3
+  soutienArmee       51.3 → 52.1 → 51.8 → 51.5
+  soutienParlement   54.8 → 56.5 → 54.8 → 54.0
+--- NGA ---
+  dette%PIB 36.1 → 34.6 → 29.2 → 25.0 | trésor%PIB 5.0 → 4.1 → 2.0 → 1.0 | taux 6.5 → 6.5 → 7.5 → 7.5
+  popularite         56.0 → 52.6 → 48.6 → 48.3
+  stabilite          33.2 → 33.9 → 33.2 → 32.9
+  tensions           46.0 → 45.6 → 45.4 → 45.4
+  croissance         4.2 → 3.9 → 3.9 → 4.0
+  inflation          15.6 → 15.6 → 11.3 → 10.6
+  chomage            4.3 → 4.2 → 4.1 → 4.3
+  tresor             14.5 → 14.5 → 14.5 → 14.5
+  corruption         74.0 → 74.0 → 74.0 → 74.0
+  criminalite        37.2 → 37.2 → 37.2 → 37.2
+  sante              28.0 → 28.0 → 28.2 → 28.2
+  education          33.0 → 33.0 → 33.1 → 33.2
+  infrastructures    28.0 → 27.9 → 27.9 → 28.2
+  environnement      48.3 → 49.9 → 52.9 → 53.4
+  puissanceMilitaire 30.0 → 30.0 → 30.0 → 30.0
+  liberte            43.9 → 43.9 → 43.9 → 43.9
+  soutienArmee       53.1 → 54.0 → 53.7 → 53.4
+  soutienParlement   56.1 → 57.5 → 55.5 → 55.3
+--- IND ---
+  dette%PIB 84.3 → 81.8 → 74.1 → 66.9 | trésor%PIB 5.0 → 4.4 → 2.8 → 1.6 | taux 6.0 → 6.3 → 6.5 → 6.3
+  popularite         56.0 → 57.4 → 55.1 → 53.8
+  stabilite          53.2 → 54.6 → 54.9 → 54.3
+  tensions           49.0 → 48.0 → 47.1 → 47.4
+  croissance         7.0 → 6.9 → 6.7 → 6.7
+  inflation          5.0 → 5.0 → 4.0 → 4.0
+  chomage            5.0 → 5.1 → 5.3 → 5.8
+  tresor             195 → 195 → 195 → 195
+  corruption         61.0 → 61.0 → 61.0 → 61.0
+  criminalite        33.3 → 33.3 → 33.3 → 33.3
+  sante              35.1 → 35.0 → 35.3 → 35.3
+  education          40.1 → 40.0 → 40.2 → 40.2
+  infrastructures    35.1 → 34.9 → 34.9 → 35.3
+  environnement      51.5 → 51.5 → 51.8 → 51.9
+  puissanceMilitaire 85.0 → 85.0 → 85.0 → 85.0
+  liberte            52.9 → 52.9 → 52.9 → 52.9
+  soutienArmee       55.1 → 55.9 → 55.6 → 55.3
+  soutienParlement   54.1 → 56.8 → 56.9 → 56.1
+--- DEU ---
+  dette%PIB 62.7 → 64.5 → 72.6 → 82.3 | trésor%PIB 5.0 → 4.8 → 4.2 → 3.6 | taux 1.4 → 1.5 → 2.1 → 2.3
+  popularite         56.0 → 55.8 → 51.1 → 47.6
+  stabilite          69.0 → 70.3 → 69.9 → 68.7
+  tensions           28.0 → 27.4 → 27.4 → 28.4
+  croissance         1.3 → 1.2 → 0.6 → 0.5
+  inflation          2.7 → 2.7 → 2.2 → 2.2
+  chomage            3.8 → 4.2 → 5.4 → 6.5
+  tresor             256 → 256 → 256 → 256
+  corruption         23.0 → 23.0 → 23.0 → 23.0
+  criminalite        21.9 → 21.9 → 21.9 → 21.9
+  sante              63.3 → 63.2 → 63.5 → 63.5
+  education          68.3 → 68.2 → 68.4 → 68.4
+  infrastructures    63.3 → 63.1 → 63.1 → 63.5
+  environnement      48.0 → 48.0 → 48.6 → 49.0
+  puissanceMilitaire 35.0 → 35.0 → 35.0 → 35.0
+  liberte            58.5 → 58.5 → 58.5 → 58.5
+  soutienArmee       44.8 → 45.7 → 45.4 → 45.0
+  soutienParlement   48.5 → 50.7 → 49.3 → 47.4
+--- JPN ---
+  dette%PIB 205 → 201 → 190 → 186 | trésor%PIB 5.0 → 4.9 → 4.4 → 3.8 | taux 0.1 → 0.1 → 0.8 → 1.0
+  popularite         56.0 → 54.0 → 48.7 → 46.6
+  stabilite          87.5 → 88.4 → 87.7 → 86.8
+  tensions           16.0 → 15.8 → 16.2 → 16.8
+  croissance         0.7 → 0.6 → 0.5 → 0.5
+  inflation          2.0 → 2.0 → 2.1 → 2.1
+  chomage            2.5 → 2.6 → 2.9 → 3.4
+  tresor             223 → 223 → 223 → 223
+  corruption         29.0 → 29.0 → 29.0 → 29.0
+  criminalite        23.7 → 23.7 → 23.7 → 23.7
+  sante              58.5 → 58.5 → 58.7 → 58.7
+  education          63.5 → 63.5 → 63.6 → 63.7
+  infrastructures    58.5 → 58.4 → 58.4 → 58.7
+  environnement      46.5 → 46.5 → 46.7 → 46.8
+  puissanceMilitaire 50.0 → 50.0 → 50.0 → 50.0
+  liberte            60.6 → 60.6 → 60.6 → 60.6
+  soutienArmee       47.6 → 48.5 → 48.2 → 47.9
+  soutienParlement   52.4 → 54.1 → 52.0 → 50.7
+--- ZAF ---
+  dette%PIB 78.4 → 78.7 → 77.8 → 75.4 | trésor%PIB 5.0 → 4.7 → 3.9 → 3.0 | taux 7.1 → 6.9 → 6.4 → 6.3
+  popularite         56.0 → 51.9 → 46.2 → 44.0
+  stabilite          57.1 → 57.7 → 56.6 → 55.6
+  tensions           61.0 → 60.8 → 61.2 → 61.6
+  croissance         1.0 → 0.9 → 1.6 → 1.7
+  inflation          4.4 → 4.4 → 3.1 → 3.1
+  chomage            32.4 → 32.5 → 32.6 → 32.9
+  tresor             21.4 → 21.4 → 21.4 → 21.4
+  corruption         59.0 → 59.0 → 59.0 → 59.0
+  criminalite        44.9 → 44.9 → 45.0 → 45.2
+  sante              43.4 → 43.4 → 43.6 → 43.6
+  education          48.4 → 48.4 → 48.5 → 48.6
+  infrastructures    43.4 → 43.3 → 43.3 → 43.6
+  environnement      44.0 → 44.0 → 43.5 → 43.1
+  puissanceMilitaire 30.0 → 30.0 → 30.0 → 30.0
+  liberte            53.1 → 53.1 → 53.1 → 53.1
+  soutienArmee       44.3 → 45.1 → 44.8 → 44.5
+  soutienParlement   53.9 → 55.1 → 52.2 → 50.8
+--- MAR ---
+  dette%PIB 66.6 → 66.9 → 64.9 → 61.3 | trésor%PIB 5.0 → 4.7 → 3.8 → 2.8 | taux 3.6 → 3.4 → 3.5 → 3.5
+  popularite         56.0 → 50.1 → 48.9 → 49.7
+  stabilite          57.5 → 57.9 → 57.5 → 57.5
+  tensions           37.0 → 37.2 → 37.3 → 37.0
+  croissance         4.5 → 4.4 → 4.0 → 4.0
+  inflation          0.9 → 0.9 → 1.9 → 1.9
+  chomage            13.0 → 12.3 → 10.8 → 10.5
+  tresor             9.2 → 9.2 → 9.2 → 9.2
+  corruption         61.0 → 61.0 → 61.0 → 61.0
+  criminalite        35.8 → 36.4 → 35.9 → 35.5
+  sante              40.5 → 40.4 → 40.7 → 40.7
+  education          45.5 → 45.5 → 45.6 → 45.7
+  infrastructures    40.5 → 40.3 → 40.3 → 40.7
+  environnement      51.5 → 51.5 → 52.0 → 52.2
+  puissanceMilitaire 30.0 → 30.0 → 30.0 → 30.0
+  liberte            40.9 → 40.9 → 40.9 → 40.9
+  soutienArmee       48.1 → 49.0 → 48.7 → 48.3
+  soutienParlement   59.1 → 59.8 → 58.4 → 59.0
+--- EGY ---
+  dette%PIB 86.8 → 84.5 → 65.4 → 43.0 | trésor%PIB 5.0 → 4.2 → 2.2 → 1.4 | taux 10.8 → 16.7 → 9.2 → 7.6
+  popularite         56.0 → 51.5 → 49.3 → 50.0
+  stabilite          49.1 → 49.7 → 49.2 → 49.1
+  tensions           25.0 → 24.9 → 24.4 → 23.9
+  croissance         5.1 → 4.9 → 4.6 → 4.7
+  inflation          13.3 → 13.3 → 6.8 → 5.9
+  chomage            7.3 → 6.8 → 6.0 → 5.8
+  tresor             18.3 → 18.3 → 18.3 → 18.9
+  corruption         70.0 → 70.0 → 70.0 → 70.0
+  criminalite        36.0 → 36.0 → 36.0 → 36.0
+  sante              37.2 → 37.1 → 37.4 → 37.4
+  education          42.2 → 42.2 → 42.3 → 42.4
+  infrastructures    37.2 → 37.0 → 37.0 → 37.4
+  environnement      49.3 → 49.3 → 49.8 → 49.8
+  puissanceMilitaire 55.0 → 55.0 → 55.0 → 55.0
+  liberte            44.5 → 44.5 → 44.5 → 44.5
+  soutienArmee       63.8 → 64.6 → 64.3 → 64.0
+  soutienParlement   55.5 → 56.6 → 55.0 → 55.4
+--- SAU ---
+  dette%PIB 31.8 → 38.7 → 47.4 → 58.2 | trésor%PIB 5.0 → 5.0 → 4.1 → 3.1 | taux 0.8 → 1.7 → 2.7 → 2.9
+  popularite         56.0 → 55.5 → 51.3 → 50.0
+  stabilite          65.3 → 66.5 → 66.2 → 65.5
+  tensions           13.0 → 12.4 → 12.3 → 12.8
+  croissance         -3.3 → -3.4 → 3.4 → 3.3
+  inflation          1.9 → 1.9 → 2.1 → 2.1
+  chomage            3.2 → 3.7 → 3.9 → 4.4
+  tresor             63.7 → 62.9 → 62.7 → 62.7
+  corruption         43.0 → 43.0 → 43.0 → 43.0
+  criminalite        27.9 → 27.9 → 27.9 → 27.9
+  sante              58.3 → 58.3 → 58.5 → 58.5
+  education          63.3 → 63.3 → 63.4 → 63.5
+  infrastructures    58.3 → 58.2 → 58.2 → 58.5
+  environnement      43.0 → 43.0 → 35.4 → 33.4
+  puissanceMilitaire 65.0 → 65.0 → 65.0 → 65.0
+  liberte            18.6 → 18.6 → 18.6 → 18.6
+  soutienArmee       57.8 → 58.6 → 58.3 → 58.0
+  soutienParlement   61.5 → 63.6 → 62.3 → 61.5
+--- ARG ---
+  dette%PIB 80.1 → 67.7 → 44.1 → 26.0 | trésor%PIB 5.0 → 4.0 → 4.0 → 5.0 | taux 1.7 → 1.6 → 4.8 → 3.8
+  popularite         56.0 → 48.5 → 46.8 → 48.1
+  stabilite          65.8 → 66.0 → 65.2 → 65.4
+  tensions           61.0 → 61.0 → 59.8 → 58.7
+  croissance         2.1 → 1.5 → 3.1 → 3.2
+  inflation          32.5 → 32.5 → 9.9 → 7.6
+  chomage            7.4 → 7.4 → 6.9 → 6.9
+  tresor             34.2 → 38.1 → 92.3 → 201
+  corruption         64.0 → 64.0 → 64.0 → 64.0
+  criminalite        34.2 → 34.2 → 34.2 → 34.2
+  sante              50.2 → 50.2 → 50.4 → 50.5
+  education          55.2 → 55.2 → 55.3 → 55.4
+  infrastructures    50.2 → 50.1 → 50.1 → 50.4
+  environnement      42.8 → 42.9 → 41.6 → 41.2
+  puissanceMilitaire 25.0 → 25.0 → 25.0 → 25.0
+  liberte            45.4 → 45.4 → 45.4 → 45.4
+  soutienArmee       43.4 → 44.2 → 43.9 → 43.6
+  soutienParlement   54.6 → 55.0 → 52.7 → 53.6
+=== ALERTES A ===
+USA: puissanceMilitaire bloqué à 100 après 2 ans
+ARG: inflation 32.5 → 7.6 sans action
+
+=== B. ACTIONS DU JOUEUR (écart après 2 ans vs sans action) ===
+--- FRA (sans action à 2 ans : dette 119, trésor 4.7, pop 51.2) ---
+  impôts +5    dette -5.0 pts, trésor 4.8%, pop à 3 mois -0.2 | popula -1.4, stabil -0.3, tensio +0.1, croiss +0.2, inflat -0.3, chomag +0.3, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -0.5
+  impôts -5    dette 6.0 pts, trésor 4.7%, pop à 3 mois 0.2 | popula +1.5, stabil +0.3, tensio -0.2, croiss -0.2, inflat +0.4, chomag -0.3, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +0.5
+  dépenses +5  dette 4.4 pts, trésor 4.5%, pop à 3 mois 0.1 | popula +2.1, stabil +0.3, tensio -0.5, croiss -0.8, inflat +0.5, chomag -1.3, sante +3.4, educat +3.3, infras +3.6, soutie +0.0, soutie +0.7
+  dépenses -5  dette -4.4 pts, trésor 4.9%, pop à 3 mois -0.1 | popula -3.0, stabil -0.5, tensio +0.4, croiss +0.9, inflat -0.4, chomag +1.3, sante -3.4, educat -3.4, infras -3.6, soutie +0.0, soutie -0.9
+  impôts +20   dette -12.5 pts, trésor 5.0%, pop à 3 mois -0.8 | popula -4.6, stabil -0.9, tensio +0.4, croiss +0.5, inflat -0.4, chomag +0.7, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.7
+  impôts 0     dette 42.5 pts, trésor 0.0%, pop à 3 mois 0.9 | popula +6.2, stabil +1.1, tensio -0.9, croiss -1.7, inflat +2.6, chomag -2.6, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +2.2
+  dépenses x2  dette 54.0 pts, trésor 0.0%, pop à 3 mois 0.2 | popula +6.5, stabil +1.0, tensio -1.7, croiss -5.9, inflat +2.6, chomag -6.2, sante +7.2, educat +7.2, infras +7.1, soutie +0.0, soutie +1.9
+--- USA (sans action à 2 ans : dette 126, trésor 4.5, pop 52.8) ---
+  impôts +5    dette -4.7 pts, trésor 4.5%, pop à 3 mois -0.5 | popula -3.0, stabil -0.5, tensio +0.2, croiss +0.2, inflat -0.3, chomag +0.4, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.0
+  impôts -5    dette 5.7 pts, trésor 4.4%, pop à 3 mois 0.7 | popula +3.0, stabil +0.6, tensio -0.3, croiss -0.2, inflat +0.3, chomag -0.5, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.1
+  dépenses +5  dette 4.0 pts, trésor 4.3%, pop à 3 mois 0.1 | popula +2.3, stabil +0.4, tensio -0.7, croiss -0.8, inflat +0.4, chomag -2.1, sante +3.3, educat +3.3, infras +3.5, soutie +0.0, soutie +0.7
+  dépenses -5  dette -3.9 pts, trésor 4.7%, pop à 3 mois -0.1 | popula -3.9, stabil -0.6, tensio +0.7, croiss +0.9, inflat -0.4, chomag +2.0, sante -3.3, educat -3.3, infras -3.5, soutie +0.0, soutie -1.2
+  impôts +20   dette -11.3 pts, trésor 4.9%, pop à 3 mois -2.0 | popula -11.4, stabil -1.9, tensio +0.8, croiss +0.5, inflat -0.7, chomag +1.0, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -4.1
+  impôts 0     dette 42.8 pts, trésor 4.0%, pop à 3 mois 3.0 | popula +14.4, stabil +2.8, tensio -1.6, croiss -1.6, inflat +2.6, chomag -3.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +5.4
+  dépenses x2  dette 30.7 pts, trésor 3.3%, pop à 3 mois 0.2 | popula +3.9, stabil +0.6, tensio -1.1, croiss -4.4, inflat +2.6, chomag -3.3, sante +7.2, educat +7.1, infras +7.1, soutie +0.0, soutie +1.3
+--- MDG (sans action à 2 ans : dette 48.2, trésor 3.9, pop 51.5) ---
+  impôts +5    dette -2.7 pts, trésor 3.9%, pop à 3 mois -0.7 | popula -2.6, stabil -0.5, tensio +0.2, croiss +0.1, inflat -0.2, chomag +0.1, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.0
+  impôts -5    dette 2.9 pts, trésor 3.9%, pop à 3 mois 0.6 | popula +2.6, stabil +0.5, tensio -0.1, croiss -0.1, inflat +0.2, chomag -0.1, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.0
+  dépenses +5  dette 8.3 pts, trésor 3.8%, pop à 3 mois 0.0 | popula +0.4, stabil +0.1, tensio -0.0, croiss -0.2, inflat +0.4, chomag -0.2, sante +2.3, educat +2.3, infras +2.4, soutie +0.0, soutie +0.1
+  dépenses -5  dette -7.5 pts, trésor 4.9%, pop à 3 mois -0.0 | popula -0.4, stabil -0.1, tensio +0.1, croiss +0.2, inflat -0.3, chomag +0.3, sante -2.3, educat -2.3, infras -2.4, soutie +0.0, soutie -0.1
+  impôts +20   dette -7.5 pts, trésor 4.9%, pop à 3 mois -2.7 | popula -10.2, stabil -2.1, tensio +0.6, croiss +0.4, inflat -0.3, chomag +0.4, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -4.0
+  impôts 0     dette 5.5 pts, trésor 3.9%, pop à 3 mois 1.0 | popula +4.7, stabil +0.9, tensio -0.3, croiss -0.3, inflat +0.3, chomag -0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.8
+  dépenses x2  dette 21.1 pts, trésor 3.7%, pop à 3 mois 0.0 | popula +1.1, stabil +0.2, tensio -0.1, croiss -0.5, inflat +1.1, chomag -0.6, sante +5.8, educat +5.8, infras +6.1, soutie +0.0, soutie +0.3
+--- NGA (sans action à 2 ans : dette 32.9, trésor 3.4, pop 50.2) ---
+  impôts +5    dette -3.1 pts, trésor 3.4%, pop à 3 mois -1.0 | popula -3.7, stabil -0.8, tensio +0.2, croiss +0.1, inflat -0.2, chomag +0.1, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.4
+  impôts -5    dette 3.4 pts, trésor 3.4%, pop à 3 mois 0.9 | popula +3.7, stabil +0.7, tensio -0.2, croiss -0.1, inflat +0.2, chomag -0.1, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.4
+  dépenses +5  dette 8.2 pts, trésor 3.3%, pop à 3 mois 0.0 | popula +0.7, stabil +0.1, tensio -0.1, croiss -0.2, inflat +0.4, chomag -0.3, sante +2.5, educat +2.4, infras +2.6, soutie +0.0, soutie +0.2
+  dépenses -5  dette -6.9 pts, trésor 4.9%, pop à 3 mois -0.0 | popula -0.6, stabil -0.1, tensio +0.1, croiss +0.2, inflat -0.2, chomag +0.3, sante -2.4, educat -2.5, infras -2.6, soutie +0.0, soutie -0.2
+  impôts +20   dette -8.1 pts, trésor 4.9%, pop à 3 mois -3.9 | popula -14.8, stabil -3.0, tensio +0.9, croiss +0.4, inflat -0.2, chomag +0.4, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -5.7
+  impôts 0     dette 9.8 pts, trésor 3.3%, pop à 3 mois 2.2 | popula +10.2, stabil +1.9, tensio -0.6, croiss -0.4, inflat +0.5, chomag -0.4, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +3.8
+  dépenses x2  dette 15.4 pts, trésor 3.3%, pop à 3 mois 0.0 | popula +1.1, stabil +0.2, tensio -0.1, croiss -0.4, inflat +0.8, chomag -0.4, sante +4.6, educat +4.6, infras +4.9, soutie +0.0, soutie +0.3
+--- CHN (sans action à 2 ans : dette 104, trésor 4.5, pop 53.2) ---
+  impôts +5    dette -4.1 pts, trésor 4.5%, pop à 3 mois -0.3 | popula -1.3, stabil -0.2, tensio +0.1, croiss +0.2, inflat -0.2, chomag +0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -0.5
+  impôts -5    dette 4.7 pts, trésor 4.4%, pop à 3 mois 0.2 | popula +1.3, stabil +0.2, tensio -0.1, croiss -0.2, inflat +0.3, chomag -0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +0.5
+  dépenses +5  dette 7.9 pts, trésor 4.4%, pop à 3 mois 0.0 | popula +0.7, stabil +0.1, tensio -0.0, croiss -0.2, inflat +0.4, chomag -0.2, sante +3.3, educat +3.3, infras +3.5, soutie +0.0, soutie +0.2
+  dépenses -5  dette -8.0 pts, trésor 4.6%, pop à 3 mois -0.0 | popula -0.7, stabil -0.1, tensio +0.1, croiss +0.2, inflat -0.4, chomag +0.3, sante -3.3, educat -3.3, infras -3.5, soutie +0.0, soutie -0.2
+  impôts +20   dette -10.8 pts, trésor 4.6%, pop à 3 mois -1.0 | popula -4.6, stabil -0.9, tensio +0.4, croiss +0.5, inflat -0.6, chomag +0.5, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.7
+  impôts 0     dette 28.8 pts, trésor 4.1%, pop à 3 mois 1.0 | popula +5.8, stabil +1.0, tensio -0.5, croiss -1.3, inflat +1.7, chomag -1.3, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +2.1
+  dépenses x2  dette 45.4 pts, trésor 0.0%, pop à 3 mois 0.1 | popula +2.8, stabil +0.4, tensio -0.4, croiss -1.2, inflat +2.6, chomag -1.5, sante +7.2, educat +7.1, infras +7.1, soutie +0.0, soutie +0.9
+--- SAU (sans action à 2 ans : dette 42.1, trésor 4.9, pop 53.9) ---
+  impôts +5    dette -5.6 pts, trésor 4.9%, pop à 3 mois -1.0 | popula -4.6, stabil -0.8, tensio +0.3, croiss +0.2, inflat -0.2, chomag +0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.7
+  impôts -5    dette 6.5 pts, trésor 4.9%, pop à 3 mois 1.3 | popula +4.9, stabil +1.0, tensio -0.3, croiss -0.2, inflat +0.3, chomag -0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.9
+  dépenses +5  dette 9.4 pts, trésor 4.9%, pop à 3 mois 0.0 | popula +0.6, stabil +0.1, tensio -0.1, croiss -0.2, inflat +0.4, chomag -0.2, sante +3.3, educat +3.2, infras +3.5, soutie +0.0, soutie +0.2
+  dépenses -5  dette -9.5 pts, trésor 5.0%, pop à 3 mois -0.0 | popula -0.6, stabil -0.1, tensio +0.0, croiss +0.2, inflat -0.4, chomag +0.2, sante -3.3, educat -3.3, infras -3.5, soutie +0.0, soutie -0.2
+  impôts +20   dette -14.3 pts, trésor 5.0%, pop à 3 mois -3.7 | popula -18.0, stabil -3.0, tensio +1.0, croiss +0.5, inflat -0.4, chomag +0.5, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -6.6
+  impôts 0     dette 40.3 pts, trésor 4.5%, pop à 3 mois 5.4 | popula +22.0, stabil +4.4, tensio -1.5, croiss -1.0, inflat +2.0, chomag -1.5, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +8.4
+  dépenses x2  dette 52.5 pts, trésor 4.5%, pop à 3 mois 0.1 | popula +2.0, stabil +0.3, tensio -0.3, croiss -1.0, inflat +2.5, chomag -1.3, sante +7.2, educat +7.1, infras +7.1, soutie +0.0, soutie +0.6
+--- ARG (sans action à 2 ans : dette 59.1, trésor 3.6, pop 45.4) ---
+  impôts +5    dette -2.0 pts, trésor 4.9%, pop à 3 mois -0.6 | popula -2.5, stabil -0.5, tensio +0.2, croiss +0.1, inflat +0.0, chomag +0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.0
+  impôts -5    dette 2.4 pts, trésor 2.6%, pop à 3 mois 0.6 | popula +2.6, stabil +0.5, tensio -0.2, croiss -0.2, inflat +0.2, chomag -0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.0
+  dépenses +5  dette 5.7 pts, trésor 2.6%, pop à 3 mois 0.0 | popula +1.0, stabil +0.2, tensio -0.1, croiss -0.2, inflat +0.4, chomag -0.3, sante +2.9, educat +2.9, infras +3.1, soutie +0.0, soutie +0.3
+  dépenses -5  dette -6.4 pts, trésor 4.9%, pop à 3 mois -0.0 | popula -1.0, stabil -0.2, tensio +0.1, croiss +0.2, inflat +0.0, chomag +0.3, sante -2.9, educat -2.9, infras -3.1, soutie +0.0, soutie -0.3
+  impôts +20   dette -8.4 pts, trésor 4.9%, pop à 3 mois -2.3 | popula -9.6, stabil -2.0, tensio +0.6, croiss +0.5, inflat +0.0, chomag +0.5, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -3.7
+  impôts 0     dette 19.6 pts, trésor 2.4%, pop à 3 mois 2.3 | popula +10.2, stabil +2.0, tensio -0.8, croiss -1.1, inflat +1.4, chomag -1.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +3.9
+  dépenses x2  dette 34.9 pts, trésor 0.0%, pop à 3 mois 0.1 | popula +2.9, stabil +0.5, tensio -0.4, croiss -1.2, inflat +2.6, chomag -1.5, sante +7.2, educat +7.1, infras +7.1, soutie +0.0, soutie +0.9
+--- EGY (sans action à 2 ans : dette 79.9, trésor 3.5, pop 49.3) ---
+  impôts +5    dette -3.3 pts, trésor 3.5%, pop à 3 mois -0.7 | popula -2.7, stabil -0.6, tensio +0.2, croiss +0.1, inflat -0.2, chomag +0.1, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.1
+  impôts -5    dette 3.7 pts, trésor 3.4%, pop à 3 mois 0.7 | popula +2.7, stabil +0.5, tensio -0.2, croiss -0.2, inflat +0.2, chomag -0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.0
+  dépenses +5  dette 8.2 pts, trésor 3.4%, pop à 3 mois 0.0 | popula +0.7, stabil +0.1, tensio -0.1, croiss -0.2, inflat +0.4, chomag -0.3, sante +2.8, educat +2.8, infras +3.0, soutie +0.0, soutie +0.2
+  dépenses -5  dette -8.3 pts, trésor 3.5%, pop à 3 mois -0.0 | popula -0.9, stabil -0.2, tensio +0.1, croiss +0.2, inflat -0.4, chomag +0.3, sante -2.8, educat -2.8, infras -3.0, soutie +0.0, soutie -0.3
+  impôts +20   dette -9.6 pts, trésor 3.6%, pop à 3 mois -2.7 | popula -11.0, stabil -2.3, tensio +0.7, croiss +0.4, inflat -0.5, chomag +0.5, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -4.2
+  impôts 0     dette 15.6 pts, trésor 3.3%, pop à 3 mois 2.3 | popula +10.4, stabil +1.9, tensio -0.7, croiss -0.7, inflat +0.9, chomag -0.7, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +4.0
+  dépenses x2  dette 20.8 pts, trésor 3.3%, pop à 3 mois 0.1 | popula +1.6, stabil +0.3, tensio -0.2, croiss -0.4, inflat +1.1, chomag -0.6, sante +6.8, educat +6.7, infras +6.9, soutie +0.0, soutie +0.5

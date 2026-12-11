@@ -126,6 +126,13 @@
 22. **« Terminé » seulement après l'envoi.** Une étape n'est jamais déclarée terminée avant d'avoir
     **poussant sur GitHub** avec une **PR ouverte ou mise à jour** (non fusionnée sans validation
     finale). On donne toujours le **numéro du commit** et le **lien de la PR**.
+23. **Auto-vérification obligatoire avant « fait ».** Avant chaque push final, lance
+    `npm run verifier` puis `npm run build && python scripts/verifier_ecran.py`, et suis
+    la liste de `docs/VERIFICATION.md`. Les deux outils doivent finir par **OK** ; sinon tu
+    corriges et tu relances, sans rien demander. Les deux résumés sont collés dans
+    `JOURNAL.md` et dans la PR. Les outils de vérification (`scripts/verifier.mjs`,
+    `scripts/verifier_ecran.py`, `scripts/audit/`, `docs/verification/`) sont écrits par le
+    vérificateur : ne les modifie pas sans demande.
 
 
 ---
@@ -205,7 +212,7 @@ Pour **chaque** étape, suis exactement ce cycle :
    obligatoires** (section 1 : feuille de route, cahier des charges, profils pays, gameplay et scénarios).
 2. **Coder** uniquement l'étape demandée.
 3. **Ajouter ou mettre à jour les tests.**
-4. **Vérifier :** `npm run build` ✅ et `npm test` ✅.
+4. **Vérifier (règle 23) :** `npm run verifier` ✅ et `python scripts/verifier_ecran.py` ✅, puis la liste de `docs/VERIFICATION.md`.
 5. **Envoyer** sur la branche `main` avec un message de commit clair en français.
 6. **Mettre à jour** `README.md` (case cochée) et `JOURNAL.md`.
 7. **Répondre au propriétaire** en français simple avec ce modèle :
@@ -689,7 +696,7 @@ Si un workflow GitHub Actions échoue (croix rouge ❌), c'est **à toi** de lir
 Une étape n'est **terminée** que si :
 - [ ] tout ce qui est listé dans « À faire » est réalisé,
 - [ ] tous les critères ✔️ sont respectés,
-- [ ] `npm run build` ✅ et `npm test` ✅,
+- [ ] `npm run verifier` ✅ et `python scripts/verifier_ecran.py` ✅ (règle 23, résumés dans `JOURNAL.md` et la PR),
 - [ ] les workflows GitHub Actions sont **verts**,
 - [ ] la version en ligne fonctionne sur https://alphaproductionmg-pixel.github.io/Filoha/,
 - [ ] aucun texte non traduit, aucune donnée en dur,

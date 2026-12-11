@@ -1,0 +1,136 @@
+# Étape 06 — Sauvegarde et chargement
+
+> Fichier de plan. Lis-le en entier avant de coder. Pas de recherche à faire :
+> tout est décidé ici. Si un point te semble impossible, écris-le dans
+> `a_verifier.md` et propose une solution, sans changer le reste.
+
+---
+
+## 0. Le but en une phrase
+
+Le joueur peut **fermer le jeu et reprendre exactement où il était**, avec la
+**même suite d'événements** (même hasard), sur ordinateur aujourd'hui et sur
+téléphone plus tard.
+
+## 1. Une seule porte d'entrée : `src/utils/storage.ts`
+
+Tout le jeu passe par ce fichier (personne d'autre n'appelle `localStorage`).
+API **asynchrone** (avec `Promise`) pour pouvoir brancher Capacitor Preferences
+à l'étape 17 sans toucher au reste du code :
+
+```ts
+export type Emplacement = 'auto' | 'slot1' | 'slot2' | 'slot3';
+
+export interface ResumeSauvegarde {
+  emplacement: Emplacement;
+  paysId: string;           // ex. « MDG »
+  nomPresident: string;
+  dateJeu: string;          // ex. « Mars 2027 »
+  tour: number;
+  popularite: number;       // arrondi à l'unité
+  dateReelle: string;       // ISO, moment de la sauvegarde
+}
+
+sauvegarder(emplacement, etat: GameState): Promise<void>
+charger(emplacement): Promise<ResultatChargement>     // { ok: true, etat } | { ok: false, raison }
+listerSauvegardes(): Promise<ResumeSauvegarde[]>
+supprimer(emplacement): Promise<void>
+possedeSauvegarde(): Promise<boolean>                  // vrai si « auto » existe
+```
+
+Clés : `filoha:sauvegarde:auto`, `filoha:sauvegarde:slot1` … `slot3`.
+Les réglages (`settingsStore`) restent à part, sans changement.
+
+## 2. Format du fichier
+
+```json
+{
+  "format": "filoha-sauvegarde",
+  "version": 2,
+  "resume": { ...ResumeSauvegarde },
+  "etat": { ...GameState complet }
+}
+```
+
+- `GameState` **complet** : statistiques, `politiqueFiscale`, `budget` (étape 05),
+  capital politique, historique des sondages, historique du briefing, causes,
+  effets différés, `seed`, `tour`, date, président, niveau de jeu, mode de départ.
+- Le hasard est déjà recréé par `creerGenerateur(seed + tour)` : il suffit de
+  sauvegarder `seed` et `tour`, rien d'autre.
+- `GameState.version` passe à la valeur actuelle + 1 (utilise une constante
+  `VERSION_ETAT` dans `constants.ts`).
+- Taille maximale : **200 Ko** par sauvegarde après 120 mois (les historiques
+  restent plafonnés : 12 mois pour le briefing comme à l'étape 04).
+
+## 3. Migrations (anciennes sauvegardes)
+
+- Fonction pure `migrerEtat(objet: unknown): ResultatChargement` dans
+  `src/engine/migrations.ts`.
+- Si `version` < `VERSION_ETAT` : appliquer les migrations **une par une**
+  (v1 → v2 → …). Chaque migration ajoute les champs manquants avec leur valeur
+  de départ (ex. `budget` tout à 0, capital = 30).
+- Si `version` > `VERSION_ETAT` (sauvegarde d'une version plus récente) :
+  refuser avec le message « Sauvegarde créée avec une version plus récente du jeu ».
+- Si le JSON est illisible ou s'il manque des champs essentiels (`pays.id`,
+  `statistiques`, `seed`, `tour`, `date`) : refuser avec « Sauvegarde abîmée ».
+  **Ne jamais planter.** Garder une copie sous `filoha:sauvegarde:corrompue`
+  pour l'analyse, et ne pas effacer l'original.
+
+## 4. Quand sauvegarder
+
+1. **Automatique** (`auto`) :
+   - à la fin de chaque mois simulé ;
+   - quand l'application passe en arrière-plan (`document.visibilitychange` →
+     `hidden`) ;
+   - quand le joueur revient au menu.
+2. **Manuelle** : bouton **Sauvegarder** dans le menu pause → choix d'un des 3
+   emplacements. Si l'emplacement est occupé : « Remplacer la sauvegarde de
+   [pays], [date] ? » Oui / Non.
+3. Pendant la sauvegarde, la simulation ne doit pas avancer (pas de demi-mois).
+
+## 5. Écrans
+
+- **Menu principal** :
+  - « Continuer » = actif seulement si `auto` existe → charge `auto` ;
+  - « Charger une partie » = liste des 4 emplacements (auto + 3), chaque carte
+    montre drapeau, président, date du jeu, tour, popularité, date réelle.
+    Boutons Charger / Supprimer (avec confirmation).
+- **Menu pause** (en jeu) : Reprendre · Sauvegarder · Charger · Menu principal.
+- **Nouvelle partie** quand `auto` existe : avertir « La partie automatique en cours
+  sera remplacée. » Oui / Non.
+- **Exporter la partie** (dans Charger, petit bouton) : télécharge le fichier
+  `.json` de la sauvegarde. **Importer** : choisir un fichier `.json` → passe par
+  `migrerEtat`. (Utile pour envoyer une partie à vérifier.)
+- Thème sombre bleu nuit et or, polices V3, testé à **320×568, 360×640 et
+  412×915**, cibles touchables ≥ 44 px. Positions dans `src/ui/disposition.ts`.
+- Textes en français ET dans le fichier de langue anglais (i18n déjà en place).
+
+## 6. Tests obligatoires (Vitest)
+
+1. **Reprise identique** : MDG, FRA et NGA (seed fixe). Jouer 37 mois → sauvegarder
+   → charger → jouer 83 mois. Résultat **strictement identique** (égalité
+   profonde de `GameState`) à 120 mois joués sans interruption. Pareil avec un
+   budget modifié (TVA +10 %, santé +20 %) au mois 10.
+2. **Auto-sauvegarde** : après chaque mois, `auto` contient le bon `tour`.
+3. **Arrière-plan** : un faux `visibilitychange` → `hidden` déclenche une sauvegarde.
+4. **JSON abîmé** : texte au hasard → `{ ok: false, raison: 'abimee' }`, pas
+   d'exception, l'original n'est pas effacé, la copie `corrompue` existe.
+5. **Version trop récente** : `version: 999` → refus avec le bon message.
+6. **Migration** : une sauvegarde de l'ancienne version (sans `budget`, sans
+   capital) se charge avec `budget` à 0 et capital à 30, puis la partie continue
+   sans erreur pendant 24 mois.
+7. **Taille** : après 120 mois, la sauvegarde fait < 200 Ko.
+8. **Emplacements** : 3 manuels + auto ; remplacement demandé seulement si occupé ;
+   supprimer vide bien l'emplacement.
+9. **Menu** : « Continuer » grisé sans `auto`, actif avec `auto`.
+10. **Export / import** : exporter puis importer redonne le même `GameState`.
+11. **Non-régression** : l'audit 10 ans × 15 pays sans action donne les mêmes
+    chiffres qu'à la fin de l'étape 05 (±0,01).
+
+## 7. Fin d'étape (règles AGENTS 21 et 22)
+
+- `npx tsc --noEmit` = 0 erreur, tous les tests verts, `npm run build` OK.
+- Audit 10 ans × 15 pays, tableau dans le `JOURNAL.md`, avec une ligne
+  « reprise après sauvegarde identique : oui/non » pour les 15 pays.
+- Pousser sur la branche, ouvrir la PR, donner le **lien de la PR et le commit**.
+  Ne pas écrire « terminé » avant le push.

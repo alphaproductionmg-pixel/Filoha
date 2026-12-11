@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { Lock } from 'lucide-react';
 import Card from './Card';
 import Button from './Button';
+import IconeImage from './IconeImage';
+import { iconeBouton } from '../ui/icones';
 
 interface ProprietesPanneauAge {
   /** Action fermeture. */
@@ -18,7 +20,7 @@ export default function PanneauAge({ onFermer }: ProprietesPanneauAge) {
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 font-titre text-lg font-bold text-gold">
-          <span aria-hidden>🎂</span>
+          <IconeImage nom={iconeBouton('gauche_age')} taille={24} />
           {t('gauche.age')}
         </h2>
         <button

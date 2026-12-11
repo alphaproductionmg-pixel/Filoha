@@ -51,12 +51,12 @@ export default function Bandeau({
   return (
     <div
       data-testid="bande"
-      className="flex h-14 items-center gap-2 overflow-hidden rounded-xl border border-gold/40 bg-card p-2"
+      className="flex h-14 items-center gap-1 overflow-hidden rounded-xl border border-gold/40 bg-card px-1 py-1.5"
     >
       <button
         type="button"
         onClick={onOuvrirReglages}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-lg hover:bg-white/10"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-lg hover:bg-white/10"
         aria-label={t('bande.regler')}
       >
         <IconeImage nom={iconeBouton('bande_regler')} taille={26} />
@@ -70,10 +70,12 @@ export default function Bandeau({
       <button
         type="button"
         onClick={onOuvrirDate}
-        className="flex h-9 shrink-0 items-center rounded-lg border border-white/10 bg-white/5 px-1.5 text-xs font-semibold text-light hover:bg-white/10"
+        className="group flex h-11 min-w-11 shrink-0 items-center justify-center"
         aria-label={t('bande.date')}
       >
-        {date}
+        <span className="flex h-9 items-center rounded-lg border border-white/10 bg-white/5 px-1.5 text-xs font-semibold text-light group-hover:bg-white/10">
+          {date}
+        </span>
       </button>
     </div>
   );

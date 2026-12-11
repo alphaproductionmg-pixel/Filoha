@@ -7,7 +7,7 @@ import fr from './fr.json';
 /** Instance i18next partagée (utile notamment au store des paramètres). */
 export { i18n };
 
-/** Langues disponibles dans le jeu (le malgache sera ajouté à l'étape 19). */
+/** Langues disponibles dans le jeu. */
 export const LANGUES = ['fr', 'en'] as const;
 export type Langue = (typeof LANGUES)[number];
 

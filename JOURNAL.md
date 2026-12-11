@@ -610,7 +610,7 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
 
 ## Corrections A–F de l'étape 04 — 2026-12-07
 
-**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°12.**
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
 **Aucun chiffre du moteur modifié** : l'audit règle 21 donne des chiffres **identiques** à l'étape 03C (commit `7345955`). Le point 0 (périmée, ARG/NGA supprimés, test NGA/MDG entre 2 et 3 %) est intact.
 
 ### Problèmes constatés
@@ -709,7 +709,7 @@ Graines / générateurs : inchangés. Somme des causes = variation : vrai (invar
 
 ## Étape 04 — corrections série 3 (CORRECTIONS_3), vérification du commit `4f8bb6d` — 2026-12-07
 
-**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°12.**
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
 **Aucun chiffre du moteur modifié** : l'audit règle 21 donne des statistiques **identiques** à `4f8bb6d` (seule la condition de la cause « Limite de variation » est rendue VRAIE, sans effet sur les chiffres — point E).
 
 ### Points corrigés (A–F)
@@ -740,7 +740,7 @@ Graines / générateurs : inchangés. Somme des causes = variation : vrai (invar
 
 ## Étape 04 — corrections série 4 (CORRECTIONS_4), vérification du commit `f38d72a` — 2026-12-07
 
-**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°12.**
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
 **Aucun chiffre du moteur modifié** : l'audit règle 21 donne des statistiques **identiques** à `f38d72a` (seule la cause « Limite de variation » change de condition — point 5, sans effet sur les chiffres).
 
 ### Points corrigés (1–5)
@@ -769,7 +769,7 @@ Graines / générateurs : inchangés. Somme des causes = variation : vrai (invar
 
 ## Étape 04 — corrections série 5 (CORRECTIONS_5), vérification du commit `3dd9933` — 2026-12-11
 
-**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°12.**
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
 Le correctif a été appliqué **tel quel** (patch `git apply`), sans modification de valeur, d'emoji ni de test. **Aucun fichier du moteur touché** : audit règle 21 **identique** à `3dd9933`.
 
 ### Les 5 points corrigés
@@ -825,7 +825,7 @@ Le correctif a été **téléchargé** (`ETAPE_04_ICONES.patch`, jamais recopié
 - **Audit règle 21** : **identique** à `a291207` (le moteur n'est pas touché — seuls les fichiers d'icônes/interface : `Bandeau.tsx`, `BarrePopularite.tsx`, `BarreStat.tsx`, `BoutonV4.tsx`, `ControleTemps.tsx`, `IconeImage.tsx`, `icones.ts`, `icones.test.ts`, `serie5.test.tsx`, `src/assets/icones/`).
 - **Push** sur `arena/ff778a8b-filoha`, PR n°12 **ouverte, non fusionnée** (règle 22).
 
-## Étape 05 — Budget détaillé (ETAPE_05), vérification du commit `0df746e` — 2026-12-04
+## Étape 05 — Budget détaillé (ETAPE_05), départ du commit `0df746e` — 2026-12-11
 
 **Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et ouvrir une NOUVELLE PR.**
 Le correctif a été **téléchargé** (`ETAPE_05_BASE.patch`, jamais recopié à la main) et appliqué **tel quel** via `git apply`. SHA-256 du patch vérifié **exactement** : `42356fbbb9e43e9e5505a9f078621d1aa763c5c13794f6be87aa1991c5a87275`. Le fichier `.patch` a été supprimé après application (non commité). Les 3 empreintes du patch (`budget_pays.ts`, `budget.ts`, `budget.test.ts`) sont **immuables**.
@@ -924,4 +924,4 @@ Le vérificateur a relevé **3 défauts bloquants** sur le commit `dc280d7` ; la
 | ARG | santé +20 % | 928 | 48.8 | 31.7 | 7.56 | 57.0 |
 | ARG | défense −30 % | 925 | 48.1 | 24.8 | 7.56 | 50.5 |
 
-- **Push** sur `arena/ff778a8b-filoha`, **PR n°13** « Étape 05 — budget détaillé » : https://github.com/alphaproductionmg-pixel/Filoha/pull/13 — commit `cf4bfe` (règle 22). **Fusionnée** dans `main` le 2026-12-11, commit de fusion `5e11698` (validation du vérificateur du commit `7d279c5`).
+- **Push** sur `arena/ff778a8b-filoha`, **PR n°13** « Étape 05 — budget détaillé » : https://github.com/alphaproductionmg-pixel/Filoha/pull/13 — commit `cfb4bfe` (règle 22). **Fusionnée** dans `main` le 2026-12-11, commit de fusion `5e11698` (validation du vérificateur du commit `7d279c5`).
