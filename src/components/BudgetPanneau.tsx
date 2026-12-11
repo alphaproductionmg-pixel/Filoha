@@ -10,6 +10,7 @@ import {
   budgetVide,
   impotModifiable,
   posteModifiable,
+  variationValide,
 } from '../engine/budget';
 import { PARTS_DEPENSES, PARTS_RECETTES } from '../data/budget_pays';
 import { COUTS_ACTIONS } from '../engine/constants';
@@ -51,64 +52,46 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
   const { pays, reperes } = etat;
   const partsRecettes = PARTS_RECETTES[pays.id] ?? {};
   const partsDepenses = PARTS_DEPENSES[pays.id] ?? {};
-  const pibMilliards = pays.pib_milliards;
-  const interetsPourcentPib = reperes.interetsDepartPourcent;
+  // Montants en milliards de $ par an : PIB nominal ACTUEL (pas le PIB de 2024).
+  const pibMilliards = etat.statistiques.pibNominal;
+  // Intérêts de la dette (% du PIB, par an) : dette actuelle x taux effectif.
+  const interetsPourcentPib =
+    pibMilliards > 0 ? (etat.statistiques.dette * etat.statistiques.tauxInteretEfficace) / pibMilliards : 0;
+  // Budget en vigueur (déjà validé) : point de départ des changements en attente.
+  const budgetEnVigueur = etat.budget ?? budgetVide();
 
-  // Leviers calculés : pour l'aperçu du solde et la vérification des changements.
-  const leviers = useMemo(
-    () => agregerBudget(pays.id, reperes, budget),
-    [pays.id, reperes, budget],
-  );
+  // Les parts (tableaux R et D) sont en % des recettes / des dépenses hors
+  // intérêts, PAS en % du PIB : montant = part x total (% PIB) x PIB.
+  const montantRecette = (part: number, variation: number): number =>
+    (part / 100) * (reperes.recettesPourcent / 100) * pibMilliards * (1 + variation / 100);
+  const montantPoste = (part: number, variation: number): number =>
+    (part / 100) * (reperes.depensesPubliques / 100) * pibMilliards * (1 + variation / 100);
 
-  // Un changement est en attente si au moins une variation est non nulle.
-  const aChangement = useMemo(() => {
-    const impots = Object.values(budget.variationsImpots).some((v) => v !== 0);
-    const postes = Object.values(budget.variationsPostes).some((v) => v !== 0);
-    return impots || postes;
-  }, [budget]);
+  // Totaux en % du PIB, calculés comme le moteur (agregerBudget).
+  const totaux = (b: BudgetDetaille) => {
+    const lev = agregerBudget(pays.id, reperes, b);
+    const recettes = reperes.recettesPourcent + (lev.tauxImpots - reperes.tauxImpots);
+    const depenses = lev.depensesPubliquesPourcentPib + interetsPourcentPib;
+    return { recettes, depenses, solde: recettes - depenses };
+  };
+  const actuel = useMemo(() => totaux(budgetEnVigueur), [pays.id, reperes, budgetEnVigueur, interetsPourcentPib]);
+  const apercu = useMemo(() => totaux(budget), [pays.id, reperes, budget, interetsPourcentPib]);
+  const enMilliards = (pourcentPib: number): number => (pourcentPib / 100) * pibMilliards;
+
+  // Changement en attente = différent du budget EN VIGUEUR (pas de budget vide).
+  const aChangement = JSON.stringify(budget) !== JSON.stringify(budgetEnVigueur);
 
   const capitalSuffisant = etat.capitalPolitique >= COUTS_ACTIONS.budget;
-
-  // Montants annuels par ligne (en milliards de dollars) : part du PIB.
-  const montant = (partPourcent: number): number => (partPourcent * pibMilliards) / 100;
-
-  // Récapitulatif des recettes / dépenses avec les variations appliquées.
-  const recettesTotal = useMemo(() => {
-    let total = 0;
-    for (const cle of CLES_IMPOTS) {
-      const part = partsRecettes[cle] ?? 0;
-      const vari = budget.variationsImpots[cle] ?? 0;
-      total += montant(part * (1 + vari / 100));
-    }
-    for (const cle of CLES_RECETTES_FIXES) {
-      total += montant(partsRecettes[cle] ?? 0);
-    }
-    return total;
-  }, [partsRecettes, budget, pibMilliards]);
-
-  const depensesTotal = useMemo(() => {
-    let total = 0;
-    for (const cle of CLES_POSTES) {
-      const part = partsDepenses[cle] ?? 0;
-      const vari = budget.variationsPostes[cle] ?? 0;
-      total += montant(part * (1 + vari / 100));
-    }
-    // Intérêts de la dette : non modifiable, part des repères.
-    total += montant(interetsPourcentPib * 100);
-    return total;
-  }, [partsDepenses, budget, pibMilliards, interetsPourcentPib]);
-
-  const solde = recettesTotal - depensesTotal;
-  const soldePourcentPib = (solde / pibMilliards) * 100;
-
-  // Variation de la recette totale par rapport au départ (en % du PIB).
-  const deltaRecettesPct = leviers.depensesPubliquesPourcentPib - reperes.depensesPubliques;
 
   const appliquerVariationImpot = (cle: CleImpot, variation: number) => {
     if (!impotModifiable(pays.id, cle)) return;
     setBudget((b) => ({
       ...b,
-      variationsImpots: { ...b.variationsImpots, [cle]: b.variationsImpots[cle] + variation },
+      variationsImpots: {
+        ...b.variationsImpots,
+        // Bornes -50 % / +50 % (variationValide, plan §5).
+        [cle]: variationValide(b.variationsImpots[cle] + variation) ? b.variationsImpots[cle] + variation : b.variationsImpots[cle],
+      },
     }));
   };
 
@@ -116,7 +99,11 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
     if (!posteModifiable(pays.id, cle)) return;
     setBudget((b) => ({
       ...b,
-      variationsPostes: { ...b.variationsPostes, [cle]: b.variationsPostes[cle] + variation },
+      variationsPostes: {
+        ...b.variationsPostes,
+        // Bornes -50 % / +50 % (variationValide, plan §5).
+        [cle]: variationValide(b.variationsPostes[cle] + variation) ? b.variationsPostes[cle] + variation : b.variationsPostes[cle],
+      },
     }));
   };
 
@@ -174,7 +161,8 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
               <LigneBudget
                 key={cle}
                 nom={nomImpot(cle, langue)}
-                montant={montant((partsRecettes[cle] ?? 0) * (1 + (budget.variationsImpots[cle] ?? 0) / 100))}
+                montant={montantRecette(partsRecettes[cle] ?? 0, budget.variationsImpots[cle] ?? 0)}
+                part={partsRecettes[cle] ?? 0}
                 variation={budget.variationsImpots[cle] ?? 0}
                 disabled={!impotModifiable(pays.id, cle)}
                 onVariation={(v) => appliquerVariationImpot(cle, v)}
@@ -185,7 +173,8 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
               <LigneBudget
                 key={cle}
                 nom={nomRecetteFixe(cle, langue)}
-                montant={montant(partsRecettes[cle] ?? 0)}
+                montant={montantRecette(partsRecettes[cle] ?? 0, 0)}
+                part={partsRecettes[cle] ?? 0}
                 variation={0}
                 disabled
                 onVariation={() => undefined}
@@ -199,7 +188,8 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
               <LigneBudget
                 key={cle}
                 nom={nomPoste(cle, langue)}
-                montant={montant((partsDepenses[cle] ?? 0) * (1 + (budget.variationsPostes[cle] ?? 0) / 100))}
+                montant={montantPoste(partsDepenses[cle] ?? 0, budget.variationsPostes[cle] ?? 0)}
+                part={partsDepenses[cle] ?? 0}
                 variation={budget.variationsPostes[cle] ?? 0}
                 disabled={!posteModifiable(pays.id, cle)}
                 onVariation={(v) => appliquerVariationPoste(cle, v)}
@@ -209,7 +199,7 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
             {/* Intérêts : non modifiable. */}
             <LigneBudget
               nom={t('budget.interet')}
-              montant={montant(interetsPourcentPib * 100)}
+              montant={enMilliards(interetsPourcentPib)}
               variation={0}
               disabled
               onVariation={() => undefined}
@@ -219,32 +209,37 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
         )}
       </div>
 
-      {/* Récapitulatif. */}
+      {/* Récapitulatif : budget EN VIGUEUR (% du PIB et Md $ par an). */}
       <div className="rounded-xl bg-white/5 p-3">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-slate-200">{t('budget.recettes')}</span>
-          <span className="font-titre text-sm font-bold text-light">
-            {formaterMilliards(recettesTotal, langue)}
-          </span>
-        </div>
-        <div className="mt-1 flex items-center justify-between">
-          <span className="text-sm font-semibold text-slate-200">{t('budget.depenses')}</span>
-          <span className="font-titre text-sm font-bold text-light">
-            {formaterMilliards(depensesTotal, langue)}
-          </span>
-        </div>
+        {([
+          ['budget.recettes', actuel.recettes],
+          ['budget.depenses', actuel.depenses],
+        ] as const).map(([cle, pct]) => (
+          <div key={cle} className="mt-1 flex items-center justify-between first:mt-0">
+            <span className="text-sm font-semibold text-slate-200">{t(cle)}</span>
+            <span className="font-titre text-sm font-bold text-light">
+              {formaterMilliards(enMilliards(pct), langue)}
+              <span className="ml-2 text-xs font-semibold text-slate-400">
+                {formaterNombre(pct, 1, langue)} %
+              </span>
+            </span>
+          </div>
+        ))}
         <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2">
           <span className="text-sm font-semibold text-slate-200">{t('budget.solde')}</span>
-          <span className={`font-titre text-sm font-bold ${solde >= 0 ? 'text-up' : 'text-down'}`}>
-            {formaterMilliards(solde, langue)}
+          <span className={`font-titre text-sm font-bold ${actuel.solde >= 0 ? 'text-up' : 'text-down'}`}>
+            {formaterMilliards(enMilliards(actuel.solde), langue)}
             <span className="ml-2 text-xs font-semibold text-slate-400">
-              {formaterNombre(soldePourcentPib, 1, langue)} % du PIB
+              {formaterNombre(actuel.solde, 1, langue)} %
             </span>
           </span>
         </div>
         {aChangement && (
-          <div className="mt-1 text-xs text-slate-400">
-            {t('budget.aperçu')} : {formaterVariation(deltaRecettesPct, 2, langue)} % du PIB
+          <div className="mt-1 flex items-center justify-between gap-2 text-xs text-slate-300" data-testid="apercu-solde">
+            <span>{t('budget.aperçu')}</span>
+            <span className={`whitespace-nowrap font-bold ${apercu.solde >= 0 ? 'text-up' : 'text-down'}`}>
+              {formaterMilliards(enMilliards(apercu.solde), langue)} · {formaterNombre(apercu.solde, 1, langue)} %
+            </span>
           </div>
         )}
       </div>
@@ -253,10 +248,17 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
       <div className="flex gap-2">
         <button
           type="button"
-          onClick={onAnnuler}
+          onClick={() => {
+            // Efface les changements en attente (plan §5).
+            setBudget({
+              variationsImpots: { ...budgetEnVigueur.variationsImpots },
+              variationsPostes: { ...budgetEnVigueur.variationsPostes },
+            });
+            onAnnuler();
+          }}
           disabled={!aChangement}
           aria-disabled={!aChangement}
-          className={`rounded-xl px-4 py-2.5 font-titre text-sm font-bold transition ${
+          className={`h-11 rounded-xl px-4 font-titre text-sm font-bold transition ${
             !aChangement
               ? 'cursor-not-allowed bg-white/5 text-slate-500'
               : 'bg-white/10 text-light hover:bg-white/20'
@@ -269,13 +271,13 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
           onClick={() => aChangement && capitalSuffisant && onValider(budget)}
           disabled={!aChangement || !capitalSuffisant}
           aria-disabled={!aChangement || !capitalSuffisant}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-titre text-sm font-bold transition ${
+          className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 font-titre text-sm font-bold transition ${
             !aChangement || !capitalSuffisant
               ? 'cursor-not-allowed bg-white/5 text-slate-500'
               : 'bg-gold text-night hover:bg-gold-clair'
           }`}
         >
-          {t('budget.valider')}
+          {aChangement && !capitalSuffisant ? t('budget.capital_insuffisant') : `${t('budget.valider')} (-${COUTS_ACTIONS.budget})`}
         </button>
       </div>
     </Card>
@@ -286,6 +288,7 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
 function LigneBudget({
   nom,
   montant,
+  part,
   variation,
   disabled,
   onVariation,
@@ -293,6 +296,7 @@ function LigneBudget({
 }: {
   nom: string;
   montant: number;
+  part?: number;
   variation: number;
   disabled?: boolean;
   onVariation: (variation: number) => void;
@@ -313,7 +317,10 @@ function LigneBudget({
         >
           {nom}
         </div>
-        <div className="text-xs text-slate-400">{formaterMilliards(montant, langue)}</div>
+        <div className="text-xs text-slate-400">
+          {formaterMilliards(montant, langue)}
+          {part !== undefined && ` · ${formaterNombre(part, 1, langue)} %`}
+        </div>
         {variation !== 0 && (
           <div
             className={`text-xs font-bold ${variation > 0 ? 'text-up' : 'text-down'}`}
@@ -361,7 +368,7 @@ function BoutonVariation({
       disabled={disabled}
       aria-label={ariaLabel}
       aria-disabled={disabled}
-      className={`flex h-8 w-8 items-center justify-center rounded-full border text-sm font-bold transition ${
+      className={`flex h-11 w-11 items-center justify-center rounded-full border text-sm font-bold transition ${
         disabled
           ? 'cursor-not-allowed border-white/10 bg-white/5 text-slate-600'
           : 'border-gold/60 bg-card text-light hover:bg-gold hover:text-night'

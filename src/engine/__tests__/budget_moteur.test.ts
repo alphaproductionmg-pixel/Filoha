@@ -169,32 +169,57 @@ describe('Étape 05 — budget détaillé branché dans le moteur', () => {
     const etatAvecBudget = valide.etat!;
 
     // Le choc de prix stocké (§4c) : 0,8 à 1,4 point d'inflation annuelle.
-    const choc = etatAvecBudget.chocPrix?.valeur ?? 0;
+    expect(etatAvecBudget.chocsPrix.length, 'un seul choc').toBe(1);
+    const choc = etatAvecBudget.chocsPrix[0].valeur;
     expect(choc, 'choc de prix FRA TVA +10 %').toBeGreaterThan(0.8);
     expect(choc, 'choc de prix FRA TVA +10 %').toBeLessThan(1.4);
-    expect(etatAvecBudget.chocPrix?.moisRestants, 'durée 12 mois').toBe(12);
+    expect(etatAvecBudget.chocsPrix[0].moisRestants, 'durée 12 mois').toBe(12);
 
-    // Les 12 premiers mois : l'inflation doit être au-dessus de sans action.
+    // Mois 1 à 12 : l'inflation est au-dessus de sans action d'au moins
+    // 80 % du choc (effet de niveau des prix, appliqué dès le mois 1).
     let et = etatAvecBudget;
     let etRef = ref;
     for (let mois = 1; mois <= 12; mois++) {
       et = nextTurn(et).etat;
       etRef = nextTurn(etRef).etat;
       const ecart = et.statistiques.inflation - etRef.statistiques.inflation;
-      expect(ecart, `mois ${mois} : inflation au-dessus de sans action`).toBeGreaterThan(0);
+      expect(ecart, `mois ${mois} : inflation au-dessus de sans action`).toBeGreaterThan(0.8 * choc);
     }
-    // Mois 13 à 24 : le choc est épuisé (compteur à 0), l'inflation redescend
-    // vers la cible sans choc. La convergence mensuelle est limitée (8 %/mois) :
-    // l'écart diminue progressivement et doit être < 0,3 point au mois 24.
-    let ecartMois13 = 0;
+    // Mois 13 à 24 : le choc est sorti du glissement annuel : écart < 0,2 pt.
     for (let mois = 13; mois <= 24; mois++) {
       et = nextTurn(et).etat;
       etRef = nextTurn(etRef).etat;
       const ecart = et.statistiques.inflation - etRef.statistiques.inflation;
-      if (mois === 13) ecartMois13 = ecart;
-      expect(Math.abs(ecart), `mois ${mois} : écart d'inflation`).toBeLessThan(Math.abs(ecartMois13) + 0.1);
+      expect(Math.abs(ecart), `mois ${mois} : écart d'inflation < 0,2`).toBeLessThan(0.2);
     }
-    expect(Math.abs(et.statistiques.inflation - etRef.statistiques.inflation), 'écart mois 24 < 0,3').toBeLessThan(0.3);
+    expect(et.chocsPrix.length, 'choc terminé').toBe(0);
+    expect(et.chocPrixApplique, 'plus de choc appliqué').toBe(0);
+  });
+
+  it('8b. re-validation : changer la Santé ne relance pas le choc TVA ; baisser la TVA donne un choc négatif', () => {
+    const tva10 = budgetImpotSeule('tva', 10);
+    let et = validerBudget(etatPour('FRA'), tva10).etat!;
+    for (let mois = 1; mois <= 5; mois++) et = nextTurn(et).etat;
+    // Même TVA, Santé +5 % : aucun nouveau choc de prix.
+    const avecSante: BudgetDetaille = JSON.parse(JSON.stringify(tva10));
+    avecSante.variationsPostes.sante = 5;
+    et = validerBudget(et, avecSante).etat!;
+    expect(et.chocsPrix.length, 'pas de nouveau choc').toBe(1);
+    // TVA ramenée à 0 : choc négatif de même taille que le premier.
+    const sansTva: BudgetDetaille = JSON.parse(JSON.stringify(avecSante));
+    sansTva.variationsImpots.tva = 0;
+    et = validerBudget(et, sansTva).etat!;
+    expect(et.chocsPrix.length, 'deux chocs').toBe(2);
+    expect(et.chocsPrix[1].valeur, 'choc négatif').toBeCloseTo(-et.chocsPrix[0].valeur, 1);
+    // Sur 30 mois, l'inflation ne dépasse jamais sans action de plus que le premier choc + 0,2.
+    let etRef = etatPour('FRA');
+    for (let mois = 1; mois <= 5; mois++) etRef = nextTurn(etRef).etat;
+    const premier = et.chocsPrix[0].valeur;
+    for (let mois = 6; mois <= 30; mois++) {
+      et = nextTurn(et).etat;
+      etRef = nextTurn(etRef).etat;
+      expect(et.statistiques.inflation - etRef.statistiques.inflation, `mois ${mois}`).toBeLessThan(premier + 0.2);
+    }
   });
 
   it('9. IS contre TVA (DEU) : pour le même montant collecté, la perte de PIB après 24 mois est 1,8 à 3,2× plus forte avec l’IS', () => {
@@ -272,7 +297,8 @@ describe('Étape 05 — budget détaillé branché dans le moteur', () => {
     // Le budget s'applique au mois suivant : le choc de prix est stocké avec
     // 12 mois de durée (§4c), le budget est dans l'état validé.
     expect(res.etat!.budget.variationsPostes.sante, 'budget stocké').toBe(20);
-    expect(res.etat!.chocPrix, 'choc stocké').not.toBeNull();
+    // Santé seule : pas de TVA, donc aucun choc de prix.
+    expect(res.etat!.chocsPrix.length, 'pas de choc sans TVA').toBe(0);
   });
 
   it('12. causes : la somme des causes = variation du mois (±0,05), 15 pays × 120 mois, sans action et avec actions', () => {
@@ -281,6 +307,9 @@ describe('Étape 05 — budget détaillé branché dans le moteur', () => {
       { id: 'santé +20 %', budget: budgetPosteSeule('sante', 20) },
       { id: 'TVA +10 %', budget: budgetImpotSeule('tva', 10) },
       { id: 'sécurité −30 %', budget: budgetPosteSeule('securite', -30) },
+      { id: 'défense +30 %', budget: budgetPosteSeule('defense', 30) },
+      { id: 'défense −30 %', budget: budgetPosteSeule('defense', -30) },
+      { id: 'social +20 %', budget: budgetPosteSeule('social', 20) },
     ];
     for (const pays of PAYS) {
       for (const sc of scénarios) {

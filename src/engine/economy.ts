@@ -281,10 +281,11 @@ export function majEconomie(
   annee: number,
   mois: number = 1,
   registre: RegistreCauses = new RegistreCauses(),
-  // Étape 05, plan §4c : choc de prix de la TVA/accises en cours (points
-  // d'inflation annuelle, appliqué pendant 12 mois à partir du mois suivant
-  // la décision). 0 sans action ou hors période d'application.
-  chocPrix = 0,
+  // Étape 05, plan §4c : chocs de prix de la TVA/accises (points d'inflation
+  // annuelle). `chocPrixAvant` = part déjà incluse dans stats.inflation (mois
+  // précédent) ; `chocPrixApres` = part à inclure ce mois-ci. 0 sans action.
+  chocPrixAvant = 0,
+  chocPrixApres = 0,
 ): ResultatEconomie {
   // PIB NOMINAL du mois : la valeur stockée (indexée chaque mois sur la
   // croissance réelle + inflation). Les finances publiques (recettes, dette,
@@ -609,26 +610,30 @@ export function majEconomie(
   const interetsPourcent = (interets / pibNominal) * 12 * 100;
   const deficitAnnuelActuel = Math.max(-solde / pibNominal, 0) * 12 * 100;
   const deficitSansAction = Math.max(depensesBase + interetsPourcent - recettesBase, 0);
-  // Étape 05, plan §4c : la TVA/accises ajoute un choc de prix (points
-  // d'inflation annuelle) pendant 12 mois à partir du mois suivant la
-  // décision (FMI Benedek 2015 : le passage dans les prix est presque total).
   const cibleInflation =
     inflationTraj +
     Math.min(
       (deficitAnnuelActuel - deficitSansAction) * INFLATION_EFFET_DEFICIT,
       INFLATION_EFFET_DEFICIT_MAX,
-    ) +
-    chocPrix;
+    );
+  // Étape 05, plan §4c : la TVA/accises change le NIVEAU des prix une fois
+  // (FMI Benedek 2015, passage presque total) : l'inflation annuelle reçoit
+  // +choc pendant 12 mois, puis le choc disparaît d'un coup (effet de base).
+  // Le choc est donc HORS de la convergence : on fait converger l'inflation
+  // « sous-jacente » (sans choc), puis on ajoute le choc du mois.
   const inflationAvant = stats.inflation;
+  const sousJacenteAvant = inflationAvant - chocPrixAvant;
   stats.inflation = borne(
-    stats.inflation +
+    sousJacenteAvant +
       variationLimitee(
-        (cibleInflation - stats.inflation) * INFLATION_CONVERGENCE,
+        (cibleInflation - sousJacenteAvant) * INFLATION_CONVERGENCE,
         INFLATION_VARIATION_MAX,
-      ),
+      ) +
+      chocPrixApres,
     BORNES.inflation.min,
     BORNES.inflation.max,
   );
+  const variationChoc = chocPrixApres - chocPrixAvant;
   // Causes de l'inflation : trajectoire FMI + déficit supplémentaire du joueur.
   const primeDeficit = Math.min(
     (deficitAnnuelActuel - deficitSansAction) * INFLATION_EFFET_DEFICIT,
@@ -640,21 +645,19 @@ export function majEconomie(
   enregistrerConvergence(
     registre,
     'inflation',
-    stats.inflation - inflationAvant,
+    stats.inflation - inflationAvant - variationChoc,
     INFLATION_CONVERGENCE,
     inflationTraj,
-    inflationAvant,
-    [
-      { cause: 'deficit', valeur: primeDeficit },
-      // Étape 05 : la cause du choc de prix porte le nom de la ligne
-      // (plan §6 : « TVA »).
-      { cause: 'budget_tva_accises', valeur: chocPrix },
-    ],
+    sousJacenteAvant,
+    [{ cause: 'deficit', valeur: primeDeficit }],
     INFLATION_VARIATION_MAX,
     1,
     0,
     stats.inflation === BORNES.inflation.min || stats.inflation === BORNES.inflation.max,
   );
+  // Étape 05 : le choc de prix TVA/accises est une cause à part, nommée
+  // (plan §6) : il entre (+choc) puis sort (−choc) 12 mois plus tard.
+  registre.ajouter('inflation', 'budget_tva_accises', variationChoc);
 
   // 6. Chômage (loi d'Okun, Ball et al. 2017) :
   //    - partie budgétaire : le chômage suit l'ÉCART DE NIVEAU du PIB dû au

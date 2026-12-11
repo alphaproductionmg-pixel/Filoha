@@ -346,7 +346,9 @@ export function majPolitique(
     0,
     0,
     [
-      { cause: 'pays', valeur: convergenceArmee },
+      // « pays » = retour vers l'équilibre du pays SANS la part du budget
+      // (sinon la part Défense serait comptée deux fois).
+      { cause: 'pays', valeur: convergenceArmee - eqDefense * SOUTIEN_ARMEE_EFFET_BUDGET * SOUTIEN_ARMEE_CONVERGENCE },
       { cause: 'bruit', valeur: bruitArmee },
       // Étape 05 : la cause budgétaire porte le nom du POSTE (plan §6).
       { cause: 'budget_defense', valeur: eqDefense * SOUTIEN_ARMEE_EFFET_BUDGET * SOUTIEN_ARMEE_CONVERGENCE },

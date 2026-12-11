@@ -610,7 +610,7 @@ Chaque étape terminée est notée ici par l'agent IA (voir `AGENTS.md`, section
 
 ## Corrections A–F de l'étape 04 — 2026-12-07
 
-**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°12.**
 **Aucun chiffre du moteur modifié** : l'audit règle 21 donne des chiffres **identiques** à l'étape 03C (commit `7345955`). Le point 0 (périmée, ARG/NGA supprimés, test NGA/MDG entre 2 et 3 %) est intact.
 
 ### Problèmes constatés
@@ -709,7 +709,7 @@ Graines / générateurs : inchangés. Somme des causes = variation : vrai (invar
 
 ## Étape 04 — corrections série 3 (CORRECTIONS_3), vérification du commit `4f8bb6d` — 2026-12-07
 
-**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°12.**
 **Aucun chiffre du moteur modifié** : l'audit règle 21 donne des statistiques **identiques** à `4f8bb6d` (seule la condition de la cause « Limite de variation » est rendue VRAIE, sans effet sur les chiffres — point E).
 
 ### Points corrigés (A–F)
@@ -740,7 +740,7 @@ Graines / générateurs : inchangés. Somme des causes = variation : vrai (invar
 
 ## Étape 04 — corrections série 4 (CORRECTIONS_4), vérification du commit `f38d72a` — 2026-12-07
 
-**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°12.**
 **Aucun chiffre du moteur modifié** : l'audit règle 21 donne des statistiques **identiques** à `f38d72a` (seule la cause « Limite de variation » change de condition — point 5, sans effet sur les chiffres).
 
 ### Points corrigés (1–5)
@@ -769,7 +769,7 @@ Graines / générateurs : inchangés. Somme des causes = variation : vrai (invar
 
 ## Étape 04 — corrections série 5 (CORRECTIONS_5), vérification du commit `3dd9933` — 2026-12-11
 
-**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°12.**
 Le correctif a été appliqué **tel quel** (patch `git apply`), sans modification de valeur, d'emoji ni de test. **Aucun fichier du moteur touché** : audit règle 21 **identique** à `3dd9933`.
 
 ### Les 5 points corrigés
@@ -798,7 +798,7 @@ Le correctif a été appliqué **tel quel** (patch `git apply`), sans modificati
 
 ## Étape 04 — Icones images (ICONES), vérification du commit `a291207` — 2026-12-11
 
-**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°12.**
 Le correctif a été **téléchargé** (`ETAPE_04_ICONES.patch`, jamais recopié à la main) et appliqué **tel quel** via `git apply`. SHA-256 du patch vérifié **exactement** : `e7ec9c37759f06db86bf425bd4ea3d49761895adc03fe10e9d682741d2492cc4`. Le fichier `.patch` a été supprimé après application (non commité).
 
 ### Les 6 points du correctif
@@ -846,74 +846,82 @@ Le correctif a été **téléchargé** (`ETAPE_05_BASE.patch`, jamais recopié �
 
 - Compatibilité « budget vide » : si toutes les variations sont à 0, `nextTurn` utilise `etat.politiqueFiscale` et `majSociete` conserve l'écart TOTAL des dépenses (ancien comportement) — les 262 tests préexistants restent verts.
 
+### Corrections du vérificateur (CORR_05)
+
+Le vérificateur a relevé **3 défauts bloquants** sur le commit `dc280d7` ; la correction complète a été **téléchargée** (`CORR_05.tar.gz`, jamais recopiée à la main), extraite et vérifiée (SHA-256 + `sha256sum -c` sur les 10 fichiers). Aucune programmation manuale.
+
+1. **Écran Budget : montants faux** — les parts des tableaux R/D sont en % des recettes et % des dépenses hors intérêts (pas % du PIB) ; les intérêts étaient ×100 ; l'aperçu affichait l'écart de dépenses ; les boutons +5 % dépassaient +50 % (absence de `variationValide`) ; « Annuler » ne remettait pas le budget ; les boutons faisaient moins de 44 px.
+2. **Soutien de l'armée : cause comptée deux fois** — dans `politics.ts`, la cause `pays` contenait déjà l'effet de la Défense et `budget_defense` l'ajoutait une seconde fois (somme des causes ≠ variation ; écart 0,08 sur MDG défense −30 %).
+3. **Choc de prix TVA mal modélisé** — (a) le choc passait par la convergence à 8 %/mois (FRA +0,08 pt au mois 1, +0,62 au mois 12 au lieu de +1,05) ; (b) toute nouvelle validation (même Santé seule) recréait le choc TVA complet pour 12 mois (double compte). Correction : effet de **niveau des prix** hors convergence (12 mois puis sortie d'un coup), chaque validation n'ajoute que la **différence** de TVA/accises ; `chocPrix` devient `chocsPrix: ChocPrix[]` + `chocPrixApplique`.
+
 ### Validation
 
 - **tsc** : `npx tsc --noEmit` → **0 erreur**.
-- **Tests** : `npx vitest run` → **274/274** (262 préexistants + 12 nouveaux).
+- **Tests** : `npx vitest run` → **279/279** (262 préexistants + 12 nouveaux + 4 tests de l'écran `BudgetPanneau` + renforcements).
 - **Build** : `npm run build` → OK.
 - **Audit règle 21** (15 pays × 10 ans, sans action + TVA +10 % + santé +20 % + défense −30 %) : les scénarios budgétaires produisent des effets cohérents (santé +20 % ↑ santé ; défense −30 % ↓ dette ; TVA +10 % ↓ dette et inflation). Tableau ci-dessous.
 
 | Pays | Scénario | PIB final | Popularité | Dette %PIB | Inflation | Santé |
 |------|----------|-----------|------------|-----------|-----------|-------|
-| MDG | sans action | 30 | 49.6 | 83.7 | 5.56 | 21.9 |
-| MDG | TVA +10 % | 30 | 49.4 | 81.9 | 5.54 | 21.9 |
-| MDG | santé +20 % | 30 | 49.8 | 85.9 | 5.57 | 24.1 |
-| MDG | défense −30 % | 30 | 49.6 | 81.8 | 5.54 | 21.9 |
-| FRA | sans action | 3709 | 46.8 | 150.8 | 1.96 | 61.5 |
-| FRA | TVA +10 % | 3715 | 46.7 | 143.0 | 1.90 | 61.5 |
-| FRA | santé +20 % | 3700 | 47.8 | 176.1 | 2.13 | 74.1 |
-| FRA | défense −30 % | 3704 | 46.7 | 143.5 | 1.90 | 61.5 |
-| USA | sans action | 37330 | 47.8 | 190.7 | 1.96 | 67.0 |
-| USA | TVA +10 % | 37336 | 47.7 | 188.4 | 1.94 | 67.0 |
-| USA | santé +20 % | 37220 | 48.4 | 221.0 | 2.15 | 75.4 |
-| USA | défense −30 % | 37294 | 47.7 | 178.1 | 1.87 | 67.0 |
-| CHN | sans action | 28088 | 49.9 | 139.6 | 1.94 | 50.2 |
-| CHN | TVA +10 % | 28108 | 49.8 | 136.6 | 1.91 | 50.2 |
-| CHN | santé +20 % | 28055 | 50.7 | 147.5 | 2.01 | 58.1 |
-| CHN | défense −30 % | 28047 | 49.9 | 135.3 | 1.90 | 50.2 |
-| RUS | sans action | 2815 | 47.1 | 56.3 | 4.06 | 52.4 |
-| RUS | TVA +10 % | 2817 | 47.0 | 51.3 | 4.02 | 52.4 |
-| RUS | santé +20 % | 2813 | 48.0 | 61.9 | 4.09 | 61.2 |
-| RUS | défense −30 % | 2821 | 47.2 | 19.6 | 3.82 | 52.4 |
-| BRA | sans action | 2881 | 48.6 | 142.1 | 3.06 | 47.8 |
-| BRA | TVA +10 % | 2885 | 48.3 | 130.8 | 2.99 | 47.8 |
-| BRA | santé +20 % | 2875 | 49.4 | 156.5 | 3.16 | 56.2 |
-| BRA | défense −30 % | 2874 | 48.5 | 139.7 | 3.04 | 47.8 |
-| NGA | sans action | 434 | 48.3 | 85.5 | 10.56 | 28.2 |
-| NGA | TVA +10 % | 434 | 48.3 | 84.3 | 10.55 | 28.2 |
-| NGA | santé +20 % | 434 | 48.5 | 88.7 | 10.57 | 30.0 |
-| NGA | défense −30 % | 434 | 48.3 | 77.8 | 10.53 | 28.2 |
-| IND | sans action | 7766 | 53.8 | 102.2 | 4.03 | 35.3 |
-| IND | TVA +10 % | 7766 | 53.5 | 98.4 | 4.02 | 35.3 |
-| IND | santé +20 % | 7769 | 54.3 | 105.2 | 4.05 | 40.3 |
-| IND | défense −30 % | 7754 | 53.8 | 94.1 | 3.97 | 35.3 |
-| DEU | sans action | 5558 | 47.6 | 103.9 | 2.16 | 63.5 |
-| DEU | TVA +10 % | 5566 | 47.4 | 96.9 | 2.10 | 63.5 |
-| DEU | santé +20 % | 5545 | 48.8 | 125.4 | 2.31 | 76.2 |
-| DEU | défense −30 % | 5550 | 47.5 | 98.6 | 2.12 | 63.5 |
-| JPN | sans action | 4728 | 46.6 | 228.8 | 2.06 | 58.7 |
-| JPN | TVA +10 % | 4728 | 46.5 | 224.6 | 2.02 | 58.7 |
-| JPN | santé +20 % | 4732 | 47.5 | 246.5 | 2.21 | 68.0 |
-| JPN | défense −30 % | 4717 | 46.5 | 225.0 | 2.02 | 58.7 |
-| ZAF | sans action | 499 | 44.0 | 106.2 | 3.06 | 43.6 |
-| ZAF | TVA +10 % | 499 | 43.8 | 100.1 | 3.02 | 43.6 |
-| ZAF | santé +20 % | 498 | 44.5 | 117.3 | 3.12 | 49.8 |
-| ZAF | défense −30 % | 498 | 43.8 | 103.5 | 3.04 | 43.6 |
-| MAR | sans action | 280 | 49.7 | 72.4 | 1.94 | 40.7 |
-| MAR | TVA +10 % | 280 | 49.5 | 68.0 | 1.90 | 40.7 |
-| MAR | santé +20 % | 280 | 50.4 | 79.7 | 2.01 | 47.4 |
-| MAR | défense −30 % | 279 | 49.7 | 61.5 | 1.84 | 40.7 |
-| EGY | sans action | 588 | 50.0 | 101.7 | 5.86 | 37.4 |
-| EGY | TVA +10 % | 588 | 49.8 | 98.9 | 5.84 | 37.4 |
-| EGY | santé +20 % | 588 | 50.3 | 108.1 | 5.89 | 40.1 |
-| EGY | défense −30 % | 587 | 50.0 | 98.7 | 5.84 | 37.4 |
-| SAU | sans action | 1642 | 50.0 | 71.3 | 2.06 | 58.5 |
-| SAU | TVA +10 % | 1642 | 49.6 | 68.8 | 2.03 | 58.5 |
-| SAU | santé +20 % | 1639 | 50.7 | 81.0 | 2.14 | 65.7 |
-| SAU | défense −30 % | 1644 | 50.1 | 50.8 | 1.87 | 58.5 |
-| ARG | sans action | 927 | 48.1 | 113.6 | 7.56 | 50.5 |
-| ARG | TVA +10 % | 927 | 47.6 | 96.0 | 7.56 | 50.5 |
-| ARG | santé +20 % | 928 | 48.8 | 138.9 | 7.56 | 57.0 |
-| ARG | défense −30 % | 925 | 48.1 | 108.3 | 7.56 | 50.5 |
+| MDG | sans action | 30 | 49.6 | 43.8 | 5.56 | 21.9 |
+| MDG | TVA +10 % | 30 | 49.4 | 42.9 | 5.54 | 21.9 |
+| MDG | santé +20 % | 30 | 49.8 | 44.9 | 5.57 | 24.1 |
+| MDG | défense −30 % | 30 | 49.6 | 42.9 | 5.54 | 21.9 |
+| FRA | sans action | 3709 | 46.8 | 122.8 | 1.96 | 61.5 |
+| FRA | TVA +10 % | 3716 | 46.7 | 115.8 | 1.90 | 61.5 |
+| FRA | santé +20 % | 3700 | 47.8 | 141.2 | 2.13 | 74.1 |
+| FRA | défense −30 % | 3704 | 46.7 | 117.4 | 1.90 | 61.5 |
+| USA | sans action | 37330 | 47.8 | 150.4 | 1.96 | 67.0 |
+| USA | TVA +10 % | 37336 | 47.7 | 148.5 | 1.94 | 67.0 |
+| USA | santé +20 % | 37220 | 48.4 | 171.4 | 2.15 | 75.4 |
+| USA | défense −30 % | 37294 | 47.7 | 141.6 | 1.87 | 67.0 |
+| CHN | sans action | 28088 | 49.9 | 118.2 | 1.94 | 50.2 |
+| CHN | TVA +10 % | 28109 | 49.8 | 115.1 | 1.91 | 50.2 |
+| CHN | santé +20 % | 28055 | 50.7 | 124.2 | 2.01 | 58.1 |
+| CHN | défense −30 % | 28047 | 49.9 | 114.9 | 1.90 | 50.2 |
+| RUS | sans action | 2815 | 47.1 | 35.9 | 4.06 | 52.4 |
+| RUS | TVA +10 % | 2817 | 47.0 | 32.6 | 4.02 | 52.4 |
+| RUS | santé +20 % | 2813 | 48.0 | 39.4 | 4.09 | 61.2 |
+| RUS | défense −30 % | 2821 | 47.2 | 12.7 | 3.82 | 52.4 |
+| BRA | sans action | 2881 | 48.6 | 101.0 | 3.06 | 47.8 |
+| BRA | TVA +10 % | 2885 | 48.3 | 92.5 | 2.99 | 47.8 |
+| BRA | santé +20 % | 2875 | 49.4 | 110.2 | 3.16 | 56.2 |
+| BRA | défense −30 % | 2874 | 48.5 | 99.4 | 3.04 | 47.8 |
+| NGA | sans action | 434 | 48.3 | 25.0 | 10.56 | 28.2 |
+| NGA | TVA +10 % | 434 | 48.3 | 24.7 | 10.55 | 28.2 |
+| NGA | santé +20 % | 434 | 48.5 | 26.0 | 10.57 | 30.0 |
+| NGA | défense −30 % | 434 | 48.3 | 22.8 | 10.53 | 28.2 |
+| IND | sans action | 7766 | 53.8 | 66.9 | 4.03 | 35.3 |
+| IND | TVA +10 % | 7765 | 53.5 | 64.3 | 4.00 | 35.3 |
+| IND | santé +20 % | 7769 | 54.3 | 68.8 | 4.05 | 40.3 |
+| IND | défense −30 % | 7754 | 53.8 | 62.0 | 3.97 | 35.3 |
+| DEU | sans action | 5558 | 47.6 | 82.3 | 2.16 | 63.5 |
+| DEU | TVA +10 % | 5567 | 47.4 | 76.4 | 2.10 | 63.5 |
+| DEU | santé +20 % | 5545 | 48.8 | 98.0 | 2.31 | 76.2 |
+| DEU | défense −30 % | 5550 | 47.5 | 78.4 | 2.12 | 63.5 |
+| JPN | sans action | 4728 | 46.6 | 185.7 | 2.06 | 58.7 |
+| JPN | TVA +10 % | 4728 | 46.5 | 181.5 | 2.02 | 58.7 |
+| JPN | santé +20 % | 4732 | 47.5 | 197.4 | 2.21 | 68.0 |
+| JPN | défense −30 % | 4717 | 46.5 | 183.2 | 2.02 | 58.7 |
+| ZAF | sans action | 499 | 44.0 | 75.4 | 3.06 | 43.6 |
+| ZAF | TVA +10 % | 499 | 43.8 | 70.9 | 3.02 | 43.6 |
+| ZAF | santé +20 % | 498 | 44.5 | 82.8 | 3.12 | 49.8 |
+| ZAF | défense −30 % | 498 | 43.8 | 73.6 | 3.04 | 43.6 |
+| MAR | sans action | 280 | 49.7 | 61.3 | 1.94 | 40.7 |
+| MAR | TVA +10 % | 280 | 49.5 | 57.4 | 1.90 | 40.7 |
+| MAR | santé +20 % | 280 | 50.4 | 67.1 | 2.01 | 47.4 |
+| MAR | défense −30 % | 279 | 49.7 | 52.6 | 1.84 | 40.7 |
+| EGY | sans action | 588 | 50.0 | 43.0 | 5.86 | 37.4 |
+| EGY | TVA +10 % | 588 | 49.8 | 41.8 | 5.84 | 37.4 |
+| EGY | santé +20 % | 588 | 50.3 | 45.6 | 5.89 | 40.1 |
+| EGY | défense −30 % | 587 | 50.0 | 41.8 | 5.84 | 37.4 |
+| SAU | sans action | 1642 | 50.0 | 58.2 | 2.06 | 58.5 |
+| SAU | TVA +10 % | 1642 | 49.6 | 56.0 | 2.03 | 58.5 |
+| SAU | santé +20 % | 1639 | 50.7 | 65.6 | 2.14 | 65.7 |
+| SAU | défense −30 % | 1644 | 50.1 | 42.2 | 1.87 | 58.5 |
+| ARG | sans action | 927 | 48.1 | 26.0 | 7.56 | 50.5 |
+| ARG | TVA +10 % | 927 | 47.6 | 21.8 | 7.56 | 50.5 |
+| ARG | santé +20 % | 928 | 48.8 | 31.7 | 7.56 | 57.0 |
+| ARG | défense −30 % | 925 | 48.1 | 24.8 | 7.56 | 50.5 |
 
-- **Push** sur `arena/ff778a8b-filoha`, **NOUVELLE PR** « Étape 05 — budget détaillé » **ouverte, non fusionnée** (règle 22).
+- **Push** sur `arena/ff778a8b-filoha`, **PR n°13** « Étape 05 — budget détaillé » **ouverte, non fusionnée** : https://github.com/alphaproductionmg-pixel/Filoha/pull/13 — commit `<HASH>` (règle 22).

@@ -89,7 +89,8 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
       // Étape 05 : budget détaillé (toutes les variations à 0 au départ).
       budget: budgetVide(),
       // Étape 05 : aucun choc de prix en cours au départ.
-      chocPrix: null,
+      chocsPrix: [],
+      chocPrixApplique: 0,
     };
     // Correction A1 : un premier briefing + un premier sondage au mois 1,
     // avant tout tour (la partie démarre en pause, briefing ouvert).

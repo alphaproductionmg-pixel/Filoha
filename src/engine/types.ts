@@ -650,12 +650,16 @@ export interface GameState {
    */
   budget: BudgetDetaille;
   /**
-   * Choc de prix de la TVA/accises en cours (étape 05, plan §4c) : points
-   * d'inflation annuelle appliqués pendant 12 mois à partir du mois suivant
-   * la décision. `null` si aucun choc en cours. Une nouvelle décision remplace
-   * l'ancienne (pas de cumul infini).
+   * Chocs de prix de la TVA/accises en cours (étape 05, plan §4c). Chaque
+   * validation qui CHANGE la TVA ou les accises ajoute UN choc égal à la
+   * DIFFÉRENCE avec le budget précédent (jamais le total : pas de double
+   * compte). Un choc s'ajoute à l'inflation annuelle pendant 12 mois (effet
+   * de niveau des prix, FMI Benedek 2015), puis disparaît d'un coup.
    */
-  chocPrix: { valeur: number; moisRestants: number } | null;
+  chocsPrix: ChocPrix[];
+  /** Somme des chocs de prix DÉJÀ incluse dans `statistiques.inflation`
+   *  (appliquée au dernier tour). 0 sans choc. */
+  chocPrixApplique: number;
 }
 
 /** Un changement d'une statistique, pour le rapport mensuel. */
@@ -735,6 +739,12 @@ export type CleRecetteFixe = 'petrole' | 'nonFiscal';
 export type CleRecette = CleImpot | CleRecetteFixe;
 /** Postes de depenses (tableau D, hors interets). */
 export type ClePoste = 'sante' | 'education' | 'defense' | 'securite' | 'social' | 'economie' | 'administration';
+
+/** Un choc de prix TVA/accises : points d'inflation, et mois restant a appliquer. */
+export interface ChocPrix {
+  valeur: number;
+  moisRestants: number;
+}
 
 /** Choix du joueur : variation de chaque ligne en %, de -50 a +50, par pas de 5. */
 export interface BudgetDetaille {

@@ -366,7 +366,7 @@ export default function EcranPrincipal() {
                   const res = validerBudgetStore(budget);
                   if (res.accepte) setPanneau(null);
                 }}
-                onAnnuler={() => setPanneau(null)}
+                onAnnuler={() => undefined}
                 onFermer={() => setPanneau(null)}
               />
             )}

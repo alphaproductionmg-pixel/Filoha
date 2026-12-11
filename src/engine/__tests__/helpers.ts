@@ -36,7 +36,8 @@ export function etatPour(idPays: string, modifications: Partial<GameState> = {})
     dernierDiscoursMois: -1,
     // Étape 05 : budget détaillé (vide au départ) et aucun choc de prix.
     budget: budgetVide(),
-    chocPrix: null,
+    chocsPrix: [],
+    chocPrixApplique: 0,
     ...modifications,
   };
 }

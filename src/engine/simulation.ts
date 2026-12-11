@@ -511,11 +511,12 @@ export function nextTurn(
   } else {
     fiscale = etat.politiqueFiscale;
   }
-  // Choc de prix de la TVA/accises en cours (plan §4c) : appliqué pendant
-  // 12 mois à partir du mois suivant la décision (un nouveau mois décroît
-  // le compteur ; un nouveau budget validé remplace le choc).
-  const chocEnCours =
-    etat.chocPrix !== null && etat.chocPrix.moisRestants > 0 ? etat.chocPrix.valeur : 0;
+  // Chocs de prix de la TVA/accises (plan §4c) : la somme des chocs encore
+  // actifs s'ajoute à l'inflation ce mois-ci ; `chocPrixApplique` est la part
+  // déjà incluse dans l'inflation du mois précédent.
+  const chocsPrix = etat.chocsPrix ?? [];
+  const chocPrixAvant = etat.chocPrixApplique ?? 0;
+  const chocPrixApres = chocsPrix.reduce((somme, c) => somme + c.valeur, 0);
 
   // 1. Économie : finances (informel + capacité fiscale, tolérance dette du
   //    pays), croissance (potentielle du pays), PIB, inflation (ancre du pays),
@@ -530,7 +531,8 @@ export function nextTurn(
     etat.date.annee,
     etat.date.mois,
     registre,
-    chocEnCours,
+    chocPrixAvant,
+    chocPrixApres,
   );
   // 2. Société : santé, éducation, infrastructures, environnement, criminalité,
   //    population (démographie propre au pays). L'efficacité des dépenses est
@@ -620,11 +622,10 @@ export function nextTurn(
   const date = moisSuivant(etat.date);
   // Étape 05, plan §7 : le budget fait partie de l'état — il est copié par
   // la simulation comme les autres champs (prêt pour la sauvegarde, §7).
-  // Le compteur du choc de prix décroît chaque mois (§4c).
-  const chocPrix =
-    etat.chocPrix !== null && etat.chocPrix.moisRestants > 1
-      ? { valeur: etat.chocPrix.valeur, moisRestants: etat.chocPrix.moisRestants - 1 }
-      : null;
+  // Chaque choc de prix perd un mois ; il disparaît après son 12e mois (§4c).
+  const chocsRestants = chocsPrix
+    .map((c) => ({ valeur: c.valeur, moisRestants: c.moisRestants - 1 }))
+    .filter((c) => c.moisRestants > 0);
   const nouvelEtat: GameState = {
     ...etat,
     statistiques: stats,
@@ -633,7 +634,8 @@ export function nextTurn(
     effetsDifferes: effetsRestants,
     capitalPolitique: capital,
     budget: etat.budget ?? budgetVide(),
-    chocPrix,
+    chocsPrix: chocsRestants,
+    chocPrixApplique: chocPrixApres,
   };
 
   return {
@@ -738,12 +740,18 @@ export function validerBudget(
   // La validation coûte 10 de capital politique (coût fixe, COUTS_ACTIONS).
   const res = depenserCapital(etat, 'budget');
   if (!res.accepte) return res;
-  // Choc de prix de la TVA/accises (plan §4c) : calculé avec l'efficacité
-  // des impôts du moteur (informel + corruption) et stocké pour 12 mois.
+  // Choc de prix de la TVA/accises (plan §4c) : seulement la DIFFÉRENCE
+  // avec le budget précédent (changer la Santé ne relance pas la TVA ;
+  // repasser la TVA de +10 % à +5 % donne un choc négatif). Calculé avec
+  // l'efficacité des impôts du moteur (informel + corruption).
   const economie = economieDe(etat.pays);
   const efficaciteImpots =
     (1 - economie.part_informel / INFORMEL_DIVISEUR) * (1 - etat.statistiques.corruption / 200);
-  const choc = chocPrixTvaAccises(etat.pays.id, etat.reperes, budget, efficaciteImpots);
+  const choc =
+    chocPrixTvaAccises(etat.pays.id, etat.reperes, budget, efficaciteImpots) -
+    chocPrixTvaAccises(etat.pays.id, etat.reperes, etat.budget ?? budgetVide(), efficaciteImpots);
+  const chocsPrix = [...(etat.chocsPrix ?? [])];
+  if (Math.abs(choc) > 1e-9) chocsPrix.push({ valeur: choc, moisRestants: 12 });
   return {
     accepte: true,
     raison: '',
@@ -751,7 +759,7 @@ export function validerBudget(
       ...etat,
       capitalPolitique: res.capital,
       budget,
-      chocPrix: { valeur: choc, moisRestants: 12 },
+      chocsPrix,
     },
   };
 }
