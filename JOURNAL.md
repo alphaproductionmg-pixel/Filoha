@@ -925,3 +925,44 @@ Le vérificateur a relevé **3 défauts bloquants** sur le commit `dc280d7` ; la
 | ARG | défense −30 % | 925 | 48.1 | 24.8 | 7.56 | 50.5 |
 
 - **Push** sur `arena/ff778a8b-filoha`, **PR n°13** « Étape 05 — budget détaillé » : https://github.com/alphaproductionmg-pixel/Filoha/pull/13 — commit `cfb4bfe` (règle 22). **Fusionnée** dans `main` le 2026-12-11, commit de fusion `5e11698` (validation du vérificateur du commit `7d279c5`).
+
+## Docs publics + outils de vérification — 2026-12-11
+
+Paquet `MAJ_DOCS` téléchargé (32 fichiers, SHA-256 vérifié, jamais recopié à la main) + correction `CORR_NAVIGATEUR` (Chromium 147 via le registre npm, `scripts/installer_navigateur.sh`). Aucune programmation. Règle 23 : les 2 outils sont lancés avant chaque push.
+
+Fichiers :
+1. `scripts/verifier.mjs` + `scripts/audit/*` : **outil 1** (tsc, tests ×3, build, audit 15 pays × 10 ans comparé à la référence, alertes de réalisme, fichiers protégés, règles du code, traductions, branche à jour).
+2. `scripts/verifier_ecran.py` + `scripts/installer_navigateur.sh` : **outil 2** (3 tailles d'écran 320×568 / 360×640 / 412×915, erreurs JS, débordements, icônes, boutons ≥ 44 px).
+3. `AGENTS.md` (règle 23), `package.json` (`npm run verifier`), `.gitignore` (ignore `verification_ecrans/`).
+4. `docs/VERIFICATION.md`, `docs/verification/` (référence + empreintes), `README.md`, `docs/feuille_de_route.md` (étape 05 marquée terminée, feuille de route à jour).
+5. `docs/plan/etape-05.md` … `etape-18.md` (16 plans), `JOURNAL.md`, `src/components/Bandeau.tsx`, `PanneauAge.tsx`, `src/i18n/i18n.ts`.
+
+**Outil 1** — résumé (`npm run verifier`) :
+```
+Verification Filoha - commit 0105d6f - 2026-12-11
+| Controle | Resultat |
+|---|---|
+| 1. TypeScript (tsc --noEmit) | OK (0 erreur) |
+| 2. Tests (vitest x3) | OK (279 tests verts, 3 fois de suite) |
+| 3. Build (npm run build) | OK |
+| 4. Audit 15 pays x 10 ans | OK (IDENTIQUE a la reference) |
+| 4b. Alertes de realisme (audit A) | OK (aucune nouvelle alerte (2 deja connue(s))) |
+| 5. Fichiers proteges | OK (3 fichier(s) intact(s)) |
+| 6. Regles du code | OK (hasard, console, emoji, localhost) |
+| 7. Traductions FR / EN | OK (231 cles identiques) |
+| 8a. Branche a jour avec main | OK |
+| 8b. Tout est commite | OK |
+
+TOUT EST OK (0 point(s) ATTENTION a lire).
+```
+
+**Outil 2** — résumé (`python3 scripts/verifier_ecran.py`, navigateur de secours `scripts/installer_navigateur.sh`) :
+```
+(navigateur de secours : /tmp/chromium)
+[320x568] ecran 320x568 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[360x640] ecran 360x640 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[412x915] ecran 412x915 | icones 23/23 | boutons testes 23 | erreurs JS 0
+
+=== RESUME ECRAN ===
+[OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.
+```
