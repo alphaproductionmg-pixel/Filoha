@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { etatPour } from './helpers';
+import { VERSION_ETAT } from '../constants';
+import { migrerEtat } from '../migrations';
+import { nextTurn } from '../simulation';
+
+describe('Migrations de sauvegardes (étape 06)', () => {
+  it('complète les champs absents sans remplacer les valeurs déjà enregistrées', () => {
+    const ancien = etatPour('MDG');
+    ancien.version = VERSION_ETAT - 1;
+    ancien.statistiques = { popularite: 72 } as typeof ancien.statistiques;
+    ancien.politiqueFiscale = { tauxImpots: 19 } as typeof ancien.politiqueFiscale;
+    ancien.reperes = { tauxImpots: 17 } as typeof ancien.reperes;
+    delete (ancien as Partial<typeof ancien>).capitalPolitique;
+    delete (ancien as Partial<typeof ancien>).dernierDiscoursMois;
+    delete (ancien as Partial<typeof ancien>).budget;
+    delete (ancien as Partial<typeof ancien>).chocsPrix;
+    delete (ancien as Partial<typeof ancien>).chocPrixApplique;
+    delete (ancien as Partial<typeof ancien>).effetsDifferes;
+
+    const resultat = migrerEtat(ancien);
+    expect(resultat.ok).toBe(true);
+    if (!resultat.ok) return;
+    expect(resultat.etat.version).toBe(VERSION_ETAT);
+    expect(resultat.etat.statistiques.popularite).toBe(72);
+    expect(resultat.etat.statistiques.pib).toBeGreaterThan(0);
+    expect(resultat.etat.politiqueFiscale.tauxImpots).toBe(19);
+    expect(resultat.etat.politiqueFiscale.depensesPubliquesPourcentPib).toBeGreaterThan(0);
+    expect(resultat.etat.reperes.tauxImpots).toBe(17);
+    expect(resultat.etat.reperes.recettesPourcent).toBeGreaterThan(0);
+    expect(resultat.etat.capitalPolitique).toBe(30);
+    expect(resultat.etat.dernierDiscoursMois).toBe(-1);
+    expect(resultat.etat.budget.variationsImpots.tva).toBe(0);
+    expect(resultat.etat.chocsPrix).toEqual([]);
+    expect(resultat.etat.chocPrixApplique).toBe(0);
+    expect(resultat.etat.effetsDifferes).toEqual([]);
+  });
+
+  it('refuse une version future sans exception et reconnait les données essentielles manquantes', () => {
+    const future = { ...etatPour('FRA'), version: VERSION_ETAT + 1 };
+    expect(migrerEtat(future)).toEqual({ ok: false, raison: 'trop_recente' });
+    expect(migrerEtat(null)).toEqual({ ok: false, raison: 'abimee' });
+    expect(migrerEtat({ ...etatPour('FRA'), seed: undefined })).toEqual({ ok: false, raison: 'abimee' });
+  });
+
+  it('une ancienne sauvegarde migrée continue à avancer pendant 24 mois', () => {
+    const ancien = etatPour('FRA');
+    ancien.version = VERSION_ETAT - 1;
+    delete (ancien as Partial<typeof ancien>).budget;
+    delete (ancien as Partial<typeof ancien>).capitalPolitique;
+    const migration = migrerEtat(ancien);
+    expect(migration.ok).toBe(true);
+    if (!migration.ok) return;
+    let etat = migration.etat;
+    for (let mois = 0; mois < 24; mois += 1) etat = nextTurn(etat).etat;
+    expect(etat.tour).toBe(24);
+    expect(etat.version).toBe(VERSION_ETAT);
+  });
+});
