@@ -261,6 +261,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
                 libelle={t(b.libelle)}
                 verrouille={b.statut === 'verrouille'}
                 actif={panneau === b.panneau}
+                compactVertical
                 onClick={() => ouvrirPanneau(b.panneau)}
               />
             ))}
@@ -268,6 +269,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
               icone={iconeBouton('gauche_parmois')}
               libelle={t('gauche.parmois')}
               actif={panneau === 'tresor'}
+              compactVertical
               onClick={() => ouvrirPanneau('tresor')}
             />
             <ControleTemps mode={modeTemps} onChanger={setModeTemps} />
@@ -310,6 +312,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
               verrouille={b.statut === 'verrouille'}
               actif={panneau === b.panneau}
               forme={formeGros[b.id] ?? 'carre'}
+              verrouEnHaut={b.id === 'gros_lois' || b.id === 'gros_diplomatie'}
               pastille={b.id === 'gros_dossiers' && pastilleDossiers}
               onClick={b.id === 'gros_dossiers' ? ouvrirDossiers : () => ouvrirPanneau(b.panneau)}
             />

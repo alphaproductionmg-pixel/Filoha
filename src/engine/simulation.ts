@@ -653,6 +653,7 @@ export function nextTurn(
       changements,
       risques,
       sondage,
+      budgetEnVigueur: etat.budgetValideAuTour === etat.tour,
     },
   };
 }
@@ -760,6 +761,7 @@ export function validerBudget(
       capitalPolitique: res.capital,
       budget,
       chocsPrix,
+      budgetValideAuTour: etat.tour,
     },
   };
 }
