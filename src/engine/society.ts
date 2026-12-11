@@ -138,6 +138,8 @@ export function majSociete(
     SOCIETE_VARIATION_MAX,
     1,
     santeRes.bruit,
+    // Point 5 : la borne a joué si la nouvelle valeur est égale à une borne.
+    stats.sante === BORNES.sante.min || stats.sante === BORNES.sante.max,
   );
   const educationAvant = stats.education;
   const educationRes = converge(stats.education, cibleEducation);
@@ -160,6 +162,7 @@ export function majSociete(
     SOCIETE_VARIATION_MAX,
     1,
     educationRes.bruit,
+    stats.education === BORNES.education.min || stats.education === BORNES.education.max,
   );
   const infrastructuresAvant = stats.infrastructures;
   const infrastructuresRes = converge(stats.infrastructures, cibleInfrastructures);
@@ -182,6 +185,7 @@ export function majSociete(
     SOCIETE_VARIATION_MAX,
     1,
     infrastructuresRes.bruit,
+    stats.infrastructures === BORNES.infrastructures.min || stats.infrastructures === BORNES.infrastructures.max,
   );
   const environnementAvant = stats.environnement;
   const environnementRes = converge(stats.environnement, cibleEnvironnement);
@@ -205,6 +209,7 @@ export function majSociete(
     SOCIETE_VARIATION_MAX,
     1,
     environnementRes.bruit,
+    stats.environnement === BORNES.environnement.min || stats.environnement === BORNES.environnement.max,
   );
   // La criminalité réagit un peu plus vite (convergence 0.05).
   const criminaliteAvant = stats.criminalite;
@@ -235,6 +240,7 @@ export function majSociete(
     SOCIETE_VARIATION_MAX,
     1,
     0,
+    stats.criminalite === BORNES.criminalite.min || stats.criminalite === BORNES.criminalite.max,
   );
 
   // 3. Population : croissance démographique propre à chaque pays

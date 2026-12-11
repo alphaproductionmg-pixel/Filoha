@@ -259,6 +259,8 @@ export function majPolitique(
     ],
     POPULARITE_VARIATION_MAX,
     facteurPopularite,
+    0,
+    stats.popularite === BORNES.popularite.min || stats.popularite === BORNES.popularite.max,
   );
 
   // 2. Stabilité : référence du pays, corrigée par la conjoncture politique.
@@ -302,6 +304,8 @@ export function majPolitique(
     ],
     STABILITE_VARIATION_MAX,
     facteurStabilite,
+    0,
+    stats.stabilite === BORNES.stabilite.min || stats.stabilite === BORNES.stabilite.max,
   );
 
   // 3. Soutien de l'armée : revient très lentement vers l'équilibre du pays.
@@ -330,6 +334,9 @@ export function majPolitique(
       { cause: 'bruit', valeur: bruitArmee },
     ],
     SOUTIEN_ARMEE_VARIATION_MAX,
+    1,
+    0,
+    stats.soutienArmee === BORNES.soutienArmee.min || stats.soutienArmee === BORNES.soutienArmee.max,
   );
 
   // 4. Soutien du parlement : suit la popularité, teinté par le pays (corruption, régime).
@@ -357,6 +364,9 @@ export function majPolitique(
       { cause: 'regime', valeur: REGIME_BONUS_PARLEMENT[regime] },
     ],
     SOUTIEN_PARLEMENT_VARIATION_MAX,
+    1,
+    0,
+    stats.soutienParlement === BORNES.soutienParlement.min || stats.soutienParlement === BORNES.soutienParlement.max,
   );
 
   // 5. Tensions sociales (grèves, manifestations) : niveau de départ propre au
@@ -391,6 +401,9 @@ export function majPolitique(
       { cause: 'popularite', valeur: -(stats.popularite - POPULARITE_REPERE) * TENSIONS_EFFET_POPULARITE },
     ],
     TENSIONS_VARIATION_MAX,
+    1,
+    0,
+    stats.tensions === BORNES.tensions.min || stats.tensions === BORNES.tensions.max,
   );
 }
 

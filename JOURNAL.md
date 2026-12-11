@@ -737,3 +737,32 @@ Graines / générateurs : inchangés. Somme des causes = variation : vrai (invar
 - **Non-régression règle 21** : **identique** à `4f8bb6d` (tableau chiffré dans la section série 2 ; `realisme_03C.test.ts` 82/82, `causes.test.ts` somme exacte + test « écart sans limite » point E).
 - **Captures** : non produites (sandbox sans navigateur — les écrans sont vérifiés par **tests RTL**, voir `LISEZ_MOI.md`).
 - **Push** sur `arena/ff778a8b-filoha`, PR n°11 **ouverte, non fusionnée** (règle 22).
+
+## Étape 04 — corrections série 4 (CORRECTIONS_4), vérification du commit `f38d72a` — 2026-12-07
+
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
+**Aucun chiffre du moteur modifié** : l'audit règle 21 donne des statistiques **identiques** à `f38d72a` (seule la cause « Limite de variation » change de condition — point 5, sans effet sur les chiffres).
+
+### Points corrigés (1–5)
+
+- **1 — page qui dépasse l'écran de 64 px** : `<main>` de `App.tsx` n'a **aucun padding** (`p-0`, pas de `items-center`) sur l'écran de jeu (`'jouer'`) ; les autres écrans gardent `px-4 py-8`. Dans `BoutonV4`, ajout de `h-full min-h-0 overflow-hidden` et réduction des icônes (petits 20 px, gros 26 px) pour que le bouton tienne dans sa ligne (64 / 76 px). **Un seul écran sans défilement** : désormais **vrai** (point 1 corrigé).
+- **2 — avatar écrasé** : `Avatar.tsx` en mode `taillePourcent` utilise `aspectRatio: '1 / 1'` (pas de `height` en %), `maxHeight: '100%'` et l'icône à `width/height: 50%` — le rond reste rond quelle que soit la taille de l'écran.
+- **3 — colonne droite qui dépasse** : la grille du milieu passe de `grid-cols-[22%_56%_22%]` à `grid-cols-[minmax(0,22fr)_minmax(0,56fr)_minmax(0,22fr)]` (les `%` + 12 px de gap dépassaient la largeur).
+- **4 — icônes** : `ICONES_BOUTONS` remise à la **liste exacte** attendue (19 boutons + `gauche_parmois` + `gauche_temps`) : `barre_tresor` 💵, `droite_presse` 📰, `droite_sondages` 📋, `gros_dossiers` 📁, `petits_armee` 🪖, `petits_sante` 🩺, `barre_capital` 🤵 écrit **en clair** (pas `\u{1F9E0}`). Nouveau test `src/ui/__tests__/icones.test.ts` compare `ICONES_BOUTONS` à la liste exacte.
+- **5 — moteur** : `enregistrerConvergence` prend un paramètre `borneAtteinte: boolean` (vrai si la nouvelle valeur = `BORNES.x.min` ou `.max`), calculé par les appelants (`society.ts`, `politics.ts`, `economy.ts`). Condition de « Limite de variation » : `limite !== undefined && (Math.abs(totalBrut) > limite || borneAtteinte)`. **Un simple écart ne suffit plus** à enregistrer « Limite » — ce n'était qu'une renommage de l'ancien reste. Le test est remplacé : retour brut 0, variation appliquée 5, limite 100, `borneAtteinte = false` → **aucune** cause « Limite » et la somme des causes (0) ≠ 5 (le trou est visible, pas caché). L'invariant « somme des causes = variation (±0,05) sur 15 pays × 120 mois » **reste vert** (tout écart réel est porté par une vraie cause : plafond ou borne).
+
+### Tests ajoutés
+
+- **Point 1** : `App.test.tsx` — sur l'écran de jeu, `<main>` n'a ni `py-8` ni `px-4`.
+- **Point 2** : `src/components/__tests__/Avatar.test.tsx` — en mode `taillePourcent`, le style contient `aspect-ratio` et pas de `height: 60%`.
+- **Point 3** : `EcranPrincipal.test.tsx` — la classe de `zone-milieu` utilise `fr` (pas `%`).
+- **Point 4** : `src/ui/__tests__/icones.test.ts` — `ICONES_BOUTONS` égale à la liste exacte.
+
+### Validation
+
+- **Tests** : `npx vitest run` → **240/240 passent**.
+- **Compilation** : `npx tsc --noEmit` → **0 erreur**.
+- **Build** : `npm run build` → OK.
+- **Non-régression règle 21** : **identique** à `f38d72a` (tableau chiffré dans la section série 3 ; `realisme_03C.test.ts` 82/82, `causes.test.ts` somme exacte).
+- **Captures** : non produites (sandbox sans navigateur — les écrans sont vérifiés par **tests RTL**, voir `LISEZ_MOI.md`).
+- **Push** sur `arena/ff778a8b-filoha`, PR n°11 **ouverte, non fusionnée** (règle 22).

@@ -125,6 +125,10 @@ export function enregistrerCauses(
  * @param bruitValeur     aléa mensuel appliqué (enregistré tel quel comme cause
  *   « bruit » ; utilisé quand le bruit est ajouté HORS de la cible, comme dans
  *   society.ts. Quand le bruit est déjà une composante de la cible, laisser 0).
+ * @param borneAtteinte   vrai si la NOUVELLE valeur est égale à `BORNES.x.min`
+ *   ou `BORNES.x.max` (la borne a bloqué la valeur ce mois-ci). Calculé par les
+ *   appelants (society.ts, politics.ts, economy.ts) avec la valeur et ses bornes
+ *   (corrections série 4, point 5).
  */
 export function enregistrerConvergence(
   registre: RegistreCauses,
@@ -137,6 +141,7 @@ export function enregistrerConvergence(
   limite?: number,
   facteur = 1,
   bruitValeur = 0,
+  borneAtteinte = false,
 ): void {
   // Retour vers la normale : convergence vers la cible de base (calcul explicite).
   const retour = vitesse * facteur * (cibleDeBase - ancienne);
@@ -158,19 +163,17 @@ export function enregistrerConvergence(
   // Limite de variation : la part que le plafond / la borne a omise. Le
   // mouvement de convergence appliqué est `variationAppliquee − bruitValeur`
   // (le bruit hors cible n'est pas limité). La limite ne s'enregistre QUE si
-  // elle a VRAIMENT joué : |mouvement brut| > limite, ou valeur bloquée par
-  // une borne min/max. Dans les cas ordinaires, aucune limite n'apparaît.
+  // elle a VRAIMENT joué : le mouvement brut dépasse le plafond, OU la valeur
+  // a été bloquée par une borne (borneAtteinte, calculé par l'appelant).
+  // Corrections série 4, point 5 : un simple écart (|limiteOmise| > 0) ne
+  // suffit PLUS à enregistrer « Limite de variation » — ce serait cacher un
+  // trou. Un écart sans limite jouée reste sans cause (le trou est visible).
   const mouvementConvergenceApplique = variationAppliquee - bruitValeur;
   const limiteOmise = mouvementConvergenceApplique - totalBrut;
-  // « Valeur bloquée par une borne » : la limite a omis une part non nulle.
-  const valeurBloqueeParBorne = Math.abs(limiteOmise) > 1e-9;
-  // Condition VRAIE (corrections série 3, point E) : la cause « Limite de
-  // variation » s'enregistre seulement si la limite a VRAIMENT joué —
-  // soit le mouvement brut dépasse le plafond, soit la valeur a été bloquée
-  // par une borne (écart omis > 0). Sinon, un écart resterait sans cause
-  // et le test de somme des causes échouerait (pas de cause pour cacher).
-  if (limite !== undefined && (Math.abs(totalBrut) > limite || valeurBloqueeParBorne)) {
+  if (limite !== undefined && (Math.abs(totalBrut) > limite || borneAtteinte)) {
     registre.ajouter(statistique, CAUSE_LIMITE, limiteOmise);
   }
-  // Invariant : retour + composantes + bruit + limite = variationAppliquee.
+  // Invariant : lorsque la limite a joué (plafond ou borne), retour +
+  // composantes + bruit + limite = variationAppliquee. Sinon, un écart
+  // reste sans cause (pas de trou caché sous « Limite »).
 }

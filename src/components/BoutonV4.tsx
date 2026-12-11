@@ -61,7 +61,7 @@ export default function BoutonV4({
   };
 
   const styleBase =
-    'relative flex w-full flex-col items-center justify-center gap-1 px-2 py-3 text-center ' +
+    'relative flex w-full h-full min-h-0 overflow-hidden flex-col items-center justify-center gap-1 px-2 py-3 text-center ' +
     'transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold ' +
     'shadow-lg shadow-black/40';
   const style = verrouille
@@ -87,7 +87,7 @@ export default function BoutonV4({
           </span>
         )}
         <span
-          className={`${compact ? 'text-[24px]' : 'text-2xl'}`}
+          className={`${compact ? 'text-[20px]' : 'text-[26px]'}`}
           aria-hidden
         >
           {icone}

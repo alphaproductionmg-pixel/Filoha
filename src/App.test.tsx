@@ -62,3 +62,34 @@ describe('Parcours complet : nouvelle partie jusqu’à la création du préside
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('FILOHA');
   });
 });
+
+describe('Écran principal (corrections série 4, point 1)', () => {
+  it("sur l'écran de jeu, <main> n'a ni padding py-8 ni px-4", () => {
+    render(<App />);
+
+    // Parcours jusqu'à l'écran « jouer » (EcranPrincipal).
+    fireEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
+    const carte = screen
+      .getAllByTestId('carte-pays')
+      .find((element) => element.textContent?.includes('Madagascar'))!;
+    fireEvent.click(carte);
+    fireEvent.change(screen.getByLabelText('Nom du président'), {
+      target: { value: 'Jean Rakoto' },
+    });
+    fireEvent.change(screen.getByLabelText('Nom de votre parti'), {
+      target: { value: 'Parti du Progrès' },
+    });
+    // Premier « Commencer à gouverner » : création de la partie (partieCreee).
+    fireEvent.click(screen.getByRole('button', { name: 'Commencer à gouverner' }));
+    // Deuxième « Commencer à gouverner » : on entre dans l'écran de jeu.
+    fireEvent.click(screen.getByRole('button', { name: 'Commencer à gouverner' }));
+
+    const main = document.querySelector('main')!;
+    expect(main).toBeInTheDocument();
+    const classe = main.className;
+    // Point 1 : l'écran de jeu est fixe (h-dvh, overflow-hidden) : le <main>
+    // n'a AUCUN padding (py-8 / px-4) qui ferait dépasser la page de 64 px.
+    expect(classe).not.toContain('py-8');
+    expect(classe).not.toContain('px-4');
+  });
+});

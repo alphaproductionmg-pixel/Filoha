@@ -67,11 +67,11 @@ export function indicateursParCategorie(categorie: CategorieIndicateur): Indicat
  * Emojis provisoires (pas de reprises du décor de l'image de référence).
  */
 export const ICONES_BOUTONS: Record<string, string> = {
-  // Barre du haut.
-  barre_tresor: '🪙',
+  // Barre du haut (série 4, point 4 — liste exacte attendue par le test).
+  barre_tresor: '💵',
   barre_sante: '❤️',
   barre_popularite: '😊',
-  barre_capital: '\u{1F9E0}',
+  barre_capital: '🤵',
   // Bande.
   bande_regler: '⚙️',
   // Colonne gauche.
@@ -79,20 +79,20 @@ export const ICONES_BOUTONS: Record<string, string> = {
   gauche_parmois: '📊',
   gauche_temps: '⏯️',
   // Colonne droite.
-  droite_presse: '📺',
-  droite_sondages: '📊',
+  droite_presse: '📰',
+  droite_sondages: '📋',
   droite_parlement: '🏛️',
   // Bas — gros boutons.
-  gros_dossiers: '📋',
+  gros_dossiers: '📁',
   gros_budget: '💰',
   gros_lois: '⚖️',
   gros_diplomatie: '🤝',
   // Bas — petits boutons.
   petits_ministres: '👔',
-  petits_armee: '⚔️',
+  petits_armee: '🪖',
   petits_economie: '📈',
   petits_societe: '👥',
-  petits_sante: '🏥',
+  petits_sante: '🩺',
   petits_famille: '👨‍👩‍👧',
 };
 

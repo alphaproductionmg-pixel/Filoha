@@ -215,10 +215,12 @@ export default function EcranPrincipal() {
           onOuvrirReglages={() => setPanneau('regler')}
         />
 
-        {/* 3. Zone du milieu : 3 colonnes sur la même ligne (22 / 56 / 22 %). */}
+        {/* 3. Zone du milieu : 3 colonnes sur la même ligne.
+            Point 3 : `fr` (minmax(0, …)) et non `%` : 22+56+22 % + les 12 px
+            des gaps dépassaient la largeur de l'écran. */}
         <div
           data-testid="zone-milieu"
-          className="grid min-h-0 flex-1 grid-cols-[22%_56%_22%] gap-[6px]"
+          className="grid min-h-0 flex-1 grid-cols-[minmax(0,22fr)_minmax(0,56fr)_minmax(0,22fr)] gap-[6px]"
         >
           {/* Colonne gauche : Âge (verrouillé), PAR MOIS, cadre ⏸▶⏩. */}
           <div data-testid="colonne-gauche" className="flex min-h-0 flex-col gap-[6px]">

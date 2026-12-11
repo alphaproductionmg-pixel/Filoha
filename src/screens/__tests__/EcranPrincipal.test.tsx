@@ -202,6 +202,17 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
     expect(bande.contains(avatar)).toBe(false);
   });
 
+  it('point 3 : la classe de zone-milieu utilise fr (pas %)', () => {
+    // Point 3 : grid-cols-[22%_56%_22%] + gap = 100 % + 12 px dépassait la
+    // largeur. On utilise minmax(0, …fr) pour que les colonnes tiennent.
+    render(<EcranPrincipal />);
+    const zone = screen.getByTestId('zone-milieu');
+    const classe = zone.className;
+    expect(classe).toContain('minmax(0,22fr)');
+    expect(classe).toContain('minmax(0,56fr)');
+    expect(classe).not.toContain('22%_56%_22%');
+  });
+
   // --- Point D : les tests voient tous les panneaux ---------------------
 
   it("point D1 : aucun texte de clé brute dans chaque panneau ouvert", () => {

@@ -22,8 +22,16 @@ export default function App() {
   const demarrerPartie = useJeuStore((etat) => etat.demarrerPartie);
   const quitterPartie = useJeuStore((etat) => etat.quitterPartie);
 
+  // L'écran principal est un écran FIXE (h-dvh, overflow-hidden) : il ne doit
+  // avoir ni padding ni centrage vertical (point 1 — le padding du <main>
+  // dépassait l'écran de 64 px). Les autres écrans gardent leur padding.
+  const classeMain =
+    ecran === 'jouer'
+      ? 'flex min-h-dvh w-full justify-center bg-night p-0'
+      : 'flex min-h-dvh w-full items-center justify-center bg-night px-4 py-8';
+
   return (
-    <main className="flex min-h-dvh w-full items-center justify-center bg-night px-4 py-8">
+    <main className={classeMain}>
       {ecran === 'menu' && (
         <MainMenu
           onNouvellePartie={() => setEcran('choixPays')}

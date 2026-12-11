@@ -39,14 +39,19 @@ interface ProprietesAvatar {
  */
 export default function Avatar({ id, taille = 48, taillePourcent }: ProprietesAvatar) {
   const { Icône, fond } = avatarParId(id);
-  const dimension =
-    taillePourcent !== undefined ? `${taillePourcent}%` : taille;
+  // Mode pourcentage : une hauteur en % sans hauteur fixe du parent vaut
+  // « auto » en CSS et écrase le rond (point 2). On utilise aspect-ratio
+  // pour que le cercle reste rond quelle que soit la taille de l'écran.
+  const styleCercle =
+    taillePourcent !== undefined
+      ? { width: `${taillePourcent}%`, aspectRatio: '1 / 1', maxHeight: '100%', backgroundColor: fond }
+      : { width: taille, height: taille, backgroundColor: fond };
   const tailleIcone =
-    taillePourcent !== undefined ? `${taillePourcent * 0.5}%` : taille * 0.5;
+    taillePourcent !== undefined ? '50%' : `${taille * 0.5}px`;
   return (
     <span
       className="inline-flex items-center justify-center rounded-full text-white"
-      style={{ width: dimension, height: dimension, backgroundColor: fond }}
+      style={styleCercle}
       aria-hidden
     >
       <Icône style={{ width: tailleIcone, height: tailleIcone }} />

@@ -504,6 +504,9 @@ export function majEconomie(
       { cause: 'bruit', valeur: bruitCroissance },
     ],
     CROISSANCE_VARIATION_MAX,
+    1,
+    0,
+    stats.croissanceHorsBudget === BORNES.croissance.min || stats.croissanceHorsBudget === BORNES.croissance.max,
   );
   // Croissance de RÉFÉRENCE sans action (audit 03C, correction 4) : suit la
   // trajectoire FMI exactement au même rythme que l'économie (même
@@ -633,6 +636,9 @@ export function majEconomie(
       { cause: 'deficit', valeur: primeDeficit },
     ],
     INFLATION_VARIATION_MAX,
+    1,
+    0,
+    stats.inflation === BORNES.inflation.min || stats.inflation === BORNES.inflation.max,
   );
 
   // 6. Chômage (loi d'Okun, Ball et al. 2017) :
@@ -682,6 +688,9 @@ export function majEconomie(
       { cause: 'bruit', valeur: bruitChomage },
     ],
     CHOMAGE_VARIATION_MAX,
+    1,
+    0,
+    stats.chomage === BORNES.chomage.min || stats.chomage === BORNES.chomage.max,
   );
 
   // PIB NOMINAL : suit le PIB réel (même variation) et l'inflation. Il sert de
