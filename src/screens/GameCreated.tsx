@@ -8,6 +8,8 @@ import type { Langue } from '../engine/types';
 import { useJeuStore } from '../store/gameStore';
 
 interface ProprietesPartieCreee {
+  /** Action quand le joueur commence à gouverner (écran principal). */
+  onCommencer: () => void;
   /** Action quand le joueur revient au menu principal. */
   onRetour: () => void;
 }
@@ -17,7 +19,7 @@ interface ProprietesPartieCreee {
  * Il récapitule l'état de partie (GameState) initialisé dans le store ;
  * le tableau de bord complet arrivera à l'étape 04.
  */
-export default function GameCreated({ onRetour }: ProprietesPartieCreee) {
+export default function GameCreated({ onCommencer, onRetour }: ProprietesPartieCreee) {
   const { t, i18n } = useTranslation();
   const partie = useJeuStore((etat) => etat.partie);
   const langue: Langue = i18n.language.startsWith('en') ? 'en' : 'fr';
@@ -71,8 +73,10 @@ export default function GameCreated({ onRetour }: ProprietesPartieCreee) {
         </dl>
       </Card>
 
-      <p className="text-center text-xs text-slate-400">{t('partie.bientot')}</p>
-      <Button onClick={onRetour}>{t('partie.retour_menu')}</Button>
+      <Button onClick={onCommencer}>{t('partie.commencer_jouer')}</Button>
+      <Button variante="secondaire" onClick={onRetour}>
+        {t('partie.retour_menu')}
+      </Button>
     </section>
   );
 }

@@ -487,3 +487,143 @@ export const CLES_RAPPORT = [
   'puissanceMilitaire',
   'population',
 ] as const;
+
+/* ==================== ÉTAPE 04 : temps, capital politique, sondage ==================== */
+/* Tous les réglages suivants sont des CHOIX DE JEU (pas de source exacte),
+   rassemblés ici pour pouvoir les ajuster sans toucher au code (AGENTS.md). */
+
+/** Temps de simulation : CHOIX DE JEU. Un mois toutes les N secondes. */
+export const TEMPS_PAUSE = 0;
+export const TEMPS_UN_MOIS_SECONDES = 30; // ▶ : un mois toutes les 30 s
+export const TEMPS_ACCELERE_SECONDES = 10; // ⏩ : un mois toutes les 10 s
+
+/** Capital politique : CHOIX DE JEU. Niveau de départ et maximum. */
+export const CAPITAL_DEPART = 30;
+export const CAPITAL_MAX = 100;
+/** Coefficients du gain mensuel de capital politique (CHOIX DE JEU).
+ *  gain = BASE + 4 × (popularité ÷ 100) + 2 × (soutien parlement ÷ 100)
+ *        + 2 × (stabilité ÷ 100)  → entre 2 et 10 hors lune de miel. */
+export const CAPITAL_GAIN_BASE = 2;
+export const CAPITAL_GAIN_POPULARITE = 4;
+export const CAPITAL_GAIN_PARLEMENT = 2;
+export const CAPITAL_GAIN_STABILITE = 2;
+/** Lune de miel du capital politique : +3 le 1er mois, décroît jusqu'à 0 au 7e mois.
+ *  Idée source : Paul Light, « The President's Agenda » (1982). CHOIX DE JEU. */
+export const CAPITAL_LUNE_DE_MIEL = 3;
+// Correction série 2, point F1 : le 1er mois = indice 0 ; le bonus doit être 0
+// au 7e mois (indice 6), donc la décroissance s'étale sur 6 mois.
+export const CAPITAL_LUNE_DECROISSANCE_MOIS = 6;
+/** Multiplicateur du gain selon le niveau de jeu (CHOIX DE JEU, feuille de route). */
+export const CAPITAL_MULTIPLICATEUR_NIVEAU = {
+  decouverte: 1.5,
+  réaliste: 1,
+  impitoyable: 0.7,
+} as const;
+
+/** Coûts des actions en capital politique. UN SEUL tableau : les étapes
+ *  suivantes ajouteront des lignes sans toucher au code (AGENTS.md). */
+export const COUTS_ACTIONS: Record<string, number> = {
+  discours_nation: 10,
+};
+
+/** Retrouve le coût d'une action en capital politique. */
+export function coutAction(action: string): number {
+  return COUTS_ACTIONS[action] ?? 0;
+}
+
+/**
+ * Marges d'erreur du sondage par PAYS (CHOIX DE JEU, point 5). Tableau par
+ * code ISO, selon le spec :
+ * - ±3 : FRA, USA, DEU, JPN (pays avancés — sondage de 1000 personnes ≈ ±3,1
+ *   pts à 95 % de confiance, source statistique de base) ;
+ * - ±8 : MDG, NGA (pays à faible revenu) ;
+ * - ±5 : tous les autres (RUS, BRA, IND, ZAF, MAR, EGY, ARG) ;
+ * - CHN, SAU : base ±5, puis estimation des services ×1,5 → ±7,5 (voir
+ *   SEUIL_SONDAGE_ESTIMATION_MULTIPLICATEUR). */
+export const MARGES_SONDAGE: Record<string, number> = {
+  FRA: 3,
+  USA: 3,
+  DEU: 3,
+  JPN: 3,
+  MDG: 8,
+  NGA: 8,
+  RUS: 5,
+  BRA: 5,
+  IND: 5,
+  ZAF: 5,
+  MAR: 5,
+  EGY: 5,
+  ARG: 5,
+  CHN: 5,
+  SAU: 5,
+};
+
+/** Marge par défaut si un pays n'est pas dans le tableau (repli prudent). */
+export const SEUIL_SONDAGE_MARGE_DEFAUT = 5;
+/** Marge multipliée par 1,5 pour les pays sans sondage politique indépendant
+ *  (régime parti_unique / monarchie_absolue : estimation des services).
+ *  CHOIX DE JEU inspiré de la réalité (gameplay 3.4). */
+export const SEUIL_SONDAGE_ESTIMATION_MULTIPLICATEUR = 1.5;
+/** Marge selon le niveau de jeu (CHOIX DE JEU, feuille de route tableau niveaux). */
+export const SEUIL_SONDAGE_MULTIPLICATEUR_NIVEAU = {
+  decouverte: 0, // chiffre exact
+  réaliste: 1,
+  impitoyable: 2,
+} as const;
+
+/**
+ * Seuils du briefing (CHOIX DE JEU, point 3) : un point n'est affiché que s'il
+ * dépasse le seuil de sa statistique, avec la bonne unité. Les indices sur 100
+ * utilisent 0,3 ; les taux en % utilisent un seuil plus fin ; la population et
+ * les montants monétaires utilisent un seuil RELATIF (fraction de la valeur),
+ * pour ne pas faire du bruit avec des variations forcément grandes.
+ */
+export const SEUIL_BRIEFING: Record<string, number> = {
+  // Indices sur 100.
+  popularite: 0.3,
+  stabilite: 0.3,
+  tensions: 0.3,
+  sante: 0.3,
+  education: 0.3,
+  infrastructures: 0.3,
+  environnement: 0.3,
+  criminalite: 0.3,
+  liberte: 0.3,
+  soutienArmee: 0.3,
+  soutienParlement: 0.3,
+  puissanceMilitaire: 0.3,
+  // Taux en % (points).
+  croissance: 0.05,
+  inflation: 0.2,
+  chomage: 0.1,
+  // Dette en % du PIB (points).
+  dette: 0.2,
+  // Montants monétaires et population : seuil RELATIF (fraction de la valeur).
+  pib: 0.005,
+  tresor: 0.005,
+  population: 0.001,
+};
+/** Seuil de popularité d'alerte (popularité sous ce seuil → alerte rouge). */
+export const BRIEFING_ALERTES_POPULARITE = 30;
+/** Écart d'inflation par rapport à la trajectoire FMI de l'année qui déclenche
+ *  une alerte rouge (inflation > trajectoire FMI + cet écart, en points). */
+export const BRIEFING_ALERTES_INFLATION_ECART = 5;
+/** Le Trésor sous ce nombre de mois de dépenses déclenche une alerte rouge. */
+export const BRIEFING_ALERTES_TRESOR_MOIS = 1;
+
+/** Mois d'attente entre deux « Discours à la nation » (CHOIX DE JEU). */
+export const DISCOURS_INTERVALLE_MOIS = 3;
+/**
+ * Effet « Discours à la nation » sur la popularité (CHOIX DE JEU, point 6) :
+ * +1,0 le mois suivant le discours, puis −0,5 le mois d'après, puis −0,5 encore
+ * le mois d'après. L'effet net revient à 0 en 2 mois (George C. Edwards III,
+ * « On Deaf Ears », 2003 ; +1/2 mois = CHOIX DE JEU). L'effet passe par les
+ * effets différés : un effet par mois d'impact.
+ */
+export const DISCOURS_EFFETS_POPULARITE: number[] = [1, -0.5, -0.5];
+export const DISCOURS_EFFETS_DELAIS_MOIS: number[] = [1, 2, 3];
+
+/** Graine réservée au générateur du sondage (séparé du générateur du tour,
+ *  point 5 : le sondage a sa propre graine, indépendamment des tirages du
+ *  moteur). */
+export const GRAINE_SONDAGE = 7919;

@@ -1,15 +1,74 @@
-import type { Country, Langue } from '../engine/types';
-
 /**
- * Outils de formatage des nombres et des noms (utilisables aussi par le moteur de simulation).
+ * Outils de formatage des nombres et des noms (utilisables aussi par le moteur
+ * de simulation). Format FRANÇAIS obligatoire partout (étape 04, correction A5) :
+ * virgule pour les décimales, unités explicites (« 0,95 Md $ », « 31,4 M »,
+ * « 4,9 % »), une seule décimale pour les indices sur 100.
  */
+
+import type { Country, Langue } from '../engine/types';
 
 /** Transforme un texte pour une recherche sans accents ni majuscules. */
 export function normaliser(texte: string): string {
   return texte
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[̀-ͯ]/g, '')
     .toLowerCase();
+}
+
+/** Séparateur décimal selon la langue (virgule en français, point en anglais). */
+function separateur(langue: Langue): string {
+  return langue === 'fr' ? ',' : '.';
+}
+
+/**
+ * Formate un nombre avec un nombre fixe de décimales et le séparateur décimal
+ * de la langue. Retire les zéros inutiles après la virgule.
+ */
+export function formaterNombre(valeur: number, decimales = 1, langue: Langue = 'fr'): string {
+  if (!Number.isFinite(valeur)) return '—';
+  let texte = valeur.toFixed(decimales);
+  if (texte.includes('.')) texte = texte.replace(/0+$/, '').replace(/[.,]$/, '');
+  return texte.replace('.', separateur(langue));
+}
+
+/** Indice sur 100 : une décimale (« 21,7 »). */
+export function formaterIndice(valeur: number, langue: Langue = 'fr'): string {
+  return formaterNombre(valeur, 1, langue);
+}
+
+/** Pourcentage : une décimale + « % » (« 4,9 % »). */
+export function formaterPourcent(valeur: number, langue: Langue = 'fr'): string {
+  return `${formaterNombre(valeur, 1, langue)} %`;
+}
+
+/** Dette en % du PIB : une décimale + « % du PIB » (« 9,1 % du PIB »). */
+export function formaterDette(valeur: number, langue: Langue = 'fr'): string {
+  return `${formaterNombre(valeur, 1, langue)} % du PIB`;
+}
+
+/**
+ * Montant en milliards de dollars : deux décimales + « Md $ » (« 0,95 Md $ »).
+ * La valeur est donnée en milliards.
+ */
+export function formaterMilliards(valeur: number, langue: Langue = 'fr'): string {
+  return `${formaterNombre(valeur, 2, langue)} Md $`;
+}
+
+/**
+ * Variation (delta) : signe explicite, une décimale (« +0,8 » / « −0,8 »).
+ * Utilise le signe moins typographique pour les baisses.
+ */
+export function formaterVariation(valeur: number, decimales = 1, langue: Langue = 'fr'): string {
+  const signe = valeur > 0 ? '+' : valeur < 0 ? '−' : '';
+  return `${signe}${formaterNombre(Math.abs(valeur), decimales, langue)}`;
+}
+
+/**
+ * Variation en milliards de dollars : signe + unité (« +0,02 Md $ »).
+ * Utilisée sous la barre Trésor (point C3 : pas de « 0,0 » sans unité).
+ */
+export function formaterVariationMilliards(valeur: number, langue: Langue = 'fr'): string {
+  return `${formaterVariation(valeur, 2, langue)} Md $`;
 }
 
 /**
@@ -17,14 +76,13 @@ export function normaliser(texte: string): string {
  * ou « 1.43 B » (anglais).
  */
 export function formaterPopulation(population: number, langue: Langue = 'fr'): string {
-  const separateur = langue === 'fr' ? ',' : '.';
+  const s = separateur(langue);
   const suffixeMilliard = langue === 'fr' ? 'Md' : 'B';
 
   const nombreCompact = (valeur: number, decimales: number): string => {
     let texte = valeur.toFixed(decimales);
-    // Retire les zéros inutiles après la virgule (30,0 → 30)
     if (texte.includes('.')) texte = texte.replace(/0+$/, '').replace(/[.,]$/, '');
-    return texte.replace('.', separateur);
+    return texte.replace('.', s);
   };
 
   if (population >= 1_000_000_000) {

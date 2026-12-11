@@ -12,8 +12,12 @@
   },
   "parametres": {
     "titre": "Settings",
-    "langue": "Game language",
-    "retour": "Back to menu"
+    "langue": "Language",
+    "retour": "Back to menu",
+    "francais": "French",
+    "anglais": "English",
+    "quitter_partie": "Quit the game",
+    "confirmer_quitter": "Confirm to quit"
   },
   "langues": {
     "fr": "Français",
@@ -103,6 +107,163 @@
     "ideologie": "Ideology",
     "date_debut": "Term start",
     "bientot": "The presidential dashboard arrives in step 04.",
-    "retour_menu": "Back to menu"
+    "retour_menu": "Back to menu",
+    "commencer_jouer": "Start governing"
+  },
+  "indicateurs": {
+    "pib": "GDP",
+    "croissance": "Growth",
+    "inflation": "Inflation",
+    "chomage": "Unemployment",
+    "dette": "Debt",
+    "tresor": "Treasury",
+    "sante": "Health",
+    "education": "Education",
+    "infrastructures": "Infrastructures",
+    "environnement": "Environment",
+    "criminalite": "Crime",
+    "population": "Population",
+    "popularite": "Popularity",
+    "stabilite": "Stability",
+    "tensions": "Tensions",
+    "soutienArmee": "Army support",
+    "soutienParlement": "Parliament support",
+    "liberte": "Freedoms",
+    "corruption": "Corruption"
+  },
+  "causes": {
+    "autres": "Other causes",
+    "armee": "Army",
+    "bruit": "Monthly noise",
+    "budget": "Budget",
+    "chomage": "Unemployment",
+    "corruption": "Corruption",
+    "criminalite": "Crime",
+    "crise_marches": "Market crisis",
+    "croissance": "Growth",
+    "deficit": "Deficit",
+    "demographie": "Demographics",
+    "depenses": "Spending",
+    "depreciation_devises": "Currency depreciation",
+    "dette": "Debt",
+    "education": "Education",
+    "effet_budget": "Budget effect",
+    "excedent": "Surplus",
+    "excedent_sup": "Extra surplus",
+    "impots": "Taxes",
+    "inflation": "Inflation",
+    "infrastructures": "Infrastructures",
+    "liberte": "Freedoms",
+    "lune_de_miel": "Honeymoon",
+    "okun": "Okun effect",
+    "pays": "Country situation",
+    "popularite": "Popularity",
+    "regime": "Regime",
+    "remboursement": "Repayment",
+    "services": "Public services",
+    "stabilite": "Stability",
+    "structurel": "Structural",
+    "trajectoire_fmi": "IMF trajectory",
+    "usure": "Wear of power",
+    "discours_nation": "Speech to the nation",
+    "effet_differe": "Deferred effect",
+    "retour_normale": "Return to normal",
+    "limite_variation": "Variation limit"
+  },
+  "temps": {
+    "pause": "Pause",
+    "jouer": "Play",
+    "accelerer": "Fast",
+    "pause_affiche": "Paused — simulation stopped.",
+    "normal_affiche": "Playing — one month every {{sec}} s.",
+    "acceler_affiche": "Fast — one month every {{sec}} s."
+  },
+  "panneau": {
+    "pas_encore_disponible": "Not available yet",
+    "fermer": "Close",
+    "causes_vide": "No causes recorded this month",
+    "aucun": "None",
+    "causes": "Causes"
+  },
+  "capital": {
+    "discours_verrouille": "Speech to the nation (locked)",
+    "titre": "Political capital",
+    "discours": "Speech to the nation"
+  },
+  "sondage": {
+    "titre": "Polls",
+    "chiffre": "Monthly poll figure",
+    "marge": "Margin of error: ±{{marge}} points",
+    "explication": "This figure is an estimate: it may differ from reality.",
+    "ecart": "Estimated gap from reality: {{ecart}} points.",
+    "courbe": "Curve of the last 12 polls",
+    "courbe_vide": "No data yet"
+  },
+  "briefing": {
+    "alerte_coup_detat": "Alert: risk of coup d’État",
+    "alerte_revolution": "Alert: risk of revolution",
+    "alerte_crise_marches": "Alert: market crisis",
+    "sondage": "Poll of the month",
+    "sondage_mois1": "Poll of the month: {{valeur}} % (±{{marge}})",
+    "sondage_variation": "Poll: {{variation}} {{point}}",
+    "sondage_point": "point",
+    "sondage_points": "points",
+    "titre": "Chief of staff briefing",
+    "rien": "Nothing changed this month"
+  },
+  "bandeau": {
+    "sondages": "Polls"
+  },
+  "ecran": {
+    "par_mois": "PER MONTH",
+    "recettes": "Revenue",
+    "depenses": "Spending",
+    "temps_mois": "1 month = {{normal}} (▶) / {{accel}} (⏩)",
+    "solde": "Balance",
+    "taux_interet": "Interest rate"
+  },
+  "barre": {
+    "tresor": "Treasury",
+    "sante": "Health",
+    "popularite": "Popularity",
+    "capital": "Capital"
+  },
+  "bande": {
+    "regler": "Settings",
+    "mandat": "Term {{numero}} · Month {{mois}} / {{total}}",
+    "mois_mandat": "Month {{mois}}",
+    "mois_mandat_titre": "Month of term",
+    "pas_mandat": "No term",
+    "date": "Date",
+    "date_du_jour": "Today"
+  },
+  "gauche": {
+    "age": "Age",
+    "parmois": "Per month",
+    "temps": "Time"
+  },
+  "droite": {
+    "presse": "Press",
+    "sondages": "Polls",
+    "parlement": "Parliament"
+  },
+  "gros": {
+    "dossiers": "Files",
+    "budget": "Budget",
+    "lois": "Laws",
+    "diplomatie": "Diplomacy"
+  },
+  "petits": {
+    "ministres": "Ministers",
+    "economie": "Economy",
+    "societe": "Society",
+    "sante": "Health",
+    "famille": "Family",
+    "armee": "Army"
+  },
+  "panneaux": {
+    "economie": "Economy",
+    "societe": "Society",
+    "rapport12": "Report of the last 12 months"
   }
 }

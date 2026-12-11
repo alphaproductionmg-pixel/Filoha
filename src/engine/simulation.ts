@@ -44,6 +44,9 @@ import {
   TRAJECTOIRES_FMI,
 } from '../data/recherche_economique';
 import { arrondi, borne } from './helpers';
+import { RegistreCauses } from './causes';
+import { appliquerGainCapital } from './capital';
+import { sondageMensuel, generateurSondage } from './sondage';
 import { majPolitique, risquesRenversement } from './politics';
 import { creerGenerateur, type GenerateurNombre } from './random';
 import { majSociete } from './society';
@@ -391,6 +394,61 @@ function moisSuivant(date: DateJeu): DateJeu {
   return { mois: date.mois + 1, annee: date.annee };
 }
 
+/**
+ * Rapport de DÉPART (étape 04, correction A1) : le premier briefing et le
+ * premier sondage, calculés au mois 1 AVANT tout tour. La partie commence en
+ * pause avec ce rapport ouvert (le briefing ne plante pas : `rapport` n'est
+ * jamais null quand l'écran principal s'affiche).
+ *
+ * Les changements sont nuls (pas de tour joué) : les causes sont vides et les
+ * deltas à 0. Les finances sont estimées à partir de l'état initial (base FMI
+ * de départ), sans avancer la simulation.
+ */
+export function rapportDepart(etat: GameState): RapportMensuel {
+  const stats = etat.statistiques;
+  const pibNominal = stats.pibNominal;
+  // Finances de départ (base FMI du pays, sans tour).
+  const recettes = (pibNominal * etat.reperes.recettesPourcent) / 100 / 12;
+  const depensesHorsInterets =
+    (pibNominal * etat.reperes.depensesPubliques) / 100 / 12;
+  const interets = (stats.dette * stats.tauxInteretEfficace) / 100 / 12;
+  const depenses = depensesHorsInterets + interets;
+  const risques = risquesRenversement(
+    stats,
+    etat.difficulte,
+    mentaliteDe(etat.pays).role_politique_armee,
+  );
+  // Sondage de départ (tour 0), avec le générateur réservé au sondage.
+  const sondage = sondageMensuel(
+    stats,
+    generateurSondage(etat.seed, 0),
+    etat.pays.regime,
+    etat.niveauDeJeu,
+    etat.pays.id,
+  );
+  const changements: ChangementStat[] = CLES_RAPPORT.map((cle) => ({
+    cle,
+    ancien: stats[cle as keyof Statistiques] as number,
+    nouveau: stats[cle as keyof Statistiques] as number,
+    delta: 0,
+    causes: [],
+  }));
+  return {
+    date: { ...etat.date },
+    finances: {
+      recettes: arrondi(recettes, 3),
+      depenses: arrondi(depenses, 3),
+      solde: arrondi(recettes - depenses, 3),
+      tauxInteret: arrondi(stats.tauxInteretEfficace, 2),
+      dettePourcentPib: arrondi((stats.dette / pibNominal) * 100, 1),
+      criseMarches: false,
+    },
+    changements,
+    risques,
+    sondage,
+  };
+}
+
 /** Arrondit toutes les statistiques (nombres propres, comparaisons fiables). */
 function arrondirStatistiques(stats: Statistiques): void {
   const cles = Object.keys(stats) as (keyof Statistiques)[];
@@ -424,6 +482,9 @@ export function nextTurn(
   // Copie de travail : l'état fourni n'est jamais modifié.
   let stats: Statistiques = { ...etat.statistiques };
   const avant: Statistiques = { ...etat.statistiques };
+  // Registre des causes du mois (rapport « pourquoi », étape 04 point 4).
+  // Collecte passive : ne modifie aucun calcul (non-régression règle 21).
+  const registre = new RegistreCauses();
 
   // 1. Économie : finances (informel + capacité fiscale, tolérance dette du
   //    pays), croissance (potentielle du pays), PIB, inflation (ancre du pays),
@@ -437,12 +498,13 @@ export function nextTurn(
     etat.pays.id,
     etat.date.annee,
     etat.date.mois,
+    registre,
   );
   // 2. Société : santé, éducation, infrastructures, environnement, criminalité,
   //    population (démographie propre au pays). L'efficacité des dépenses est
   //    modulée par la capacité de l'État (étape 03C, « annoncer ≠ réaliser »).
   const capaciteEtat = profilPaysParId(etat.pays.id)?.indicateurs_realisme.capacite_etat.valeur as number ?? 100;
-  majSociete(stats, etat.politiqueFiscale, etat.reperes, economie, gen, capaciteEtat);
+  majSociete(stats, etat.politiqueFiscale, etat.reperes, economie, gen, capaciteEtat, registre);
   // 3. Politique : popularité (sensibilités du pays, lune de miel et usure du
   //    pouvoir), stabilité, soutiens, tensions sociales. Le type de système
   //    et le niveau de jeu modulent la vitesse de convergence et l'usure.
@@ -457,6 +519,7 @@ export function nextTurn(
     etat.tour,
     profilPaysParId(etat.pays.id)?.systeme_politique.type,
     etat.niveauDeJeu,
+    registre,
   );
   // 4. Risques de renversement : seuils propres au rôle politique de l'armée du pays.
   const risques = risquesRenversement(stats, etat.difficulte, mentalite.role_politique_armee);
@@ -468,10 +531,30 @@ export function nextTurn(
     stats,
     etat.effetsDifferes,
     etat.tour,
+    registre,
   );
   stats = statsApresEffets;
 
   arrondirStatistiques(stats);
+
+  // 6. Capital politique : régénération mensuelle (point 6). Le gain dépend
+  //    de la popularité, du parlement et de la stabilité du mois.
+  const capital = appliquerGainCapital(
+    etat.capitalPolitique,
+    stats,
+    etat.niveauDeJeu,
+    etat.tour,
+  );
+
+  // 7. Sondage du mois (point 5) : chiffre affiché dans la barre Popularité.
+  // Générateur RÉSERVÉ au sondage (graine indépendante du tour).
+  const sondage = sondageMensuel(
+    stats,
+    generateurSondage(etat.seed, etat.tour),
+    etat.pays.regime,
+    etat.niveauDeJeu,
+    etat.pays.id,
+  );
 
   // 5. Rapport mensuel des changements (le formatage des textes se fera à l'étape 04).
   const changements: ChangementStat[] = CLES_RAPPORT.map((cle) => {
@@ -482,6 +565,7 @@ export function nextTurn(
       ancien: arrondi(ancien, 2),
       nouveau: arrondi(nouveau, 2),
       delta: arrondi(nouveau - ancien, 2),
+      causes: registre.causesPour(cle),
     };
   });
 
@@ -492,6 +576,7 @@ export function nextTurn(
     date,
     tour: etat.tour + 1,
     effetsDifferes: effetsRestants,
+    capitalPolitique: capital,
   };
 
   return {
@@ -504,9 +589,11 @@ export function nextTurn(
         solde: finances.solde,
         tauxInteret: finances.tauxInteret,
         dettePourcentPib: finances.dettePourcentPib,
+        criseMarches: finances.criseMarches,
       },
       changements,
       risques,
+      sondage,
     },
   };
 }
@@ -520,6 +607,7 @@ export function appliquerEffetsDifferes(
   stats: Statistiques,
   effetsDifferes: EffetDiffere[],
   tour: number,
+  registre?: RegistreCauses,
 ): { stats: Statistiques; appliques: EffetDiffere[]; restants: EffetDiffere[] } {
   // Nouvelle copie des statistiques : l'état fourni n'est jamais modifié.
   const nouvellesStats: Statistiques = { ...stats };
@@ -538,6 +626,7 @@ export function appliquerEffetsDifferes(
     }
     const { cle, delta } = effet.effet;
     if (cle in nouvellesStats && typeof nouvellesStats[cle as keyof Statistiques] === 'number') {
+      const avantEffet = nouvellesStats[cle as keyof Statistiques] as number;
       const cible = (nouvellesStats[cle as keyof Statistiques] as number) + delta;
       // Bornes (étape 03C, point 3a) : on ne borne que les statistiques qui
       // ont des bornes (popularite, sante, etc.). Les statistiques sans bornes
@@ -558,6 +647,10 @@ export function appliquerEffetsDifferes(
       } else if (cle === 'detteLocale' || cle === 'detteDevises') {
         nouvellesStats.dette = nouvellesStats.detteLocale + nouvellesStats.detteDevises;
       }
+      // Cause : effet différé (décision prise plus tôt, effet ce mois-ci).
+      // La cause porte le nom de l'action (ex. « discours_nation »), pas un
+      // nom générique (point 6 : « Discours à la nation » dans le rapport).
+      registre?.ajouter(cle, effet.cause ?? 'effet_differe', nouvellesStats[cle as keyof Statistiques] as number - avantEffet);
       // Nouveau objet (l'état fourni n'est jamais modifié).
       appliques.push({ ...effet, applique: true });
     } else {

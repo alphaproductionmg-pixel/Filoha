@@ -3,6 +3,8 @@
  * Ces types sont la base de toutes les données du jeu (voir cahier des charges, parties 2.2 et 2.3).
  */
 
+import type { CauseStat } from './causes';
+
 /** Langues du jeu. */
 export type Langue = 'fr' | 'en';
 
@@ -591,6 +593,9 @@ export interface EffetDiffere {
   echeanceMois: number;
   /**true si l'effet a déjà été appliqué. */
   applique: boolean;
+  /** Identifiant de la cause enregistrée dans le rapport (ex. « discours_nation »).
+   *  Défaut « effet_differe » pour un effet générique. */
+  cause?: string;
 }
 
 /**
@@ -624,6 +629,12 @@ export interface GameState {
   statistiques: Statistiques;
   /** Effets différés en attente d'application. */
   effetsDifferes: EffetDiffere[];
+  /** Capital politique du président (0–100), ressource pour les actions
+   *  (étape 04, point 6). Départ 30, régénéré chaque mois. */
+  capitalPolitique: number;
+  /** Tour du dernier « Discours à la nation » (-1 si jamais) : gère l'intervalle
+   *  de 3 mois entre deux discours (étape 04, point 6). */
+  dernierDiscoursMois: number;
 }
 
 /** Un changement d'une statistique, pour le rapport mensuel. */
@@ -634,6 +645,9 @@ export interface ChangementStat {
   nouveau: number;
   /** Nouveau − ancien (arrondi) : négatif = baisse, positif = hausse. */
   delta: number;
+  /** Causes enregistrées du mois pour cette statistique (rapport « pourquoi »,
+   *  étape 04 point 4). Triées par valeur absolue décroissante. */
+  causes: CauseStat[];
 }
 
 /** Situation financière du mois, pour le rapport mensuel. */
@@ -648,6 +662,8 @@ export interface FinancesMois {
   tauxInteret: number;
   /** Dette du mois, en pourcentage du PIB. */
   dettePourcentPib: number;
+  /** true si une crise des marchés est en cours ce mois-ci (briefing, point 3). */
+  criseMarches: boolean;
 }
 
 /** Risques de renversement calculés ce mois-ci (les fins de partie arrivent à l'étape 13). */
@@ -662,6 +678,16 @@ export interface RisquesMois {
   probaRevolution: number;
 }
 
+/** Sondage du mois (étape 04, point 5). La barre Popularité affiche ce
+ *  chiffre, PAS la popularité réelle : il inclut une erreur de marge tirée
+ *  avec la graine (règle d'or : le joueur ne voit pas la valeur exacte). */
+export interface SondageMensuel {
+  /** Chiffre affiché (vraie popularité + erreur de marge), 0–100. */
+  valeur: number;
+  /** Marge d'erreur en points (±3 avancés, ±5 émergents, ±8 faible revenu). */
+  marge: number;
+}
+
 /** Rapport affiché au joueur après chaque tour (fenêtre « Rapport mensuel », étape 04). */
 export interface RapportMensuel {
   /** Nouvelle date après le tour. */
@@ -672,4 +698,6 @@ export interface RapportMensuel {
   changements: ChangementStat[];
   /** Risques de renversement du mois. */
   risques: RisquesMois;
+  /** Sondage du mois (affiché dans la barre Popularité et le panneau Sondages). */
+  sondage: SondageMensuel;
 }

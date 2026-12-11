@@ -71,6 +71,7 @@ import {
   USURE_MOIS_BASE,
 } from './constants';
 import { arrondi, borne, bruit, variationLimitee } from './helpers';
+import { RegistreCauses, enregistrerConvergence } from './causes';
 import type { GenerateurNombre } from './random';
 import type {
   Difficulte,
@@ -147,6 +148,7 @@ export function majPolitique(
   moisDepuisDebutMandat = 0,
   typeSysteme: TypeSystemePolitique = 'presidentiel',
   niveauDeJeu: NiveauDeJeu = 'réaliste',
+  registre: RegistreCauses = new RegistreCauses(),
 ): void {
   // 1. Popularité : chômage (−), inflation (−), impôts élevés (−), santé/éducation (+),
   //    sécurité (+). Les SENSIBILITÉS du pays (mentalité, docs/profils_pays.md)
@@ -204,6 +206,7 @@ export function majPolitique(
     (1 - Math.exp(-moisDepuisDebutMandat / USURE_DECROISSANCE_MOIS)) *
     facteurUsure *
     facteurSysteme;
+  const bruitPopularite = bruit(gen, POPULARITE_BRUIT);
   const ciblePopularite = borne(
     POPULARITE_REPERE +
       luneDeMiel -
@@ -214,7 +217,7 @@ export function majPolitique(
       freinInflation -
       freinChomage +
       effetImpots +
-      bruit(gen, POPULARITE_BRUIT),
+      bruitPopularite,
     0,
     100,
   );
@@ -223,15 +226,47 @@ export function majPolitique(
     difficulte,
     niveauDeJeu,
   );
+  // Facteur global (difficulté × niveau de jeu) appliqué à la variation : il
+  // permet d'enregistrer chaque cause avec sa vraie valeur (point 4c).
+  const cleSigne = ciblePopularite - stats.popularite < 0 ? 'negatif' : 'positif';
+  const facteurPopularite =
+    MULTIPLICATEURS_DIFFICULTE[difficulte][cleSigne] * MULTIPLICATEURS_NIVEAU_JEU[niveauDeJeu][cleSigne];
+  const populariteAvant = stats.popularite;
   stats.popularite = borne(
     stats.popularite + variationLimitee(deltaPopularite, POPULARITE_VARIATION_MAX),
     BORNES.popularite.min,
     BORNES.popularite.max,
   );
+  // Causes de la popularité (point 4, rapport « pourquoi »). Cible de base =
+  // repère 50 ; composantes = lune de miel, usure, chômage, inflation, impôts,
+  // services, criminalité, bruit. « Retour à la normale » = convergence vers 50.
+  enregistrerConvergence(
+    registre,
+    'popularite',
+    stats.popularite - populariteAvant,
+    POPULARITE_CONVERGENCE,
+    POPULARITE_REPERE,
+    populariteAvant,
+    [
+      { cause: 'lune_de_miel', valeur: luneDeMiel },
+      { cause: 'usure', valeur: -usure },
+      { cause: 'chomage', valeur: -freinChomage },
+      { cause: 'inflation', valeur: -freinInflation },
+      { cause: 'impots', valeur: effetImpots },
+      { cause: 'services', valeur: (stats.sante - reperes.sante) * POPULARITE_EFFET_SANTE + (stats.education - reperes.education) * POPULARITE_EFFET_EDUCATION },
+      { cause: 'criminalite', valeur: -Math.max(stats.criminalite - POPULARITE_SEUIL_CRIMINALITE, 0) * POPULARITE_EFFET_CRIMINALITE },
+      { cause: 'bruit', valeur: bruitPopularite },
+    ],
+    POPULARITE_VARIATION_MAX,
+    facteurPopularite,
+    0,
+    stats.popularite === BORNES.popularite.min || stats.popularite === BORNES.popularite.max,
+  );
 
   // 2. Stabilité : référence du pays, corrigée par la conjoncture politique.
+  const bruitStabilite = bruit(gen, STABILITE_BRUIT);
   const cibleStabilite = borne(
-    stabiliteCible(stats, reperes) + bruit(gen, STABILITE_BRUIT),
+    stabiliteCible(stats, reperes) + bruitStabilite,
     0,
     100,
   );
@@ -240,35 +275,98 @@ export function majPolitique(
     difficulte,
     niveauDeJeu,
   );
+  const cleSigneStabilite = cibleStabilite - stats.stabilite < 0 ? 'negatif' : 'positif';
+  const facteurStabilite =
+    MULTIPLICATEURS_DIFFICULTE[difficulte][cleSigneStabilite] *
+    MULTIPLICATEURS_NIVEAU_JEU[niveauDeJeu][cleSigneStabilite];
+  const stabiliteAvant = stats.stabilite;
   stats.stabilite = borne(
     stats.stabilite + variationLimitee(deltaStabilite, STABILITE_VARIATION_MAX),
     BORNES.stabilite.min,
     BORNES.stabilite.max,
   );
+  // Causes de la stabilité : référence du pays (cible de base) + conjoncture
+  // (popularité, armée, libertés, criminalité) + bruit. « Retour à la normale »
+  // = convergence vers la stabilité de référence du pays.
+  enregistrerConvergence(
+    registre,
+    'stabilite',
+    stats.stabilite - stabiliteAvant,
+    STABILITE_CONVERGENCE,
+    reperes.stabilite,
+    stabiliteAvant,
+    [
+      { cause: 'popularite', valeur: (stats.popularite - POPULARITE_REPERE) * STABILITE_EFFET_POPULARITE },
+      { cause: 'armee', valeur: (stats.soutienArmee - reperes.soutienArmee) * STABILITE_EFFET_ARMEE },
+      { cause: 'liberte', valeur: (stats.liberte - reperes.liberte) * STABILITE_EFFET_LIBERTE },
+      { cause: 'criminalite', valeur: -Math.max(stats.criminalite - reperes.criminalite, 0) * STABILITE_EFFET_CRIMINALITE },
+      { cause: 'bruit', valeur: bruitStabilite },
+    ],
+    STABILITE_VARIATION_MAX,
+    facteurStabilite,
+    0,
+    stats.stabilite === BORNES.stabilite.min || stats.stabilite === BORNES.stabilite.max,
+  );
 
   // 3. Soutien de l'armée : revient très lentement vers l'équilibre du pays.
+  const soutienArmeeAvant = stats.soutienArmee;
+  const convergenceArmee =
+    (reperes.soutienArmee - stats.soutienArmee) * SOUTIEN_ARMEE_CONVERGENCE;
+  const bruitArmee = bruit(gen, SOUTIEN_ARMEE_BRUIT);
   stats.soutienArmee = borne(
     stats.soutienArmee +
       variationLimitee(
-        (reperes.soutienArmee - stats.soutienArmee) * SOUTIEN_ARMEE_CONVERGENCE +
-          bruit(gen, SOUTIEN_ARMEE_BRUIT),
+        convergenceArmee + bruitArmee,
         SOUTIEN_ARMEE_VARIATION_MAX,
       ),
     BORNES.soutienArmee.min,
     BORNES.soutienArmee.max,
   );
+  enregistrerConvergence(
+    registre,
+    'soutienArmee',
+    stats.soutienArmee - soutienArmeeAvant,
+    1,
+    0,
+    0,
+    [
+      { cause: 'pays', valeur: convergenceArmee },
+      { cause: 'bruit', valeur: bruitArmee },
+    ],
+    SOUTIEN_ARMEE_VARIATION_MAX,
+    1,
+    0,
+    stats.soutienArmee === BORNES.soutienArmee.min || stats.soutienArmee === BORNES.soutienArmee.max,
+  );
 
   // 4. Soutien du parlement : suit la popularité, teinté par le pays (corruption, régime).
+  const soutienParlementAvant = stats.soutienParlement;
+  const cibleParlement = soutienParlementCible(stats.popularite, stats.corruption, regime);
   stats.soutienParlement = borne(
     stats.soutienParlement +
       variationLimitee(
-        (soutienParlementCible(stats.popularite, stats.corruption, regime) -
-          stats.soutienParlement) *
-          SOUTIEN_PARLEMENT_CONVERGENCE,
+        (cibleParlement - stats.soutienParlement) * SOUTIEN_PARLEMENT_CONVERGENCE,
         SOUTIEN_PARLEMENT_VARIATION_MAX,
       ),
     BORNES.soutienParlement.min,
     BORNES.soutienParlement.max,
+  );
+  enregistrerConvergence(
+    registre,
+    'soutienParlement',
+    stats.soutienParlement - soutienParlementAvant,
+    SOUTIEN_PARLEMENT_CONVERGENCE,
+    SOUTIEN_PARLEMENT_BASE,
+    soutienParlementAvant,
+    [
+      { cause: 'popularite', valeur: stats.popularite * SOUTIEN_PARLEMENT_EFFET_POPULARITE },
+      { cause: 'corruption', valeur: stats.corruption * SOUTIEN_PARLEMENT_EFFET_CORRUPTION },
+      { cause: 'regime', valeur: REGIME_BONUS_PARLEMENT[regime] },
+    ],
+    SOUTIEN_PARLEMENT_VARIATION_MAX,
+    1,
+    0,
+    stats.soutienParlement === BORNES.soutienParlement.min || stats.soutienParlement === BORNES.soutienParlement.max,
   );
 
   // 5. Tensions sociales (grèves, manifestations) : niveau de départ propre au
@@ -283,11 +381,29 @@ export function majPolitique(
     BORNES.tensions.min,
     BORNES.tensions.max,
   );
+  const tensionsAvant = stats.tensions;
   stats.tensions = borne(
     stats.tensions +
       variationLimitee((cibleTensions - stats.tensions) * TENSIONS_CONVERGENCE, TENSIONS_VARIATION_MAX),
     BORNES.tensions.min,
     BORNES.tensions.max,
+  );
+  enregistrerConvergence(
+    registre,
+    'tensions',
+    stats.tensions - tensionsAvant,
+    TENSIONS_CONVERGENCE,
+    reperes.tensions,
+    tensionsAvant,
+    [
+      { cause: 'chomage', valeur: (stats.chomage - reperes.chomage) * TENSIONS_EFFET_CHOMAGE },
+      { cause: 'inflation', valeur: (stats.inflation - reperes.inflation) * TENSIONS_EFFET_INFLATION },
+      { cause: 'popularite', valeur: -(stats.popularite - POPULARITE_REPERE) * TENSIONS_EFFET_POPULARITE },
+    ],
+    TENSIONS_VARIATION_MAX,
+    1,
+    0,
+    stats.tensions === BORNES.tensions.min || stats.tensions === BORNES.tensions.max,
   );
 }
 

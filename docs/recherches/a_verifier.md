@@ -170,53 +170,12 @@ Règle 21 : ces résultats sont **signalés**, pas cachés. Ils sont aussi écri
   dette (locale et en devises, au prorata). Même valeur de jeu que le Trésor de départ.
   *Statut : estimation (valeur de jeu).*
 
-## Dette 2030 simulée vs FMI — 10 ans sans action (corrections FMI, 04/12/2026)
-
-Simulation **10 ans sans action** (120 mois), avec les trajectoires FMI (tableaux A/B/C) :
-recettes, soldes et taux d'intérêt basés sur les données FMI. La dette simulée est convertie
-en % du PIB (dette $ ÷ PIB $ × 100) pour comparer avec les projections FMI (en % du PIB).
-**Les écarts ne sont pas cachés** (règle 18 : aucune donnée modifiée pour les réduire).
-
-| Pays | Dette 2030 simulée (% PIB) | Dette 2030 FMI (% PIB) | Écart (pts) |
-|------|---------------------------|------------------------|-------------|
-| MDG  | 85,6 | 49,9 | **+35,7** |
-| FRA  | 142,8 | 123,2 | **+19,6** |
-| USA  | 184,4 | 140,7 | **+43,7** |
-| CHN  | 140,5 | 119,5 | **+21,0** |
-| RUS  | 50,2 | 29,1 | **+21,1** |
-| BRA  | 152,8 | 104,5 | **+48,3** |
-| NGA  | 82,6 | 32,2 | **+50,4** |
-| IND  | 98,7 | 77,0 | **+21,7** |
-| DEU  | 101,3 | 73,6 | **+27,7** |
-| JPN  | 220,8 | 190,1 | **+30,7** |
-| ZAF  | 112,3 | 79,7 | **+32,6** |
-| MAR  | 73,6 | 62,6 | **+11,0** |
-| EGY  | 110,8 | 75,0 | **+35,8** |
-| SAU  | 65,3 | 45,9 | **+19,4** |
-| ARG  | 105,2 | 56,7 | **+48,5** |
-
-**Explication générale** : dans le moteur, la dette **nominale** croît avec les déficits
-budgétaires simulés (solde FMI + variations par décisions), tandis que le **ratio dette/PIB**
-est le dénominateur PIB nominal (croissance + inflation, trajectoires FMI). Les projections
-FMI de dette/PIB supposent des soldes budgétaires et une croissance nominale spécifiques ;
-l'écart provient de la différence entre le solde budgétaire simulé (solde FMI + effets de
-convergence, sans action) et le solde FMI projeté, cumulé sur 10 ans. La dette simulée reste
-cohérente avec les soldes budgétaires et les trajectoires FMI utilisées ; aucun indicateur
-n'est bloqué ni censuré. **L'Argentine** illustre le cas extrême : la dette est libellée en
-pesos, l'inflation nominale forte (trajectoire FMI 2026–2031, ~32,5 → 7,5 %) fait croître
-le PIB nominal en pesos, mais les déficits simulés (solde FMI + ajustements) creusent la
-dette nominale en pesos plus vite que la trajectoire FMI ne le projette : l'écart de +48,5 pts
-s'explique par ce cumul de déficits sur 10 ans, calculé explicitement dans le moteur
-(pas de valeur masquée).
-
 ## À vérifier (étape 03C — corrections finales)
 
 - **`TRESOR_PART_PIB_INITIALE` (5 % PIB)** : niveau de trésorerie de départ, **estimation,
   valeur de jeu** — pas de source officielle pour le stock initial de trésorerie de l'État.
   Le trésor démarre à 5 % du PIB et reste stable en l'absence de crise (le déficit est financé
   par emprunt dès le mois 1).
-- **Inflation habituelle ARG/NGA** : valeurs de départ plausibles (ARG 25 %, NGA 20 %) mais à
-  confirmer avec des projections FMI à moyen terme. *Statut : estimation.*
 - **Durée moyenne de la dette** (Banque mondiale, Kose et al. 2022) : source unique mais
   référence académique ; valeurs par pays utilisées dans `profils_pays.json`. *Statut :
   estimation (source unique, référence).*

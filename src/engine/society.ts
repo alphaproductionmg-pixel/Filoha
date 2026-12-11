@@ -14,6 +14,7 @@ import {
   CIBLE_CRIMINALITE_EFFET_CHOMAGE,
   CIBLE_CRIMINALITE_EFFET_CORRUPTION,
   CIBLE_CRIMINALITE_EFFET_EDUCATION,
+  CIBLE_CRIMINALITE_SEUIL_CHOMAGE,
   CIBLE_ENVIRONNEMENT_BONUS_BUDGET_FAIBLE,
   CIBLE_ENVIRONNEMENT_EFFET_CORRUPTION,
   CIBLE_ENVIRONNEMENT_EFFET_CROISSANCE,
@@ -30,6 +31,7 @@ import {
   SOCIETE_VARIATION_MAX,
 } from './constants';
 import { borne, bruit, variationLimitee } from './helpers';
+import { RegistreCauses, enregistrerCauses, enregistrerConvergence } from './causes';
 import type { GenerateurNombre } from './random';
 import type {
   EconomieStructurelle,
@@ -51,6 +53,7 @@ export function majSociete(
   economie: EconomieStructurelle,
   gen: GenerateurNombre,
   capaciteEtat = 100,
+  registre: RegistreCauses = new RegistreCauses(),
 ): void {
   // Écarts de politique budgétaire et de corruption par rapport au départ du pays.
   const ecartDepenses = fiscale.depensesPubliquesPourcentPib - reperes.depensesPubliques;
@@ -104,30 +107,112 @@ export function majSociete(
   );
 
   // 2. Convergence lente vers les cibles, avec un léger aléa.
-  const converge = (valeur: number, cible: number): number =>
-    variationLimitee((cible - valeur) * SOCIETE_CONVERGENCE, SOCIETE_VARIATION_MAX) +
-    bruit(gen, 0.05);
+  //    Le bruit est un vrai mécanisme : il est enregistré comme cause
+  //    « bruit » (corrections série 2, point E), pas laissé dans le reste.
+  const converge = (valeur: number, cible: number): { convergence: number; bruit: number } => {
+    const convergence = variationLimitee(
+      (cible - valeur) * SOCIETE_CONVERGENCE,
+      SOCIETE_VARIATION_MAX,
+    );
+    const bruitValeur = bruit(gen, 0.05);
+    return { convergence, bruit: bruitValeur };
+  };
+  const santeAvant = stats.sante;
+  const santeRes = converge(stats.sante, cibleSante);
   stats.sante = borne(
-    stats.sante + converge(stats.sante, cibleSante),
+    stats.sante + santeRes.convergence + santeRes.bruit,
     BORNES.sante.min,
     BORNES.sante.max,
   );
+  enregistrerConvergence(
+    registre,
+    'sante',
+    stats.sante - santeAvant,
+    SOCIETE_CONVERGENCE,
+    reperes.sante,
+    santeAvant,
+    [
+      { cause: 'depenses', valeur: ecartDepenses * CIBLE_SANTE_EFFET_DEPENSES * facteurCapacité },
+      { cause: 'corruption', valeur: -ecartCorruption * CIBLE_SANTE_EFFET_CORRUPTION },
+    ],
+    SOCIETE_VARIATION_MAX,
+    1,
+    santeRes.bruit,
+    // Point 5 : la borne a joué si la nouvelle valeur est égale à une borne.
+    stats.sante === BORNES.sante.min || stats.sante === BORNES.sante.max,
+  );
+  const educationAvant = stats.education;
+  const educationRes = converge(stats.education, cibleEducation);
   stats.education = borne(
-    stats.education + converge(stats.education, cibleEducation),
+    stats.education + educationRes.convergence + educationRes.bruit,
     BORNES.education.min,
     BORNES.education.max,
   );
+  enregistrerConvergence(
+    registre,
+    'education',
+    stats.education - educationAvant,
+    SOCIETE_CONVERGENCE,
+    reperes.education,
+    educationAvant,
+    [
+      { cause: 'depenses', valeur: ecartDepenses * CIBLE_SANTE_EFFET_DEPENSES * facteurCapacité },
+      { cause: 'corruption', valeur: -ecartCorruption * CIBLE_SANTE_EFFET_CORRUPTION },
+    ],
+    SOCIETE_VARIATION_MAX,
+    1,
+    educationRes.bruit,
+    stats.education === BORNES.education.min || stats.education === BORNES.education.max,
+  );
+  const infrastructuresAvant = stats.infrastructures;
+  const infrastructuresRes = converge(stats.infrastructures, cibleInfrastructures);
   stats.infrastructures = borne(
-    stats.infrastructures + converge(stats.infrastructures, cibleInfrastructures),
+    stats.infrastructures + infrastructuresRes.convergence + infrastructuresRes.bruit,
     BORNES.infrastructures.min,
     BORNES.infrastructures.max,
   );
+  enregistrerConvergence(
+    registre,
+    'infrastructures',
+    stats.infrastructures - infrastructuresAvant,
+    SOCIETE_CONVERGENCE,
+    reperes.infrastructures,
+    infrastructuresAvant,
+    [
+      { cause: 'depenses', valeur: ecartDepenses * CIBLE_INFRASTRUCTURES_EFFET_DEPENSES * facteurCapacité },
+      { cause: 'corruption', valeur: -ecartCorruption * CIBLE_INFRASTRUCTURES_EFFET_CORRUPTION },
+    ],
+    SOCIETE_VARIATION_MAX,
+    1,
+    infrastructuresRes.bruit,
+    stats.infrastructures === BORNES.infrastructures.min || stats.infrastructures === BORNES.infrastructures.max,
+  );
+  const environnementAvant = stats.environnement;
+  const environnementRes = converge(stats.environnement, cibleEnvironnement);
   stats.environnement = borne(
-    stats.environnement + converge(stats.environnement, cibleEnvironnement),
+    stats.environnement + environnementRes.convergence + environnementRes.bruit,
     BORNES.environnement.min,
     BORNES.environnement.max,
   );
+  enregistrerConvergence(
+    registre,
+    'environnement',
+    stats.environnement - environnementAvant,
+    SOCIETE_CONVERGENCE,
+    reperes.environnement,
+    environnementAvant,
+    [
+      { cause: 'croissance', valeur: -(stats.croissance - reperes.croissanceInitiale) * CIBLE_ENVIRONNEMENT_EFFET_CROISSANCE },
+      { cause: 'corruption', valeur: -ecartCorruption * CIBLE_ENVIRONNEMENT_EFFET_CORRUPTION },
+      { cause: 'depenses', valeur: fiscale.depensesPubliquesPourcentPib < CIBLE_ENVIRONNEMENT_SEUIL_DEPENSES ? CIBLE_ENVIRONNEMENT_BONUS_BUDGET_FAIBLE : 0 },
+    ],
+    SOCIETE_VARIATION_MAX,
+    1,
+    environnementRes.bruit,
+    stats.environnement === BORNES.environnement.min || stats.environnement === BORNES.environnement.max,
+  );
   // La criminalité réagit un peu plus vite (convergence 0.05).
+  const criminaliteAvant = stats.criminalite;
   stats.criminalite = borne(
     stats.criminalite +
       variationLimitee(
@@ -136,6 +221,26 @@ export function majSociete(
       ),
     BORNES.criminalite.min,
     BORNES.criminalite.max,
+  );
+  enregistrerConvergence(
+    registre,
+    'criminalite',
+    stats.criminalite - criminaliteAvant,
+    CRIMINALITE_CONVERGENCE,
+    reperes.criminalite,
+    criminaliteAvant,
+    [
+      { cause: 'corruption', valeur: ecartCorruption * CIBLE_CRIMINALITE_EFFET_CORRUPTION },
+      { cause: 'chomage', valeur: (Math.max(stats.chomage - CIBLE_CRIMINALITE_SEUIL_CHOMAGE, 0) - Math.max(reperes.chomage - CIBLE_CRIMINALITE_SEUIL_CHOMAGE, 0)) * CIBLE_CRIMINALITE_EFFET_CHOMAGE },
+      // Correction série 2, point E3 : la cible de criminalité a été calculée
+      // avec l'éducation AVANT sa mise à jour (educationAvant) ; la cause doit
+      // utiliser la même valeur (pas l'éducation déjà mise à jour).
+      { cause: 'education', valeur: -(educationAvant - reperes.education) * CIBLE_CRIMINALITE_EFFET_EDUCATION },
+    ],
+    SOCIETE_VARIATION_MAX,
+    1,
+    0,
+    stats.criminalite === BORNES.criminalite.min || stats.criminalite === BORNES.criminalite.max,
   );
 
   // 3. Population : croissance démographique propre à chaque pays
@@ -152,8 +257,20 @@ export function majSociete(
   // +0,17 % par mois — un arrondi à l'entier chaque mois figerait la
   // population (238 → 238,4 → 238…). La valeur décimale est conservée ;
   // l'arrondi au rapport est fait dans arrondirStatistiques (1 décimale).
+  const populationAvant = stats.population;
   stats.population = Math.max(
     1,
     stats.population * Math.exp(croissanceAnnuelle / 1200),
+  );
+  // La population est un nombre en millions, arrondi à l'entier par
+  // `arrondirStatistiques` (affichage). La cause est la variation brute :
+  // l'écart avec la variation affichée est l'arrondi d'affichage, pas un
+  // « trou » dans le calcul (règle d'or : pas de cause inventée).
+  enregistrerCauses(
+    registre,
+    'population',
+    [
+      { cause: 'demographie', valeur: stats.population - populationAvant },
+    ],
   );
 }

@@ -12,8 +12,12 @@
   },
   "parametres": {
     "titre": "Paramètres",
-    "langue": "Langue du jeu",
-    "retour": "Retour au menu"
+    "langue": "Langue",
+    "retour": "Retour au menu",
+    "francais": "Français",
+    "anglais": "Anglais",
+    "quitter_partie": "Quitter la partie",
+    "confirmer_quitter": "Confirmer pour quitter"
   },
   "langues": {
     "fr": "Français",
@@ -103,6 +107,163 @@
     "ideologie": "Idéologie",
     "date_debut": "Début du mandat",
     "bientot": "Le tableau de bord présidentiel arrive à l'étape 04.",
-    "retour_menu": "Retour au menu"
+    "retour_menu": "Retour au menu",
+    "commencer_jouer": "Commencer à gouverner"
+  },
+  "indicateurs": {
+    "pib": "PIB",
+    "croissance": "Croissance",
+    "inflation": "Inflation",
+    "chomage": "Chômage",
+    "dette": "Dette",
+    "tresor": "Trésor",
+    "sante": "Santé",
+    "education": "Éducation",
+    "infrastructures": "Infrastructures",
+    "environnement": "Environnement",
+    "criminalite": "Criminalité",
+    "population": "Population",
+    "popularite": "Popularité",
+    "stabilite": "Stabilité",
+    "tensions": "Tensions",
+    "soutienArmee": "Soutien de l'armée",
+    "soutienParlement": "Soutien du parlement",
+    "liberte": "Libertés",
+    "corruption": "Corruption"
+  },
+  "causes": {
+    "autres": "Autres causes",
+    "armee": "Armée",
+    "bruit": "Bruit du mois",
+    "budget": "Budget",
+    "chomage": "Chômage",
+    "corruption": "Corruption",
+    "criminalite": "Criminalité",
+    "crise_marches": "Crise des marchés",
+    "croissance": "Croissance",
+    "deficit": "Déficit",
+    "demographie": "Démographie",
+    "depenses": "Dépenses",
+    "depreciation_devises": "Dépréciation de la devise",
+    "dette": "Dette",
+    "education": "Éducation",
+    "effet_budget": "Effet du budget",
+    "excedent": "Excédent",
+    "excedent_sup": "Excédent supérieur",
+    "impots": "Impôts",
+    "inflation": "Inflation",
+    "infrastructures": "Infrastructures",
+    "liberte": "Libertés",
+    "lune_de_miel": "Lune de miel",
+    "okun": "Effet Okun",
+    "pays": "Situation du pays",
+    "popularite": "Popularité",
+    "regime": "Régime",
+    "remboursement": "Remboursement",
+    "services": "Services publics",
+    "stabilite": "Stabilité",
+    "structurel": "Structurel",
+    "trajectoire_fmi": "Trajectoire FMI",
+    "usure": "Usure du pouvoir",
+    "discours_nation": "Discours à la nation",
+    "effet_differe": "Effet différé",
+    "retour_normale": "Retour à la normale",
+    "limite_variation": "Limite de variation"
+  },
+  "temps": {
+    "pause": "Pause",
+    "jouer": "Lecture",
+    "accelerer": "Accéléré",
+    "pause_affiche": "En pause — la simulation est arrêtée.",
+    "normal_affiche": "Lecture — un mois toutes les {{sec}} s.",
+    "acceler_affiche": "Accéléré — un mois toutes les {{sec}} s."
+  },
+  "panneau": {
+    "pas_encore_disponible": "Pas encore disponible",
+    "fermer": "Fermer",
+    "causes_vide": "Pas de causes enregistrées ce mois-ci",
+    "aucun": "Aucun",
+    "causes": "Causes"
+  },
+  "capital": {
+    "discours_verrouille": "Discours à la nation (verrouillé)",
+    "titre": "Capital politique",
+    "discours": "Discours à la nation"
+  },
+  "sondage": {
+    "titre": "Sondage",
+    "chiffre": "Chiffre du sondage du mois",
+    "marge": "Marge d'erreur : ±{{marge}} points",
+    "explication": "Ce chiffre est une estimation : il peut différer de la réalité.",
+    "ecart": "Écart estimé avec la réalité : {{ecart}} points.",
+    "courbe": "Courbe des 12 derniers sondages",
+    "courbe_vide": "Pas encore de données"
+  },
+  "briefing": {
+    "alerte_coup_detat": "Alerte : risque de coup d’État",
+    "alerte_revolution": "Alerte : risque de révolution",
+    "alerte_crise_marches": "Alerte : crise des marchés",
+    "sondage": "Sondage du mois",
+    "sondage_mois1": "Sondage du mois : {{valeur}} % (±{{marge}})",
+    "sondage_variation": "Sondage : {{variation}} {{point}}",
+    "sondage_point": "point",
+    "sondage_points": "points",
+    "titre": "Briefing du chef de cabinet",
+    "rien": "Rien n’a changé ce mois-ci"
+  },
+  "bandeau": {
+    "sondages": "Sondages"
+  },
+  "ecran": {
+    "par_mois": "PAR MOIS",
+    "recettes": "Recettes",
+    "depenses": "Dépenses",
+    "temps_mois": "1 mois = {{normal}} (▶) / {{accel}} (⏩)",
+    "solde": "Solde",
+    "taux_interet": "Taux d’intérêt"
+  },
+  "barre": {
+    "tresor": "Trésor",
+    "sante": "Santé",
+    "popularite": "Popularité",
+    "capital": "Capital"
+  },
+  "bande": {
+    "regler": "Réglages",
+    "mandat": "Mandat {{numero}} · Mois {{mois}} / {{total}}",
+    "mois_mandat": "Mois {{mois}}",
+    "mois_mandat_titre": "Mois du mandat",
+    "pas_mandat": "Pas de mandat",
+    "date": "Date",
+    "date_du_jour": "Date du jour"
+  },
+  "gauche": {
+    "age": "Âge",
+    "parmois": "Par mois",
+    "temps": "Temps"
+  },
+  "droite": {
+    "presse": "Presse",
+    "sondages": "Sondages",
+    "parlement": "Parlement"
+  },
+  "gros": {
+    "dossiers": "Dossiers",
+    "budget": "Budget",
+    "lois": "Lois",
+    "diplomatie": "Diplomatie"
+  },
+  "petits": {
+    "ministres": "Ministres",
+    "economie": "Économie",
+    "societe": "Société",
+    "sante": "Santé",
+    "famille": "Famille",
+    "armee": "Armée"
+  },
+  "panneaux": {
+    "economie": "Économie",
+    "societe": "Société",
+    "rapport12": "Rapport des 12 derniers mois"
   }
 }

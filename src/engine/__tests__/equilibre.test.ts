@@ -139,15 +139,13 @@ describe('Équilibrage : 10 ans sans aucune action (120 mois), les 15 pays', () 
 
     // Le Japon perd des habitants (démographie réelle, profils_pays.md).
     expect(croissanceAnnuelle('JPN'), 'population du Japon').toBeLessThan(0);
-    // Le Nigéria et Madagascar gagnent des habitants (croissance démographique
-    // positive, sans explosion ; le niveau annuel dépend de la trajectoire
-    // économique FMI et de l'écart de santé, donc on vérifie qu'il reste
-    // positive et modérée — la croissance brute du profil est compensée par
-    // la baisse de santé sur 10 ans sans action).
+    // Le Nigéria et Madagascar gagnent des habitants : croissance démographique
+    // réelle (ONU, World Population Prospects : ~2,1 à 2,5 %/an), 2 à 3 %/an sans
+    // action sur 10 ans (mesuré : NGA 2,43, MDG 2,33).
     for (const id of ['NGA', 'MDG']) {
       const croissance = croissanceAnnuelle(id);
-      expect(croissance, `population de ${id}`).toBeGreaterThan(0);
-      expect(croissance, `population de ${id}`).toBeLessThanOrEqual(4);
+      expect(croissance, `population de ${id}`).toBeGreaterThanOrEqual(2);
+      expect(croissance, `population de ${id}`).toBeLessThanOrEqual(3);
     }
   });
 

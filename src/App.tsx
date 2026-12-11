@@ -2,13 +2,14 @@ import { useState } from 'react';
 import type { Country, President } from './engine/types';
 import CountrySelect from './screens/CountrySelect';
 import GameCreated from './screens/GameCreated';
+import EcranPrincipal from './screens/EcranPrincipal';
 import MainMenu from './screens/MainMenu';
 import PresidentCreate from './screens/PresidentCreate';
 import Settings from './screens/Settings';
 import { useJeuStore } from './store/gameStore';
 
-/** Écrans disponibles à l'étape 02. */
-type Ecran = 'menu' | 'choixPays' | 'creationPresident' | 'partieCreee' | 'parametres';
+/** Écrans disponibles à l'étape 04. */
+type Ecran = 'menu' | 'choixPays' | 'creationPresident' | 'partieCreee' | 'parametres' | 'jouer';
 
 /**
  * Racine de l'application.
@@ -21,8 +22,16 @@ export default function App() {
   const demarrerPartie = useJeuStore((etat) => etat.demarrerPartie);
   const quitterPartie = useJeuStore((etat) => etat.quitterPartie);
 
+  // L'écran principal est un écran FIXE (h-dvh, overflow-hidden) : il ne doit
+  // avoir ni padding ni centrage vertical (point 1 — le padding du <main>
+  // dépassait l'écran de 64 px). Les autres écrans gardent leur padding.
+  const classeMain =
+    ecran === 'jouer'
+      ? 'flex min-h-dvh w-full justify-center bg-night p-0'
+      : 'flex min-h-dvh w-full items-center justify-center bg-night px-4 py-8';
+
   return (
-    <main className="flex min-h-dvh w-full items-center justify-center bg-night px-4 py-8">
+    <main className={classeMain}>
       {ecran === 'menu' && (
         <MainMenu
           onNouvellePartie={() => setEcran('choixPays')}
@@ -53,6 +62,7 @@ export default function App() {
 
       {ecran === 'partieCreee' && (
         <GameCreated
+          onCommencer={() => setEcran('jouer')}
           onRetour={() => {
             quitterPartie();
             setPaysChoisi(null);
@@ -62,6 +72,8 @@ export default function App() {
       )}
 
       {ecran === 'parametres' && <Settings onRetour={() => setEcran('menu')} />}
+
+      {ecran === 'jouer' && <EcranPrincipal />}
     </main>
   );
 }
