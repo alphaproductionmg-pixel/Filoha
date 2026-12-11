@@ -997,6 +997,7 @@ TOUT EST OK (0 point(s) ATTENTION a lire).
 
 - Alertes de réalisme : **aucune nouvelle alerte** par rapport à la référence. Les 2 alertes déjà connues restent identiques : puissance militaire USA au plafond (donnée réelle) et inflation ARG qui suit la trajectoire FMI.
 - Envoi sur la branche de session `arena/2a0e594b-filoha` : commit de code `bdadb3e`, PR n°15 « Étape 06 — sauvegarde et chargement » : https://github.com/alphaproductionmg-pixel/Filoha/pull/15 (ouverte, non fusionnée).
+- Corrections vérificateur (commit `baae790`) : confirmation « Partie sauvegardée. » / « Game saved. » pendant 2 secondes dans Réglages avec rôle status, export `filoha_<PAYS>_<emplacement>.json`, actions de chargement sur une grille de trois colonnes, titres non tronqués et libellés aria FR/EN. Tests : 300 réussis trois fois ; vérificateur complet OK, audit identique à la référence, build OK ; contrôle écran 320×568, 360×640 et 412×915 OK, sans erreur ni débordement.
 
 **Outil 1 — résumé `npm run verifier` (commit `bdadb3e`) :**
 ```
