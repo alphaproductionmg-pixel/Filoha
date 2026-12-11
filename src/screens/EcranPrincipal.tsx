@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Avatar from '../components/Avatar';
 import BarreStat from '../components/BarreStat';
@@ -55,6 +55,8 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
   const [modeTemps, setModeTemps] = useState<ModeTemps>('pause');
   const modeAvantReglages = useRef<ModeTemps>('pause');
   const [panneau, setPanneau] = useState<string | null>(null);
+  const [sauvegardeReussie, setSauvegardeReussie] = useState(false);
+  const effacerMessageSauvegarde = useCallback(() => setSauvegardeReussie(false), []);
   const briefingLu = useRef(false);
 
   // Changement du mois pour un indicateur (du rapport).
@@ -432,11 +434,16 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
                 onSauvegarder={() => setPanneau('sauvegarder')}
                 onCharger={onChargerPartie}
                 onMenuPrincipal={onMenuPrincipal}
+                sauvegardeReussie={sauvegardeReussie}
+                onEffacerMessageSauvegarde={effacerMessageSauvegarde}
                 onFermer={() => setPanneau(null)}
               />
             )}
             {panneau === 'sauvegarder' && (
-              <PanneauSauvegarde onFermer={() => setPanneau('regler')} />
+              <PanneauSauvegarde
+                onFermer={() => setPanneau('regler')}
+                onSucces={() => { setSauvegardeReussie(true); setPanneau('regler'); }}
+              />
             )}
           </div>
         </div>

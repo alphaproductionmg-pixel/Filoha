@@ -23,6 +23,9 @@
     "bouton_charger": "Charger",
     "exporter": "Exporter",
     "supprimer": "Supprimer",
+    "aria_charger": "Charger : {{titre}}",
+    "aria_exporter": "Exporter : {{titre}}",
+    "aria_supprimer": "Supprimer : {{titre}}",
     "importer": "Importer un fichier .json",
     "tour": "Tour {{tour}}",
     "popularite": "Popularité : {{valeur}}",
@@ -32,6 +35,7 @@
     "confirmation_remplacement": "Remplacer la sauvegarde de {{pays}}, {{date}} ?",
     "reprendre": "Reprendre",
     "sauvegarder": "Sauvegarder",
+    "succes": "Partie sauvegardée.",
     "menu_principal": "Menu principal",
     "erreur_ecriture": "La sauvegarde n’a pas pu être enregistrée.",
     "erreurs": {

@@ -37,7 +37,8 @@ describe('Choix des emplacements manuels', () => {
     expect(fermer).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: /Emplacement 2/ }));
-    await waitFor(() => expect(fermer).toHaveBeenCalledTimes(1));
+    expect(await screen.findByRole('status')).toHaveTextContent('Partie sauvegardée.');
+    expect(fermer).not.toHaveBeenCalled();
     expect(localStorage.getItem('filoha:sauvegarde:slot2')).not.toBeNull();
   });
 });

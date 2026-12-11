@@ -56,7 +56,8 @@ export default function ChargerPartie({ onCharger, onRetour }: ProprietesCharger
     const url = URL.createObjectURL(new Blob([texte], { type: 'application/json' }));
     const lien = document.createElement('a');
     lien.href = url;
-    lien.download = `filoha-${emplacement}.json`;
+    const resume = parEmplacement(emplacement);
+    lien.download = `filoha_${resume?.paysId ?? ''}_${emplacement}.json`;
     lien.click();
     URL.revokeObjectURL(url);
   };
@@ -95,7 +96,7 @@ export default function ChargerPartie({ onCharger, onRetour }: ProprietesCharger
               <div className="flex min-h-11 min-w-0 items-center gap-2">
                 {pays && <Flag pays={pays} className="h-5 w-8 shrink-0" />}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-light">{titre}</p>
+                  <p className="break-words font-semibold text-light">{titre}</p>
                   <p className="truncate text-xs text-slate-400">
                     {resume
                       ? resume.erreur
@@ -115,14 +116,14 @@ export default function ChargerPartie({ onCharger, onRetour }: ProprietesCharger
                   </p>
                 </>
               )}
-              <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={!resume || chargement === emplacement} onClick={() => void chargerEmplacement(emplacement)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-gold disabled:opacity-40">
+              <div className="grid grid-cols-3 gap-1">
+                <button type="button" aria-label={t('sauvegarde.aria_charger', { titre })} disabled={!resume || chargement === emplacement} onClick={() => void chargerEmplacement(emplacement)} className="min-h-11 rounded-lg px-1 text-center text-sm font-semibold text-gold disabled:opacity-40">
                   {t('sauvegarde.bouton_charger')}
                 </button>
-                <button type="button" disabled={!resume} onClick={() => void exporter(emplacement)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-light disabled:opacity-40">
+                <button type="button" aria-label={t('sauvegarde.aria_exporter', { titre })} disabled={!resume} onClick={() => void exporter(emplacement)} className="min-h-11 rounded-lg px-1 text-center text-sm font-semibold text-light disabled:opacity-40">
                   {t('sauvegarde.exporter')}
                 </button>
-                <button type="button" disabled={!resume} onClick={() => setSuppression(emplacement)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-down disabled:opacity-40">
+                <button type="button" aria-label={t('sauvegarde.aria_supprimer', { titre })} disabled={!resume} onClick={() => setSuppression(emplacement)} className="min-h-11 rounded-lg px-1 text-center text-sm font-semibold text-down disabled:opacity-40">
                   {t('sauvegarde.supprimer')}
                 </button>
               </div>

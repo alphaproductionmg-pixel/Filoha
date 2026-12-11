@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, Settings } from 'lucide-react';
 import Card from './Card';
@@ -10,6 +11,8 @@ interface ProprietesPanneauReglages {
   onSauvegarder: () => void;
   onCharger: () => void;
   onMenuPrincipal: () => void;
+  sauvegardeReussie?: boolean;
+  onEffacerMessageSauvegarde?: () => void;
   onFermer: () => void;
 }
 
@@ -21,9 +24,17 @@ export default function PanneauReglages({
   onSauvegarder,
   onCharger,
   onMenuPrincipal,
+  sauvegardeReussie = false,
+  onEffacerMessageSauvegarde,
   onFermer,
 }: ProprietesPanneauReglages) {
   const { t } = useTranslation();
+
+  useEffect(() => {
+    if (!sauvegardeReussie) return undefined;
+    const minuterie = window.setTimeout(() => onEffacerMessageSauvegarde?.(), 2000);
+    return () => window.clearTimeout(minuterie);
+  }, [sauvegardeReussie, onEffacerMessageSauvegarde]);
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
@@ -42,6 +53,7 @@ export default function PanneauReglages({
           <Button variante={langue === 'en' ? 'primaire' : 'secondaire'} onClick={() => onChangerLangue('en')}>{t('parametres.anglais')}</Button>
         </div>
       </div>
+      {sauvegardeReussie && <p role="status" className="text-sm text-up">{t('sauvegarde.succes')}</p>}
       <div className="flex flex-col gap-2 border-t border-white/10 pt-2">
         <Button onClick={onReprendre}>{t('sauvegarde.reprendre')}</Button>
         <Button variante="secondaire" onClick={onSauvegarder}>{t('sauvegarde.sauvegarder')}</Button>

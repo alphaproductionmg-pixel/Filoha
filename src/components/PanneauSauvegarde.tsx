@@ -10,27 +10,40 @@ import { useJeuStore } from '../store/gameStore';
 
 interface ProprietesPanneauSauvegarde {
   onFermer: () => void;
+  onSucces?: () => void;
 }
 const dateCourte = (date: ResumeSauvegarde['dateJeu']) => `${String(date.mois).padStart(2, '0')}/${date.annee}`;
 
 /** Choix d'un des trois emplacements manuels, avec confirmation de remplacement. */
-export default function PanneauSauvegarde({ onFermer }: ProprietesPanneauSauvegarde) {
+export default function PanneauSauvegarde({ onFermer, onSucces }: ProprietesPanneauSauvegarde) {
   const { t, i18n } = useTranslation();
   const sauvegarderDans = useJeuStore((state) => state.sauvegarderDans);
   const [resumes, setResumes] = useState<ResumeSauvegarde[]>([]);
   const [enAttente, setEnAttente] = useState<number | null>(null);
   const [message, setMessage] = useState('');
+  const [succes, setSucces] = useState(false);
   const langue = i18n.language.startsWith('en') ? 'en' : 'fr';
 
   useEffect(() => { void listerSauvegardes().then(setResumes); }, []);
+  useEffect(() => {
+    if (!succes) return undefined;
+    const minuterie = window.setTimeout(() => setSucces(false), 2000);
+    return () => window.clearTimeout(minuterie);
+  }, [succes]);
   const emplacement = (numero: number): 'slot1' | 'slot2' | 'slot3' =>
     numero === 1 ? 'slot1' : numero === 2 ? 'slot2' : 'slot3';
   const resumePour = (numero: number) => resumes.find((r) => r.emplacement === emplacement(numero));
 
   const enregistrer = async (numero: number) => {
     const ok = await sauvegarderDans(emplacement(numero));
-    if (ok) onFermer();
-    else setMessage(t('sauvegarde.erreur_ecriture'));
+    if (ok) {
+      setMessage('');
+      setSucces(true);
+      onSucces?.();
+    } else {
+      setSucces(false);
+      setMessage(t('sauvegarde.erreur_ecriture'));
+    }
   };
 
   return (
@@ -57,6 +70,7 @@ export default function PanneauSauvegarde({ onFermer }: ProprietesPanneauSauvega
         );
       })}
       {message && <p role="alert" className="text-sm text-down">{message}</p>}
+      {succes && <p role="status" className="text-sm text-up">{t('sauvegarde.succes')}</p>}
       {enAttente !== null && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-4">
           <div className="w-full max-w-sm rounded-2xl border border-gold/50 bg-card p-5">

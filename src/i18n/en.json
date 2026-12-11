@@ -23,6 +23,9 @@
     "bouton_charger": "Load",
     "exporter": "Export",
     "supprimer": "Delete",
+    "aria_charger": "Load: {{titre}}",
+    "aria_exporter": "Export: {{titre}}",
+    "aria_supprimer": "Delete: {{titre}}",
     "importer": "Import a .json file",
     "tour": "Turn {{tour}}",
     "popularite": "Popularity: {{valeur}}",
@@ -32,6 +35,7 @@
     "confirmation_remplacement": "Replace the save for {{pays}}, {{date}}?",
     "reprendre": "Resume",
     "sauvegarder": "Save",
+    "succes": "Game saved.",
     "menu_principal": "Main menu",
     "erreur_ecriture": "The save could not be written.",
     "erreurs": {
