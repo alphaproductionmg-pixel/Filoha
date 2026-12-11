@@ -996,3 +996,33 @@ TOUT EST OK (0 point(s) ATTENTION a lire).
 | ARG | 48,1 | 65,4 | 26,0 | 3,2 | 7,6 | 6,9 | oui |
 
 - Alertes de réalisme : **aucune nouvelle alerte** par rapport à la référence. Les 2 alertes déjà connues restent identiques : puissance militaire USA au plafond (donnée réelle) et inflation ARG qui suit la trajectoire FMI.
+
+**Outil 1 — résumé `npm run verifier` (commit `bdadb3e`) :**
+```
+Verification Filoha - commit bdadb3e - 2026-12-11
+| Controle | Resultat |
+|---|---|
+| 1. TypeScript (tsc --noEmit) | OK (0 erreur) |
+| 2. Tests (vitest x3) | OK (298 tests verts, 3 fois de suite) |
+| 3. Build (npm run build) | OK |
+| 4. Audit 15 pays x 10 ans | OK (IDENTIQUE a la reference) |
+| 4b. Alertes de realisme (audit A) | OK (aucune nouvelle alerte (2 deja connue(s))) |
+| 5. Fichiers proteges | OK (3 fichier(s) intact(s)) |
+| 6. Regles du code | OK (hasard, console, emoji, localhost) |
+| 7. Traductions FR / EN | OK (255 cles identiques) |
+| 8a. Branche a jour avec main | OK |
+| 8b. Tout est commite | OK |
+
+TOUT EST OK (0 point(s) ATTENTION a lire). Tu peux pousser et ouvrir la PR.
+```
+
+**Outil 2 — résumé écran (`python3 scripts/verifier_ecran.py`, 320×568 / 360×640 / 412×915) :**
+```
+(navigateur de secours : /tmp/chromium)
+[320x568] ecran 320x568 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[360x640] ecran 360x640 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[412x915] ecran 412x915 | icones 23/23 | boutons testes 23 | erreurs JS 0
+
+=== RESUME ECRAN ===
+[OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.
+```
