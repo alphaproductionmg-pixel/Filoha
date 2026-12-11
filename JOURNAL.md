@@ -966,3 +966,5 @@ TOUT EST OK (0 point(s) ATTENTION a lire).
 === RESUME ECRAN ===
 [OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.
 ```
+
+**Fusion** : PR n°14 « Docs publics + outils de vérification » fusionnée dans `main` le 2026-12-11, commit de fusion `f3e325b` (`f3e325bced77c41c578f2097721da2ae797f9e79`).
