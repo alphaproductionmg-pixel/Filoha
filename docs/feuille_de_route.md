@@ -157,7 +157,7 @@ Valeurs possibles de `limite_mandats` : `2_consecutifs` · `2_a_vie` · `1_uniqu
 | **Capital politique / points d'action** | Chaque action importante consomme du temps et de l'influence (rencontrer un syndicat, voyager, préparer une loi, gérer une crise) | `gameplay_et_scenarios.md` 3.1 |
 | **Majorité, cohabitation, coalition** | Sans majorité : négocier, faire des compromis, risquer la censure | Étape 09 |
 | **Effets différés** | Court terme (0–1 an), moyen terme (1–3 ans), long terme (3–8 ans) ; les réformes peuvent profiter au successeur | `gameplay_et_scenarios.md` 3.2 |
-| **Mesures populistes** | Popularité rapide, puis dette et inflation 1 à 2 ans après | Étape 05 |
+| **Mesures populistes** | Popularité rapide, puis dette et inflation 1 à 2 ans après | Étapes 05 et 09 |
 | **Capacité de l'État** | La corruption et une administration faible réduisent l'effet réel des dépenses | `gameplay_et_scenarios.md` 3.3 |
 | **Contre-pouvoirs** | La Cour constitutionnelle peut annuler une loi ; médias et opinion réagissent aux scandales et aux promesses non tenues ; la rue peut bloquer le pays | Étapes 09 et 10 |
 | **Piliers du pouvoir** | Peuple, armée, police, élites économiques, religieux, parti ou coalition, partenaires étrangers, famille royale | `gameplay_et_scenarios.md` 3.5 |
@@ -196,28 +196,30 @@ Valeurs possibles de `limite_mandats` : `2_consecutifs` · `2_a_vie` · `1_uniqu
 
 ## 3. RÉPARTITION DANS LES ÉTAPES
 
-> Les étapes 00 à 03 sont terminées. Voici où chaque élément s'intègre.
+> Les étapes 00 à 05 sont terminées. Voici où chaque élément s'intègre.
+> Le plan détaillé de chaque étape à venir est dans [`docs/plan/`](plan/).
 
 | Étape | Contenu d'origine | ➕ Ajouts |
 |---|---|---|
-| **03B** *(en cours)* | Réalisme : profils des pays | — |
-| **03C** *(nouvelle)* | **Fondations du réalisme** | Phase de recherche (2.8) · architecture par scénarios (2.7) · fiche pays complète : pouvoirs, élections, délais, contre-pouvoirs (2.3) · nouvelles variables (2.4) · capacité de l'État · système d'**effets différés** (file d'effets à court, moyen et long terme) · format des données avec sources (1.4) · **séparation difficulté du pays / niveau de jeu** (2.2) |
-| **04** | Tableau de bord et rapport mensuel | **Briefing du chef de cabinet** · **capital politique / points d'action** (affichage et dépense) · rapport qui explique **pourquoi** les chiffres changent |
-| **05** | Budget et impôts | **Subventions** (carburant, aliments de base) · effets des mesures populistes (inflation et dette différées) · capacité de l'État appliquée aux dépenses |
-| **06** | Sauvegarde | Sauvegarde du scénario, du niveau de jeu, des effets différés et des promesses |
-| **07** | Événements aléatoires | **Événements universels + exclusifs** · **chaînes d'événements** · **crises sur plusieurs mois** · **événements saisonniers** · **mémoires historiques** · **encart « Contexte historique » avec source** · résultats incertains |
-| **08** | Ministres | **Loyauté → information imparfaite** (chiffres embellis) · actions d'agenda (rencontres, voyages) qui coûtent du capital politique |
-| **09** | Lois et parlement | **Pouvoirs du dirigeant** (décret, veto, dissolution, loi sans vote, état d'urgence, référendum) · **majorité / cohabitation / coalition** · **motions de censure** · **Cour constitutionnelle** · **délais de promulgation** · **calendrier du budget annuel** |
-| **10** | Groupes sociaux | **Piliers du pouvoir** (police séparée de l'armée) · **médias et scandales** · **la rue** (tensions sociales, grève générale) · **promesses et crédibilité** · **répression coûteuse** |
-| **11** | Diplomatie et IA des pays | Relations avec les **bailleurs** (FMI, Banque mondiale : prêt simple) · blocs régionaux (UA, SADC, UE…) · voisins et grandes puissances |
-| **12** | Armée et guerre | Loyauté de l'armée **et** de la police |
-| **13** | Élections et fins de partie | **Modes de scrutin** · **limites de mandats** · élections de mi-mandat · formation du gouvernement · **objectifs de scénario** · **score d'héritage** · **épilogue** · **comparaison avec la réalité** |
-| **14** | Graphiques et journal | **Sondages avec marge d'erreur** · journal qui relaie les scandales (médias) |
-| **15** *(modifiée)* | **Contenu complet des 15 pays** (remplace « tous les pays du monde ») | 4 vitrines avec 15 à 20 événements exclusifs · 11 autres pays avec 5 à 8 événements · **150 événements au total** · succès |
-| **15B** *(nouvelle)* | **Encyclopédie intégrée** | Fiches pays, institutions, organisations, grandes dates, accessibles depuis les écrans et les événements |
-| **16** | Sons, animations, tutoriel | **Choix des 3 niveaux de jeu** · tutoriel sur le capital politique et les institutions |
-| **17** | Application Android | — |
-| **18** | Google Play, publicités, achats | **Vérification finale** de toutes les données (`a_verifier` = 0) |
+| **03B** *(terminée)* | Réalisme : profils des pays | — |
+| **03C** *(terminée)* | **Fondations du réalisme** | Phase de recherche (2.8) · architecture par scénarios (2.7) · fiche pays complète : pouvoirs, élections, délais, contre-pouvoirs (2.3) · nouvelles variables (2.4) · capacité de l'État · système d'**effets différés** (file d'effets à court, moyen et long terme) · format des données avec sources (1.4) · **séparation difficulté du pays / niveau de jeu** (2.2) |
+| **04** *(terminée)* | Tableau de bord et rapport mensuel | **Briefing du chef de cabinet** · **capital politique / points d'action** (affichage et dépense) · rapport qui explique **pourquoi** les chiffres changent |
+| **05** *(terminée)* | Budget et impôts | **Budget détaillé** : 9 recettes (impôt sur le revenu, sur les sociétés, TVA, douane…) et 7 postes de dépenses aux vraies parts de chaque pays · effets différents selon la ligne (santé, sécurité, armée, prix) · effets des mesures populistes (inflation et dette différées) · capacité de l'État appliquée aux dépenses · [plan](plan/etape-05.md) |
+| **06** | Sauvegarde | Sauvegarde du scénario, du niveau de jeu, des effets différés et des promesses · [plan](plan/etape-06.md) |
+| **07** | Événements aléatoires | **Événements universels + exclusifs** · **chaînes d'événements** · **crises sur plusieurs mois** · **événements saisonniers** · **mémoires historiques** · **encart « Contexte historique » avec source** · résultats incertains · crise de la vie chère (réponse : **subventions**) · [plan](plan/etape-07.md) |
+| **08** | Ministres | **Loyauté → information imparfaite** (chiffres embellis) · actions d'agenda (rencontres, voyages) qui coûtent du capital politique · [plan](plan/etape-08.md) |
+| **09** | Lois et parlement | **Pouvoirs du dirigeant** (décret, veto, dissolution, loi sans vote, état d'urgence, référendum) · **majorité / cohabitation / coalition** · **motions de censure** · **Cour constitutionnelle** · **délais de promulgation** · **calendrier du budget annuel** · lois sur les **subventions** (carburant) · [plan](plan/etape-09.md) |
+| **10** | Groupes sociaux | **Piliers du pouvoir** (police séparée de l'armée) · **médias et scandales** · **la rue** (tensions sociales, grève générale) · **promesses et crédibilité** · **répression coûteuse** · [plan](plan/etape-10.md) |
+| **11** | Diplomatie et IA des pays | Relations avec les **bailleurs** (FMI, Banque mondiale : prêt simple) · blocs régionaux (UA, SADC, UE…) · voisins et grandes puissances · [plan](plan/etape-11.md) |
+| **12** | Armée et guerre | Loyauté de l'armée **et** de la police · risque de coup d'État · [plan](plan/etape-12.md) |
+| **13** | Élections et fins de partie | **Modes de scrutin** · **limites de mandats** · élections de mi-mandat · formation du gouvernement · **objectifs de scénario** · **score d'héritage** · **épilogue** · **comparaison avec la réalité** · fin de mandat (4 choix) · âge du dirigeant · [plan](plan/etape-13.md) |
+| **13B** *(nouvelle)* | **Vie du dirigeant et dauphin** | Santé, stress et agenda du dirigeant (base : vraies tables de l'OMS) · préparation d'un **dauphin** qui devient le nouveau personnage · [plan](plan/etape-13B.md) |
+| **14** | Graphiques et journal | **Sondages avec marge d'erreur** · journal qui relaie les scandales (médias) · comparaison avec la réalité (FMI) · [plan](plan/etape-14.md) |
+| **15** *(modifiée)* | **Contenu complet des 15 pays** (remplace « tous les pays du monde ») | 4 vitrines avec 15 à 20 événements exclusifs · 11 autres pays avec 5 à 8 événements · **150 événements au total** · 2 scénarios secrets · succès · [plan](plan/etape-15.md) |
+| **15B** *(nouvelle)* | **Encyclopédie intégrée** | Fiches pays, institutions, organisations, grandes dates, accessibles depuis les écrans et les événements · [plan](plan/etape-15B.md) |
+| **16** | Sons, animations, tutoriel | **Choix des 3 niveaux de jeu** · tutoriel sur le capital politique et les institutions · [plan](plan/etape-16.md) |
+| **17** | Application Android | APK construit par GitHub (Capacitor) · [plan](plan/etape-17.md) |
+| **18** | Google Play, publicités, achats | **Vérification finale** de toutes les données (`a_verifier` = 0) · [plan](plan/etape-18.md) |
 | **19** | ~~Traduction malgache~~ | **Retirée du plan actuel** |
 
 ---

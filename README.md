@@ -77,8 +77,8 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 - [x] **Étape 03** — Moteur de simulation
 - [x] **Étape 03B** — Réalisme : profils des pays
 - [x] **Étape 03C** — Fondations du réalisme (recherche FMI ✅, architecture scénarios ✅, système politique §2.3 ✅, variables §2.4 ✅, capacité de l'État + effets différés ✅, PIB nominal ✅, séparation difficulté du pays / niveau de jeu ✅, lune de miel + usure ✅, tensions sociales ✅, soldes budgétaires réels ✅, réaction fiscale ✅, **corrections : dette détachée de la croissance nominale ✅, popularité ZAF ✅, 3 bugs effets différés ✅, données recherche actualisées (RSF 2026 / CPI 2025 / WJP 2025) ✅, dette réaliste (taux nominal + dette devises indexée + plafond intérêts) ✅, chômage sur l'écart ✅, bornes/délai effets différés ✅, soldes restaurés aux vraies données ✅, intérêts de départ = tableau recherche (taux implicite + évolution progressive + dépréciation devises, indexation locale supprimée) ✅, chômage renforcé (1–3 pts/pt + asymétrie) ✅, règle AGENTS.md données de recherche jamais modifiées ✅, taux d'intérêt corrigé (variation depuis le départ, pas de double-compte de l'inflation/risque) ✅, déficit financé par emprunt dès le mois 1 (trésor stable, crise si marchés ne prêtent plus) ✅, **corrections audit (6 problèmes) : crise des marchés plus au départ + double-comptage supprimé ✅, trajectoires FMI WEO inflation/croissance ✅, recettes/dépenses de départ = FMI Fiscal Monitor ✅, baisse d’impôts réduit recettes + plafond sur hausses ✅, multiplicateurs budgétaires + loi d’Okun (décisions changent croissance/chômage) ✅, stabilité de départ = WGI 2024 ✅, règles 19–22 AGENTS.md + test règle 21 ✅**, **audit 03C : 5 défauts du moteur ✅, budget et taux sans action = trajectoires FMI + données 2025 FMI ✅****)
-- [ ] **Étape 04** — Tableau de bord et rapport mensuel (écran principal · bandeau · barre popularité · indicateurs · contrôle temps ⏸▶⏩ · briefing chef de cabinet · capital politique + Discours à la nation · sondage avec marge · panneaux détail « pourquoi » · rapport mensuel) ✅ — **corrections A–F** : fin du plantage au démarrage, temps à la bonne vitesse (×1000), **disposition V4** (7 zones : barre du haut / bande / colonnes / centre / gros + petits boutons), formatage français + polices, **somme exacte des causes** (pas de reste), 3 alertes + inflation FMI dans le briefing, marges de sondage **par pays**, **vraie popularité jamais affichée**, Discours à la nation **dès le mois 1** (+1/−0,5/−0,5), icônes provisoires (pas de reprises de l'image). ✅
-- [ ] **Étape 05** — Budget et impôts
+- [x] **Étape 04** — Tableau de bord et rapport mensuel (écran principal · bandeau · barre popularité · indicateurs · contrôle temps ⏸▶⏩ · briefing chef de cabinet · capital politique + Discours à la nation · sondage avec marge · panneaux détail « pourquoi » · rapport mensuel) ✅ — **corrections A–F** : fin du plantage au démarrage, temps à la bonne vitesse (×1000), **disposition V4** (7 zones : barre du haut / bande / colonnes / centre / gros + petits boutons), formatage français + polices, **somme exacte des causes** (pas de reste), 3 alertes + inflation FMI dans le briefing, marges de sondage **par pays**, **vraie popularité jamais affichée**, Discours à la nation **dès le mois 1** (+1/−0,5/−0,5), icônes provisoires (pas de reprises de l'image) ✅ — **23 icônes images** à la place des émojis ✅
+- [x] **Étape 05** — Budget et impôts (écran Budget : 9 recettes et 7 postes de dépenses aux vraies parts de chaque pays, boutons −5 % / +5 % de −50 % à +50 %, aperçu du solde · effets différents selon la ligne : santé, éducation, sécurité, armée, social · choc de prix de la TVA pendant 12 mois · valider coûte 10 de capital politique) ✅
 - [ ] **Étape 06** — Sauvegarde
 - [ ] **Étape 07** — Événements aléatoires
 - [ ] **Étape 08** — Ministres
@@ -87,12 +87,15 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 - [ ] **Étape 11** — Diplomatie et intelligence artificielle des pays
 - [ ] **Étape 12** — Armée et guerre
 - [ ] **Étape 13** — Élections et fins de partie
+- [ ] **Étape 13B** — Vie du dirigeant (santé, stress, agenda) et dauphin
 - [ ] **Étape 14** — Graphiques et journal d'actualités
 - [ ] **Étape 15** — Contenu complet des 15 pays : 150 événements, succès
 - [ ] **Étape 15B** — Encyclopédie intégrée
 - [ ] **Étape 16** — Sons, animations, tutoriel
 - [ ] **Étape 17** — Application Android
 - [ ] **Étape 18** — Préparation Google Play, publicités et achats
+
+📄 Le **plan détaillé de chaque étape** (données réelles, sources, règles et tests) est dans [`docs/plan/`](docs/plan/).
 
 ---
 

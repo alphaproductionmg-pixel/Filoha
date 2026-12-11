@@ -41,3 +41,7 @@ npm-debug.log*
 
 # Dépôt Google Drive (artifacts de téléchargement, non source)
 google_drive/
+
+# Verification (npm run verifier) : resultats temporaires, non source
+docs/verification/audit_actuel.txt
+verification_ecrans/
