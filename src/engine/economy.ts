@@ -281,6 +281,10 @@ export function majEconomie(
   annee: number,
   mois: number = 1,
   registre: RegistreCauses = new RegistreCauses(),
+  // Étape 05, plan §4c : choc de prix de la TVA/accises en cours (points
+  // d'inflation annuelle, appliqué pendant 12 mois à partir du mois suivant
+  // la décision). 0 sans action ou hors période d'application.
+  chocPrix = 0,
 ): ResultatEconomie {
   // PIB NOMINAL du mois : la valeur stockée (indexée chaque mois sur la
   // croissance réelle + inflation). Les finances publiques (recettes, dette,
@@ -536,7 +540,11 @@ export function majEconomie(
   const multRecettes = groupe?.multiplicateurRecettes ?? 0.25;
   // Variation de recettes due au JOUEUR (par rapport à la base FMI du mois) :
   // le changement de la base n'est pas une décision du joueur.
-  const deltaRecettes = recettesPourcent - recettesBase;
+  // Étape 05, plan §4b : cette variation est PONDÉRÉE selon le TYPE d'impôt
+  // (classement OCDE, Arnold 2008 : les impôts nuisibles freinent plus la
+  // croissance) via `facteurCroissanceImpots` (1 = neutre).
+  const deltaRecettes =
+    (recettesPourcent - recettesBase) * (fiscale.facteurCroissanceImpots ?? 1);
   // Facteur de récession : multiplicateurs plus forts quand l'économie est
   // sous son potentiel par MANQUE DE DEMANDE (jusqu'à ×1,7, Auerbach et
   // Gorodnichenko 2012). Il se déclenche seulement quand la croissance est
@@ -601,12 +609,16 @@ export function majEconomie(
   const interetsPourcent = (interets / pibNominal) * 12 * 100;
   const deficitAnnuelActuel = Math.max(-solde / pibNominal, 0) * 12 * 100;
   const deficitSansAction = Math.max(depensesBase + interetsPourcent - recettesBase, 0);
+  // Étape 05, plan §4c : la TVA/accises ajoute un choc de prix (points
+  // d'inflation annuelle) pendant 12 mois à partir du mois suivant la
+  // décision (FMI Benedek 2015 : le passage dans les prix est presque total).
   const cibleInflation =
     inflationTraj +
     Math.min(
       (deficitAnnuelActuel - deficitSansAction) * INFLATION_EFFET_DEFICIT,
       INFLATION_EFFET_DEFICIT_MAX,
-    );
+    ) +
+    chocPrix;
   const inflationAvant = stats.inflation;
   stats.inflation = borne(
     stats.inflation +
@@ -634,6 +646,9 @@ export function majEconomie(
     inflationAvant,
     [
       { cause: 'deficit', valeur: primeDeficit },
+      // Étape 05 : la cause du choc de prix porte le nom de la ligne
+      // (plan §6 : « TVA »).
+      { cause: 'budget_tva_accises', valeur: chocPrix },
     ],
     INFLATION_VARIATION_MAX,
     1,

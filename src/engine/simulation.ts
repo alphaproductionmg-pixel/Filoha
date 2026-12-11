@@ -18,6 +18,7 @@ import {
   CROISSANCE_RATTRAPAGE_MAX,
   CROISSANCE_SEUIL_PPC_RATTRAPAGE,
   HONEYMOON_DEPART,
+  INFORMEL_DIVISEUR,
   PIB_HAB_REFERENCE,
   POPULARITE_REPERE,
   REGIME_BONUS_ARMEE,
@@ -38,6 +39,7 @@ import {
   TRESOR_PART_PIB_INITIALE,
 } from './constants';
 import { budgetSansAction, majEconomie, tauxInteretBase } from './economy';
+import { agregerBudget, budgetVide, chocPrixTvaAccises } from './budget';
 import {
   DONNEE_FISCALES,
   SCORES_STABILITE_WGI,
@@ -45,13 +47,14 @@ import {
 } from '../data/recherche_economique';
 import { arrondi, borne } from './helpers';
 import { RegistreCauses } from './causes';
-import { appliquerGainCapital } from './capital';
+import { appliquerGainCapital, depenserCapital } from './capital';
 import { sondageMensuel, generateurSondage } from './sondage';
 import { majPolitique, risquesRenversement } from './politics';
 import { creerGenerateur, type GenerateurNombre } from './random';
 import { majSociete } from './society';
 import { chargerScenario } from './scenarios';
 import type {
+  BudgetDetaille,
   ChangementStat,
   Country,
   DateJeu,
@@ -486,12 +489,40 @@ export function nextTurn(
   // Collecte passive : ne modifie aucun calcul (non-régression règle 21).
   const registre = new RegistreCauses();
 
+  // Étape 05 : calcul des leviers globaux à partir du budget détaillé
+  // (plan §3). Sans action (budget vide), on retrouve exactement les repères
+  // du pays : les chiffres de l'audit sont identiques (règle d'or 1).
+  // Compatibilité non-régression : si le budget est VIDE (toutes les
+  // variations à 0), le levier fiscale de l'état est utilisé tel quel
+  // (comme avant l'étape 05) : les appels directs sur le levier fiscale
+  // (tests du moteur) conservent leur comportement.
+  const budget = etat.budget ?? budgetVide();
+  const budgetActif =
+    Object.values(budget.variationsImpots).some((v) => v !== 0) ||
+    Object.values(budget.variationsPostes).some((v) => v !== 0);
+  let fiscale: PolitiqueFiscale;
+  if (budgetActif) {
+    const leviers = agregerBudget(etat.pays.id, etat.reperes, budget);
+    fiscale = {
+      tauxImpots: leviers.tauxImpots,
+      depensesPubliquesPourcentPib: leviers.depensesPubliquesPourcentPib,
+      facteurCroissanceImpots: leviers.facteurCroissanceImpots,
+    };
+  } else {
+    fiscale = etat.politiqueFiscale;
+  }
+  // Choc de prix de la TVA/accises en cours (plan §4c) : appliqué pendant
+  // 12 mois à partir du mois suivant la décision (un nouveau mois décroît
+  // le compteur ; un nouveau budget validé remplace le choc).
+  const chocEnCours =
+    etat.chocPrix !== null && etat.chocPrix.moisRestants > 0 ? etat.chocPrix.valeur : 0;
+
   // 1. Économie : finances (informel + capacité fiscale, tolérance dette du
   //    pays), croissance (potentielle du pays), PIB, inflation (ancre du pays),
   //    chômage (ancré sur le structurel du pays).
   const finances = majEconomie(
     stats,
-    etat.politiqueFiscale,
+    fiscale,
     etat.reperes,
     economie,
     gen,
@@ -499,18 +530,33 @@ export function nextTurn(
     etat.date.annee,
     etat.date.mois,
     registre,
+    chocEnCours,
   );
   // 2. Société : santé, éducation, infrastructures, environnement, criminalité,
   //    population (démographie propre au pays). L'efficacité des dépenses est
   //    modulée par la capacité de l'État (étape 03C, « annoncer ≠ réaliser »).
+  //    Étape 05 : les effets sur les indices sociaux utilisent des écarts
+  //    PAR POSTE du budget (plan §4a).
   const capaciteEtat = profilPaysParId(etat.pays.id)?.indicateurs_realisme.capacite_etat.valeur as number ?? 100;
-  majSociete(stats, etat.politiqueFiscale, etat.reperes, economie, gen, capaciteEtat, registre);
+  majSociete(
+    stats,
+    fiscale,
+    etat.reperes,
+    economie,
+    gen,
+    capaciteEtat,
+    registre,
+    budget,
+    etat.pays.id,
+  );
   // 3. Politique : popularité (sensibilités du pays, lune de miel et usure du
   //    pouvoir), stabilité, soutiens, tensions sociales. Le type de système
   //    et le niveau de jeu modulent la vitesse de convergence et l'usure.
+  //    Étape 05 : les effets nouveaux (défense, social) utilisent des écarts
+  //    PAR POSTE du budget (plan §4a).
   majPolitique(
     stats,
-    etat.politiqueFiscale,
+    fiscale,
     etat.reperes,
     mentalite,
     etat.pays.regime,
@@ -520,6 +566,8 @@ export function nextTurn(
     profilPaysParId(etat.pays.id)?.systeme_politique.type,
     etat.niveauDeJeu,
     registre,
+    budget,
+    etat.pays.id,
   );
   // 4. Risques de renversement : seuils propres au rôle politique de l'armée du pays.
   const risques = risquesRenversement(stats, etat.difficulte, mentalite.role_politique_armee);
@@ -570,6 +618,13 @@ export function nextTurn(
   });
 
   const date = moisSuivant(etat.date);
+  // Étape 05, plan §7 : le budget fait partie de l'état — il est copié par
+  // la simulation comme les autres champs (prêt pour la sauvegarde, §7).
+  // Le compteur du choc de prix décroît chaque mois (§4c).
+  const chocPrix =
+    etat.chocPrix !== null && etat.chocPrix.moisRestants > 1
+      ? { valeur: etat.chocPrix.valeur, moisRestants: etat.chocPrix.moisRestants - 1 }
+      : null;
   const nouvelEtat: GameState = {
     ...etat,
     statistiques: stats,
@@ -577,6 +632,8 @@ export function nextTurn(
     tour: etat.tour + 1,
     effetsDifferes: effetsRestants,
     capitalPolitique: capital,
+    budget: etat.budget ?? budgetVide(),
+    chocPrix,
   };
 
   return {
@@ -658,6 +715,45 @@ export function appliquerEffetsDifferes(
     }
   }
   return { stats: nouvellesStats, appliques, restants };
+}
+
+/**
+ * Étape 05, plan §5 : valider un budget. Déduit le capital politique (coût
+ * fixe `budget: 10`, sans multiplicateur de niveau, comme le Discours),
+ * copie le nouveau budget dans l'état et programme le choc de prix de la
+ * TVA/accises (plan §4c) : le choc s'applique pendant 12 mois à partir du
+ * mois suivant la décision. Une nouvelle décision remplace l'ancienne (pas
+ * de cumul infini). Sans changement en attente : aucun coût, aucun choc.
+ * Le budget s'applique au mois suivant, pas au mois en cours.
+ */
+export function validerBudget(
+  etat: GameState,
+  budget: BudgetDetaille,
+): { accepte: boolean; raison: string; etat?: GameState } {
+  // Sans aucun changement en attente : aucun coût (bouton grisé dans l'UI).
+  const identique = JSON.stringify(budget) === JSON.stringify(etat.budget ?? budgetVide());
+  if (identique) {
+    return { accepte: true, raison: '', etat: { ...etat } };
+  }
+  // La validation coûte 10 de capital politique (coût fixe, COUTS_ACTIONS).
+  const res = depenserCapital(etat, 'budget');
+  if (!res.accepte) return res;
+  // Choc de prix de la TVA/accises (plan §4c) : calculé avec l'efficacité
+  // des impôts du moteur (informel + corruption) et stocké pour 12 mois.
+  const economie = economieDe(etat.pays);
+  const efficaciteImpots =
+    (1 - economie.part_informel / INFORMEL_DIVISEUR) * (1 - etat.statistiques.corruption / 200);
+  const choc = chocPrixTvaAccises(etat.pays.id, etat.reperes, budget, efficaciteImpots);
+  return {
+    accepte: true,
+    raison: '',
+    etat: {
+      ...etat,
+      capitalPolitique: res.capital,
+      budget,
+      chocPrix: { valeur: choc, moisRestants: 12 },
+    },
+  };
 }
 
 /**

@@ -168,7 +168,14 @@
     "discours_nation": "Discours à la nation",
     "effet_differe": "Effet différé",
     "retour_normale": "Retour à la normale",
-    "limite_variation": "Limite de variation"
+    "limite_variation": "Limite de variation",
+    "budget_sante": "Budget Santé",
+    "budget_education": "Budget Éducation",
+    "budget_economie": "Budget Économie",
+    "budget_securite": "Budget Sécurité",
+    "budget_defense": "Budget Défense",
+    "budget_social": "Budget Social",
+    "budget_tva_accises": "TVA et accises"
   },
   "temps": {
     "pause": "Pause",
@@ -265,5 +272,24 @@
     "economie": "Économie",
     "societe": "Société",
     "rapport12": "Rapport des 12 derniers mois"
+  },
+  "budget": {
+    "recettes": "Recettes",
+    "depenses": "Dépenses",
+    "solde": "Solde",
+    "onglet_recettes": "Recettes",
+    "onglet_depenses": "Dépenses",
+    "montant_an": "par an",
+    "variation": "Variation",
+    "fixe": "Fixe",
+    "interet": "Intérêts de la dette",
+    "valider": "Valider le budget",
+    "annuler": "Annuler",
+    "capital_insuffisant": "Capital politique insuffisant",
+    "pas_de_changement": "Aucun changement en attente",
+    "en_vigueur": "Nouveau budget en vigueur",
+    "grisee": "Grisée",
+    "inclus": "compris dans",
+    "aperçu": "Aperçu du nouveau solde"
   }
 }

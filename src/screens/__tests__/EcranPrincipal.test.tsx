@@ -85,12 +85,13 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
     expect(screen.getByText('Sondage')).toBeInTheDocument();
   });
 
-  it("le bouton verrouillé Budget affiche « Pas encore disponible » au toucher", () => {
+  it("le bouton Budget actif ouvre le panneau Budget", () => {
     render(<EcranPrincipal />);
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
     fireEvent.click(screen.getByRole('button', { name: /Budget/ }));
-    expect(screen.getByText('Pas encore disponible')).toBeInTheDocument();
+    expect(screen.getByTestId('panneau')).toBeInTheDocument();
+    expect(screen.getAllByText(/Recettes|Dépenses/).length).toBeGreaterThan(0);
   });
 
   it("la barre Santé verrouillée affiche « Pas encore disponible » et pas de chiffre", () => {

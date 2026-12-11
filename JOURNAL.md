@@ -824,3 +824,96 @@ Le correctif a été **téléchargé** (`ETAPE_04_ICONES.patch`, jamais recopié
 - **Build** : `npm run build` → OK.
 - **Audit règle 21** : **identique** à `a291207` (le moteur n'est pas touché — seuls les fichiers d'icônes/interface : `Bandeau.tsx`, `BarrePopularite.tsx`, `BarreStat.tsx`, `BoutonV4.tsx`, `ControleTemps.tsx`, `IconeImage.tsx`, `icones.ts`, `icones.test.ts`, `serie5.test.tsx`, `src/assets/icones/`).
 - **Push** sur `arena/ff778a8b-filoha`, PR n°12 **ouverte, non fusionnée** (règle 22).
+
+## Étape 05 — Budget détaillé (ETAPE_05), vérification du commit `0df746e` — 2026-12-04
+
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et ouvrir une NOUVELLE PR.**
+Le correctif a été **téléchargé** (`ETAPE_05_BASE.patch`, jamais recopié à la main) et appliqué **tel quel** via `git apply`. SHA-256 du patch vérifié **exactement** : `42356fbbb9e43e9e5505a9f078621d1aa763c5c13794f6be87aa1991c5a87275`. Le fichier `.patch` a été supprimé après application (non commité). Les 3 empreintes du patch (`budget_pays.ts`, `budget.ts`, `budget.test.ts`) sont **immuables**.
+
+### Les points du plan (§3 à §9)
+
+1. **§3 État** : `GameState.budget` (`BudgetDetaille`) et `GameState.chocPrix` ajoutés ; `VERSION_ETAT` 6→7 ; `demarrerPartie` initialise `budget: budgetVide()` et `chocPrix: null`.
+2. **§4a Moteur société** : `majSociete` prend `budget`/`paysId` ; les effets sur santé/éducation/infrastructures/criminalité utilisent des **écarts par poste** (`ecartEquivalentPoste`, borne [−10,+10]) ; défense et social gérés dans `majPolitique` (soutienArmee + écart×1,0 ; tensions − écart×0,5).
+3. **§4b Moteur fiscalité** : `facteurCroissanceImpots` multiplie `deltaRecettes` (poids IS 1,5 / IR 1,0 / cotisations 1,0 / douane 1,0 / TVA 0,6 / accises 0,6 / autres 0,4).
+4. **§4c Choc de prix** : `chocPrix (%) = (deltaTva + deltaAccises) × efficaciteImpots / conso_menages × 100`, inflation +choc 12 mois, différence avec décision précédente. FRA TVA +10 % → ~+1,04 pt.
+5. **§4d Popularité** : inchangée (Σ deltaImpot).
+6. **§5 Écran** : `gros_budget` actif (panneau `budget`) ; composant `BudgetPanneau` (onglets Recettes/Dépenses, −5/+5 %, lignes grisées, Annuler/Valider coût 10 capital fixe) ; action `validerBudget` dans le store.
+7. **§6 Causes** : causes détaillées nommées (« Budget Santé », « TVA », « Impôt sur le revenu »…) ajoutées en i18n FR/EN.
+8. **§7 Simulation** : `nextTurn` calcule `leviers = agregerBudget(...)`, copie `budget` + compteur `chocPrix` ; fonction `validerBudget(etat, budget)` (coût 10 capital, pas de coût si identique).
+9. **§8 Tests** : `budget_moteur.test.ts` (12 tests : non-régression 15 pays × 120 mois, équivalence ±10 %, santé +20 %, sécurité +30 %, défense +30 %, social +20 %, TVA +10 %, IS vs TVA DEU 1,8–3,2×, lignes bloquées, capital, causes).
+
+### Non-régression
+
+- Compatibilité « budget vide » : si toutes les variations sont à 0, `nextTurn` utilise `etat.politiqueFiscale` et `majSociete` conserve l'écart TOTAL des dépenses (ancien comportement) — les 262 tests préexistants restent verts.
+
+### Validation
+
+- **tsc** : `npx tsc --noEmit` → **0 erreur**.
+- **Tests** : `npx vitest run` → **274/274** (262 préexistants + 12 nouveaux).
+- **Build** : `npm run build` → OK.
+- **Audit règle 21** (15 pays × 10 ans, sans action + TVA +10 % + santé +20 % + défense −30 %) : les scénarios budgétaires produisent des effets cohérents (santé +20 % ↑ santé ; défense −30 % ↓ dette ; TVA +10 % ↓ dette et inflation). Tableau ci-dessous.
+
+| Pays | Scénario | PIB final | Popularité | Dette %PIB | Inflation | Santé |
+|------|----------|-----------|------------|-----------|-----------|-------|
+| MDG | sans action | 30 | 49.6 | 83.7 | 5.56 | 21.9 |
+| MDG | TVA +10 % | 30 | 49.4 | 81.9 | 5.54 | 21.9 |
+| MDG | santé +20 % | 30 | 49.8 | 85.9 | 5.57 | 24.1 |
+| MDG | défense −30 % | 30 | 49.6 | 81.8 | 5.54 | 21.9 |
+| FRA | sans action | 3709 | 46.8 | 150.8 | 1.96 | 61.5 |
+| FRA | TVA +10 % | 3715 | 46.7 | 143.0 | 1.90 | 61.5 |
+| FRA | santé +20 % | 3700 | 47.8 | 176.1 | 2.13 | 74.1 |
+| FRA | défense −30 % | 3704 | 46.7 | 143.5 | 1.90 | 61.5 |
+| USA | sans action | 37330 | 47.8 | 190.7 | 1.96 | 67.0 |
+| USA | TVA +10 % | 37336 | 47.7 | 188.4 | 1.94 | 67.0 |
+| USA | santé +20 % | 37220 | 48.4 | 221.0 | 2.15 | 75.4 |
+| USA | défense −30 % | 37294 | 47.7 | 178.1 | 1.87 | 67.0 |
+| CHN | sans action | 28088 | 49.9 | 139.6 | 1.94 | 50.2 |
+| CHN | TVA +10 % | 28108 | 49.8 | 136.6 | 1.91 | 50.2 |
+| CHN | santé +20 % | 28055 | 50.7 | 147.5 | 2.01 | 58.1 |
+| CHN | défense −30 % | 28047 | 49.9 | 135.3 | 1.90 | 50.2 |
+| RUS | sans action | 2815 | 47.1 | 56.3 | 4.06 | 52.4 |
+| RUS | TVA +10 % | 2817 | 47.0 | 51.3 | 4.02 | 52.4 |
+| RUS | santé +20 % | 2813 | 48.0 | 61.9 | 4.09 | 61.2 |
+| RUS | défense −30 % | 2821 | 47.2 | 19.6 | 3.82 | 52.4 |
+| BRA | sans action | 2881 | 48.6 | 142.1 | 3.06 | 47.8 |
+| BRA | TVA +10 % | 2885 | 48.3 | 130.8 | 2.99 | 47.8 |
+| BRA | santé +20 % | 2875 | 49.4 | 156.5 | 3.16 | 56.2 |
+| BRA | défense −30 % | 2874 | 48.5 | 139.7 | 3.04 | 47.8 |
+| NGA | sans action | 434 | 48.3 | 85.5 | 10.56 | 28.2 |
+| NGA | TVA +10 % | 434 | 48.3 | 84.3 | 10.55 | 28.2 |
+| NGA | santé +20 % | 434 | 48.5 | 88.7 | 10.57 | 30.0 |
+| NGA | défense −30 % | 434 | 48.3 | 77.8 | 10.53 | 28.2 |
+| IND | sans action | 7766 | 53.8 | 102.2 | 4.03 | 35.3 |
+| IND | TVA +10 % | 7766 | 53.5 | 98.4 | 4.02 | 35.3 |
+| IND | santé +20 % | 7769 | 54.3 | 105.2 | 4.05 | 40.3 |
+| IND | défense −30 % | 7754 | 53.8 | 94.1 | 3.97 | 35.3 |
+| DEU | sans action | 5558 | 47.6 | 103.9 | 2.16 | 63.5 |
+| DEU | TVA +10 % | 5566 | 47.4 | 96.9 | 2.10 | 63.5 |
+| DEU | santé +20 % | 5545 | 48.8 | 125.4 | 2.31 | 76.2 |
+| DEU | défense −30 % | 5550 | 47.5 | 98.6 | 2.12 | 63.5 |
+| JPN | sans action | 4728 | 46.6 | 228.8 | 2.06 | 58.7 |
+| JPN | TVA +10 % | 4728 | 46.5 | 224.6 | 2.02 | 58.7 |
+| JPN | santé +20 % | 4732 | 47.5 | 246.5 | 2.21 | 68.0 |
+| JPN | défense −30 % | 4717 | 46.5 | 225.0 | 2.02 | 58.7 |
+| ZAF | sans action | 499 | 44.0 | 106.2 | 3.06 | 43.6 |
+| ZAF | TVA +10 % | 499 | 43.8 | 100.1 | 3.02 | 43.6 |
+| ZAF | santé +20 % | 498 | 44.5 | 117.3 | 3.12 | 49.8 |
+| ZAF | défense −30 % | 498 | 43.8 | 103.5 | 3.04 | 43.6 |
+| MAR | sans action | 280 | 49.7 | 72.4 | 1.94 | 40.7 |
+| MAR | TVA +10 % | 280 | 49.5 | 68.0 | 1.90 | 40.7 |
+| MAR | santé +20 % | 280 | 50.4 | 79.7 | 2.01 | 47.4 |
+| MAR | défense −30 % | 279 | 49.7 | 61.5 | 1.84 | 40.7 |
+| EGY | sans action | 588 | 50.0 | 101.7 | 5.86 | 37.4 |
+| EGY | TVA +10 % | 588 | 49.8 | 98.9 | 5.84 | 37.4 |
+| EGY | santé +20 % | 588 | 50.3 | 108.1 | 5.89 | 40.1 |
+| EGY | défense −30 % | 587 | 50.0 | 98.7 | 5.84 | 37.4 |
+| SAU | sans action | 1642 | 50.0 | 71.3 | 2.06 | 58.5 |
+| SAU | TVA +10 % | 1642 | 49.6 | 68.8 | 2.03 | 58.5 |
+| SAU | santé +20 % | 1639 | 50.7 | 81.0 | 2.14 | 65.7 |
+| SAU | défense −30 % | 1644 | 50.1 | 50.8 | 1.87 | 58.5 |
+| ARG | sans action | 927 | 48.1 | 113.6 | 7.56 | 50.5 |
+| ARG | TVA +10 % | 927 | 47.6 | 96.0 | 7.56 | 50.5 |
+| ARG | santé +20 % | 928 | 48.8 | 138.9 | 7.56 | 57.0 |
+| ARG | défense −30 % | 925 | 48.1 | 108.3 | 7.56 | 50.5 |
+
+- **Push** sur `arena/ff778a8b-filoha`, **NOUVELLE PR** « Étape 05 — budget détaillé » **ouverte, non fusionnée** (règle 22).

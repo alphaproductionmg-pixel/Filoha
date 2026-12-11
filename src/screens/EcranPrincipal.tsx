@@ -9,6 +9,7 @@ import CapitalPolitique from '../components/CapitalPolitique';
 import ControleTemps, { type ModeTemps } from '../components/ControleTemps';
 import BoutonV4 from '../components/BoutonV4';
 import Card from '../components/Card';
+import BudgetPanneau from '../components/BudgetPanneau';
 import PanneauAge from '../components/PanneauAge';
 import PanneauDate from '../components/PanneauDate';
 import PanneauEconomie from '../components/PanneauEconomie';
@@ -43,6 +44,7 @@ export default function EcranPrincipal() {
   const rapport = useJeuStore((etat) => etat.rapport);
   const rapports = useJeuStore((etat) => etat.rapports);
   const faireDiscours = useJeuStore((etat) => etat.faireDiscours);
+  const validerBudgetStore = useJeuStore((etat) => etat.validerBudget);
   const quitterPartie = useJeuStore((etat) => etat.quitterPartie);
   const [modeTemps, setModeTemps] = useState<ModeTemps>('pause');
   const [panneau, setPanneau] = useState<string | null>(null);
@@ -353,6 +355,18 @@ export default function EcranPrincipal() {
                 stats={stats}
                 changements={rapport.changements}
                 langue={langue}
+                onFermer={() => setPanneau(null)}
+              />
+            )}
+            {panneau === 'budget' && (
+              <BudgetPanneau
+                etat={partie}
+                langue={langue}
+                onValider={(budget) => {
+                  const res = validerBudgetStore(budget);
+                  if (res.accepte) setPanneau(null);
+                }}
+                onAnnuler={() => setPanneau(null)}
                 onFermer={() => setPanneau(null)}
               />
             )}
