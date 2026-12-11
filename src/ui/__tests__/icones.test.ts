@@ -12,7 +12,7 @@ const ATTENDU: Record<string, string> = {
   barre_tresor: '💵',
   barre_sante: '❤️',
   barre_popularite: '😊',
-  barre_capital: '🤵',
+  barre_capital: '\\u{1F9E0}',
   bande_regler: '⚙️',
   gauche_age: '⏳',
   gauche_parmois: '📊',

@@ -59,16 +59,16 @@ export default function Bandeau({
       >
         ⚙️
       </button>
-      <Flag pays={partie.pays} className="h-4 w-6 shrink-0" />
-      <div className="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-semibold text-slate-200">
-        <span className="truncate">{partie.pays.nom[langue]}</span>
-        <span className="shrink-0 text-slate-500">·</span>
+      <span role="img" aria-label={partie.pays.nom[langue]} className="flex shrink-0">
+        <Flag pays={partie.pays} className="h-4 w-6 shrink-0" />
+      </span>
+      <div className="flex min-w-0 flex-1 items-center gap-1 text-[10px] font-semibold text-slate-200 min-[360px]:text-[11px]">
         <span className="truncate text-gold">{mandat}</span>
       </div>
       <button
         type="button"
         onClick={onOuvrirDate}
-        className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs font-semibold text-light hover:bg-white/10"
+        className="flex h-9 shrink-0 items-center rounded-lg border border-white/10 bg-white/5 px-1.5 text-xs font-semibold text-light hover:bg-white/10"
         aria-label={t('bande.date')}
       >
         {date}

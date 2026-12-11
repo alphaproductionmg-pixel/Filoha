@@ -61,7 +61,7 @@ export default function BoutonV4({
   };
 
   const styleBase =
-    'relative flex w-full h-full min-h-0 overflow-hidden flex-col items-center justify-center gap-1 px-2 py-3 text-center ' +
+    'relative flex w-full h-full min-h-0 overflow-hidden flex-col items-center justify-center gap-0.5 px-1 py-1 text-center ' +
     'transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold ' +
     'shadow-lg shadow-black/40';
   const style = verrouille
@@ -72,7 +72,7 @@ export default function BoutonV4({
   const styleArrondi = forme === 'rond' ? 'rounded-full' : compact ? 'rounded-xl' : 'rounded-2xl';
 
   return (
-    <div className="flex w-full flex-col gap-1">
+    <div className="relative flex h-full min-h-0 w-full flex-col">
       <button
         type="button"
         onClick={handleClick}
@@ -87,7 +87,7 @@ export default function BoutonV4({
           </span>
         )}
         <span
-          className={`${compact ? 'text-[20px]' : 'text-[26px]'}`}
+          className={`leading-none ${compact || majuscules ? 'text-[20px]' : 'text-[26px]'}`}
           aria-hidden
         >
           {icone}
@@ -99,7 +99,14 @@ export default function BoutonV4({
         >
           {libelle}
         </span>
-        {verrouille && <Lock size={12} aria-hidden />}
+        {verrouille && (
+          <Lock
+            size={10}
+            aria-hidden
+            data-testid="cadenas"
+            className={`absolute ${forme === 'rond' ? 'bottom-1.5 left-1/2 -translate-x-1/2' : 'bottom-1 right-1'}`}
+          />
+        )}
       </button>
       <BulleVerrou activé={messageVerrouille && verrouille} />
     </div>

@@ -766,3 +766,32 @@ Graines / générateurs : inchangés. Somme des causes = variation : vrai (invar
 - **Non-régression règle 21** : **identique** à `f38d72a` (tableau chiffré dans la section série 3 ; `realisme_03C.test.ts` 82/82, `causes.test.ts` somme exacte).
 - **Captures** : non produites (sandbox sans navigateur — les écrans sont vérifiés par **tests RTL**, voir `LISEZ_MOI.md`).
 - **Push** sur `arena/ff778a8b-filoha`, PR n°11 **ouverte, non fusionnée** (règle 22).
+
+## Étape 04 — corrections série 5 (CORRECTIONS_5), vérification du commit `3dd9933` — 2026-12-11
+
+**Règle 22 : pas de fusion dans main ; pousser la branche `arena/ff778a8b-filoha` et la même PR n°11.**
+Le correctif a été appliqué **tel quel** (patch `git apply`), sans modification de valeur, d'emoji ni de test. **Aucun fichier du moteur touché** : audit règle 21 **identique** à `3dd9933`.
+
+### Les 5 points corrigés
+
+1. **Petits boutons du bas** (96 px au lieu de 64, hors écran) : l'enveloppe `<div>` de `BoutonV4` n'avait pas de hauteur. Correction : enveloppe `relative flex h-full min-h-0 w-full flex-col` ; bouton `gap-0.5 px-1 py-1` ; cadenas dans le coin (`absolute`, centré en bas pour les boutons ronds, `data-testid="cadenas"`) ; icône 20 px pour les petits boutons (`compact || majuscules`).
+2. **Test instable** « PanneauSondage ne révèle pas la vraie popularité » (~1 échec sur 4, graine aléatoire) : `Math.random` simulé (`vi.spyOn(Math, 'random').mockReturnValue(0.25)`) → graine fixe, test reproductible.
+3. **Icône Capital** : `barre_capital` passe de l'emoji littéral 🤵 à `'\u{1F9E0}'` dans `icones.ts` et `icones.test.ts`.
+4. **Bande** : le nom du pays n'est plus écrit en texte (le drapeau a l'`aria-label` via `<span role="img">`) ; texte 10 px sous 360 px (`min-[360px]:text-[11px]`) ; bouton date de 36 px de haut (`flex h-9`).
+5. **Nouveau fichier de test** `src/components/__tests__/serie5.test.tsx` (5 tests : enveloppe h-full, cadenas absolute, icône 20 px, Capital U+1F9E0, bande sans nom de pays).
+
+### Résultats de tests (5 exécutions consécutives)
+
+- **Run 1** : 21 fichiers, **245/245** passent.
+- **Run 2** : 21 fichiers, **245/245** passent.
+- **Run 3** : 21 fichiers, **245/245** passent.
+- **Run 4** : 21 fichiers, **245/245** passent.
+- **Run 5** : 21 fichiers, **245/245** passent.
+
+### Validation
+
+- **tsc** : `npx tsc --noEmit` → **0 erreur**.
+- **Tests** : **245/245**, **5 fois de suite**.
+- **Build** : `npm run build` → OK.
+- **Audit règle 21** : **identique** à `3dd9933` (le moteur n'est pas touché — seuls `Bandeau.tsx`, `BoutonV4.tsx`, `icones.ts`, `icones.test.ts`, `serie5.test.tsx`, `EcranPrincipal.test.tsx`).
+- **Push** sur `arena/ff778a8b-filoha`, PR n°11 **ouverte, non fusionnée** (règle 22).

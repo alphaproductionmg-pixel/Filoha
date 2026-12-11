@@ -71,7 +71,7 @@ export const ICONES_BOUTONS: Record<string, string> = {
   barre_tresor: '💵',
   barre_sante: '❤️',
   barre_popularite: '😊',
-  barre_capital: '🤵',
+  barre_capital: '\\u{1F9E0}',
   // Bande.
   bande_regler: '⚙️',
   // Colonne gauche.

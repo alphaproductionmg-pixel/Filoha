@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import i18n from 'i18next';
 import '../../i18n/i18n'; // initialise les traductions pour les tests
@@ -156,6 +156,15 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
   });
 
   it("PanneauSondage ne révèle pas la vraie popularité (point D)", () => {
+    // Série 5, point 2 : graine FIXE (Math.random simulé) pour un test reproductible.
+    useJeuStore.getState().quitterPartie();
+    const espion = vi.spyOn(Math, 'random').mockReturnValue(0.25);
+    demarrer();
+    espion.mockRestore();
+    const etat = useJeuStore.getState();
+    const vraie = etat.partie!.statistiques.popularite;
+    // Condition du test : avec cette graine, le sondage arrondi diffère de la vraie valeur.
+    expect(Math.round(etat.rapport!.sondage.valeur)).not.toBe(Math.round(vraie));
     const { container } = render(<EcranPrincipal />);
     fireEvent.click(screen.getByRole('button', { name: /Popularité/ }));
     expect(screen.getByText('Sondage')).toBeInTheDocument();
