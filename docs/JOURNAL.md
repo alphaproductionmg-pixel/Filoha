@@ -133,4 +133,8 @@ de base est inchangé.
 
 ### PR
 
-À remplir après le push : lien de la PR + commit.
+- **PR** : https://github.com/alphaproductionmg-pixel/Filoha/pull/17
+- **Commit** : `fe46de7686f70ce678acccbfc7d50294f88c12cb`
+- **Branche** : `arena/etape-07-evenements` (depuis `origin/main` `5f7ba09`)
+
+Ne pas fusionner avant la validation du vérificateur.
