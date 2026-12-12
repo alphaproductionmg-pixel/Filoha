@@ -1,0 +1,74 @@
+[
+  {
+    "id": "incendies_amazonie",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Incendies en Amazonie",
+      "en": "Amazon fires"
+    },
+    "texte": {
+      "fr": "Les incendies en Amazonie ravagent la forêt et la biodiversité.",
+      "en": "Amazon fires ravage the forest and biodiversity."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.15,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Lutte active",
+          "en": "Active firefighting"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 1,
+          "environnement": 2,
+          "tresor": -2
+        },
+        "coutTresorPctPib": 0.3
+      },
+      {
+        "texte": {
+          "fr": "Réglementation",
+          "en": "Regulation"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": -1,
+          "environnement": 1,
+          "croissance": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "environnement": -3,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "incendies_amazonie",
+    "mois": [
+      7,
+      8,
+      9
+    ],
+    "majeur": true,
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Profil incendies_amazonie.",
+        "en": "incendies_amazonie profile."
+      },
+      "source": "Profil pays BRA",
+      "dateVerification": "2026-12"
+    }
+  }
+]

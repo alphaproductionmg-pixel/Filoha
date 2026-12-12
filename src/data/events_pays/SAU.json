@@ -1,0 +1,68 @@
+[
+  {
+    "id": "choc_prix_petrole",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Choc du prix du pétrole",
+      "en": "Oil price shock"
+    },
+    "texte": {
+      "fr": "Un choc du prix du pétrole affecte les recettes publiques.",
+      "en": "An oil price shock affects public revenues."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.12,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Augmenter la production",
+          "en": "Boost production"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": -1,
+          "croissance": 1,
+          "inflation": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Épargne souveraine",
+          "en": "Sovereign savings"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": -1,
+          "tresor": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Diversifier",
+          "en": "Diversify"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "popularite": -2,
+          "croissance": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.3
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "choc_prix_petrole",
+    "majeur": true,
+    "contexteHistorique": {
+      "texte": {
+        "fr": "60,1 % des recettes publiques viennent du pétrole (tableau R étape 05).",
+        "en": "60.1% of public revenue comes from oil (step 05 table R)."
+      },
+      "source": "Profil pays SAU",
+      "dateVerification": "2026-12"
+    }
+  }
+]

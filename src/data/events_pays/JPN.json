@@ -1,0 +1,69 @@
+[
+  {
+    "id": "seisme_japon",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Séisme",
+      "en": "Earthquake"
+    },
+    "texte": {
+      "fr": "Un séisme important secoue le Japon.",
+      "en": "A major earthquake shakes Japan."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.1,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Évacuer et aide",
+          "en": "Evacuate and aid"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 1,
+          "sante": -1,
+          "tresor": -2
+        },
+        "coutTresorPctPib": 0.3
+      },
+      {
+        "texte": {
+          "fr": "Résilience",
+          "en": "Resilience"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "popularite": 1,
+          "infrastructures": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.4
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "sante": -2,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "seismes",
+    "majeur": true,
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Profil seismes.",
+        "en": "seismes profile."
+      },
+      "source": "Profil pays JPN",
+      "dateVerification": "2026-12"
+    }
+  }
+]

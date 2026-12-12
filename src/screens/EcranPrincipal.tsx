@@ -10,6 +10,7 @@ import ControleTemps, { type ModeTemps } from '../components/ControleTemps';
 import BoutonV4 from '../components/BoutonV4';
 import Card from '../components/Card';
 import BudgetPanneau from '../components/BudgetPanneau';
+import CarteEvenement from '../components/CarteEvenement';
 import PanneauAge from '../components/PanneauAge';
 import PanneauDate from '../components/PanneauDate';
 import PanneauEconomie from '../components/PanneauEconomie';
@@ -21,6 +22,7 @@ import PanneauReglages from '../components/PanneauReglages';
 import { boutonsPourZone } from '../ui/disposition';
 import { iconeBouton } from '../ui/icones';
 import { BRIEFING_ALERTES_TRESOR_MOIS } from '../engine/constants';
+import { recupererEvenement } from '../engine/events';
 import type { RapportMensuel } from '../engine/types';
 import { useJeuStore } from '../store/gameStore';
 
@@ -46,6 +48,7 @@ export default function EcranPrincipal() {
   const faireDiscours = useJeuStore((etat) => etat.faireDiscours);
   const validerBudgetStore = useJeuStore((etat) => etat.validerBudget);
   const quitterPartie = useJeuStore((etat) => etat.quitterPartie);
+  const faireChoixEvenement = useJeuStore((etat) => etat.faireChoixEvenement);
   const [modeTemps, setModeTemps] = useState<ModeTemps>('pause');
   const [panneau, setPanneau] = useState<string | null>(null);
   const briefingLu = useRef(false);
@@ -80,6 +83,22 @@ export default function EcranPrincipal() {
     );
   }, [rapport, changementPour]);
 
+  // Événement en attente de choix (étape 07) : la carte s'ouvre en pause (§8).
+  const evenementEnAttente = useMemo(() => {
+    const enCours = partie?.evenements?.enCours ?? [];
+    for (const e of enCours) {
+      const ev = recupererEvenement(e.id);
+      if (!ev) continue;
+      if (ev.phases && ev.phases.length > 0) {
+        const phase = ev.phases[e.phaseIndex];
+        if (phase?.choix && e.choix === null) return { ev, phase, enCoursId: e.id };
+      } else if ((ev.choix?.length ?? 0) > 0 && e.choix === null) {
+        return { ev, phase: undefined, enCoursId: e.id };
+      }
+    }
+    return null;
+  }, [partie]);
+
   // Pause automatique + briefing ouvert en cas d'alerte ; réinitialisation du
   // marqueur « briefing lu » à chaque nouveau rapport.
   useEffect(() => {
@@ -90,6 +109,14 @@ export default function EcranPrincipal() {
       setPanneau('briefing');
     }
   }, [rapport, alerteActive]);
+
+  // Événement en attente : la carte s'ouvre en pause (règle de l'étape 04).
+  useEffect(() => {
+    if (evenementEnAttente) {
+      setModeTemps('pause');
+      setPanneau('evenement');
+    }
+  }, [evenementEnAttente]);
 
   // Au démarrage : le briefing s'ouvre (mois 1).
   useEffect(() => {
@@ -403,6 +430,16 @@ export default function EcranPrincipal() {
                 langue={langue}
                 onChangerLangue={changerLangue}
                 onQuitter={quitterPartie}
+                onFermer={() => setPanneau(null)}
+              />
+            )}
+            {panneau === 'evenement' && evenementEnAttente && (
+              <CarteEvenement
+                evenement={evenementEnAttente.ev}
+                etat={partie}
+                phase={evenementEnAttente.phase}
+                langue={langue}
+                onChoisir={(choixIndex) => faireChoixEvenement(evenementEnAttente.enCoursId, choixIndex)}
                 onFermer={() => setPanneau(null)}
               />
             )}

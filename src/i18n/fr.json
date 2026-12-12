@@ -291,5 +291,15 @@
     "grisee": "Grisée",
     "inclus": "compris dans",
     "aperçu": "Aperçu du nouveau solde"
+  },
+  "evenement": {
+    "pas_assez_capital": "Pas assez de capital ({{capital}})",
+    "contexte_historique": "Contexte historique",
+    "source": "Source",
+    "cout_capital": "Coût capital",
+    "cout_tresor": "Coût trésor",
+    "milliards": "milliards",
+    "risque": "Risque",
+    "dans_mois": "Dans {{mois}} mois"
   }
 }

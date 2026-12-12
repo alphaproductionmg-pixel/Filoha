@@ -1,0 +1,137 @@
+[
+  {
+    "id": "ouragan_usa",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Ouragan",
+      "en": "Hurricane"
+    },
+    "texte": {
+      "fr": "Un ouragan majeur menace le territoire américain.",
+      "en": "A major hurricane threatens the American territory."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.15,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Évacuer",
+          "en": "Evacuate"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "sante": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Aide fédérale",
+          "en": "Federal aid"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 2,
+          "tresor": -2
+        },
+        "coutTresorPctPib": 0.3
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "sante": -2,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "ouragans",
+    "mois": [
+      8,
+      9,
+      10
+    ],
+    "majeur": true,
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Profil ouragans.",
+        "en": "ouragans profile."
+      },
+      "source": "Profil pays USA",
+      "dateVerification": "2026-12"
+    }
+  },
+  {
+    "id": "fusillade_de_masse",
+    "categorie": "social",
+    "titre": {
+      "fr": "Fusillade de masse",
+      "en": "Mass shooting"
+    },
+    "texte": {
+      "fr": "Une fusillade de masse provoque une onde d'émotion dans le pays.",
+      "en": "A mass shooting triggers an emotional wave in the country."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.05,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Débat sur les armes",
+          "en": "Gun debate"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": -1,
+          "liberte": -1,
+          "stabilite": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Pas de nouvelle loi",
+          "en": "No new law"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Mesures ciblées",
+          "en": "Targeted measures"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "liberte": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "fusillades_de_masse",
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Profil fusillades_de_masse.",
+        "en": "fusillades_de_masse profile."
+      },
+      "source": "Profil pays USA",
+      "dateVerification": "2026-12"
+    }
+  }
+]

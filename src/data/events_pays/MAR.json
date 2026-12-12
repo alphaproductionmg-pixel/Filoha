@@ -1,0 +1,90 @@
+[
+  {
+    "id": "genz_212",
+    "categorie": "social",
+    "titre": {
+      "fr": "Mouvement GenZ 212",
+      "en": "GenZ 212 movement"
+    },
+    "texte": {
+      "fr": "Le mouvement GenZ 212 resurgit sur les réseaux et dans la rue.",
+      "en": "The GenZ 212 movement resurfaces online and in the streets."
+    },
+    "conditions": {
+      "stat_max": {
+        "infrastructures": 45
+      }
+    },
+    "probabiliteMensuelle": 0.5,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Dialoguer",
+          "en": "Dialogue"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": -1,
+          "tensions": -3,
+          "liberte": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Réprimer",
+          "en": "Repress"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -4,
+          "liberte": -2,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0,
+        "incertain": {
+          "base": 0.5,
+          "facteurs": [
+            {
+              "cle": "soutienArmee",
+              "facteur": 0.3
+            },
+            {
+              "cle": "liberte",
+              "facteur": -0.2
+            },
+            {
+              "cle": "culture_contestation",
+              "facteur": -0.2
+            }
+          ]
+        }
+      },
+      {
+        "texte": {
+          "fr": "Céder",
+          "en": "Give in"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "popularite": 1,
+          "tresor": -1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0.2
+      }
+    ],
+    "choixParDefaut": 0,
+    "memoireId": "genz_212_2025",
+    "majeur": true,
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Mouvement GenZ 212 de 2025 (mémoire genz_212_2025).",
+        "en": "GenZ 212 movement of 2025 (genz_212_2025 memory)."
+      },
+      "source": "Mémoire historique MAR",
+      "dateVerification": "2026-12"
+    }
+  }
+]

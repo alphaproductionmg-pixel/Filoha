@@ -1,0 +1,72 @@
+[
+  {
+    "id": "delestages_eskom",
+    "categorie": "social",
+    "titre": {
+      "fr": "Délestages Eskom",
+      "en": "Eskom power cuts"
+    },
+    "texte": {
+      "fr": "Les délestages d'Eskom ravive les tensions sociales.",
+      "en": "Eskom power cuts revive social tensions."
+    },
+    "conditions": {
+      "stat_max": {
+        "infrastructures": 35
+      }
+    },
+    "probabiliteMensuelle": 0.5,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Résoudre les délestages",
+          "en": "Fix the cuts"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 2,
+          "infrastructures": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Communication",
+          "en": "Communication"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -1,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "tensions": 3,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "memoireId": "delestages_2021_emeutes",
+    "majeur": true,
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Mémoire delestages_2021_emeutes : délestages 2021 et émeutes.",
+        "en": "Memory delestages_2021_emeutes: 2021 power cuts and riots."
+      },
+      "source": "Mémoire historique ZAF",
+      "dateVerification": "2026-12"
+    }
+  }
+]

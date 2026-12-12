@@ -291,6 +291,24 @@
         "source": "synthèse accès/corruption",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 69.2,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 32.9,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 18.7,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -563,6 +581,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 2.3,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 78.8,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 88.7,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -839,6 +875,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 1.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 80.2,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 94.7,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -1101,6 +1155,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 21.7,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 66.3,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 91.6,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -1378,6 +1450,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 5.1,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 75.3,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 94.4,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -1646,6 +1736,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 7.6,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 88.2,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 84.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -1943,6 +2051,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 33.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 63.8,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 41.2,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -2218,6 +2344,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 41.6,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 35.7,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 70.0,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -2479,6 +2623,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 1.1,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 82.1,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 93.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -2765,6 +2927,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 2.8,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 92.3,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 85.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -3028,6 +3208,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 5.4,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 63.8,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 78.4,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -3305,6 +3503,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 27.9,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 63.1,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 91.2,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -3586,6 +3802,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 17.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 42.9,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 74.6,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -3864,6 +4098,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 2.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 84.6,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 100.0,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   },
@@ -4148,6 +4400,24 @@
         "source": "synthèse",
         "date_verification": "2026-12",
         "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 7.0,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 92.4,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 89.7,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
       }
     }
   }

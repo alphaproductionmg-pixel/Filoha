@@ -1,0 +1,139 @@
+[
+  {
+    "id": "fin_subvention_carburant",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Fin de la subvention carburant",
+      "en": "End of the fuel subsidy"
+    },
+    "texte": {
+      "fr": "La fin de la subvention sur l'essence provoque une flambée des prix.",
+      "en": "The end of the fuel subsidy triggers a price surge."
+    },
+    "conditions": {
+      "stat_max": {
+        "prix_energie": 40
+      }
+    },
+    "probabiliteMensuelle": 0.5,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Compenser partiellement",
+          "en": "Partial compensation"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 1,
+          "inflation": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Laisser le prix s'ajuster",
+          "en": "Let the price adjust"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "inflation": 2,
+          "tensions": 3
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Fonds de stabilisation",
+          "en": "Stabilisation fund"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": -1,
+          "inflation": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.1
+      }
+    ],
+    "choixParDefaut": 0,
+    "memoireId": "subvention_carburant_2023",
+    "majeur": true,
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Mai 2023 : prix de l'essence de 185 à environ 500-600 nairas le litre ; inflation de 22,4 % (mai 2023) à 28,9 % (décembre 2023).",
+        "en": "May 2023: petrol price from 185 to about 500-600 naira per litre; inflation 22.4% (May 2023) to 28.9% (Dec 2023)."
+      },
+      "source": "NBS Nigeria",
+      "dateVerification": "2026-12"
+    }
+  },
+  {
+    "id": "enlevement_de_masse",
+    "categorie": "securite",
+    "titre": {
+      "fr": "Enlèvements de masse",
+      "en": "Mass kidnappings"
+    },
+    "texte": {
+      "fr": "Des enlèvements de masse contre rançon se multiplient dans le nord.",
+      "en": "Mass kidnappings for ransom are multiplying in the north."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.1,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Opérations militaires",
+          "en": "Military operations"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "criminalite": -2,
+          "popularite": -1,
+          "liberte": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Négocier",
+          "en": "Negotiate"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "criminalite": 1,
+          "corruption": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "criminalite": 2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "enlevements_de_masse",
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Profil enlevements_de_masse.",
+        "en": "enlevements_de_masse profile."
+      },
+      "source": "Profil pays NGA",
+      "dateVerification": "2026-12"
+    }
+  }
+]

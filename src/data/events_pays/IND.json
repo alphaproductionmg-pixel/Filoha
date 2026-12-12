@@ -1,0 +1,71 @@
+[
+  {
+    "id": "prix_oignons",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Politique des oignons",
+      "en": "Onion politics"
+    },
+    "texte": {
+      "fr": "La flambée du prix des oignons devient un enjeu politique majeur.",
+      "en": "The surge in onion prices becomes a major political issue."
+    },
+    "conditions": {
+      "stat_max": {
+        "inflation_alimentaire": 10
+      }
+    },
+    "probabiliteMensuelle": 0.5,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervenir sur les prix",
+          "en": "Intervene on prices"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 2,
+          "inflation": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Libérer les importations",
+          "en": "Free imports"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "inflation": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "inflation": 2,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "memoireId": "politique_des_oignons",
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Mémoire politique_des_oignons.",
+        "en": "Memory politique_des_oignons."
+      },
+      "source": "Mémoire historique IND",
+      "dateVerification": "2026-12"
+    }
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "prix_du_pain",
+    "categorie": "social",
+    "titre": {
+      "fr": "Émeutes du pain",
+      "en": "Bread riots"
+    },
+    "texte": {
+      "fr": "La hausse du prix du pain réveille les émeutes du pain.",
+      "en": "The rise in bread prices awakens the bread riots."
+    },
+    "conditions": {
+      "stat_max": {
+        "inflation_alimentaire": 15
+      }
+    },
+    "probabiliteMensuelle": 0.5,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Subventionner le pain",
+          "en": "Subsidise bread"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 2,
+          "inflation": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Réprimer",
+          "en": "Repress"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -5,
+          "stabilite": -2,
+          "tensions": 3
+        },
+        "coutTresorPctPib": 0,
+        "incertain": {
+          "base": 0.5,
+          "facteurs": [
+            {
+              "cle": "soutienArmee",
+              "facteur": 0.3
+            },
+            {
+              "cle": "culture_contestation",
+              "facteur": -0.2
+            }
+          ]
+        }
+      },
+      {
+        "texte": {
+          "fr": "Réforme agraire",
+          "en": "Agrarian reform"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "popularite": -1,
+          "sante": 1,
+          "tresor": -2
+        },
+        "coutTresorPctPib": 0.3
+      }
+    ],
+    "choixParDefaut": 0,
+    "memoireId": "emeutes_pain_1977",
+    "majeur": true,
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Émeutes du pain de 1977 (mémoire emeutes_pain_1977).",
+        "en": "1977 bread riots (emeutes_pain_1977 memory)."
+      },
+      "source": "Mémoire historique EGY",
+      "dateVerification": "2026-12"
+    }
+  }
+]

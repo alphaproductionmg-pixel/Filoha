@@ -1,0 +1,68 @@
+[
+  {
+    "id": "crise_automobile",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Crise automobile",
+      "en": "Automotive crisis"
+    },
+    "texte": {
+      "fr": "La transition automobile provoque une crise du secteur.",
+      "en": "The automotive transition triggers a sector crisis."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.06,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Aides à la transition",
+          "en": "Transition aid"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "chomage": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Libérer le marché",
+          "en": "Free the market"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -2,
+          "chomage": 1,
+          "croissance": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Relocalisation",
+          "en": "Relocation"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": -1,
+          "chomage": -2,
+          "tresor": -2
+        },
+        "coutTresorPctPib": 0.3
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "crise_automobile",
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Profil crise_automobile.",
+        "en": "crise_automobile profile."
+      },
+      "source": "Profil pays DEU",
+      "dateVerification": "2026-12"
+    }
+  }
+]

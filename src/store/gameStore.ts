@@ -56,6 +56,12 @@ interface EtatJeu {
    * validation : le bouton Valider de l'écran Budget.
    */
   validerBudget: (budget: BudgetDetaille) => { accepte: boolean; raison: string };
+  /**
+   * Étape 07 : choisir une réponse à un événement en attente. Le choix est
+   * stocké dans l'état (`EvenementEnCours.choix`) et appliqué au prochain tour
+   * par le moteur (plan §8 : la carte s'ouvre en pause, le joueur choisit).
+   */
+  faireChoixEvenement: (evenementId: string, choixIndex: number) => void;
 }
 
 /**
@@ -91,6 +97,10 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
       // Étape 05 : aucun choc de prix en cours au départ.
       chocsPrix: [],
       chocPrixApplique: 0,
+      // Étape 07 : événements actifs par défaut dans le jeu (plan §1.1), état
+      // des événements vide au départ (§9).
+      evenementsActifs: true,
+      evenements: { enCours: [], historique: [], derniereApparition: {}, drapeaux: [] },
     };
     // Correction A1 : un premier briefing + un premier sondage au mois 1,
     // avant tout tour (la partie démarre en pause, briefing ouvert).
@@ -141,5 +151,15 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
     if (!res.accepte || !res.etat) return { accepte: false, raison: res.raison };
     set({ partie: res.etat });
     return { accepte: true, raison: '' };
+  },
+  faireChoixEvenement: (evenementId, choixIndex) => {
+    set((etat) => {
+      const partie = etat.partie;
+      if (!partie || !partie.evenements) return etat;
+      const enCours = partie.evenements.enCours.map((e) =>
+        e.id === evenementId ? { ...e, choix: choixIndex } : e,
+      );
+      return { partie: { ...partie, evenements: { ...partie.evenements, enCours } } };
+    });
   },
 }));
