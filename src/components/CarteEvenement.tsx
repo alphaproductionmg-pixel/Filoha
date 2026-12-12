@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Card from './Card';
 import { chanceSucces, niveauRisque } from '../engine/events';
+import { formaterMilliards, formaterMilliardsLocal } from '../utils/format';
 import type { ChoixEvenement, Evenement, GameState, PhaseCrise } from '../engine/types';
 
 /**
@@ -41,6 +42,16 @@ export default function CarteEvenement({
   const coutTresor = (c: ChoixEvenement): number =>
     (c.coutTresorPctPib ?? 0) > 0 ? -((c.coutTresorPctPib ?? 0) / 100) * etat.statistiques.pibNominal : 0;
 
+  // Coût en trésor formaté : la valeur en milliards de dollars puis la
+  // valeur locale. Si le coût vaut 0, la ligne est cachée (pas de « -0,0 »).
+  const coutTresorFormate = (c: ChoixEvenement): string => {
+    const cTresor = coutTresor(c);
+    if (cTresor === 0) return '';
+    const local = formaterMilliardsLocal(Math.abs(cTresor), etat.pays.id, langue);
+    const base = formaterMilliards(Math.abs(cTresor), langue);
+    return local ? '≈ ' + base + ' ≈ ' + local : '≈ ' + base;
+  };
+
   // Choix impossible : pas assez de capital (coût brut).
   const impossible = (c: ChoixEvenement): string => {
     if (c.coutCapital > etat.capitalPolitique) {
@@ -51,9 +62,16 @@ export default function CarteEvenement({
 
   return (
     <Card className="flex flex-col gap-3">
-      {/* En-tête : titre + ✕. */}
+      {/* En-tête : titre + nom de phase en petit + ✕. */}
       <div className="flex items-start justify-between gap-2">
-        <h2 className="font-titre text-base font-bold text-or">{titre}</h2>
+        <div className="flex flex-col">
+          <h2 className="font-titre text-base font-bold text-or">{titre}</h2>
+          {phase && (
+            <span className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
+              {lib(phase.libelle)}
+            </span>
+          )}
+        </div>
         <button
           type="button"
           onClick={onFermer}
@@ -93,11 +111,12 @@ export default function CarteEvenement({
         {choix.map((c, i) => {
           const rais = impossible(c);
           const chance = c.incertain ? chanceSucces(etat, c.incertain) : undefined;
-          const cTresor = coutTresor(c);
+          const cTresorTexte = coutTresorFormate(c);
           return (
             <button
               key={i}
               type="button"
+              data-testid="choix-evenement"
               onClick={() => !rais && onChoisir(i)}
               disabled={rais.length > 0}
               className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors ${
@@ -113,9 +132,9 @@ export default function CarteEvenement({
                     {t('evenement.cout_capital')} : {c.coutCapital}
                   </span>
                 )}
-                {cTresor < 0 && (
+                {cTresorTexte !== '' && (
                   <span>
-                    {t('evenement.cout_tresor')} : {cTresor.toFixed(1)} {t('evenement.milliards')}
+                    {t('evenement.cout_tresor')} : {cTresorTexte}
                   </span>
                 )}
                 {chance !== undefined && (

@@ -126,14 +126,163 @@
       }
     ],
     "choixParDefaut": 0,
-    "recurrentId": "enlevements_de_masse",
-    "contexteHistorique": {
-      "texte": {
-        "fr": "Profil enlevements_de_masse.",
-        "en": "enlevements_de_masse profile."
+    "recurrentId": "enlevements_de_masse"
+  },
+  {
+    "id": "attaques_djihadistes_nord_nga",
+    "categorie": "sécurité",
+    "titre": {
+      "fr": "Attaques djihadistes dans le nord",
+      "en": "Jihadist attacks in the north"
+    },
+    "texte": {
+      "fr": "Des attaques djihadistes frappent le nord du pays.",
+      "en": "Jihadist attacks strike the north of the country."
+    },
+    "conditions": {},
+    "recurrentId": "attaques_djihadistes_nord",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Réponse forte",
+          "en": "Strong response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "stabilite": 2,
+          "popularite": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.1
       },
-      "source": "Profil pays NGA",
-      "dateVerification": "2026-12"
-    }
+      {
+        "texte": {
+          "fr": "Négocier",
+          "en": "Negotiate"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "tensions": -1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "stabilite": -2,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "inondations_nga",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Inondations",
+      "en": "Floods"
+    },
+    "texte": {
+      "fr": "Des inondations majeures touchent le pays.",
+      "en": "Major floods hit the country."
+    },
+    "conditions": {},
+    "recurrentId": "inondations",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "penuries_carburant_nga",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Pénuries de carburant",
+      "en": "Fuel shortages"
+    },
+    "texte": {
+      "fr": "Des pénuries de carburant paralysent l'économie.",
+      "en": "Fuel shortages paralyse the economy."
+    },
+    "conditions": {},
+    "recurrentId": "penuries_carburant",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Soutien public",
+          "en": "Public support"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "tresor": -2,
+          "stabilite": 1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Liberaliser",
+          "en": "Liberalise"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "croissance": 1,
+          "inflation": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
   }
 ]

@@ -120,10 +120,14 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
   }, [rapport, alerteActive]);
 
   // Événement en attente : la carte s'ouvre en pause (règle de l'étape 04).
+  // Quand l'événement est résolu (choix enregistré), la carte se ferme :
+  // on ferme aussi le panneau (vide) pour ne pas bloquer le contrôle temps.
   useEffect(() => {
     if (evenementEnAttente) {
       setModeTemps('pause');
       setPanneau('evenement');
+    } else {
+      setPanneau((cur) => (cur === 'evenement' ? null : cur));
     }
   }, [evenementEnAttente]);
 

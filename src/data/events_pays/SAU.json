@@ -64,5 +64,161 @@
       "source": "Profil pays SAU",
       "dateVerification": "2026-12"
     }
+  },
+  {
+    "id": "decisions_opep_sau",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Décisions de l'OPEP",
+      "en": "OPEC decisions"
+    },
+    "texte": {
+      "fr": "Les décisions de l'OPEP influencent les prix.",
+      "en": "OPEC decisions influence prices."
+    },
+    "conditions": {},
+    "recurrentId": "decisions_opep",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Soutien public",
+          "en": "Public support"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "tresor": -2,
+          "stabilite": 1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Liberaliser",
+          "en": "Liberalise"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "croissance": 1,
+          "inflation": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "attaques_yemen_sau",
+    "categorie": "international",
+    "titre": {
+      "fr": "Attaques du Yémen",
+      "en": "Attacks from Yemen"
+    },
+    "texte": {
+      "fr": "Des attaques en provenance du Yémen menacent le pays.",
+      "en": "Attacks from Yemen threaten the country."
+    },
+    "conditions": {},
+    "recurrentId": "attaques_yemen",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Diplomatie",
+          "en": "Diplomacy"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -1,
+          "stabilite": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Riposter",
+          "en": "Retaliate"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "croissance": -1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "canicules_extremes_sau",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Canicules extrêmes",
+      "en": "Extreme heatwaves"
+    },
+    "texte": {
+      "fr": "Des canicules extrêmes provoquent des crises sanitaires.",
+      "en": "Extreme heatwaves trigger health crises."
+    },
+    "conditions": {},
+    "recurrentId": "canicules_extremes",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
   }
 ]

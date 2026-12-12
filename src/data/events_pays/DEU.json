@@ -55,14 +55,106 @@
       }
     ],
     "choixParDefaut": 0,
-    "recurrentId": "crise_automobile",
-    "contexteHistorique": {
-      "texte": {
-        "fr": "Profil crise_automobile.",
-        "en": "crise_automobile profile."
+    "recurrentId": "crise_automobile"
+  },
+  {
+    "id": "greves_transports_deu",
+    "categorie": "social",
+    "titre": {
+      "fr": "Greves dans les transports",
+      "en": "Transport strikes"
+    },
+    "texte": {
+      "fr": "Les transports sont paralysés par la grève.",
+      "en": "Transport is paralysed by strikes."
+    },
+    "conditions": {},
+    "recurrentId": "greves_transports",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Céder",
+          "en": "Give in"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "tresor": -1,
+          "tensions": -1
+        },
+        "coutTresorPctPib": 0.1
       },
-      "source": "Profil pays DEU",
-      "dateVerification": "2026-12"
-    }
+      {
+        "texte": {
+          "fr": "Réformer",
+          "en": "Reform"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -2,
+          "sante": 1,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "inondations_deu",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Inondations",
+      "en": "Floods"
+    },
+    "texte": {
+      "fr": "Des inondations majeures touchent le pays.",
+      "en": "Major floods hit the country."
+    },
+    "conditions": {},
+    "recurrentId": "inondations",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
   }
 ]

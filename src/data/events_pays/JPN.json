@@ -56,14 +56,106 @@
     ],
     "choixParDefaut": 0,
     "recurrentId": "seismes",
-    "majeur": true,
-    "contexteHistorique": {
-      "texte": {
-        "fr": "Profil seismes.",
-        "en": "seismes profile."
+    "majeur": true
+  },
+  {
+    "id": "typhons_jpn",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Typhons",
+      "en": "Typhoons"
+    },
+    "texte": {
+      "fr": "Des typhons frappent les côtes.",
+      "en": "Typhoons strike the coasts."
+    },
+    "conditions": {},
+    "recurrentId": "typhons",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
       },
-      "source": "Profil pays JPN",
-      "dateVerification": "2026-12"
-    }
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "missiles_nord_coreens_jpn",
+    "categorie": "international",
+    "titre": {
+      "fr": "Missiles nord-coréens",
+      "en": "North Korean missiles"
+    },
+    "texte": {
+      "fr": "Des lancements de missiles nord-coréens alarment.",
+      "en": "North Korean missile launches alarm."
+    },
+    "conditions": {},
+    "recurrentId": "missiles_nord_coreens",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Diplomatie",
+          "en": "Diplomacy"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -1,
+          "stabilite": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Riposter",
+          "en": "Retaliate"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "croissance": -1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
   }
 ]

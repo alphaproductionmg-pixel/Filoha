@@ -82,5 +82,217 @@
       "source": "Mémoire historique EGY",
       "dateVerification": "2026-12"
     }
+  },
+  {
+    "id": "penuries_devises_egy",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Pénuries de devises",
+      "en": "Currency shortages"
+    },
+    "texte": {
+      "fr": "Des pénuries de devises fragilisent l'économie.",
+      "en": "Currency shortages weaken the economy."
+    },
+    "conditions": {},
+    "recurrentId": "penuries_devises",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Soutien public",
+          "en": "Public support"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "tresor": -2,
+          "stabilite": 1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Liberaliser",
+          "en": "Liberalise"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "croissance": 1,
+          "inflation": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "crise_mer_rouge_egy",
+    "categorie": "international",
+    "titre": {
+      "fr": "Crise de la mer Rouge",
+      "en": "Red Sea crisis"
+    },
+    "texte": {
+      "fr": "La crise de la mer Rouge perturbe les échanges.",
+      "en": "The Red Sea crisis disrupts trade."
+    },
+    "conditions": {},
+    "recurrentId": "crise_mer_rouge",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Diplomatie",
+          "en": "Diplomacy"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -1,
+          "stabilite": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Riposter",
+          "en": "Retaliate"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "croissance": -1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "crise_eau_nil_egy",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Crise de l'eau du Nil",
+      "en": "Nile water crisis"
+    },
+    "texte": {
+      "fr": "La crise de l'eau du Nil menace l'agriculture.",
+      "en": "The Nile water crisis threatens agriculture."
+    },
+    "conditions": {},
+    "recurrentId": "crise_eau_nil",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Soutien public",
+          "en": "Public support"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "tresor": -2,
+          "stabilite": 1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Liberaliser",
+          "en": "Liberalise"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "croissance": 1,
+          "inflation": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "canicules_egy",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Canicules",
+      "en": "Heatwaves"
+    },
+    "texte": {
+      "fr": "Des vagues de chaleur intenses s'abattent sur le pays.",
+      "en": "Intense heatwaves strike the country."
+    },
+    "conditions": {},
+    "recurrentId": "canicules",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
   }
 ]

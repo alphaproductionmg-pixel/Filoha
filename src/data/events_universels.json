@@ -22,7 +22,7 @@
         }
       ]
     },
-    "probabiliteMensuelle": 0.08,
+    "probabiliteMensuelle": 0.0104,
     "mois": null,
     "delaiReapparitionMois": 6,
     "majeur": true,
@@ -121,7 +121,7 @@
         "delaiMois": 4
       }
     },
-    "probabiliteMensuelle": 0.3,
+    "probabiliteMensuelle": 0.039,
     "delaiReapparitionMois": 6,
     "majeur": true,
     "choix": [
@@ -391,7 +391,7 @@
         "corruption": 40
       }
     },
-    "probabiliteMensuelle": 0.1,
+    "probabiliteMensuelle": 0.013,
     "delaiReapparitionMois": 6,
     "choix": [
       {
@@ -463,7 +463,7 @@
         "inflation": 8
       }
     },
-    "probabiliteMensuelle": 0.12,
+    "probabiliteMensuelle": 0.0156,
     "delaiReapparitionMois": 4,
     "choix": [
       {
@@ -523,7 +523,7 @@
         "tresor": 1
       }
     },
-    "probabiliteMensuelle": 0.1,
+    "probabiliteMensuelle": 0.013,
     "delaiReapparitionMois": 6,
     "choix": [
       {
@@ -582,7 +582,7 @@
         "dette": 90
       }
     },
-    "probabiliteMensuelle": 0.06,
+    "probabiliteMensuelle": 0.0078,
     "delaiReapparitionMois": 8,
     "majeur": true,
     "choix": [
@@ -631,7 +631,7 @@
         "stabilite": 50
       }
     },
-    "probabiliteMensuelle": 0.08,
+    "probabiliteMensuelle": 0.0104,
     "delaiReapparitionMois": 8,
     "choix": [
       {
@@ -686,7 +686,7 @@
       "en": "A large resource reserve is discovered in the country."
     },
     "conditions": {},
-    "probabiliteMensuelle": 0.05,
+    "probabiliteMensuelle": 0.0065,
     "delaiReapparitionMois": 0,
     "unique": true,
     "choix": [
@@ -759,7 +759,7 @@
         "sante": 45
       }
     },
-    "probabiliteMensuelle": 0.08,
+    "probabiliteMensuelle": 0.0104,
     "delaiReapparitionMois": 8,
     "majeur": true,
     "choix": [
@@ -817,7 +817,7 @@
       "fr": "La sécheresse ravager les récoltes. Les agriculteurs sont en difficulté.",
       "en": "Drought is wrecking the harvest. Farmers are in difficulty."
     },
-    "probabiliteMensuelle": 0.1,
+    "probabiliteMensuelle": 0.013,
     "delaiReapparitionMois": 6,
     "choix": [
       {
@@ -874,7 +874,7 @@
       "en": "Torrential rains cause deadly floods."
     },
     "conditions": {},
-    "probabiliteMensuelle": 0.08,
+    "probabiliteMensuelle": 0.0104,
     "delaiReapparitionMois": 6,
     "choix": [
       {
@@ -907,55 +907,6 @@
     "choixParDefaut": 0
   },
   {
-    "id": "canicule",
-    "categorie": "catastrophe",
-    "titre": {
-      "fr": "Canicule",
-      "en": "Heatwave"
-    },
-    "texte": {
-      "fr": "Une vague de chaleur exceptionnelle frappe le pays.",
-      "en": "An exceptional heatwave hits the country."
-    },
-    "conditions": {},
-    "mois": [
-      6,
-      7,
-      8
-    ],
-    "probabiliteMensuelle": 0.12,
-    "delaiReapparitionMois": 6,
-    "choix": [
-      {
-        "texte": {
-          "fr": "Plan canicule",
-          "en": "Heatwave plan"
-        },
-        "coutCapital": 3,
-        "effets": {
-          "popularite": 1,
-          "sante": 1,
-          "tresor": -1
-        },
-        "coutTresorPctPib": 0.05
-      },
-      {
-        "texte": {
-          "fr": "Rien",
-          "en": "Do nothing"
-        },
-        "coutCapital": 0,
-        "effets": {
-          "popularite": -3,
-          "sante": -2,
-          "tensions": 1
-        },
-        "coutTresorPctPib": 0
-      }
-    ],
-    "choixParDefaut": 0
-  },
-  {
     "id": "journaliste_arrete",
     "categorie": "politique",
     "titre": {
@@ -971,7 +922,7 @@
         "liberte": 50
       }
     },
-    "probabiliteMensuelle": 0.08,
+    "probabiliteMensuelle": 0.0104,
     "delaiReapparitionMois": 6,
     "choix": [
       {
@@ -1028,7 +979,7 @@
       "en": "Rumours are circulating about the president's health."
     },
     "conditions": {},
-    "probabiliteMensuelle": 0.06,
+    "probabiliteMensuelle": 0.0078,
     "delaiReapparitionMois": 8,
     "choix": [
       {
@@ -1081,7 +1032,7 @@
       "en": "Digital infrastructure suffers a massive cyberattack."
     },
     "conditions": {},
-    "probabiliteMensuelle": 0.01,
+    "probabiliteMensuelle": 0.0013,
     "delaiReapparitionMois": 6,
     "choix": [
       {
@@ -1137,7 +1088,7 @@
       "en": "A neighbour in crisis triggers a refugee flow at the border."
     },
     "conditions": {},
-    "probabiliteMensuelle": 0.07,
+    "probabiliteMensuelle": 0.0091,
     "delaiReapparitionMois": 8,
     "choix": [
       {
@@ -1193,7 +1144,7 @@
       "en": "The country is invited to an important international summit."
     },
     "conditions": {},
-    "probabiliteMensuelle": 0.05,
+    "probabiliteMensuelle": 0.0065,
     "delaiReapparitionMois": 6,
     "choix": [
       {
@@ -1236,7 +1187,7 @@
       "en": "A national team wins a major sporting event."
     },
     "conditions": {},
-    "probabiliteMensuelle": 0.05,
+    "probabiliteMensuelle": 0.0065,
     "delaiReapparitionMois": 12,
     "choix": [
       {
@@ -1281,7 +1232,7 @@
         "criminalite": 55
       }
     },
-    "probabiliteMensuelle": 0.1,
+    "probabiliteMensuelle": 0.013,
     "delaiReapparitionMois": 6,
     "choix": [
       {
@@ -1341,7 +1292,7 @@
         "soutienParlement": 35
       }
     },
-    "probabiliteMensuelle": 0.06,
+    "probabiliteMensuelle": 0.0078,
     "delaiReapparitionMois": 6,
     "majeur": true,
     "choix": [

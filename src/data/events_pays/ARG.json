@@ -56,14 +56,106 @@
     ],
     "choixParDefaut": 0,
     "recurrentId": "crise_de_change",
-    "majeur": true,
-    "contexteHistorique": {
-      "texte": {
-        "fr": "Mémoire corralito_2001.",
-        "en": "corralito_2001 memory."
+    "majeur": true
+  },
+  {
+    "id": "secheresses_recolte_soja_arg",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Sécheresses de récolte de soja",
+      "en": "Soybean harvest droughts"
+    },
+    "texte": {
+      "fr": "Des sécheresses menacent la récolte de soja.",
+      "en": "Droughts threaten the soybean harvest."
+    },
+    "conditions": {},
+    "recurrentId": "secheresses_recolte_soja",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
       },
-      "source": "Mémoire historique ARG",
-      "dateVerification": "2026-12"
-    }
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "greves_generales_arg",
+    "categorie": "social",
+    "titre": {
+      "fr": "Grèves générales",
+      "en": "General strikes"
+    },
+    "texte": {
+      "fr": "Des grèves générales paralysent le pays.",
+      "en": "General strikes paralyse the country."
+    },
+    "conditions": {},
+    "recurrentId": "greves_generales",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Céder",
+          "en": "Give in"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "tresor": -1,
+          "tensions": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Réformer",
+          "en": "Reform"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -2,
+          "sante": 1,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
   }
 ]

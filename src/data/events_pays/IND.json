@@ -58,14 +58,138 @@
       }
     ],
     "choixParDefaut": 0,
-    "memoireId": "politique_des_oignons",
-    "contexteHistorique": {
-      "texte": {
-        "fr": "Mémoire politique_des_oignons.",
-        "en": "Memory politique_des_oignons."
+    "memoireId": "politique_des_oignons"
+  },
+  {
+    "id": "mousson_inondations_ou_secheresse_ind",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Mousson : inondations ou sécheresse",
+      "en": "Monsoon: floods or drought"
+    },
+    "texte": {
+      "fr": "La mousson provoque inondations ou sécheresse.",
+      "en": "The monsoon causes floods or drought."
+    },
+    "conditions": {},
+    "recurrentId": "mousson_inondations_ou_secheresse",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
       },
-      "source": "Mémoire historique IND",
-      "dateVerification": "2026-12"
-    }
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "canicules_ind",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Canicules",
+      "en": "Heatwaves"
+    },
+    "texte": {
+      "fr": "Des vagues de chaleur intenses s'abattent sur le pays.",
+      "en": "Intense heatwaves strike the country."
+    },
+    "conditions": {},
+    "recurrentId": "canicules",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "cyclones_golfe_bengale_ind",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Cyclones dans le golfe du Bengale",
+      "en": "Cyclones in the Bay of Bengal"
+    },
+    "texte": {
+      "fr": "Des cyclones frappent le golfe du Bengale.",
+      "en": "Cyclones strike the Bay of Bengal."
+    },
+    "conditions": {},
+    "recurrentId": "cyclones_golfe_bengale",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
   }
 ]

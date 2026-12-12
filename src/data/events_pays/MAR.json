@@ -86,5 +86,105 @@
       "source": "Mémoire historique MAR",
       "dateVerification": "2026-12"
     }
+  },
+  {
+    "id": "secheresse_mar",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Sécheresse",
+      "en": "Drought"
+    },
+    "texte": {
+      "fr": "Une sécheresse affecte les récoltes.",
+      "en": "A drought affects harvests."
+    },
+    "conditions": {},
+    "recurrentId": "secheresse",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "crises_algerie_mar",
+    "categorie": "international",
+    "titre": {
+      "fr": "Crises avec l'Algérie",
+      "en": "Crises with Algeria"
+    },
+    "texte": {
+      "fr": "Des tensions avec l'Algérie perturbent les relations.",
+      "en": "Tensions with Algeria disrupt relations."
+    },
+    "conditions": {},
+    "recurrentId": "crises_algerie",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Diplomatie",
+          "en": "Diplomacy"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -1,
+          "stabilite": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Riposter",
+          "en": "Retaliate"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "croissance": -1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
   }
 ]

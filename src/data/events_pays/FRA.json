@@ -143,15 +143,7 @@
       2,
       11,
       12
-    ],
-    "contexteHistorique": {
-      "texte": {
-        "fr": "Profil colere_agricole.",
-        "en": "colere_agricole profile."
-      },
-      "source": "Profil pays FRA",
-      "dateVerification": "2026-12"
-    }
+    ]
   },
   {
     "id": "taxe_carburant_gilets_jaunes",
@@ -222,5 +214,105 @@
       "source": "Mémoire gilets_jaunes_2018",
       "dateVerification": "2026-12"
     }
+  },
+  {
+    "id": "greves_manifestations_fra",
+    "categorie": "social",
+    "titre": {
+      "fr": "Greves et manifestations",
+      "en": "Strikes and protests"
+    },
+    "texte": {
+      "fr": "Greves et manifestations paralysent le pays.",
+      "en": "Strikes and protests paralyse the country."
+    },
+    "conditions": {},
+    "recurrentId": "greves_manifestations",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Céder",
+          "en": "Give in"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "tresor": -1,
+          "tensions": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Réformer",
+          "en": "Reform"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -2,
+          "sante": 1,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "canicule_fra",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Canicule",
+      "en": "Heatwave"
+    },
+    "texte": {
+      "fr": "Une vague de chaleur exceptionnelle frappe le pays.",
+      "en": "An exceptional heatwave hits the country."
+    },
+    "conditions": {},
+    "recurrentId": "canicule",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
   }
 ]

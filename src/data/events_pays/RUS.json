@@ -55,14 +55,50 @@
     ],
     "choixParDefaut": 0,
     "recurrentId": "nouvelles_sanctions",
-    "majeur": true,
-    "contexteHistorique": {
-      "texte": {
-        "fr": "Profil nouvelles_sanctions.",
-        "en": "nouvelles_sanctions profile."
+    "majeur": true
+  },
+  {
+    "id": "incendies_siberie_rus",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Incendies en Sibérie",
+      "en": "Siberian wildfires"
+    },
+    "texte": {
+      "fr": "Des incendies ravagent la Sibérie.",
+      "en": "Wildfires ravage Siberia."
+    },
+    "conditions": {},
+    "recurrentId": "incendies_siberie",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
       },
-      "source": "Profil pays RUS",
-      "dateVerification": "2026-12"
-    }
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
   }
 ]

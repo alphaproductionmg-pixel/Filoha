@@ -55,14 +55,94 @@
       }
     ],
     "choixParDefaut": 0,
-    "recurrentId": "faillites_promoteurs",
-    "contexteHistorique": {
-      "texte": {
-        "fr": "Profil faillites_promoteurs.",
-        "en": "faillites_promoteurs profile."
+    "recurrentId": "faillites_promoteurs"
+  },
+  {
+    "id": "inondations_chn",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Inondations",
+      "en": "Floods"
+    },
+    "texte": {
+      "fr": "Des inondations majeures touchent le pays.",
+      "en": "Major floods hit the country."
+    },
+    "conditions": {},
+    "recurrentId": "inondations",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
       },
-      "source": "Profil pays CHN",
-      "dateVerification": "2026-12"
-    }
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "typhons_chn",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Typhons",
+      "en": "Typhoons"
+    },
+    "texte": {
+      "fr": "Des typhons frappent les côtes.",
+      "en": "Typhoons strike the coasts."
+    },
+    "conditions": {},
+    "recurrentId": "typhons",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
   }
 ]

@@ -60,15 +60,7 @@
       9,
       10
     ],
-    "majeur": true,
-    "contexteHistorique": {
-      "texte": {
-        "fr": "Profil ouragans.",
-        "en": "ouragans profile."
-      },
-      "source": "Profil pays USA",
-      "dateVerification": "2026-12"
-    }
+    "majeur": true
   },
   {
     "id": "fusillade_de_masse",
@@ -124,14 +116,94 @@
       }
     ],
     "choixParDefaut": 0,
-    "recurrentId": "fusillades_de_masse",
-    "contexteHistorique": {
-      "texte": {
-        "fr": "Profil fusillades_de_masse.",
-        "en": "fusillades_de_masse profile."
+    "recurrentId": "fusillades_de_masse"
+  },
+  {
+    "id": "tornades_usa",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Tornades",
+      "en": "Tornadoes"
+    },
+    "texte": {
+      "fr": "Des tornades dévastent des régions du pays.",
+      "en": "Tornadoes devastate regions of the country."
+    },
+    "conditions": {},
+    "recurrentId": "tornades",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
       },
-      "source": "Profil pays USA",
-      "dateVerification": "2026-12"
-    }
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "incendies_californie_usa",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Incendies en Californie",
+      "en": "California wildfires"
+    },
+    "texte": {
+      "fr": "Des incendies dévastent la Californie.",
+      "en": "Wildfires devastate California."
+    },
+    "conditions": {},
+    "recurrentId": "incendies_californie",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
   }
 ]
