@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { waitFor } from '@testing-library/react';
 import type { President } from '../../engine/types';
 import { paysParId } from '../../data/countries';
 import { useJeuStore } from '../gameStore';
@@ -12,6 +13,7 @@ const PRESIDENT_TEST: President = {
 };
 
 beforeEach(() => {
+  localStorage.clear();
   useJeuStore.getState().quitterPartie();
 });
 
@@ -29,7 +31,7 @@ describe('Store du jeu (GameState, étape 02)', () => {
     expect(partie!.pays.id).toBe('MDG');
     expect(partie!.president).toEqual(PRESIDENT_TEST);
     expect(partie!.date).toEqual({ mois: 1, annee: 2026 });
-    expect(partie!.version).toBe(7); // version 7 : champ `budget` détaillé (étape 05)
+    expect(partie!.version).toBe(8); // version 8 : sauvegardes et migrations (étape 05)
   });
 
   it('remet l’état à zéro quand on quitte la partie', () => {
@@ -39,5 +41,23 @@ describe('Store du jeu (GameState, étape 02)', () => {
 
     useJeuStore.getState().quitterPartie();
     expect(useJeuStore.getState().partie).toBeNull();
+  });
+});
+
+describe('Sauvegarde automatique du store (étape 06)', () => {
+  it('sauvegarde auto le nouvel état et le rapport après chaque mois', async () => {
+    const madagascar = paysParId('MDG')!;
+    useJeuStore.getState().demarrerPartie(madagascar, PRESIDENT_TEST);
+    useJeuStore.getState().avancerTour();
+    await waitFor(() => {
+      const contenu = JSON.parse(localStorage.getItem('filoha:sauvegarde:auto') ?? '{}');
+      expect(contenu.etat?.tour).toBe(1);
+    });
+    const { charger } = await import('../../utils/storage');
+    const sauvegarde = await charger('auto');
+    expect(sauvegarde.ok).toBe(true);
+    if (!sauvegarde.ok) return;
+    expect(sauvegarde.etat.tour).toBe(1);
+    expect(sauvegarde.rapports[0]).toEqual(useJeuStore.getState().rapport);
   });
 });

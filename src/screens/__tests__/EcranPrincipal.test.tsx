@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import i18n from 'i18next';
@@ -112,13 +112,31 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
     expect(screen.getByText('Briefing du chef de cabinet')).toBeInTheDocument();
   });
 
-  it("⚙️ ouvre les réglages où « Quitter la partie » demande une confirmation", () => {
+  it('⚙️ ouvre le menu pause et arrête la simulation', () => {
     render(<EcranPrincipal />);
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
+    fireEvent.click(screen.getByRole('button', { name: 'Lecture' }));
     fireEvent.click(screen.getByRole('button', { name: 'Réglages' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Quitter la partie' }));
-    expect(screen.getByText('Confirmer pour quitter')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reprendre' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pause' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Sauvegarder' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Charger une partie' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Menu principal' })).toBeInTheDocument();
+  });
+
+  it('masque l’application : met en pause et sauvegarde automatiquement', async () => {
+    demarrer();
+    const sauvegarde = vi.spyOn(useJeuStore.getState(), 'sauvegarderAuto').mockResolvedValue(true);
+    render(<EcranPrincipal />);
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lecture' }));
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    fireEvent(document, new Event('visibilitychange'));
+    await waitFor(() => expect(sauvegarde).toHaveBeenCalled());
+    expect(screen.getByRole('button', { name: 'Pause' })).toHaveAttribute('aria-pressed', 'true');
+    sauvegarde.mockRestore();
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
   });
 
   it("Trésor sous 1 mois de dépenses → pause et l'alerte Briefing s'affiche", async () => {

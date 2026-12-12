@@ -134,3 +134,22 @@ Les réglages (`settingsStore`) restent à part, sans changement.
   « reprise après sauvegarde identique : oui/non » pour les 15 pays.
 - Pousser sur la branche, ouvrir la PR, donner le **lien de la PR et le commit**.
   Ne pas écrire « terminé » avant le push.
+
+## Précisions du vérificateur
+
+- `src/engine/constants.ts` exporte `VERSION_ETAT = 8`, `TAILLE_MAX_SAUVEGARDE_OCTETS = 200000` et `RAPPORTS_GARDES = 12`. La constante privée de `gameStore.ts` est supprimée.
+- Chaque fichier contient aussi `rapports`, les 12 derniers rapports du store (briefing, Dossiers et sondages). Ils font partie de la reprise identique.
+- `resume.dateJeu` est `{ mois, annee }` et s'affiche au format `03/2026`.
+- `storage.ts` est l'unique porte d'entrée du stockage. Son support interchangeable asynchrone expose `{ lire, ecrire, effacer }` et `definirSupport()` (préparation Capacitor étape 17). `JSON.stringify` est exécuté avant tout `await`. `sauvegarder` renvoie `Promise<boolean>` et retourne `false` si le stockage refuse ou si une exception survient.
+- `charger` renvoie `vide` si la clé est absente ; `abimee` pour une sauvegarde illisible/invalide, en déposant une copie sous `filoha:sauvegarde:corrompue` sans effacer l'original ; `trop_recente` si la version est supérieure à 8.
+- `src/engine/migrations.ts` : `migrerEtat` ne lance jamais d'exception. Pour toute version < 8, il ajoute sans écraser les autres données : champs de `initialiserPartie(pays, modeDepart)` manquants (statistiques, `reperes`, `politiqueFiscale`), capital 30, `dernierDiscoursMois: -1`, `budget: budgetVide()`, `chocsPrix: []`, `chocPrixApplique: 0`, `effetsDifferes: []`.
+- Le store expose `chargerPartie(etat, rapports)`, `sauvegarderAuto()` et `sauvegarderDans(emplacement)`. `avancerTour` sauvegarde `auto` après chaque mois. Le bouton « Commencer à gouverner » sauvegarde `auto`.
+- Le menu principal propose Nouvelle partie · Continuer · Charger une partie · Paramètres. Si `auto` existe, Nouvelle partie demande « La partie automatique en cours sera remplacée. » avec Oui / Non.
+- Le panneau ⚙️ remplace « Quitter la partie » et offre Langue, Reprendre, Sauvegarder, Charger et Menu principal. Son ouverture met le temps en pause. Charger et Menu principal sauvegardent d'abord `auto`. Le retour au menu ne laisse jamais un écran noir.
+- Les choix d'emplacement tiennent sur deux lignes : « Emplacement 1 », puis en petit « Madagascar · 03/2026 » ou « Emplacement vide ».
+- L'écran « Charger une partie » affiche 4 cartes. Charger / Exporter / Supprimer sont des boutons texte sans icône, d'au moins 44 px, lisibles à 320 px. Supprimer demande « Supprimer cette sauvegarde ? » Oui / Non. Après les cartes : Importer un fichier `.json`, puis Retour (à la partie si elle existe, sinon au menu).
+- Quand `document.visibilitychange` passe à `hidden`, le jeu se met en pause et sauvegarde `auto`.
+- `Briefing.tsx` traduit les libellés via `t(ligne.libelle)` au lieu d'afficher une clé brute ; la variation de population utilise un séparateur de milliers (ex. `+60 335`).
+- Textes FR/EN à clés identiques. Textes français exacts : « Sauvegarde abîmée » et « Sauvegarde créée avec une version plus récente du jeu ».
+- Ne jamais modifier `src/engine/__tests__/helpers.ts` (fichier utilisé par l'audit).
+- Tests additionnels obligatoires : reprise état **et rapports** identiques après 37 mois + sauvegarde/chargement + 83 mois sur chacun des 15 pays ; même test avec TVA +10 % et santé +20 % au mois 10 pour MDG, FRA et NGA ; test Briefing qui interdit la chaîne `indicateurs.` ; parcours jouer 2 mois → Menu principal → Continuer avec même tour et même seed.

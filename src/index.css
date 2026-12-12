@@ -128,3 +128,19 @@ body {
   background: rgba(0, 0, 0, 0.45);
   border: 1px solid rgba(247, 215, 116, 0.25);
 }
+
+/* Les cartes verticales de la colonne gauche adaptent icône et libellé à leur hauteur réelle. */
+.bouton-v4-hauteur {
+  container-type: size;
+}
+@container (max-height: 83px) {
+  .bouton-v4-hauteur .bouton-v4-image-reductible {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  .bouton-v4-hauteur .bouton-v4-libelle {
+    font-size: 10px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+}

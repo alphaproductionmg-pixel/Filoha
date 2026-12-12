@@ -10,6 +10,40 @@
     "parametres": "Settings",
     "aucune_sauvegarde": "No saved game yet"
   },
+  "commun": {
+    "oui": "Yes",
+    "non": "No",
+    "retour": "Back"
+  },
+  "sauvegarde": {
+    "charger_une_partie": "Load a game",
+    "automatique": "Automatic save",
+    "emplacement": "Slot {{numero}}",
+    "emplacement_vide": "Empty slot",
+    "bouton_charger": "Load",
+    "exporter": "Export",
+    "supprimer": "Delete",
+    "aria_charger": "Load: {{titre}}",
+    "aria_exporter": "Export: {{titre}}",
+    "aria_supprimer": "Delete: {{titre}}",
+    "importer": "Import a .json file",
+    "tour": "Turn {{tour}}",
+    "popularite": "Popularity: {{valeur}}",
+    "date_reelle": "Saved on {{date}}",
+    "confirmation_suppression": "Delete this save?",
+    "confirmation_nouvelle": "The current automatic save will be replaced.",
+    "confirmation_remplacement": "Replace the save for {{pays}}, {{date}}?",
+    "reprendre": "Resume",
+    "sauvegarder": "Save",
+    "succes": "Game saved.",
+    "menu_principal": "Main menu",
+    "erreur_ecriture": "The save could not be written.",
+    "erreurs": {
+      "vide": "There is no save in this slot.",
+      "abimee": "Damaged save",
+      "trop_recente": "Save created with a newer version of the game"
+    }
+  },
   "parametres": {
     "titre": "Settings",
     "langue": "Language",
@@ -282,6 +316,7 @@
     "montant_an": "per year",
     "variation": "Change",
     "fixe": "Fixed",
+    "absent": "Not used in this country",
     "interet": "Debt interest",
     "valider": "Validate budget",
     "annuler": "Cancel",

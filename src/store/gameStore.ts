@@ -1,24 +1,14 @@
 import { create } from 'zustand';
 import { initialiserPartie, nextTurn, rapportDepart, validerBudget } from '../engine/simulation';
-import { CAPITAL_DEPART } from '../engine/constants';
+import { CAPITAL_DEPART, RAPPORTS_GARDES, VERSION_ETAT } from '../engine/constants';
 import { ACTION_DISCOURS_NATION, depenserCapital, effetsDiscours } from '../engine/capital';
 import { budgetVide } from '../engine/budget';
 import type { BudgetDetaille, Country, GameState, ModeDepart, NiveauDeJeu, President, RapportMensuel } from '../engine/types';
+import { sauvegarder } from '../utils/storage';
+import type { Emplacement } from '../utils/storage';
 
 /** État de la partie au démarrage : janvier 2026, 1 tour = 1 mois. */
 const DATE_DEBUT = { mois: 1, annee: 2026 } as const;
-
-/**
- * Version du format de l'état de partie (pour les migrations de sauvegarde,
- * étape 06). Passée à 3 à l'étape 03C : ajout de `pibNominal`, des effets
- * différés et du `niveauDeJeu`. Passée à 4 (audit 03C) : ajout de `detteLocale`
- * et de l'effet budgétaire sur le niveau du PIB (`ecartPibBudget`…). Passée à 5
- * (audit 03C, trajectoires FMI) : ajout de `croissanceReference`, retrait de
- * `reperes.excesDetreDepart`, nouvelles données de départ 2025. Passée à 6
- * (corrections étape 04) : le champ `cause` sur les effets différés. Passée à
- * 7 (étape 05) : ajout du `budget` détaillé (impôts + postes de dépenses).
- */
-const VERSION_ETAT = 7;
 
 /** État global du jeu (Zustand). */
 interface EtatJeu {
@@ -62,12 +52,18 @@ interface EtatJeu {
    * par le moteur (plan §8 : la carte s'ouvre en pause, le joueur choisit).
    */
   faireChoixEvenement: (evenementId: string, choixIndex: number) => void;
+  /** Restaure l'état et l'historique complet des rapports. */
+  chargerPartie: (etat: GameState, rapports: RapportMensuel[]) => void;
+  /** Enregistre la partie courante dans la sauvegarde automatique. */
+  sauvegarderAuto: () => Promise<boolean>;
+  /** Enregistre la partie courante dans un emplacement manuel. */
+  sauvegarderDans: (emplacement: Exclude<Emplacement, 'auto'>) => Promise<boolean>;
 }
 
 /**
  * Store du jeu : mémorise la partie en cours, initialisée par le moteur de
  * simulation (statistiques et repères réalistes à partir des données du pays).
- * La sauvegarde automatique dans le navigateur arrivera à l'étape 06.
+ * Les sauvegardes passent par l'interface abstraite `utils/storage.ts` (étape 06).
  */
 export const useJeuStore = create<EtatJeu>()((set, get) => ({
   partie: null,
@@ -107,6 +103,21 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
     const premierRapport = rapportDepart(partie);
     set({ partie, rapport: premierRapport, rapports: [premierRapport] });
   },
+  chargerPartie: (partie, rapports) => {
+    const historique = rapports.slice(0, RAPPORTS_GARDES);
+    const rapport = historique[0] ?? rapportDepart(partie);
+    set({ partie, rapport, rapports: historique.length ? historique : [rapport] });
+  },
+  sauvegarderAuto: async () => {
+    const { partie, rapports } = get();
+    if (!partie) return false;
+    return sauvegarder('auto', partie, rapports);
+  },
+  sauvegarderDans: async (emplacement) => {
+    const { partie, rapports } = get();
+    if (!partie) return false;
+    return sauvegarder(emplacement, partie, rapports);
+  },
   changerNiveauDeJeu: (niveauDeJeu) =>
     set((etat) => ({
       partie: etat.partie ? { ...etat.partie, niveauDeJeu } : etat.partie,
@@ -119,8 +130,14 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
       if (!etat.partie) return etat;
       const { etat: nouvelEtat, rapport } = nextTurn(etat.partie);
       // Historique des 12 derniers rapports (du plus récent au plus ancien).
-      return { partie: nouvelEtat, rapport, rapports: [rapport, ...etat.rapports].slice(0, 12) };
+      return {
+        partie: nouvelEtat,
+        rapport,
+        rapports: [rapport, ...etat.rapports].slice(0, RAPPORTS_GARDES),
+      };
     });
+    // L'état et le rapport du mois sont installés ensemble avant sérialisation.
+    void get().sauvegarderAuto();
   },
   faireDiscours: () => {
     const etat = get();

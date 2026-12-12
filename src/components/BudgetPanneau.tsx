@@ -14,7 +14,7 @@ import {
 } from '../engine/budget';
 import { PARTS_DEPENSES, PARTS_RECETTES } from '../data/budget_pays';
 import { COUTS_ACTIONS } from '../engine/constants';
-import { formaterMilliards, formaterNombre, formaterVariation } from '../utils/format';
+import { formaterMilliards, formaterMilliardsLocal, formaterNombre, formaterVariation } from '../utils/format';
 import Card from './Card';
 
 interface ProprietesBudgetPanneau {
@@ -160,6 +160,7 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
             {CLES_IMPOTS.map((cle) => (
               <LigneBudget
                 key={cle}
+                paysId={pays.id}
                 nom={nomImpot(cle, langue)}
                 montant={montantRecette(partsRecettes[cle] ?? 0, budget.variationsImpots[cle] ?? 0)}
                 part={partsRecettes[cle] ?? 0}
@@ -172,6 +173,7 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
             {CLES_RECETTES_FIXES.map((cle) => (
               <LigneBudget
                 key={cle}
+                paysId={pays.id}
                 nom={nomRecetteFixe(cle, langue)}
                 montant={montantRecette(partsRecettes[cle] ?? 0, 0)}
                 part={partsRecettes[cle] ?? 0}
@@ -187,6 +189,7 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
             {CLES_POSTES.map((cle) => (
               <LigneBudget
                 key={cle}
+                paysId={pays.id}
                 nom={nomPoste(cle, langue)}
                 montant={montantPoste(partsDepenses[cle] ?? 0, budget.variationsPostes[cle] ?? 0)}
                 part={partsDepenses[cle] ?? 0}
@@ -198,6 +201,7 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
             ))}
             {/* Intérêts : non modifiable. */}
             <LigneBudget
+              paysId={pays.id}
               nom={t('budget.interet')}
               montant={enMilliards(interetsPourcentPib)}
               variation={0}
@@ -217,21 +221,35 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
         ] as const).map(([cle, pct]) => (
           <div key={cle} className="mt-1 flex items-center justify-between first:mt-0">
             <span className="text-sm font-semibold text-slate-200">{t(cle)}</span>
-            <span className="font-titre text-sm font-bold text-light">
-              {formaterMilliards(enMilliards(pct), langue)}
-              <span className="ml-2 text-xs font-semibold text-slate-400">
-                {formaterNombre(pct, 1, langue)} %
+            <span className="flex flex-col items-end">
+              <span className="font-titre text-sm font-bold text-light">
+                <span>{formaterMilliards(enMilliards(pct), langue)}</span>
+                <span className="ml-2 text-xs font-semibold text-slate-400">
+                  {formaterNombre(pct, 1, langue)} %
+                </span>
               </span>
+              {formaterMilliardsLocal(enMilliards(pct), pays.id, langue) && (
+                <span className="font-sans text-[10px] font-normal text-slate-500">
+                  ≈ {formaterMilliardsLocal(enMilliards(pct), pays.id, langue)}
+                </span>
+              )}
             </span>
           </div>
         ))}
         <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2">
           <span className="text-sm font-semibold text-slate-200">{t('budget.solde')}</span>
-          <span className={`font-titre text-sm font-bold ${actuel.solde >= 0 ? 'text-up' : 'text-down'}`}>
-            {formaterMilliards(enMilliards(actuel.solde), langue)}
-            <span className="ml-2 text-xs font-semibold text-slate-400">
-              {formaterNombre(actuel.solde, 1, langue)} %
+          <span className="flex flex-col items-end">
+            <span className={`font-titre text-sm font-bold ${actuel.solde >= 0 ? 'text-up' : 'text-down'}`}>
+              <span>{formaterMilliards(enMilliards(actuel.solde), langue)}</span>
+              <span className="ml-2 text-xs font-semibold text-slate-400">
+                {formaterNombre(actuel.solde, 1, langue)} %
+              </span>
             </span>
+            {formaterMilliardsLocal(enMilliards(actuel.solde), pays.id, langue) && (
+              <span className="font-sans text-[10px] font-normal text-slate-500">
+                ≈ {formaterMilliardsLocal(enMilliards(actuel.solde), pays.id, langue)}
+              </span>
+            )}
           </span>
         </div>
         {aChangement && (
@@ -286,6 +304,7 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
 
 /** Ligne du budget : nom, montant, variation, boutons −5 % / +5 %. */
 function LigneBudget({
+  paysId,
   nom,
   montant,
   part,
@@ -294,6 +313,7 @@ function LigneBudget({
   onVariation,
   langue,
 }: {
+  paysId: string;
   nom: string;
   montant: number;
   part?: number;
@@ -303,24 +323,24 @@ function LigneBudget({
   langue: Langue;
 }) {
   const { t } = useTranslation();
+  const nonModifiable = !!disabled || (part !== undefined && part === 0);
+  const local = formaterMilliardsLocal(montant, paysId, langue);
   return (
     <div
       className={`flex items-center justify-between gap-2 rounded-lg p-2 ${
-        disabled ? 'bg-white/5' : 'bg-white/[0.07]'
+        nonModifiable ? 'bg-white/5' : 'bg-white/[0.07]'
       }`}
       data-testid="ligne-budget"
     >
       <div className="min-w-0 flex-1">
-        <div
-          className={`text-sm font-semibold ${disabled ? 'text-slate-500' : 'text-slate-100'}`}
-          {...(disabled ? { title: t('panneau.pas_encore_disponible') } : {})}
-        >
+        <div className={`text-sm font-semibold ${nonModifiable ? 'text-slate-500' : 'text-slate-100'}`}>
           {nom}
         </div>
         <div className="text-xs text-slate-400">
           {formaterMilliards(montant, langue)}
           {part !== undefined && ` · ${formaterNombre(part, 1, langue)} %`}
         </div>
+        {local && <div className="text-[10px] text-slate-500">≈ {local}</div>}
         {variation !== 0 && (
           <div
             className={`text-xs font-bold ${variation > 0 ? 'text-up' : 'text-down'}`}
@@ -330,20 +350,26 @@ function LigneBudget({
           </div>
         )}
       </div>
-      <div className="flex shrink-0 gap-1.5">
-        <BoutonVariation
-          icone="minus"
-          disabled={!!disabled}
-          onClick={() => onVariation(-5)}
-          ariaLabel={`${nom} −5 %`}
-        />
-        <BoutonVariation
-          icone="plus"
-          disabled={!!disabled}
-          onClick={() => onVariation(5)}
-          ariaLabel={`${nom} +5 %`}
-        />
-      </div>
+      {nonModifiable ? (
+        <span className="shrink-0 px-1 text-xs text-slate-500">
+          {t(part === 0 ? 'budget.absent' : 'budget.fixe')}
+        </span>
+      ) : (
+        <div className="flex shrink-0 gap-1.5">
+          <BoutonVariation
+            icone="minus"
+            disabled={false}
+            onClick={() => onVariation(-5)}
+            ariaLabel={`${nom} −5 %`}
+          />
+          <BoutonVariation
+            icone="plus"
+            disabled={false}
+            onClick={() => onVariation(5)}
+            ariaLabel={`${nom} +5 %`}
+          />
+        </div>
+      )}
     </div>
   );
 }

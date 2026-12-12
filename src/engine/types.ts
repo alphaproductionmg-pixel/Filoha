@@ -837,6 +837,8 @@ export interface GameState {
   /** État des événements (en cours, historique, délais, drapeaux, §9).
    *  Tolérant si absent : listes vides. */
   evenements?: EtatEvenements;
+  /** Tour où le budget a été validé (pour le briefing du mois d'application). */
+  budgetValideAuTour?: number;
 }
 
 /** Un changement d'une statistique, pour le rapport mensuel. */
@@ -902,6 +904,8 @@ export interface RapportMensuel {
   risques: RisquesMois;
   /** Sondage du mois (affiché dans la barre Popularité et le panneau Sondages). */
   sondage: SondageMensuel;
+  /** true si un budget validé le tour précédent entre en vigueur ce mois-ci. */
+  budgetEnVigueur?: boolean;
 }
 
 /* ------------------------------------------------------------------ */

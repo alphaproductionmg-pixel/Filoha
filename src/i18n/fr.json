@@ -10,6 +10,40 @@
     "parametres": "Paramètres",
     "aucune_sauvegarde": "Aucune sauvegarde pour le moment"
   },
+  "commun": {
+    "oui": "Oui",
+    "non": "Non",
+    "retour": "Retour"
+  },
+  "sauvegarde": {
+    "charger_une_partie": "Charger une partie",
+    "automatique": "Sauvegarde automatique",
+    "emplacement": "Emplacement {{numero}}",
+    "emplacement_vide": "Emplacement vide",
+    "bouton_charger": "Charger",
+    "exporter": "Exporter",
+    "supprimer": "Supprimer",
+    "aria_charger": "Charger : {{titre}}",
+    "aria_exporter": "Exporter : {{titre}}",
+    "aria_supprimer": "Supprimer : {{titre}}",
+    "importer": "Importer un fichier .json",
+    "tour": "Tour {{tour}}",
+    "popularite": "Popularité : {{valeur}}",
+    "date_reelle": "Sauvegardée le {{date}}",
+    "confirmation_suppression": "Supprimer cette sauvegarde ?",
+    "confirmation_nouvelle": "La partie automatique en cours sera remplacée.",
+    "confirmation_remplacement": "Remplacer la sauvegarde de {{pays}}, {{date}} ?",
+    "reprendre": "Reprendre",
+    "sauvegarder": "Sauvegarder",
+    "succes": "Partie sauvegardée.",
+    "menu_principal": "Menu principal",
+    "erreur_ecriture": "La sauvegarde n’a pas pu être enregistrée.",
+    "erreurs": {
+      "vide": "Aucune sauvegarde à cet emplacement.",
+      "abimee": "Sauvegarde abîmée",
+      "trop_recente": "Sauvegarde créée avec une version plus récente du jeu"
+    }
+  },
   "parametres": {
     "titre": "Paramètres",
     "langue": "Langue",
@@ -282,6 +316,7 @@
     "montant_an": "par an",
     "variation": "Variation",
     "fixe": "Fixe",
+    "absent": "Absent dans ce pays",
     "interet": "Intérêts de la dette",
     "valider": "Valider le budget",
     "annuler": "Annuler",
