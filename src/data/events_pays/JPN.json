@@ -1,0 +1,161 @@
+[
+  {
+    "id": "seisme_japon",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Séisme",
+      "en": "Earthquake"
+    },
+    "texte": {
+      "fr": "Un séisme important secoue le Japon.",
+      "en": "A major earthquake shakes Japan."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.1,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Évacuer et aide",
+          "en": "Evacuate and aid"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 1,
+          "sante": -1,
+          "tresor": -2
+        },
+        "coutTresorPctPib": 0.3
+      },
+      {
+        "texte": {
+          "fr": "Résilience",
+          "en": "Resilience"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "popularite": 1,
+          "infrastructures": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.4
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "sante": -2,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "seismes",
+    "majeur": true
+  },
+  {
+    "id": "typhons_jpn",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Typhons",
+      "en": "Typhoons"
+    },
+    "texte": {
+      "fr": "Des typhons frappent les côtes.",
+      "en": "Typhoons strike the coasts."
+    },
+    "conditions": {},
+    "recurrentId": "typhons",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "missiles_nord_coreens_jpn",
+    "categorie": "international",
+    "titre": {
+      "fr": "Missiles nord-coréens",
+      "en": "North Korean missiles"
+    },
+    "texte": {
+      "fr": "Des lancements de missiles nord-coréens alarment.",
+      "en": "North Korean missile launches alarm."
+    },
+    "conditions": {},
+    "recurrentId": "missiles_nord_coreens",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Diplomatie",
+          "en": "Diplomacy"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -1,
+          "stabilite": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Riposter",
+          "en": "Retaliate"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "croissance": -1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  }
+]

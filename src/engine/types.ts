@@ -368,6 +368,12 @@ export interface IndicateursRealisme {
   relations_bailleurs: string[];
   /** Capacité de l'État, 0–100 (« annoncer ≠ réaliser »). */
   capacite_etat: IndicateurRealiste;
+  /** Emploi agricole, % de la population active (Banque mondiale, SL.AGR.EMPL.ZS). */
+  emploi_agricole: IndicateurRealiste;
+  /** Population urbaine, % de la population (Banque mondiale, SP.URB.TOTL.IN.ZS). */
+  population_urbaine: IndicateurRealiste;
+  /** Accès à Internet, % de la population (Banque mondiale, IT.NET.USER.ZS). */
+  internet: IndicateurRealiste;
 }
 
 /** Monnaie du pays (réalisme économique, étape 11 et suivantes). */
@@ -464,11 +470,13 @@ export interface MemoireHistorique {
   declencheur: {
     /** Statistique ou situation surveillée (ex. « infrastructures », « inflation »). */
     variable: string;
-    /** Seuil maximal (le souvenir se réveille si la valeur DESCEND sous ce seuil). */
+    /** Seuil maximal (le souvenir se réveille si la valeur DESCEND sous ce seuil, « ≤ »). */
     seuil_max?: number;
-    /** Seuil minimal (le souvenir se réveille si la valeur MONTE au-dessus de ce seuil). */
+    /** Seuil minimal (le souvenir se réveille si la valeur MONTE au-dessus de ce seuil, « ≥ »). */
     seuil_min?: number;
   };
+  /** Fréquence historique réelle de l'événement mémoire (par mois). */
+  frequenceMensuelle?: number;
   /** Effets multiplicateurs activés (ex. probabilite_manifestation_x : 2.5). */
   effet: Record<string, number>;
   texte: NomTraduit;
@@ -518,6 +526,174 @@ export interface ProfilPays {
   sources: string[];
   /** Année des données de référence (ex. « 2025 »). */
   date_donnees: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* Evenements (etape 07)                                              */
+/* ------------------------------------------------------------------ */
+
+/** Catégorie d'un événement (pour le tri et l'affichage). */
+export type CategorieEvenement =
+  | 'catastrophe'
+  | 'economie'
+  | 'politique'
+  | 'social'
+  | 'international'
+  | 'securite'
+  | 'personnel';
+
+/** Effets nommés d'un choix : deltas sur les statistiques (ex. « pop : −3 »). */
+export type EffetsStats = Partial<Record<keyof Statistiques, number>>;
+
+/** Conditions de déclenchement d'un événement (§3a : toutes optionnelles, en ET). */
+export interface ConditionsEvenement {
+  /** Bornes sur une statistique (ex. « éducation ≤ 45 »). Toutes en ET. */
+  stat_min?: Record<string, number>;
+  stat_max?: Record<string, number>;
+  /** Types de système politique autorisés. */
+  type_systeme?: TypeSystemePolitique[];
+  /** Régimes actuels (scénario) autorisés. */
+  regime_actuel?: string[];
+  /** Bornes sur un champ de la mentalité du pays. */
+  mentalite_min?: Record<string, number>;
+  mentalite_max?: Record<string, number>;
+  /** Variation max d'un poste du budget (étape 05, ex. éducation ≤ −10 %). */
+  budget_poste_variation_max?: Record<string, number>;
+  /** L'événement ne se déclenche pas si un autre événement est passé récent. */
+  evenement_passe?: { id: string; delaiMois: number };
+  /** Marqueurs posés par un choix (drapeaux) requis. */
+  drapeau?: string[];
+  /** Marqueurs à poser après le déclenchement (pour les suites). */
+  pose_drapeau?: string[];
+  /**
+   * Alternatives (logique OU) : si présent, AU MOINS UNE de ces conditions
+   * doit être satisfaite en plus des conditions principales (qui restent en ET).
+   * Permet les déclencheurs « A ou B » du plan (§7a, ex. greve_enseignants).
+   */
+  ou?: ConditionsEvenement[];
+}
+
+/** Résultat incertain d'un choix (§6 : chanceSucces = base + Σ facteur×(stat−50)/50). */
+export interface ResultatIncertain {
+  /** Chance de base (sans facteurs). */
+  base: number;
+  /** Facteurs : { cle statistique, facteur } ; somme pondérée au-delà de 50. */
+  facteurs: { cle: string; facteur: number }[];
+}
+
+/** Suite d'un choix : un autre événement peut se déclencher plus tard. */
+export interface SuiteChoix {
+  evenementId: string;
+  /** Plage de mois (relatifs) où la suite peut survenir. */
+  dansMois: [number, number];
+  probabilite: number;
+}
+
+/** Effet différé d'un choix d'événement. */
+export interface EffetDiffereChoix {
+  dansMois: number;
+  effets: EffetsStats;
+  cause: NomTraduit;
+}
+
+/** Un choix possible d'un événement (§3). */
+export interface ChoixEvenement {
+  texte: NomTraduit;
+  /** Coût en capital politique (multiplié par le multiplicateur de niveau). */
+  coutCapital: number;
+  /** Dépense ponctuelle en % du PIB (optionnel). */
+  coutTresorPctPib?: number;
+  /** Effets immédiats sur les statistiques. */
+  effets: EffetsStats;
+  /** Effets différés (« Dans N mois : … »). */
+  effetsDifferes?: EffetDiffereChoix[];
+  /** Suites possibles. */
+  suite?: SuiteChoix[];
+  /** Résultat incertain (§6). */
+  incertain?: ResultatIncertain;
+  /** Ministre concerné (utilisé à l'étape 08, compétence). */
+  ministreConcerne?: string;
+}
+
+/** Phase d'une crise sur plusieurs mois (§5, modèle du cyclone MDG). */
+export interface PhaseCrise {
+  id: string;
+  libelle: NomTraduit;
+  /** Mois relatif au déclenchement (0 = mois de l'événement). */
+  moment: number;
+  /** Choix proposés à cette phase (absent = phase automatique). */
+  choix?: ChoixEvenement[];
+  /** Effets automatiques de la phase. */
+  effets?: EffetsStats;
+}
+
+/** Un événement possible (universel ou par pays), décrit par les données JSON. */
+export interface Evenement {
+  id: string;
+  categorie: CategorieEvenement;
+  /** Pays concernés (absent = universel). */
+  pays?: string[];
+  /** Identifiant du récurrent du profil qui déclenche cet événement (§4.1). */
+  recurrentId?: string;
+  /** Identifiant de la mémoire historique du profil qui déclenche cet événement (§4.2). */
+  memoireId?: string;
+  /**
+   * Universel remplacé par un récurrent du pays du même type (règle : un
+   * universel ne sort pas dans un pays qui a déjà un récurrent du même type,
+   * ex. `secheresse` universel remplacé par le récurrent `secheresse` de MAR).
+   */
+  remplacePar?: string[];
+  titre: NomTraduit;
+  texte: NomTraduit;
+  conditions: ConditionsEvenement;
+  /** Probabilité mensuelle AVANT les multiplicateurs (§4). */
+  probabiliteMensuelle: number;
+  /** Mois de l'année où il peut survenir (saisons, 1 = janvier). */
+  mois?: number[];
+  /** Délai de réapparition en mois (« cooldown »). */
+  delaiReapparitionMois: number;
+  /** Une seule fois par partie. */
+  unique?: boolean;
+  /** Compte dans la limite « 1 majeur par mois ». */
+  majeur?: boolean;
+  /** Crises sur plusieurs mois (§5). */
+  phases?: PhaseCrise[];
+  /** Choix proposés (2 à 4). */
+  choix: ChoixEvenement[];
+  /** Index du choix appliqué si le joueur ne répond pas (audit, mode auto). */
+  choixParDefaut: number;
+  /** Contexte historique (obligatoire pour les événements par pays). */
+  contexteHistorique?: { texte: NomTraduit; source: string; dateVerification: string };
+}
+
+/** Un événement en cours de crise (phase active) ou en attente de choix. */
+export interface EvenementEnCours {
+  id: string;
+  date: DateJeu;
+  /** Index de la phase active (0 = phase de déclenchement). */
+  phaseIndex: number;
+  /** Choix fait pour la phase courante (null si en attente). */
+  choix: number | null;
+  /** Titre mémorisé pour l'affichage. */
+  titre: NomTraduit;
+}
+
+/** Un événement résolu, dans l'historique (Dossiers). */
+export interface HistoriqueEvenement {
+  id: string;
+  date: DateJeu;
+  /** Index du choix fait. */
+  choix: number;
+}
+
+/** État des événements dans une partie (§9). Tolérant si absent : listes vides. */
+export interface EtatEvenements {
+  enCours: EvenementEnCours[];
+  historique: HistoriqueEvenement[];
+  /** Dernier mois de déclenchement par identifiant (délai de réapparition). */
+  derniereApparition: Record<string, number>;
+  /** Marqueurs posés par des choix. */
+  drapeaux: string[];
 }
 
 /**
@@ -660,6 +836,15 @@ export interface GameState {
   /** Somme des chocs de prix DÉJÀ incluse dans `statistiques.inflation`
    *  (appliquée au dernier tour). 0 sans choc. */
   chocPrixApplique: number;
+  /**
+   * Événements (étape 07). Réglage : avec `evenementsActifs = false`, aucun
+   * événement ne se déclenche (audit « sans action » identique, règle d'or 1).
+   * Absent = faux (compatibilité non-régression : `etatPour` ne le pose pas).
+   */
+  evenementsActifs?: boolean;
+  /** État des événements (en cours, historique, délais, drapeaux, §9).
+   *  Tolérant si absent : listes vides. */
+  evenements?: EtatEvenements;
   /** Tour où le budget a été validé (pour le briefing du mois d'application). */
   budgetValideAuTour?: number;
 }

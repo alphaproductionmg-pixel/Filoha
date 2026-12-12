@@ -1,0 +1,180 @@
+[
+  {
+    "id": "delestages_eskom",
+    "categorie": "social",
+    "titre": {
+      "fr": "Délestages Eskom",
+      "en": "Eskom power cuts"
+    },
+    "texte": {
+      "fr": "Les délestages d'Eskom ravive les tensions sociales.",
+      "en": "Eskom power cuts revive social tensions."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.5,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Résoudre les délestages",
+          "en": "Fix the cuts"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 2,
+          "infrastructures": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Communication",
+          "en": "Communication"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -1,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "tensions": 3,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "majeur": true,
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Délestages 2021 et émeutes.",
+        "en": "2021 power cuts and riots."
+      },
+      "source": "Mémoire historique ZAF",
+      "dateVerification": "2026-12"
+    },
+    "recurrentId": "delestages"
+  },
+  {
+    "id": "greves_mines_zaf",
+    "categorie": "social",
+    "titre": {
+      "fr": "greves_mines",
+      "en": "greves_mines"
+    },
+    "texte": {
+      "fr": "Événement récurrent.",
+      "en": "Recurrent event."
+    },
+    "conditions": {},
+    "recurrentId": "greves_mines",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Céder",
+          "en": "Give in"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "tresor": -1,
+          "tensions": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Réformer",
+          "en": "Reform"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -2,
+          "sante": 1,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "manifestations_services_publics_zaf",
+    "categorie": "social",
+    "titre": {
+      "fr": "Manifestations des services publics",
+      "en": "Public service protests"
+    },
+    "texte": {
+      "fr": "Les fonctionnaires manifestent contre leurs conditions.",
+      "en": "Civil servants protest their conditions."
+    },
+    "conditions": {},
+    "recurrentId": "manifestations_services_publics",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Céder",
+          "en": "Give in"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "tresor": -1,
+          "tensions": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Réformer",
+          "en": "Reform"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -2,
+          "sante": 1,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  }
+]

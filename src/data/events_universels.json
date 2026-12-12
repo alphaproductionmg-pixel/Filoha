@@ -1,0 +1,1346 @@
+[
+  {
+    "id": "greve_enseignants",
+    "categorie": "social",
+    "titre": {
+      "fr": "Grève des enseignants",
+      "en": "Teachers' strike"
+    },
+    "texte": {
+      "fr": "Les enseignants paralysent les écoles : ils exigent une revalorisation salariale. La masse salariale de l'éducation est en jeu.",
+      "en": "Teachers are paralysing schools: they demand a pay raise. The education wage bill is at stake."
+    },
+    "conditions": {
+      "budget_poste_variation_max": {
+        "education": 0
+      },
+      "ou": [
+        {
+          "stat_min": {
+            "inflation": 8
+          }
+        }
+      ]
+    },
+    "probabiliteMensuelle": 0.0104,
+    "mois": null,
+    "delaiReapparitionMois": 6,
+    "majeur": true,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Céder 20 %",
+          "en": "Give in 20%"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": -1,
+          "education": 2,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.15,
+        "suite": [
+          {
+            "evenementId": "greve_medecins",
+            "dansMois": [
+              1,
+              3
+            ],
+            "probabilite": 0.3
+          }
+        ],
+        "ministreConcerne": "ministre_education"
+      },
+      {
+        "texte": {
+          "fr": "Négocier 10 % sur 2 mois",
+          "en": "Negotiate 10% over 2 months"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "education": 1
+        },
+        "coutTresorPctPib": 0.05,
+        "effetsDifferes": [
+          {
+            "dansMois": 2,
+            "effets": {
+              "education": 1
+            },
+            "cause": {
+              "fr": "Accord éducatif : +1 éducation",
+              "en": "Education deal: +1 education"
+            }
+          }
+        ],
+        "ministreConcerne": "ministre_education"
+      },
+      {
+        "texte": {
+          "fr": "Refuser",
+          "en": "Refuse"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -2,
+          "tensions": 3,
+          "education": -1
+        },
+        "coutTresorPctPib": 0,
+        "suite": [
+          {
+            "evenementId": "greve_longue",
+            "dansMois": [
+              1,
+              1
+            ],
+            "probabilite": 1.0
+          }
+        ],
+        "ministreConcerne": "ministre_education"
+      }
+    ],
+    "choixParDefaut": 2,
+    "unique": true
+  },
+  {
+    "id": "greve_medecins",
+    "categorie": "social",
+    "titre": {
+      "fr": "Grève des médecins",
+      "en": "Doctors' strike"
+    },
+    "texte": {
+      "fr": "Les médecins rejoint la grève : les services de santé sont sous tension.",
+      "en": "Doctors join the strike: health services are under strain."
+    },
+    "conditions": {
+      "evenement_passe": {
+        "id": "greve_enseignants",
+        "delaiMois": 4
+      }
+    },
+    "probabiliteMensuelle": 0.039,
+    "delaiReapparitionMois": 6,
+    "majeur": true,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Céder 30 %",
+          "en": "Give in 30%"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "popularite": -1,
+          "sante": 2,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2,
+        "ministreConcerne": "ministre_sante"
+      },
+      {
+        "texte": {
+          "fr": "Négocier",
+          "en": "Negotiate"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1
+        },
+        "coutTresorPctPib": 0.05,
+        "ministreConcerne": "ministre_sante"
+      },
+      {
+        "texte": {
+          "fr": "Usine à gaz (réquisitionner)",
+          "en": "Force via requisition"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -3,
+          "stabilite": -2,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0,
+        "ministreConcerne": "ministre_sante"
+      }
+    ],
+    "choixParDefaut": 0
+  },
+  {
+    "id": "greve_longue",
+    "categorie": "social",
+    "titre": {
+      "fr": "Grève longue du secteur public",
+      "en": "Long public-sector strike"
+    },
+    "texte": {
+      "fr": "La grève s'éternise dans tout le secteur public. Le pays commence à s'essouffler.",
+      "en": "The strike drags on across the public sector. The country is running out of steam."
+    },
+    "conditions": {
+      "evenement_passe": {
+        "id": "greve_enseignants",
+        "delaiMois": 3
+      }
+    },
+    "probabiliteMensuelle": 0,
+    "delaiReapparitionMois": 6,
+    "majeur": true,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Céder tard",
+          "en": "Give in late"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": -3,
+          "tensions": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.1,
+        "suite": [
+          {
+            "evenementId": "greve_generale",
+            "dansMois": [
+              1,
+              1
+            ],
+            "probabilite": 0.5
+          }
+        ]
+      },
+      {
+        "texte": {
+          "fr": "Envoyer les forces de l'ordre",
+          "en": "Send in the forces"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -4,
+          "stabilite": -2,
+          "tensions": 3
+        },
+        "coutTresorPctPib": 0,
+        "suite": [
+          {
+            "evenementId": "greve_generale",
+            "dansMois": [
+              1,
+              1
+            ],
+            "probabilite": 0.5
+          }
+        ],
+        "incertain": {
+          "base": 0.5,
+          "facteurs": [
+            {
+              "cle": "soutienArmee",
+              "facteur": 0.3
+            },
+            {
+              "cle": "liberte",
+              "facteur": -0.2
+            },
+            {
+              "cle": "culture_contestation",
+              "facteur": -0.2
+            }
+          ]
+        }
+      },
+      {
+        "texte": {
+          "fr": "Laisser s'essouffler",
+          "en": "Let it run down"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -1,
+          "tensions": -2
+        },
+        "coutTresorPctPib": 0,
+        "effetsDifferes": [
+          {
+            "dansMois": 2,
+            "effets": {
+              "tensions": -2
+            },
+            "cause": {
+              "fr": "Le mouvement s'essouffle : tensions −2",
+              "en": "Movement runs down: tensions −2"
+            }
+          }
+        ]
+      }
+    ],
+    "choixParDefaut": 0
+  },
+  {
+    "id": "greve_generale",
+    "categorie": "social",
+    "titre": {
+      "fr": "Grève générale",
+      "en": "General strike"
+    },
+    "texte": {
+      "fr": "Le syndicat appelle à la grève générale. La paralysie menace tout le pays.",
+      "en": "The union calls a general strike. Paralysis threatens the whole country."
+    },
+    "conditions": {
+      "evenement_passe": {
+        "id": "greve_longue",
+        "delaiMois": 3
+      },
+      "mentalite_min": {
+        "culture_contestation": 60
+      }
+    },
+    "probabiliteMensuelle": 0,
+    "delaiReapparitionMois": 8,
+    "majeur": true,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Céder",
+          "en": "Give in"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": -3,
+          "stabilite": -2,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Faire face (répression)",
+          "en": "Face down (repression)"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -5,
+          "stabilite": -3,
+          "tensions": 3
+        },
+        "coutTresorPctPib": 0,
+        "incertain": {
+          "base": 0.5,
+          "facteurs": [
+            {
+              "cle": "soutienArmee",
+              "facteur": 0.3
+            },
+            {
+              "cle": "liberte",
+              "facteur": -0.2
+            },
+            {
+              "cle": "culture_contestation",
+              "facteur": -0.2
+            }
+          ]
+        }
+      },
+      {
+        "texte": {
+          "fr": "Ouvrir une concertation",
+          "en": "Open talks"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -1,
+          "tensions": -2
+        },
+        "coutTresorPctPib": 0.05,
+        "effetsDifferes": [
+          {
+            "dansMois": 3,
+            "effets": {
+              "stabilite": 1
+            },
+            "cause": {
+              "fr": " Concertation : stabilité +1",
+              "en": "Talks: stability +1"
+            }
+          }
+        ]
+      }
+    ],
+    "choixParDefaut": 0,
+    "unique": true
+  },
+  {
+    "id": "scandale_ministre",
+    "categorie": "politique",
+    "titre": {
+      "fr": "Scandale de corruption ministériel",
+      "en": "Ministerial corruption scandal"
+    },
+    "texte": {
+      "fr": "Un ministre est impliqué dans un scandale de détournement. La presse s'en empare.",
+      "en": "A minister is implicated in an embezzlement scandal. The press seizes on it."
+    },
+    "conditions": {
+      "stat_min": {
+        "corruption": 40
+      }
+    },
+    "probabiliteMensuelle": 0.013,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Limoger le ministre",
+          "en": "Dismiss the minister"
+        },
+        "coutCapital": 10,
+        "effets": {
+          "popularite": 2,
+          "corruption": -2
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Couvrir",
+          "en": "Cover it up"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "corruption": 2,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0,
+        "effetsDifferes": [
+          {
+            "dansMois": 3,
+            "effets": {
+              "corruption": 1
+            },
+            "cause": {
+              "fr": "Le scandale couvert : corruption +1",
+              "en": "Cover-up: corruption +1"
+            }
+          }
+        ]
+      },
+      {
+        "texte": {
+          "fr": "Enquête indépendante",
+          "en": "Independent inquiry"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "corruption": -3,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 2
+  },
+  {
+    "id": "manifestation_vie_chere",
+    "categorie": "social",
+    "titre": {
+      "fr": "Manifestations « vie chère »",
+      "en": "Cost-of-living protests"
+    },
+    "texte": {
+      "fr": "La hausse des prix déclenche des manifestations dans les villes.",
+      "en": "Rising prices trigger protests in the cities."
+    },
+    "conditions": {
+      "stat_min": {
+        "inflation": 8
+      }
+    },
+    "probabiliteMensuelle": 0.0156,
+    "delaiReapparitionMois": 4,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Baisser des taxes",
+          "en": "Cut taxes"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "popularite": 2,
+          "inflation": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Subventions ciblées",
+          "en": "Targeted subsidies"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "inflation": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.15
+      },
+      {
+        "texte": {
+          "fr": "Ignorer",
+          "en": "Ignore"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "tensions": 3
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 1
+  },
+  {
+    "id": "penurie_carburant",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Pénurie de carburant",
+      "en": "Fuel shortage"
+    },
+    "texte": {
+      "fr": "Les réserves de carburant s'épuisent ; les pompes sont en rupture.",
+      "en": "Fuel reserves are running low; pumps are dry."
+    },
+    "conditions": {
+      "stat_min": {
+        "tresor": 1
+      }
+    },
+    "probabiliteMensuelle": 0.013,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Importer d'urgence",
+          "en": "Emergency imports"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 1,
+          "inflation": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Rationner",
+          "en": "Ration"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -2,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Hausser les prix",
+          "en": "Raise prices"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "inflation": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 1
+  },
+  {
+    "id": "crise_bancaire",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Crise bancaire",
+      "en": "Banking crisis"
+    },
+    "texte": {
+      "fr": "Une banque majeure est au bord de la faillite. La confiance s'effrite.",
+      "en": "A major bank is on the verge of collapse. Confidence is eroding."
+    },
+    "conditions": {
+      "stat_min": {
+        "dette": 90
+      }
+    },
+    "probabiliteMensuelle": 0.0078,
+    "delaiReapparitionMois": 8,
+    "majeur": true,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Sauver la banque",
+          "en": "Bail out the bank"
+        },
+        "coutCapital": 8,
+        "effets": {
+          "popularite": -2,
+          "tresor": -1,
+          "stabilite": 2
+        },
+        "coutTresorPctPib": 1.0
+      },
+      {
+        "texte": {
+          "fr": "Laisser faire",
+          "en": "Let it fail"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "stabilite": -3,
+          "inflation": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0
+  },
+  {
+    "id": "investisseur_etranger",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Proposition d'investissement étranger",
+      "en": "Foreign investment offer"
+    },
+    "texte": {
+      "fr": "Un grand investisseur étranger propose de construire une usine dans le pays.",
+      "en": "A major foreign investor proposes to build a plant in the country."
+    },
+    "conditions": {
+      "stat_min": {
+        "stabilite": 50
+      }
+    },
+    "probabiliteMensuelle": 0.0104,
+    "delaiReapparitionMois": 8,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Accepter avec exonérations",
+          "en": "Accept with exemptions"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "croissance": 1,
+          "popularite": -1,
+          "corruption": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Négocier",
+          "en": "Negotiate"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "croissance": 1,
+          "popularite": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Refuser",
+          "en": "Refuse"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": 1,
+          "croissance": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 1
+  },
+  {
+    "id": "decouverte_ressource",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Découverte d'une ressource",
+      "en": "Resource discovery"
+    },
+    "texte": {
+      "fr": "Une grande réserve de ressources est découverte sur le territoire.",
+      "en": "A large resource reserve is discovered in the country."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.0065,
+    "delaiReapparitionMois": 0,
+    "unique": true,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Exploiter vite",
+          "en": "Exploit quickly"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "croissance": 1,
+          "environnement": -3,
+          "popularite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Fonds souverain",
+          "en": "Sovereign fund"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "croissance": 1,
+          "tresor": 1,
+          "popularite": 1
+        },
+        "coutTresorPctPib": 0,
+        "effetsDifferes": [
+          {
+            "dansMois": 12,
+            "effets": {
+              "croissance": -1
+            },
+            "cause": {
+              "fr": "Épuisement anticipé : croissance −1",
+              "en": "Premature depletion: growth −1"
+            }
+          }
+        ]
+      },
+      {
+        "texte": {
+          "fr": "Attendre une étude",
+          "en": "Wait for a study"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": 1,
+          "croissance": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 1
+  },
+  {
+    "id": "epidemie",
+    "categorie": "social",
+    "titre": {
+      "fr": "Épidémie",
+      "en": "Epidemic"
+    },
+    "texte": {
+      "fr": "Une épidémie se propage. Les systèmes de santé sont mis à l'épreuve.",
+      "en": "An epidemic is spreading. Health systems are being tested."
+    },
+    "conditions": {
+      "stat_max": {
+        "sante": 45
+      }
+    },
+    "probabiliteMensuelle": 0.0104,
+    "delaiReapparitionMois": 8,
+    "majeur": true,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Confinement local",
+          "en": "Local lockdown"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "sante": 2,
+          "popularite": -2,
+          "stabilite": -1,
+          "croissance": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Campagne de vaccination",
+          "en": "Vaccination campaign"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "sante": 3,
+          "popularite": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.15
+      },
+      {
+        "texte": {
+          "fr": "Minimiser",
+          "en": "Downplay"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "sante": -3,
+          "popularite": -3,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 1
+  },
+  {
+    "id": "secheresse",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Sécheresse agricole",
+      "en": "Agricultural drought"
+    },
+    "texte": {
+      "fr": "La sécheresse ravager les récoltes. Les agriculteurs sont en difficulté.",
+      "en": "Drought is wrecking the harvest. Farmers are in difficulty."
+    },
+    "probabiliteMensuelle": 0.013,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Aide aux agriculteurs",
+          "en": "Aid farmers"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "inflation": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Importer pour stabiliser",
+          "en": "Import to stabilise"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "inflation": -1,
+          "popularite": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "inflation": 2,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 1,
+    "remplacePar": [
+      "secheresse"
+    ]
+  },
+  {
+    "id": "inondations",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Inondations",
+      "en": "Floods"
+    },
+    "texte": {
+      "fr": "Des pluies torrentielles provoquent des inondations meurtrières.",
+      "en": "Torrential rains cause deadly floods."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.0104,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Aide d'urgence",
+          "en": "Emergency aid"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "stabilite": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.15
+      },
+      {
+        "texte": {
+          "fr": "Aide internationale",
+          "en": "International aid"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": 1,
+          "tresor": 1,
+          "corruption": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "remplacePar": [
+      "inondations"
+    ]
+  },
+  {
+    "id": "journaliste_arrete",
+    "categorie": "politique",
+    "titre": {
+      "fr": "Journaliste arrêté",
+      "en": "Journalist arrested"
+    },
+    "texte": {
+      "fr": "Un journaliste d'investigation est arrêté. Les libertés sont en cause.",
+      "en": "An investigative journalist is arrested. Freedoms are at stake."
+    },
+    "conditions": {
+      "stat_max": {
+        "liberte": 50
+      }
+    },
+    "probabiliteMensuelle": 0.0104,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Libérer",
+          "en": "Release"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "popularite": 2,
+          "liberte": 2,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Procès",
+          "en": "Prosecute"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -3,
+          "liberte": -2,
+          "stabilite": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Silence",
+          "en": "Silence"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "liberte": -2,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0
+  },
+  {
+    "id": "rumeur_sante_president",
+    "categorie": "personnel",
+    "titre": {
+      "fr": "Rumeur sur la santé du président",
+      "en": "Rumour about the president's health"
+    },
+    "texte": {
+      "fr": "Des rumeurs circulent sur l'état de santé du président.",
+      "en": "Rumours are circulating about the president's health."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.0078,
+    "delaiReapparitionMois": 8,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Démentir",
+          "en": "Deny"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Bulletin médical",
+          "en": "Medical bulletin"
+        },
+        "coutCapital": 1,
+        "effets": {
+          "popularite": 1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Ignorer",
+          "en": "Ignore"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0
+  },
+  {
+    "id": "cyberattaque",
+    "categorie": "securite",
+    "titre": {
+      "fr": "Cyberattaque",
+      "en": "Cyberattack"
+    },
+    "texte": {
+      "fr": "Les infrastructures numériques subissent une cyberattaque massive.",
+      "en": "Digital infrastructure suffers a massive cyberattack."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.0013,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Payer",
+          "en": "Pay"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Reconstruire",
+          "en": "Rebuild"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": -1,
+          "infrastructures": -2,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.15
+      },
+      {
+        "texte": {
+          "fr": "Accuser un pays",
+          "en": "Blame a country"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -1,
+          "tensions": 2,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 1
+  },
+  {
+    "id": "refugies_frontiere",
+    "categorie": "international",
+    "titre": {
+      "fr": "Réfugiés à la frontière",
+      "en": "Refugees at the border"
+    },
+    "texte": {
+      "fr": "Un voisin en crise provoque un afflux de réfugiés à la frontière.",
+      "en": "A neighbour in crisis triggers a refugee flow at the border."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.0091,
+    "delaiReapparitionMois": 8,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Accueillir",
+          "en": "Welcome"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": -1,
+          "sante": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Fermer",
+          "en": "Close"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -3,
+          "stabilite": 1,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Demander de l'aide",
+          "en": "Ask for aid"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -1,
+          "tresor": 1
+        },
+        "coutTresorPctPib": 0.05
+      }
+    ],
+    "choixParDefaut": 2
+  },
+  {
+    "id": "sommet_international",
+    "categorie": "international",
+    "titre": {
+      "fr": "Sommet international",
+      "en": "International summit"
+    },
+    "texte": {
+      "fr": "Le pays est invité à un sommet international important.",
+      "en": "The country is invited to an important international summit."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.0065,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Y aller",
+          "en": "Attend"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 1,
+          "stabilite": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Envoyer un ministre",
+          "en": "Send a minister"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -1,
+          "stabilite": 1
+        },
+        "coutTresorPctPib": 0.05
+      }
+    ],
+    "choixParDefaut": 1
+  },
+  {
+    "id": "record_sportif",
+    "categorie": "social",
+    "titre": {
+      "fr": "Record sportif national",
+      "en": "National sporting record"
+    },
+    "texte": {
+      "fr": "Une équipe nationale remporte un grand événement sportif.",
+      "en": "A national team wins a major sporting event."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.0065,
+    "delaiReapparitionMois": 12,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Fête nationale",
+          "en": "National celebration"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 3,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Simple message",
+          "en": "Simple message"
+        },
+        "coutCapital": 1,
+        "effets": {
+          "popularite": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 1
+  },
+  {
+    "id": "criminalite_en_hausse",
+    "categorie": "securite",
+    "titre": {
+      "fr": "Criminalité en hausse",
+      "en": "Rising crime"
+    },
+    "texte": {
+      "fr": "La criminalité augmente dans les grandes villes.",
+      "en": "Crime is rising in the major cities."
+    },
+    "conditions": {
+      "stat_min": {
+        "criminalite": 55
+      }
+    },
+    "probabiliteMensuelle": 0.013,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Police renforcée",
+          "en": "Strengthened police"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "criminalite": -3,
+          "popularite": -1,
+          "liberte": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Prévention",
+          "en": "Prevention"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "criminalite": -2,
+          "popularite": 1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "criminalite": 2,
+          "popularite": -2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 1
+  },
+  {
+    "id": "motion_parlement",
+    "categorie": "politique",
+    "titre": {
+      "fr": "Motion de renversement",
+      "en": "Motion of no confidence"
+    },
+    "texte": {
+      "fr": "Une motion de renversement est déposée contre le gouvernement.",
+      "en": "A motion of no confidence is tabled against the government."
+    },
+    "conditions": {
+      "stat_max": {
+        "soutienParlement": 35
+      }
+    },
+    "probabiliteMensuelle": 0.0078,
+    "delaiReapparitionMois": 6,
+    "majeur": true,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Négocier",
+          "en": "Negotiate"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": -2,
+          "soutienParlement": 3
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Remaniement",
+          "en": "Reshuffle"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "popularite": -1,
+          "soutienParlement": 4,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Passer en force",
+          "en": "Push through"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -4,
+          "soutienParlement": -3,
+          "stabilite": -2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0
+  }
+]

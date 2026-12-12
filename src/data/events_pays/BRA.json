@@ -1,0 +1,167 @@
+[
+  {
+    "id": "incendies_amazonie",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Incendies en Amazonie",
+      "en": "Amazon fires"
+    },
+    "texte": {
+      "fr": "Les incendies en Amazonie ravagent la forêt et la biodiversité.",
+      "en": "Amazon fires ravage the forest and biodiversity."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.15,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Lutte active",
+          "en": "Active firefighting"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 1,
+          "environnement": 2,
+          "tresor": -2
+        },
+        "coutTresorPctPib": 0.3
+      },
+      {
+        "texte": {
+          "fr": "Réglementation",
+          "en": "Regulation"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": -1,
+          "environnement": 1,
+          "croissance": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "environnement": -3,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "incendies_amazonie",
+    "mois": [
+      7,
+      8,
+      9
+    ],
+    "majeur": true
+  },
+  {
+    "id": "inondations_bra",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Inondations",
+      "en": "Floods"
+    },
+    "texte": {
+      "fr": "Des inondations majeures touchent le pays.",
+      "en": "Major floods hit the country."
+    },
+    "conditions": {},
+    "recurrentId": "inondations",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "violence_gangs_bra",
+    "categorie": "sécurité",
+    "titre": {
+      "fr": "Violence des gangs",
+      "en": "Gang violence"
+    },
+    "texte": {
+      "fr": "La violence des gangs s'intensifie.",
+      "en": "Gang violence intensifies."
+    },
+    "conditions": {},
+    "recurrentId": "violence_gangs",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Réponse forte",
+          "en": "Strong response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "stabilite": 2,
+          "popularite": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Négocier",
+          "en": "Negotiate"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "tensions": -1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "stabilite": -2,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  }
+]

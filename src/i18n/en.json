@@ -326,5 +326,15 @@
     "grisee": "Greyed out",
     "inclus": "included in",
     "aperçu": "Preview of new balance"
+  },
+  "evenement": {
+    "pas_assez_capital": "Not enough capital ({{capital}})",
+    "contexte_historique": "Historical context",
+    "source": "Source",
+    "cout_capital": "Capital cost",
+    "cout_tresor": "Treasury cost",
+    "milliards": "bn",
+    "risque": "Risk",
+    "dans_mois": "In {{mois}} months"
   }
 }

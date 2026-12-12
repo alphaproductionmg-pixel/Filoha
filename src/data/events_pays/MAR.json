@@ -1,0 +1,186 @@
+[
+  {
+    "id": "genz_212",
+    "categorie": "social",
+    "titre": {
+      "fr": "Mouvement GenZ 212",
+      "en": "GenZ 212 movement"
+    },
+    "texte": {
+      "fr": "Le mouvement GenZ 212 resurgit sur les réseaux et dans la rue.",
+      "en": "The GenZ 212 movement resurfaces online and in the streets."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.5,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Dialoguer",
+          "en": "Dialogue"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": -1,
+          "tensions": -3,
+          "liberte": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Réprimer",
+          "en": "Repress"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -4,
+          "liberte": -2,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0,
+        "incertain": {
+          "base": 0.5,
+          "facteurs": [
+            {
+              "cle": "soutienArmee",
+              "facteur": 0.3
+            },
+            {
+              "cle": "liberte",
+              "facteur": -0.2
+            },
+            {
+              "cle": "culture_contestation",
+              "facteur": -0.2
+            }
+          ]
+        }
+      },
+      {
+        "texte": {
+          "fr": "Céder",
+          "en": "Give in"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "popularite": 1,
+          "tresor": -1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0.2
+      }
+    ],
+    "choixParDefaut": 0,
+    "memoireId": "genz_212_2025",
+    "majeur": true,
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Mouvement GenZ 212 de 2025 (mémoire genz_212_2025).",
+        "en": "GenZ 212 movement of 2025 (genz_212_2025 memory)."
+      },
+      "source": "Mémoire historique MAR",
+      "dateVerification": "2026-12"
+    }
+  },
+  {
+    "id": "secheresse_mar",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Sécheresse",
+      "en": "Drought"
+    },
+    "texte": {
+      "fr": "Une sécheresse affecte les récoltes.",
+      "en": "A drought affects harvests."
+    },
+    "conditions": {},
+    "recurrentId": "secheresse",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "crises_algerie_mar",
+    "categorie": "international",
+    "titre": {
+      "fr": "Crises avec l'Algérie",
+      "en": "Crises with Algeria"
+    },
+    "texte": {
+      "fr": "Des tensions avec l'Algérie perturbent les relations.",
+      "en": "Tensions with Algeria disrupt relations."
+    },
+    "conditions": {},
+    "recurrentId": "crises_algerie",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Diplomatie",
+          "en": "Diplomacy"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -1,
+          "stabilite": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Riposter",
+          "en": "Retaliate"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "croissance": -1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  }
+]

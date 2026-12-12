@@ -1038,3 +1038,302 @@ TOUT EST OK (0 point(s) ATTENTION a lire). Tu peux pousser et ouvrir la PR.
 - Contrôle Playwright personnalisé (sans modifier les scripts de vérification) : **320×568 et 360×640**, 15 libellés de boutons examinés à chaque taille; tous contenus dans leur bouton, zéro chevauchement avec image ou cadenas. À 320×568, cases gauche de 45 px, icônes 28 px et texte 10 px.
 - Vérification règle 23, commit `1f2b77f` : TypeScript OK; **304 tests verts, trois fois**; build OK; audit 15 pays × 10 ans **IDENTIQUE** à la référence; 260 clés FR/EN identiques; fichiers protégés intacts. `python3 scripts/verifier_ecran.py` : OK à 320×568, 360×640 et 412×915, zéro erreur JS ni débordement, 23/23 icônes et boutons.
 - Publication : commit de code `1f2b77f`, branche de session `arena/2a0e594b-filoha`; PR n°16 « Corrections étape 05 : budget et petit écran » : https://github.com/alphaproductionmg-pixel/Filoha/pull/16 (ouverte, non fusionnée).
+
+## Étape 07 — Événements (corrections PR #17) — 2026-12-12
+
+Branche : `arena/ff778a8b-filoha` (depuis `main` `e2abfff`). La **PR #17 a été
+rejetée** par le propriétaire ; les corrections suivantes ont été apportées
+sur cette branche, **à valider avant toute fusion**.
+
+### Points 0–11 — corrections apportées
+
+- **0–5 (moteur)** : migration 8→9 (`VERSION_ETAT = 9`, bloc `evenements`
+  inliné pour éviter le cycle d'import `events.ts` ↔ `migrations.ts`) ;
+  conditions inversées corrigées ; bug logique OU corrigé
+  (`principal || ou.some(...)`) ; en jeu, **tous les événements à choix ouvrent
+  la carte** (seul `choixParDefaut` en mode auto) ; capital jamais sous 0 ;
+  mémoires `p = fréquence × multiplicateur`.
+- **6 (récurrents)** : chaque entrée `evenements_recurrents` des 15 profils a
+  reçu son **événement propre** avec **exactement les mois et la probabilité
+  du profil** (script `scripts/_gen_recurrents.py`, 32 événements créés). La
+  canicule universelle a été retirée (voir tableau).
+- **7 (fréquence)** : [réglage de jeu] objectif 24–48 événements par pays sur
+  10 ans (MDG ≤ 50). Les probabilités des **universels** ont été multipliées
+  par **×0,13**. **Les valeurs des profils n'ont jamais été modifiées.**
+- **8 (carte)** : `CarteEvenement` — titre + phase en petit ; coût trésor via
+  `formaterMilliards`/`formaterMilliardsLocal`, **ligne cachée si coût = 0**
+  (fini le « -0,0 milliards ») ; niveau de risque.
+- **9 (causes)** : une cause commençant par `evenement.` affiche le titre
+  FR/EN de l'événement.
+- **10 (MDG)** : accents corrigés dans `events_pays/MDG.json` (cyclone) ;
+  suppression des 11 `contexteHistorique` provisoires.
+- **11 (tests)** : **14/14 tests passent** dans
+  `src/engine/__tests__/events.test.ts` (tests 2, 8, 9 réécrits : flux sondage
+  séparé, chaîne grève forcée, cyclone extrême).
+
+### Point 12 — décompte réel des événements
+
+**Total réel après corrections : 76 événements = 21 universels + 55 par pays.**
+
+Le « 45 » (22 universels + 23 pays) correspondait à la **version précédente**
+de la PR #17, **avant le point 6**. Après le point 6 (création des récurrents),
+le décompte des fichiers est le suivant — **aucun chiffre « actifs » n'est
+inventé** : seuls les nombres comptés dans les fichiers et dans l'audit.
+
+**Tableau par pays** (universels utilisables = les 21 universels, valables pour
+tous les pays ; événements du pays = fichier `events_pays/<PAYS>.json`) :
+
+| Pays | Universels | Événements du pays | Total |
+|---|---|---|---|
+| MDG | 21 | 5 | 26 |
+| FRA | 21 | 5 | 26 |
+| USA | 21 | 4 | 25 |
+| CHN | 21 | 3 | 24 |
+| RUS | 21 | 2 | 23 |
+| BRA | 21 | 3 | 24 |
+| NGA | 21 | 5 | 26 |
+| IND | 21 | 4 | 25 |
+| DEU | 21 | 3 | 24 |
+| JPN | 21 | 3 | 24 |
+| ZAF | 21 | 3 | 24 |
+| MAR | 21 | 3 | 24 |
+| EGY | 21 | 5 | 26 |
+| SAU | 21 | 4 | 25 |
+| ARG | 21 | 3 | 24 |
+| **Total** | **21** | **55** | **76** |
+
+**Différence avec l'ancienne version (PR #17) :**
+- **22 → 21 universels** : la **canicule universelle** a été **retirée**.
+  Elle est désormais un événement **par pays** dont les mois viennent du
+  **profil du pays** (`canicule_fra`, `canicules_egy`, `canicules_ind`,
+  `canicules_extremes_sau`), conformément au point 6 (la canicule universelle
+  prenait `[6,7,8]` pour tous ; on utilise désormais les mois du profil).
+- **23 → 55 par pays** : **+32 récurrents des profils** (point 6) : chaque
+  `evenements_recurrents` des 15 profils a reçu son événement propre.
+
+### Point 12 — audit (b) : événements sortis par pays sur 10 ans
+
+Audit : seed 42, **10 ans (120 mois)**, **mode auto** (`choixParDefaut`),
+15 pays (`src/scripts_audit/_audit_freq3.test.ts`). Nombre d'événements
+**réellement sortis** par pays :
+
+| Pays | Événements sortis (10 ans) |
+|---|---|
+| MDG | 53 |
+| NGA | 45 |
+| EGY | 38 |
+| SAU | 35 |
+| IND | 34 |
+| BRA | 33 |
+| USA | 32 |
+| ZAF | 31 |
+| FRA | 30 |
+| DEU | 29 |
+| CHN | 27 |
+| RUS | 27 |
+| JPN | 25 |
+| MAR | 24 |
+| ARG | 36 |
+
+**Moyenne : 33,3** (min **24** MAR, max **53** MDG). L'audit (a) (événements
+désactivés) est **identique** à la référence : le moteur ne s'active que si
+`evenementsActifs === true`.
+
+### Point 12 — événements qui ne sont JAMAIS sortis dans l'audit (b)
+
+**12 événements** (sur 76) ne sont **jamais sortis** sur 10 ans (seed 42,
+mode auto) dans les 15 pays. Raisons :
+
+| Événement | Type | Conditions | Raison jamais sorti |
+|---|---|---|---|
+| `greve_medecins` | universel | `evenement_passe: greve_enseignants délai 4 mois` | Dépend de `greve_enseignants` ayant eu lieu dans les 4 mois précédents ; la chaîne ne se déclenche pas dans cet audit. |
+| `cyberattaque` | universel | {} (vide) | Probabilité trop faible : **0,0013** (0,13 % après ×0,13, point 7) ; non tiré en 10 ans. |
+| `criminalite_en_hausse` | universel | `stat_min: criminalite 55` | Seuil criminalité ≥ 55 **jamais atteint** dans la simulation. |
+| `motion_parlement` | universel | `stat_max: soutienParlement 35` | Seuil soutienParlement ≤ 35 **jamais atteint**. |
+| `rassemblement_13_mai` | pays:MDG | `stat_max: infrastructures 35` | Seuil infrastructures ≤ 35 **jamais atteint**. |
+| `greve_generale_fra` | pays:FRA | `stat_max: liberte 45` | Seuil liberte ≤ 45 **jamais atteint**. |
+| `taxe_carburant_gilets_jaunes` | pays:FRA | `stat_max: prix_energie 40` | **Variable `prix_energie` absente** de `Statistiques` (seuil non évaluable). |
+| `incendies_siberie_rus` | pays:RUS | {} (récurrent `incendies_siberie`) | Récurrent défini (mois [6,7,8], p = 0,08) mais **non tiré** en 10 ans (seed 42, probabilité faible). |
+| `fin_subvention_carburant` | pays:NGA | `stat_max: prix_energie 40` | **Variable `prix_energie` absente** de `Statistiques`. |
+| `delestages_eskom` | pays:ZAF | `stat_max: infrastructures 35` | Seuil infrastructures ≤ 35 **jamais atteint**. |
+| `greves_mines_zaf` | pays:ZAF | {} (récurrent `greves_mines`) | Récurrent défini (mois [2,3,8,9], p = 0,08) mais **non tiré** en 10 ans (seed 42, probabilité faible). |
+| `prix_du_pain` | pays:EGY | `stat_max: inflation_alimentaire 15` | **Variable `inflation_alimentaire` absente** de `Statistiques`. |
+
+Les variables `inflation_alimentaire` et `prix_energie` **n'existent pas** dans
+le bloc `statistiques` de l'état : le moteur ne peut pas évaluer ces seuils
+(documenté dans `docs/recherches/a_verifier.md`).
+
+### Point 13 — vérifications finales
+
+**Outil 1 — `npm run verifier` (commit `3ad0990` + corrections) :**
+```
+Verification Filoha - commit 3ad0990 - 2026-12-12
+| Controle | Resultat |
+|---|---|
+| 1. TypeScript (tsc --noEmit) | OK (0 erreur) |
+| 2. Tests (vitest x3) | OK (322 tests verts, 3 fois de suite) |
+| 3. Build (npm run build) | OK |
+| 4. Audit 15 pays x 10 ans | OK (IDENTIQUE a la reference) |
+| 4b. Alertes de realisme (audit A) | OK (aucune nouvelle alerte (2 deja connue(s))) |
+| 5. Fichiers proteges | OK (3 fichier(s) intact(s)) |
+| 6. Regles du code | OK (hasard, console, emoji, localhost) |
+| 7. Traductions FR / EN | OK (268 cles identiques) |
+| 8a. Branche a jour avec main | OK |
+| 8b. Tout est commite | ATTENTION (26 fichiers non commites) |
+
+TOUT EST OK (1 point ATTENTION : les fichiers de cette session ne sont pas encore commités).
+```
+
+**Outil 2 — `python3 scripts/verifier_ecran.py` :**
+```
+[320x568] ecran 320x568 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[360x640] ecran 360x640 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[412x915] ecran 412x915 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.
+```
+
+**Test Playwright — événement MDG, vitesse Accéléré, 24 mois**
+(`python3 scripts/test_evenement_mdg.py`) : **PASSE**. Une partie Madagascar
+est démarrée en vitesse « Accéléré » (1 mois / 10 s) ; sur 24 mois :
+- la **carte d'événement s'ouvre** quand un événement se déclenche ;
+- un **choix est effectué** (premier choix cliquable, non grisé) ;
+- la **carte se ferme** (l'événement est résolu) ;
+- le **temps reprend** (le mois absolu avance jusqu'à 24).
+
+Bug corrigé lors de ce test : après la résolution d'un événement, le **panneau
+(vide) restait ouvert** (surimpression `bg-black/60`) et bloquait le contrôle
+temps — l'effet `evenementEnAttente` ne fermait pas le panneau quand
+l'événement était résolu. Correction dans `EcranPrincipal.tsx` : le panneau
+se ferme dès que `evenementEnAttente` devient `null`.
+
+### PR
+
+- **PR** : https://github.com/alphaproductionmg-pixel/Filoha/pull/17 (rejetée —
+  corrections sur la branche `arena/ff778a8b-filoha`).
+- **Commit** : `3ad0990` (points 0–5) + corrections de cette session.
+- **Branche** : `arena/ff778a8b-filoha` (depuis `main` `e2abfff`).
+
+**Ne pas fusionner avant validation du propriétaire.**
+
+## Corrections Étape 07 — série 2 (points 0–9) — 2026-12-12
+
+Nouvelle série de corrections sur la branche `arena/ff778a8b-filoha`, après
+le rejet de la **PR #17**. **Ne pas fusionner avant validation du propriétaire.**
+
+### Points 0–9 — corrections apportées
+
+- **1 — `VERSION_ETAT`** : migration **8 → 9** (`src/engine/constants.ts`,
+  `VERSION_ETAT = 9`). Les tests qui hardcodeaient la version ont été
+  mis à jour : `src/store/__tests__/gameStore.test.ts` (`toBe(9)`) et
+  `src/utils/__tests__/storage.test.ts` (test renommé « version 9 »,
+  assertion `toBe(9)`).
+- **2 — brouillons d'audit** : suppression des scripts temporaires
+  `src/scripts_audit/` (dont `_audit_freq*.test.ts`), `scripts/_audit_freq.py`
+  et `scripts/_gen_recurrents.py`. `scripts/test_evenement_mdg.py` est
+  **conservé** (test de flux).
+- **3 — carte d'événement** : `CarteEvenement.tsx` — le titre est
+  `lib(evenement.titre)`, la **phase affichée en petit** (point 3a) ;
+  **le bouton ✕ « Fermer » a été retiré** (le panneau se ferme par
+  `evenementEnAttente → null`).
+- **4 — mémoires (seuil = multiplicateur)** : dans
+  `src/engine/events.ts`, la branche `ev.memoireId` traite le
+  `declencheur.seuil` comme un **multiplicateur** de probabilité (plus un
+  condition), **pas comme une condition de déclenchement**. Les
+  `conditions: {}` (vides) ont été posées pour les événements à mémoire :
+  `prix_du_pain` (EGY), `greve_generale_fra` + `taxe_carburant_gilets_jaunes`
+  (FRA), `genz_212` (MAR), `rassemblement_13_mai` (MDG),
+  `fin_subvention_carburant` (NGA), `delestages_eskom` (ZAF).
+- **5 — doublons (universel remplacé par récurrent du pays)** : règle
+  `remplacePar` ajoutée (`src/engine/types.ts` + `tirerEvenements`).
+  `events_universels.json` : `secheresse` → `remplacePar: ['secheresse']`,
+  `inondations` → `remplacePar: ['inondations']` (le choix du récurrent du
+  pays remplace l'universel).
+- **6 — JOURNAL, audit 30 seeds** : audit 30 seeds × 10 ans (tableau
+  ci-dessous). Le script temporaire `_audit30.ts` a été **supprimé** après
+  la génération des tables.
+- **7 — captures** : `docs/captures/etape-07/` — `carte_simple.png`,
+  `carte_crise.png` (phase « Alerte ») et `choix_gris.png` (choix grisé :
+  capital politique = 0, injection temporaire via le store Zustand,
+  `scripts/capturer_choix_gris.py`).
+- **8 — textes contexte** : `greve_generale_fra` → « La France de la
+  contestation. » / « The France of protest. » ; `delestages_eskom` →
+  « Délestages 2021 et émeutes. » / « 2021 power cuts and riots. »
+- **9 — vérifications** : `npm run verifier` (2ᵉ passe) = **TOUT OK** ;
+  `verifier_ecran.py` = **PASSE** ; `test_evenement_mdg.py` = **PASSE** ;
+  `npm run build` = **OK** (résumé ci-dessous).
+
+### Point 6 — audit 30 seeds × 10 ans (événements sortis)
+
+Audit : **30 seeds × 10 ans (120 mois)**, mode auto (`choixParDefaut`),
+15 pays. Nombre total d'événements **réellement sortis** : **5942**.
+
+| Pays | Événements sortis (30 seeds × 10 ans) |
+|---|---|
+| MDG | 500 |
+| NGA | 453 |
+| FRA | 430 |
+| IND | 429 |
+| ARG | 429 |
+| EGY | 418 |
+| MAR | 404 |
+| ZAF | 406 |
+| SAU | 403 |
+| USA | 399 |
+| BRA | 378 |
+| CHN | 366 |
+| JPN | 318 |
+| RUS | 313 |
+| DEU | 296 |
+| **Total** | **5942** |
+
+**2 événements ne sont JAMAIS sortis** (sur 76), tous **universels** :
+`criminalité_en_hausse` (`stat_min criminalite 55`, jamais atteint) et
+`motion_parlement` (`stat_max soutienParlement 35`, jamais atteint).
+
+Les événements qui ne sortaient pas dans l'audit précédent (seed 42)
+sortent désormais après les points 4/5 : `rassemblement_13_mai`,
+`greve_generale_fra`, `delestages_eskom`, `incendies_siberie_rus`,
+`greves_mines_zaf`, `prix_du_pain`, `taxe_carburant_gilets_jaunes`,
+`fin_subvention_carburant`, `cyberattaque`, `greve_medecins`.
+
+### Point 9 — vérifications finales (série 2)
+
+**Outil 1 — `npm run verifier` (2ᵉ passe) : TOUT OK**
+```
+| Controle | Resultat |
+|---|---|
+| 1. TypeScript (tsc --noEmit) | OK (0 erreur) |
+| 2. Tests (vitest x3) | OK (321 tests verts, 3 fois de suite) |
+| 3. Build (npm run build) | OK |
+| 4. Audit 15 pays x 10 ans | OK (IDENTIQUE a la reference) |
+| 4b. Alertes de realisme (audit A) | OK (aucune nouvelle alerte (2 deja connue(s))) |
+| 5. Fichiers proteges | OK (3 fichier(s) intact(s)) |
+| 6. Regles du code | OK (hasard, console, emoji, localhost) |
+| 7. Traductions FR / EN | OK (268 cles identiques) |
+| 8a. Branche a jour avec main | OK |
+| 8b. Tout est commite | ATTENTION (fichiers de cette session a commiter) |
+
+TOUT EST OK.
+```
+
+**Outil 2 — `python3 scripts/verifier_ecran.py` : PASSE**
+```
+[320x568] ecran 320x568 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[360x640] ecran 360x640 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[412x915] ecran 412x915 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.
+```
+
+**Outil 3 — `python3 scripts/test_evenement_mdg.py` : PASSE**
+Partie MDG en vitesse « Accéléré » sur **24 mois** : carte d'événement qui
+s'ouvre, choix effectué, carte fermée, temps repris (mois 24 atteint).
+
+### PR
+
+- **PR fermée** : https://github.com/alphaproductionmg-pixel/Filoha/pull/17
+  (rejetée — cette série de corrections la remplace).
+- **Nouvelle PR** : https://github.com/alphaproductionmg-pixel/Filoha/pull/18
+  (« Étape 07 — événements »)
+- **Branche** : `arena/ff778a8b-filoha` (depuis `main` `e2abfff`).
+
+**Ne pas fusionner avant validation du propriétaire.**

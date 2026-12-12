@@ -1,0 +1,104 @@
+[
+  {
+    "id": "nouvelles_sanctions",
+    "categorie": "international",
+    "titre": {
+      "fr": "Nouvelles sanctions",
+      "en": "New sanctions"
+    },
+    "texte": {
+      "fr": "De nouvelles sanctions internationales frappent l'économie du pays.",
+      "en": "New international sanctions hit the country's economy."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.12,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Contre-mesures",
+          "en": "Countermeasures"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "croissance": -1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "S'ouvrir à d'autres partenaires",
+          "en": "Open to other partners"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "croissance": 1,
+          "popularite": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Isolation",
+          "en": "Isolation"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "croissance": -2,
+          "inflation": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "nouvelles_sanctions",
+    "majeur": true
+  },
+  {
+    "id": "incendies_siberie_rus",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Incendies en Sibérie",
+      "en": "Siberian wildfires"
+    },
+    "texte": {
+      "fr": "Des incendies ravagent la Sibérie.",
+      "en": "Wildfires ravage Siberia."
+    },
+    "conditions": {},
+    "recurrentId": "incendies_siberie",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  }
+]
