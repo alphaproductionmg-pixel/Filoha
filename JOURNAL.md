@@ -1028,3 +1028,13 @@ TOUT EST OK (0 point(s) ATTENTION a lire). Tu peux pousser et ouvrir la PR.
 === RESUME ECRAN ===
 [OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.
 ```
+
+## Corrections étape 05 (lot 11/12) — 2026-12-11
+
+- Briefing budget : le tour de validation est conservé de façon optionnelle, sans changement de `VERSION_ETAT`; « Nouveau budget en vigueur » apparaît une fois, au rapport du tour suivant, en tête des notes et sans variation. Test : TVA +10 au tour 3, message au tour 4 et absent au tour 5.
+- Monnaie locale dans le budget : ajout de `src/data/taux_change.ts` avec les 15 taux 2025 demandés (Banque mondiale, PA.NUS.FCRF). Lignes et récapitulatif affichent la conversion approximative; les États-Unis restent en USD. Tests : MDG 0,21 → « 951 Md MGA », USA → chaîne vide et taux positifs pour les 15 pays.
+- Lignes grisées : retrait de l’info-bulle non mobile; indication « Fixe » ou « Absent dans ce pays » (FR/EN) à la place des commandes de variation. Test : aucune ligne du budget ne contient « Pas encore disponible ».
+- Petit écran : sous 84 px de hauteur, les boutons de la colonne gauche utilisent une icône de 28 px et un libellé 10 px sous l’image; cadenas des gros boutons verrouillés déplacés en haut à droite; libellés du bas en tracking-tight.
+- Contrôle Playwright personnalisé (sans modifier les scripts de vérification) : **320×568 et 360×640**, 15 libellés de boutons examinés à chaque taille; tous contenus dans leur bouton, zéro chevauchement avec image ou cadenas. À 320×568, cases gauche de 45 px, icônes 28 px et texte 10 px.
+- Vérification règle 23, commit `1f2b77f` : TypeScript OK; **304 tests verts, trois fois**; build OK; audit 15 pays × 10 ans **IDENTIQUE** à la référence; 260 clés FR/EN identiques; fichiers protégés intacts. `python3 scripts/verifier_ecran.py` : OK à 320×568, 360×640 et 412×915, zéro erreur JS ni débordement, 23/23 icônes et boutons.
+- Publication : commit de code `1f2b77f`, branche de session `arena/2a0e594b-filoha`; PR n°16 « Corrections étape 05 : budget et petit écran » : https://github.com/alphaproductionmg-pixel/Filoha/pull/16 (ouverte, non fusionnée).

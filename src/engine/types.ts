@@ -660,6 +660,8 @@ export interface GameState {
   /** Somme des chocs de prix DÉJÀ incluse dans `statistiques.inflation`
    *  (appliquée au dernier tour). 0 sans choc. */
   chocPrixApplique: number;
+  /** Tour où le budget a été validé (pour le briefing du mois d'application). */
+  budgetValideAuTour?: number;
 }
 
 /** Un changement d'une statistique, pour le rapport mensuel. */
@@ -725,6 +727,8 @@ export interface RapportMensuel {
   risques: RisquesMois;
   /** Sondage du mois (affiché dans la barre Popularité et le panneau Sondages). */
   sondage: SondageMensuel;
+  /** true si un budget validé le tour précédent entre en vigueur ce mois-ci. */
+  budgetEnVigueur?: boolean;
 }
 
 /* ------------------------------------------------------------------ */

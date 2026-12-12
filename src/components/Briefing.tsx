@@ -105,7 +105,7 @@ export default function Briefing({ rapport, paysId, langue, sondagePrecedent, on
               >
                 {ligne.alerte && <AlertTriangle size={14} className="shrink-0 text-down" aria-hidden />}
                 <span className="flex-1 text-slate-200">{texte}</span>
-                {!estSondage && (ligne.type !== 'alerte' || ligne.delta !== 0) && (
+                {!estSondage && ligne.cle !== 'budget_en_vigueur' && (ligne.type !== 'alerte' || ligne.delta !== 0) && (
                   <span
                     className={`flex items-center gap-0.5 font-bold ${
                       positif ? 'text-up' : 'text-down'

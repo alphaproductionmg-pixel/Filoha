@@ -316,6 +316,7 @@
     "montant_an": "per year",
     "variation": "Change",
     "fixe": "Fixed",
+    "absent": "Not used in this country",
     "interet": "Debt interest",
     "valider": "Validate budget",
     "annuler": "Cancel",

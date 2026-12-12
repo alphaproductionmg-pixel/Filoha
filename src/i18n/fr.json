@@ -316,6 +316,7 @@
     "montant_an": "par an",
     "variation": "Variation",
     "fixe": "Fixe",
+    "absent": "Absent dans ce pays",
     "interet": "Intérêts de la dette",
     "valider": "Valider le budget",
     "annuler": "Annuler",
