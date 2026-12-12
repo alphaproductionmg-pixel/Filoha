@@ -38,6 +38,11 @@ export function etatPour(idPays: string, modifications: Partial<GameState> = {})
     budget: budgetVide(),
     chocsPrix: [],
     chocPrixApplique: 0,
+    // Étape 07 : bloc événements (vide) et moteur activé.
+    // Étape 07 : bloc événements (vide). Le moteur est INACTIF par défaut :
+    // la non-régression (test 1) compare une partie sans événements.
+    evenements: { enCours: [], historique: [], derniereApparition: {}, drapeaux: [] },
+    evenementsActifs: false,
     ...modifications,
   };
 }

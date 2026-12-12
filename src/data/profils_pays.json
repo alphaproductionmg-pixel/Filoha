@@ -108,7 +108,8 @@
         "texte": {
           "fr": "Les foules se rassemblent comme en 1972, 1991, 2002, 2009 et 2025 : l'accès à l'eau et à l'électricité déclenche les grandes crises malgaches.",
           "en": "Crowds gather as in 1972, 1991, 2002, 2009 and 2025: access to water and electricity has triggered Madagascar's great crises."
-        }
+        },
+        "frequenceMensuelle": 0.009
       },
       {
         "id": "insurrection_1947",
@@ -420,7 +421,8 @@
         "texte": {
           "fr": "Une taxe sur le carburant a déclenché les gilets jaunes en 2018 : le prix à la pompe est un sujet explosif.",
           "en": "A fuel tax triggered the yellow vests in 2018: pump prices are an explosive issue."
-        }
+        },
+        "frequenceMensuelle": 0.003
       },
       {
         "id": "culture_contestation_1789",
@@ -434,7 +436,8 @@
         "texte": {
           "fr": "Depuis 1789, la rue est un acteur politique à part entière : toute atteinte aux libertés ou aux services publics mobilise massivement.",
           "en": "Since 1789, the street has been a political actor in its own right: any blow to freedoms or public services triggers mass mobilisation."
-        }
+        },
+        "frequenceMensuelle": 0.019
       }
     ],
     "geopolitique": {
@@ -709,7 +712,7 @@
         "id": "souvenir_inflation_2022",
         "declencheur": {
           "variable": "inflation",
-          "seuil_max": 6
+          "seuil_min": 6
         },
         "effet": {
           "popularite_x": 1.5
@@ -1001,7 +1004,7 @@
         "id": "contrat_social_prosperite",
         "declencheur": {
           "variable": "chomage",
-          "seuil_max": 8
+          "seuil_min": 8
         },
         "effet": {
           "stabilite_x": 1.5,
@@ -1269,7 +1272,7 @@
         "id": "effondrement_urss_1991",
         "declencheur": {
           "variable": "inflation",
-          "seuil_max": 30
+          "seuil_min": 30
         },
         "effet": {
           "popularite_x": 1.5,
@@ -1564,7 +1567,7 @@
         "id": "hyperinflation_plan_real",
         "declencheur": {
           "variable": "inflation",
-          "seuil_max": 15
+          "seuil_min": 15
         },
         "effet": {
           "popularite_x": 1.5
@@ -1859,7 +1862,8 @@
         "texte": {
           "fr": "La fin de la subvention au carburant en 2023 a fait exploser les prix : toute hausse à la pompe provoque des grèves générales.",
           "en": "The end of the fuel subsidy in 2023 sent prices soaring: any pump-price rise triggers general strikes."
-        }
+        },
+        "frequenceMensuelle": 0.012
       },
       {
         "id": "biafra_et_coups",
@@ -1879,7 +1883,7 @@
         "id": "endsars_2020",
         "declencheur": {
           "variable": "criminalite",
-          "seuil_max": 60
+          "seuil_min": 60
         },
         "effet": {
           "poids_jeunesse_connectee_x": 2
@@ -2172,7 +2176,8 @@
         "texte": {
           "fr": "Le prix des oignons est un indicateur politique : les gouvernements tombent sur les prix alimentaires.",
           "en": "Onion prices are a political indicator: governments fall over food prices."
-        }
+        },
+        "frequenceMensuelle": 0.031
       },
       {
         "id": "manifestations_agriculteurs_2020",
@@ -2457,7 +2462,7 @@
         "id": "hyperinflation_1923",
         "declencheur": {
           "variable": "inflation",
-          "seuil_max": 6
+          "seuil_min": 6
         },
         "effet": {
           "popularite_x": 2
@@ -2735,7 +2740,7 @@
         "id": "decennies_perdues_deflation",
         "declencheur": {
           "variable": "inflation",
-          "seuil_max": 4
+          "seuil_min": 4
         },
         "effet": {
           "popularite_x": 1.5
@@ -3345,7 +3350,8 @@
         "texte": {
           "fr": "La dégradation des services publics (santé, éducation) a alimenté le mouvement de jeunes GenZ 212 en 2025.",
           "en": "Degraded public services (health, education) fuelled the GenZ 212 youth movement in 2025."
-        }
+        },
+        "frequenceMensuelle": 0.017
       }
     ],
     "geopolitique": {
@@ -3624,7 +3630,8 @@
         "texte": {
           "fr": "Les émeutes du pain de 1977 et de 2011 : la hausse du prix du pain est le déclencheur historique des révoltes égyptiennes.",
           "en": "The bread riots of 1977 and 2011: rising bread prices are the historic trigger of Egyptian revolts."
-        }
+        },
+        "frequenceMensuelle": 0.005
       },
       {
         "id": "armee_arbitre_2011_2013",
@@ -4211,7 +4218,7 @@
         "id": "hyperinflation_1989",
         "declencheur": {
           "variable": "inflation",
-          "seuil_max": 30
+          "seuil_min": 30
         },
         "effet": {
           "popularite_x": 2,

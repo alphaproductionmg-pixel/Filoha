@@ -470,11 +470,13 @@ export interface MemoireHistorique {
   declencheur: {
     /** Statistique ou situation surveillée (ex. « infrastructures », « inflation »). */
     variable: string;
-    /** Seuil maximal (le souvenir se réveille si la valeur DESCEND sous ce seuil). */
+    /** Seuil maximal (le souvenir se réveille si la valeur DESCEND sous ce seuil, « ≤ »). */
     seuil_max?: number;
-    /** Seuil minimal (le souvenir se réveille si la valeur MONTE au-dessus de ce seuil). */
+    /** Seuil minimal (le souvenir se réveille si la valeur MONTE au-dessus de ce seuil, « ≥ »). */
     seuil_min?: number;
   };
+  /** Fréquence historique réelle de l'événement mémoire (par mois). */
+  frequenceMensuelle?: number;
   /** Effets multiplicateurs activés (ex. probabilite_manifestation_x : 2.5). */
   effet: Record<string, number>;
   texte: NomTraduit;

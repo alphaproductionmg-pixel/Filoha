@@ -56,4 +56,27 @@ describe('Migrations de sauvegardes (étape 06)', () => {
     expect(etat.tour).toBe(24);
     expect(etat.version).toBe(VERSION_ETAT);
   });
+
+  it('migration 8 → 9 (étape 07) : crée le bloc événements vide et active le moteur', () => {
+    // Une sauvegarde de version 8 n'a pas de bloc `evenements` : la migration
+    // doit le créer vide et activer `evenementsActifs` (le moteur des événements).
+    const ancien = etatPour('MDG');
+    ancien.version = VERSION_ETAT - 1;
+    delete (ancien as Partial<typeof ancien>).evenements;
+    delete (ancien as Partial<typeof ancien>).evenementsActifs;
+
+    const migration = migrerEtat(ancien);
+    expect(migration.ok).toBe(true);
+    if (!migration.ok) return;
+
+    expect(migration.etat.version).toBe(VERSION_ETAT);
+    expect(migration.etat.evenements).toBeDefined();
+    expect(migration.etat.evenements).toEqual({
+      enCours: [],
+      historique: [],
+      derniereApparition: {},
+      drapeaux: [],
+    });
+    expect(migration.etat.evenementsActifs).toBe(true);
+  });
 });

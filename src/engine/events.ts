@@ -119,12 +119,14 @@ function conditionsBloc(
   const stats = etat.statistiques;
   if (bloc.stat_min) {
     for (const [cle, seuil] of Object.entries(bloc.stat_min)) {
-      if ((stats as unknown as Record<string, number>)[cle] > seuil) return false;
+      // stat_min = « stat ≥ seuil ».
+      if ((stats as unknown as Record<string, number>)[cle] < seuil) return false;
     }
   }
   if (bloc.stat_max) {
     for (const [cle, seuil] of Object.entries(bloc.stat_max)) {
-      if ((stats as unknown as Record<string, number>)[cle] < seuil) return false;
+      // stat_max = « stat ≤ seuil ».
+      if ((stats as unknown as Record<string, number>)[cle] > seuil) return false;
     }
   }
   if (bloc.type_systeme) {
@@ -166,12 +168,15 @@ function conditionsBloc(
 
 /** Conditions principales + alternatives (OU) du plan §7a. */
 function conditionsSatisfaites(etat: GameState, profil: ProfilPays, ev: Evenement): boolean {
+  // Un événement sans conditions (ex. `secheresse`) est toujours satisfait.
+  if (!ev.conditions) return true;
   const principal = conditionsBloc(ev.conditions, etat, profil);
-  if (!principal) return false;
+  // Le bloc principal est satisfait, ou (OU) une des alternatives.
+  if (principal) return true;
   if (ev.conditions.ou && ev.conditions.ou.length > 0) {
     return ev.conditions.ou.some((alt) => conditionsBloc(alt, etat, profil));
   }
-  return true;
+  return false;
 }
 
 /**
@@ -325,15 +330,33 @@ export interface ResultatChoix {
   incertainSucces?: number;
 }
 
-/** Applique un choix d'événement : effets immédiats, coûts, suite, effets différés. */
+/** Applique un choix d'événement : effets immédiats, coûts, suite, effets différés.
+ *  Si `capitalDisponible` est fourni (mode auto / audit) et que le choix
+ *  demandé coûte plus que le capital disponible, on prend le choix le moins
+ *  cher possible (règle : le capital ne descend jamais sous 0). */
 export function appliquerChoix(
   etat: GameState,
   ev: Evenement,
   choixIndex: number,
   registre: RegistreCauses,
   gen: GenerateurNombre,
+  capitalDisponible?: number,
 ): ResultatChoix {
-  const choix = ev.choix[choixIndex];
+  // En mode auto : si le choix coûte plus que le capital, prends le moins cher.
+  let indexAppalique = choixIndex;
+  if (capitalDisponible !== undefined && capitalDisponible >= 0) {
+    const coutDemande = coutCapitalChoix(ev.choix[choixIndex], etat.niveauDeJeu);
+    if (coutDemande > capitalDisponible) {
+      let minCout = Infinity;
+      let minIdx = choixIndex;
+      for (let i = 0; i < ev.choix.length; i++) {
+        const c = coutCapitalChoix(ev.choix[i], etat.niveauDeJeu);
+        if (c < minCout) { minCout = c; minIdx = i; }
+      }
+      indexAppalique = minIdx;
+    }
+  }
+  const choix = ev.choix[indexAppalique];
   const stats: Statistiques = { ...etat.statistiques };
   const causeBase = `evenement.${ev.id}`;
   // Effets immédiats + causes nommées.
@@ -479,18 +502,34 @@ function tirerEvenements(
       continue;
     }
     // Les événements liés à une mémoire se déclenchent quand le déclencheur
-    // est atteint (probabilité 1, §4.2).
+    // est atteint (§4.2) : p = fréquence historique réelle × multiplicateur
+    // de la mémoire. Si la variable du seuil n'existe pas dans Statistiques
+    // (ex. inflation_alimentaire, prix_energie), la fréquence seule est utilisée
+    // (pas de multiplicateur, la variable ne peut être évaluée).
     if (ev.memoireId) {
       const memoire = profil.memoires_historiques.find((m) => m.id === ev.memoireId);
       if (memoire) {
         const d = memoire.declencheur;
+        const frequence = memoire.frequenceMensuelle ?? 0;
+        // Le déclencheur est actif si le seuil est atteint. Si la variable
+        // n'existe pas dans Statistiques, le déclencheur est actif dès que la
+        // fréquence est non nulle (on ne peut pas évaluer le seuil).
+        const variableExiste = d.variable in etat.statistiques;
         let active = false;
-        if (d.seuil_max !== undefined) {
-          active = (etat.statistiques as unknown as Record<string, number>)[d.variable] <= d.seuil_max;
-        } else if (d.seuil_min !== undefined) {
-          active = (etat.statistiques as unknown as Record<string, number>)[d.variable] >= d.seuil_min;
+        if (variableExiste) {
+          if (d.seuil_max !== undefined) {
+            active = (etat.statistiques as unknown as Record<string, number>)[d.variable] <= d.seuil_max;
+          } else if (d.seuil_min !== undefined) {
+            active = (etat.statistiques as unknown as Record<string, number>)[d.variable] >= d.seuil_min;
+          }
+        } else {
+          active = frequence > 0;
         }
-        if (active) candidats.push({ ev, p: 1, estRecurrent: false });
+        if (active && frequence > 0) {
+          const multiplicateur = variableExiste ? multiplicateurMemoires(etat, profil) : 1;
+          const p = Math.min(1, frequence * multiplicateur);
+          if (p > 0) candidats.push({ ev, p, estRecurrent: false });
+        }
       }
       continue;
     }
@@ -614,22 +653,34 @@ export function calculerEvenements(
         const evSuite = recupererEvenement(idSuite);
         if (evSuite && gen.probabilite(proba) && conditionsSatisfaites(etat, profil, evSuite)) {
           // Déclenche la suite comme un événement.
-          const res = appliquerChoix(nouvelEtat, evSuite, evSuite.choixParDefaut, registre, gen);
-          stats = res.stats;
-          capitalCout += res.capitalCout;
-          nouvelEtat = res.etat;
+          if (modeAuto) {
+            // Mode auto / audit : applique le choix par défaut (avec fallback
+            // capital si le coût dépasse le capital disponible).
+            const res = appliquerChoix(nouvelEtat, evSuite, evSuite.choixParDefaut, registre, gen, etat.capitalPolitique);
+            stats = res.stats;
+            capitalCout += res.capitalCout;
+            nouvelEtat = res.etat;
+          }
           if (evSuite.phases && evSuite.phases.length > 0) {
-            // Crise sur plusieurs mois : la phase 0 est appliquée, le reste
-            // est géré par l'avancement des phases (step 2).
+            // Crise sur plusieurs mois : la phase 0 est appliquée en mode auto,
+            // le reste est géré par l'avancement des phases (step 2).
+            // En mode jeu, la phase 0 reste en attente de choix.
             evenements.enCours = [
               ...evenements.enCours,
-              { id: evSuite.id, date: etat.date, phaseIndex: 0, choix: evSuite.choixParDefaut, titre: evSuite.titre },
+              { id: evSuite.id, date: etat.date, phaseIndex: 0, choix: modeAuto ? evSuite.choixParDefaut : null, titre: evSuite.titre },
             ];
-          } else {
-            // Événement simple (sans phases) : va directement dans l'historique.
+          } else if (modeAuto) {
+            // Événement simple (sans phases), mode auto : va dans l'historique.
             evenements.historique = [
               ...evenements.historique,
               { id: evSuite.id, date: etat.date, choix: evSuite.choixParDefaut },
+            ];
+          } else {
+            // Événement simple (sans phases), mode jeu : va dans enCours avec
+            // choix = null, la carte s'ouvre pour le joueur.
+            evenements.enCours = [
+              ...evenements.enCours,
+              { id: evSuite.id, date: etat.date, phaseIndex: 0, choix: null, titre: evSuite.titre },
             ];
           }
           evenements.derniereApparition[evSuite.id] = etat.tour;
@@ -654,11 +705,31 @@ export function calculerEvenements(
       (he) => he.date.annee === moisActuel.annee && he.date.mois === moisActuel.mois,
     ).length;
 
-  // 2. Avancement des phases en cours (crises sur plusieurs mois, §5).
+  // 2. Avancement des phases en cours (crises sur plusieurs mois, §5) +
+  //    résolution des événements sans phases dont le joueur a choisi.
   const enCoursApres: typeof evenements.enCours = [];
   for (const encours of evenements.enCours) {
     const ev = recupererEvenement(encours.id);
-    if (!ev || !ev.phases || ev.phases.length === 0) continue;
+    if (!ev) continue;
+    // Événement SANS phases : si le choix est stocké (joueur a choisi, ou
+    // mode auto), applique-le et passe à l'historique. Sinon (mode jeu,
+    // choix = null), l'événement reste en attente.
+    if (!ev.phases || ev.phases.length === 0) {
+      if (encours.choix !== null && encours.choix !== undefined) {
+        const ci = Math.max(0, Math.min(ev.choix.length - 1, encours.choix));
+        const res = appliquerChoix(nouvelEtat, ev, ci, registre, gen);
+        stats = res.stats;
+        capitalCout += res.capitalCout;
+        nouvelEtat = res.etat;
+        evenements.historique = [
+          ...evenements.historique,
+          { id: encours.id, date: encours.date, choix: encours.choix },
+        ];
+      } else {
+        enCoursApres.push(encours);
+      }
+      continue;
+    }
     const moisEcoule = moisEcoules(encours.date, etat.date);
     let phaseIndex = encours.phaseIndex;
     // Applique toutes les phases dont le moment est atteint (≤ moisEcoule).
@@ -676,7 +747,7 @@ export function calculerEvenements(
       // reste en attente (break — ne pas avancer le curseur).
       if (!modeAuto && encours.choix === null) break;
       const ci = Math.max(0, Math.min(phase.choix.length - 1, encours.choix ?? ev.choixParDefaut));
-      const res = appliquerChoix(nouvelEtat, { ...ev, choix: phase.choix } as Evenement, ci, registre, gen);
+      const res = appliquerChoix(nouvelEtat, { ...ev, choix: phase.choix } as Evenement, ci, registre, gen, etat.capitalPolitique);
       stats = res.stats;
       capitalCout += res.capitalCout;
       nouvelEtat = res.etat;
@@ -714,7 +785,7 @@ export function calculerEvenements(
             phaseIndex++;
             continue;
           }
-          const res = appliquerChoix(nouvelEtat, { ...ev, choix: phase.choix } as Evenement, ev.choixParDefaut, registre, gen);
+          const res = appliquerChoix(nouvelEtat, { ...ev, choix: phase.choix } as Evenement, ev.choixParDefaut, registre, gen, etat.capitalPolitique);
           stats = res.stats;
           capitalCout += res.capitalCout;
           nouvelEtat = res.etat;
@@ -728,12 +799,22 @@ export function calculerEvenements(
       ];
       tiresAppliques++;
     } else {
-      // Événement sans phases : applique le choix par défaut (mode auto / audit).
-      const res = appliquerChoix(nouvelEtat, ev, ev.choixParDefaut, registre, gen);
-      stats = res.stats;
-      capitalCout += res.capitalCout;
-      nouvelEtat = res.etat;
-      evenements.historique = [...evenements.historique, { id: ev.id, date: etat.date, choix: ev.choixParDefaut }];
+      // Événement sans phases. En mode auto / audit : applique le choix par
+      // défaut immédiatement (historique). En mode jeu : l'événement va dans
+      // `enCours` avec choix = null ; la carte s'ouvre, le joueur choisit, et
+      // le choix est appliqué au tour suivant (étape 2).
+      if (modeAuto) {
+        const res = appliquerChoix(nouvelEtat, ev, ev.choixParDefaut, registre, gen, etat.capitalPolitique);
+        stats = res.stats;
+        capitalCout += res.capitalCout;
+        nouvelEtat = res.etat;
+        evenements.historique = [...evenements.historique, { id: ev.id, date: etat.date, choix: ev.choixParDefaut }];
+      } else {
+        evenements.enCours = [
+          ...evenements.enCours,
+          { id: ev.id, date: etat.date, phaseIndex: 0, choix: null, titre: ev.titre },
+        ];
+      }
       tiresAppliques++;
     }
     evenements.derniereApparition[ev.id] = etat.tour;

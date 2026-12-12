@@ -817,11 +817,6 @@
       "fr": "La sécheresse ravager les récoltes. Les agriculteurs sont en difficulté.",
       "en": "Drought is wrecking the harvest. Farmers are in difficulty."
     },
-    "conditions": {
-      "stat_min": {
-        "inflation": 6
-      }
-    },
     "probabiliteMensuelle": 0.1,
     "delaiReapparitionMois": 6,
     "choix": [

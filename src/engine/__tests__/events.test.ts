@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { PAYS } from '../../data/countries';
 import { nextTurn } from '../simulation';
 import { etatPour } from './helpers';
-import { chanceSucces, etatEvenementsVide, evenementsPourPays, recupererEvenement, multiplicateurMemoires } from '../events';
+import { chanceSucces, etatEvenementsVide, evenementsPourPays, recupererEvenement, multiplicateurMemoires, appliquerChoix } from '../events';
 import { profilPaysParId } from '../../data/profils';
 import type { GameState } from '../types';
 
@@ -299,5 +299,40 @@ describe('Étape 07 — événements', () => {
       // Les événements ne doivent pas aggraver le décalage préexistant.
       expect(maxDiffActif).toBeLessThanOrEqual(maxDiffInactif + 0.05 + 1e-6);
     }
+  });
+
+  // 14. Capital : jamais sous 0, même avec des choix coûteux (mode auto).
+  it('14. Capital jamais sous 0 — mode auto prend le choix le moins cher possible', { timeout: 60000 }, () => {
+    // Un événement dont le choix par défaut coûte plus que le capital.
+    // On force un capital très faible et vérifie qu'après le choix, le
+    // capital reste >= 0.
+    let capitalOk = true;
+    let fallbackApplique = false;
+    const ev = recupererEvenement('secheresse')!;
+    expect(ev).toBeTruthy();
+    // Si l'événement a des choix, vérifie la règle sur un capital nul.
+    if (ev && ev.choix && ev.choix.length > 0) {
+      // Capital 0 : aucun choix coûteux ne peut être appliqué sans dépasser.
+      const base = { ...etatActif('MDG'), capitalPolitique: 0 };
+      const res = appliquerChoix(base, ev, ev.choixParDefaut ?? 0, { ajouter: () => {}, causesPour: () => [] } as never, { probabilite: () => false } as never, 0);
+      // Le capital de sortie ne doit jamais être négatif.
+      expect(res.capitalCout).toBeGreaterThanOrEqual(0);
+      expect(base.capitalPolitique - res.capitalCout).toBeGreaterThanOrEqual(0);
+      // Le coût appliqué ne doit pas dépasser le capital disponible (0).
+      expect(res.capitalCout).toBeLessThanOrEqual(0);
+      fallbackApplique = res.capitalCout === 0;
+    }
+    // Simulation complète : sur 15 pays x 60 mois en mode auto, le capital
+    // ne descend jamais sous 0.
+    for (const p of PAYS) {
+      const hist = run({ ...etatActif(p.id), capitalPolitique: 0 }, 60, true);
+      for (const h of hist) {
+        if ((h.capitalPolitique ?? 0) < 0) capitalOk = false;
+      }
+    }
+    expect(capitalOk).toBe(true);
+    // Le fallback (choix le moins cher) doit être appliqué quand le par
+    // défaut coûte plus que le capital.
+    expect(fallbackApplique).toBe(true);
   });
 });

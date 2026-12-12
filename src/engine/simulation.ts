@@ -606,13 +606,18 @@ export function nextTurn(
   // 6. Capital politique : régénération mensuelle (point 6). Le gain dépend
   //    de la popularité, du parlement et de la stabilité du mois. Le coût en
   //    capital des choix d'événements (étape 07) est déduit du gain.
-  const capital =
+  // Le capital politique ne descend jamais sous 0 (règle de correction
+  // étape 07) : le coût des choix d'événements ne peut pas rendre le
+  // capital négatif, même en mode jeu où le joueur pourrait choisir un
+  // choix coûteux avec un capital insuffisant.
+  const capitalRaw =
     appliquerGainCapital(
       etat.capitalPolitique,
       stats,
       etat.niveauDeJeu,
       etat.tour,
     ) - capitalCoutEvenements;
+  const capital = Math.max(0, capitalRaw);
 
   // 7. Sondage du mois (point 5) : chiffre affiché dans la barre Popularité.
   // Générateur RÉSERVÉ au sondage (graine indépendante du tour).

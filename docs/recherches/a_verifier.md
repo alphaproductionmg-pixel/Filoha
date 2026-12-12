@@ -267,3 +267,31 @@ choix de comptabilité :
 
 Ces points sont documentés dans `src/data/budget_pays.ts` et ne nécessitent pas
 d'action, mais sont listés pour transparence.
+
+## Étape 07 — mémoires historiques : variables de seuil absentes
+
+- **Point** : selon le plan §4.2, la probabilité mensuelle d'un événement lié à
+  une mémoire vaut `p = fréquence historique réelle × multiplicateur de la
+  mémoire si le seuil est atteint`. Les fréquences mensuelles historiques sont
+  fournies (MDG rassemblement_13_mai 0,009 ; FRA greve_generale_fra 0,019 ;
+  MAR genz_212 0,017 ; IND prix_oignons 0,031 ; EGY prix_du_pain 0,005 ;
+  NGA fin_subvention_carburant 0,012 ; FRA taxe_carburant_gilets_jaunes 0,003).
+- **Variables de seuil absentes de `Statistiques`** : certaines mémoires
+  surveillent une variable qui **n'existe pas** dans le bloc `statistiques` de
+  l'état (ex. `inflation_alimentaire`, `prix_energie`). Le moteur ne peut donc
+  **pas évaluer le seuil** : dans ce cas, la probabilité est la **fréquence
+  seule, sans multiplicateur** (le déclencheur est considéré actif dès que la
+  fréquence est non nulle). C'est notamment pourquoi l'événement IND
+  `prix_oignons` (mémoire `politique_des_oignons`, seuil `inflation_alimentaire`)
+  ne sortait **jamais** (0×/200) avant cette correction.
+- **À vérifier** : confirmer si les variables `inflation_alimentaire`,
+  `prix_energie`, etc. devraient être ajoutées à `Statistiques` (indicateurs
+  §7d) pour permettre l'évaluation des seuils de ces mémoires, ou si la
+  fréquence seule (sans multiplicateur) est le comportement voulu. *Statut : à
+  vérifier (variables de seuil absentes de `Statistiques`).*
+- **Seuils inversés** : dans `profils_pays.json`, `seuil_max` signifie « ≤ » et
+  `seuil_min` signifie « ≥ ». Pour cohérence, `seuil_max` a été **remplacé par
+  `seuil_min`** pour les seuils d'inflation (USA 6, RUS 30, BRA 15, DEU 6, JPN 4,
+  ARG 30), de chômage (CHN 8) et de criminalité (NGA 60), qui doivent s'activer
+  quand la variable **monte au-dessus** du seuil (ex. hyperinflation :
+  inflation ≥ 30). Les autres mémoires gardent leur seuil inchangé.
