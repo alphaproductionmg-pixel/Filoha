@@ -34,6 +34,7 @@ describe('Etape 05 - ecran Budget', () => {
     const ligne = screen.getByText('Recettes', { selector: 'span' }).parentElement as HTMLElement;
     const affiche = nombre(ligne.querySelector('span.font-titre')!.firstChild!.textContent!);
     expect(Math.abs(affiche - attendu)).toBeLessThan(0.02);
+    expect(ligne.parentElement?.parentElement).toHaveTextContent('≈');
     expect(affiche).toBeLessThan(0.2 * etat.statistiques.pibNominal);
   });
 
@@ -55,6 +56,15 @@ describe('Etape 05 - ecran Budget', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     expect(screen.queryByTestId('variation-ligne')).toBeNull();
     expect(screen.queryByTestId('apercu-solde')).toBeNull();
+  });
+
+  it('les lignes grisées expliquent leur statut sans l’ancienne info-bulle', () => {
+    afficher('MDG');
+    const lignes = screen.getAllByTestId('ligne-budget');
+    expect(lignes.every((ligne) => !ligne.textContent?.includes('Pas encore disponible'))).toBe(true);
+    expect(lignes.every((ligne) => !ligne.hasAttribute('title'))).toBe(true);
+    expect(screen.getAllByText('Absent dans ce pays').length).toBeGreaterThan(0);
+    expect(screen.getByText('Fixe')).toBeInTheDocument();
   });
 
   it('boutons -5/+5, Annuler et Valider : classes h-11 (44 px)', () => {

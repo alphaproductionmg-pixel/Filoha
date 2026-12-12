@@ -1,0 +1,318 @@
+[
+  {
+    "id": "greve_generale_fra",
+    "categorie": "social",
+    "titre": {
+      "fr": "Grève générale (mémoire 1789)",
+      "en": "General strike (1789 memory)"
+    },
+    "texte": {
+      "fr": "La culture de contestation française s'exprime par une grève générale.",
+      "en": "French protest culture expresses itself through a general strike."
+    },
+    "conditions": {
+      "stat_max": {
+        "liberte": 45
+      }
+    },
+    "probabiliteMensuelle": 0.5,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Céder",
+          "en": "Give in"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "popularite": -2,
+          "tresor": -1,
+          "tensions": -2
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Faire face",
+          "en": "Hold firm"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -4,
+          "stabilite": -2,
+          "tensions": 3
+        },
+        "coutTresorPctPib": 0,
+        "incertain": {
+          "base": 0.5,
+          "facteurs": [
+            {
+              "cle": "soutienArmee",
+              "facteur": 0.3
+            },
+            {
+              "cle": "culture_contestation",
+              "facteur": -0.2
+            }
+          ]
+        }
+      },
+      {
+        "texte": {
+          "fr": "Ouvrir le dialogue social",
+          "en": "Open social dialogue"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": -1,
+          "tensions": -3
+        },
+        "coutTresorPctPib": 0.05
+      }
+    ],
+    "choixParDefaut": 0,
+    "memoireId": "culture_contestation_1789",
+    "majeur": true,
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Mémoire culture_contestation_1789 : la France de la contestation.",
+        "en": "Memory culture_contestation_1789: the France of protest."
+      },
+      "source": "Mémoire historique FRA",
+      "dateVerification": "2026-12"
+    }
+  },
+  {
+    "id": "colere_agricole",
+    "categorie": "social",
+    "titre": {
+      "fr": "Colère agricole",
+      "en": "Farmers' anger"
+    },
+    "texte": {
+      "fr": "Les agriculteurs manifestent contre la baisse de leurs revenus.",
+      "en": "Farmers protest against falling incomes."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.06,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Aides européennes",
+          "en": "EU aid"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "inflation": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Réforme",
+          "en": "Reform"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -2,
+          "sante": 1,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "colere_agricole",
+    "mois": [
+      1,
+      2,
+      11,
+      12
+    ]
+  },
+  {
+    "id": "taxe_carburant_gilets_jaunes",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Taxe carburant et gilets jaunes",
+      "en": "Fuel tax and yellow vests"
+    },
+    "texte": {
+      "fr": "Une nouvelle hausse de la taxe carburant ravive le mouvement des gilets jaunes.",
+      "en": "A new fuel tax revives the yellow-vest movement."
+    },
+    "conditions": {
+      "stat_max": {
+        "prix_energie": 40
+      }
+    },
+    "probabiliteMensuelle": 0.5,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Retirer la hausse",
+          "en": "Withdraw the rise"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 2,
+          "inflation": -1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Maintenir",
+          "en": "Keep it"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -4,
+          "tensions": 3,
+          "inflation": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Réforme écologique compensée",
+          "en": "Compensated ecological reform"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": -1,
+          "environnement": 1
+        },
+        "coutTresorPctPib": 0.05
+      }
+    ],
+    "choixParDefaut": 0,
+    "memoireId": "gilets_jaunes_2018",
+    "majeur": true,
+    "contexteHistorique": {
+      "texte": {
+        "fr": "2018 : hausse de la taxe carburant → mouvement des gilets jaunes.",
+        "en": "2018: fuel tax rise → yellow-vest movement."
+      },
+      "source": "Mémoire gilets_jaunes_2018",
+      "dateVerification": "2026-12"
+    }
+  },
+  {
+    "id": "greves_manifestations_fra",
+    "categorie": "social",
+    "titre": {
+      "fr": "Greves et manifestations",
+      "en": "Strikes and protests"
+    },
+    "texte": {
+      "fr": "Greves et manifestations paralysent le pays.",
+      "en": "Strikes and protests paralyse the country."
+    },
+    "conditions": {},
+    "recurrentId": "greves_manifestations",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Céder",
+          "en": "Give in"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "tresor": -1,
+          "tensions": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Réformer",
+          "en": "Reform"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -2,
+          "sante": 1,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "canicule_fra",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Canicule",
+      "en": "Heatwave"
+    },
+    "texte": {
+      "fr": "Une vague de chaleur exceptionnelle frappe le pays.",
+      "en": "An exceptional heatwave hits the country."
+    },
+    "conditions": {},
+    "recurrentId": "canicule",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  }
+]

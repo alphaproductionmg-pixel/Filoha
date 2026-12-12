@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { paysParId } from '../../data/countries';
-import { formaterPopulation, nomPays, normaliser } from '../format';
+import { paysParId, PAYS } from '../../data/countries';
+import { TAUX_CHANGE_2025 } from '../../data/taux_change';
+import { formaterMilliardsLocal, formaterPopulation, nomPays, normaliser } from '../format';
 
 describe('Formatage et recherche (étape 02)', () => {
   it('formate les populations de façon compacte', () => {
@@ -20,6 +21,15 @@ describe('Formatage et recherche (étape 02)', () => {
     expect(normaliser('États-Unis')).toBe('etats-unis');
     expect(normaliser('Madagascar')).toBe('madagascar');
     expect(normaliser('NIGÉRIA')).toBe('nigeria');
+  });
+
+  it('formate les conversions locales et laisse les États-Unis en dollars', () => {
+    expect(formaterMilliardsLocal(0.21, 'MDG', 'fr')).toBe('951 Md MGA');
+    expect(formaterMilliardsLocal(0.21, 'USA', 'fr')).toBe('');
+  });
+
+  it('fournit un taux positif pour chacun des 15 pays jouables', () => {
+    for (const pays of PAYS) expect(TAUX_CHANGE_2025[pays.id]?.parDollar).toBeGreaterThan(0);
   });
 
   it('donne le nom du pays dans la langue demandée', () => {

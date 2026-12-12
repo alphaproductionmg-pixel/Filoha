@@ -29,6 +29,14 @@ interface ProprietesBriefing {
  * du mois 2 « Sondage : +1,2 point » (une variation de pourcentage s'écrit
  * en POINTS, pas en %).
  */
+function formaterVariationPopulation(valeur: number, langue: Langue): string {
+  const signe = valeur > 0 ? '+' : valeur < 0 ? '−' : '';
+  const nombre = new Intl.NumberFormat(langue === 'fr' ? 'fr-FR' : 'en-US', {
+    maximumFractionDigits: 0,
+  }).format(Math.abs(valeur)).replace(/[\u00a0\u202f]/g, ' ');
+  return `${signe}${nombre}`;
+}
+
 export default function Briefing({ rapport, paysId, langue, sondagePrecedent, onFermer }: ProprietesBriefing) {
   const { t } = useTranslation();
   const lignes = construireBriefing(rapport, paysId);
@@ -87,7 +95,7 @@ export default function Briefing({ rapport, paysId, langue, sondagePrecedent, on
                   ? t('briefing.alerte_revolution')
                   : ligne.type === 'alerte' && ligne.cle === 'crise_marches'
                     ? t('briefing.alerte_crise_marches')
-                    : ligne.libelle;
+                    : t(ligne.libelle);
             return (
               <li
                 key={ligne.cle}
@@ -97,7 +105,7 @@ export default function Briefing({ rapport, paysId, langue, sondagePrecedent, on
               >
                 {ligne.alerte && <AlertTriangle size={14} className="shrink-0 text-down" aria-hidden />}
                 <span className="flex-1 text-slate-200">{texte}</span>
-                {!estSondage && (ligne.type !== 'alerte' || ligne.delta !== 0) && (
+                {!estSondage && ligne.cle !== 'budget_en_vigueur' && (ligne.type !== 'alerte' || ligne.delta !== 0) && (
                   <span
                     className={`flex items-center gap-0.5 font-bold ${
                       positif ? 'text-up' : 'text-down'
@@ -110,7 +118,9 @@ export default function Briefing({ rapport, paysId, langue, sondagePrecedent, on
                         ) : (
                           <ChevronDown size={12} aria-hidden />
                         )}
-                    {formaterVariation(ligne.delta)}
+                    {ligne.cle === 'population'
+                      ? formaterVariationPopulation(ligne.delta, langue)
+                      : formaterVariation(ligne.delta)}
                   </span>
                 )}
               </li>

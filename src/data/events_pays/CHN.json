@@ -1,0 +1,148 @@
+[
+  {
+    "id": "faillite_promoteur",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Faillite de promoteurs immobiliers",
+      "en": "Property developer bankruptcy"
+    },
+    "texte": {
+      "fr": "Un grand promoteur immobilier fait faillite, secouant le secteur.",
+      "en": "A major property developer goes bankrupt, shaking the sector."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.05,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Relancer le secteur",
+          "en": "Relaunch the sector"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": -1,
+          "tresor": -1,
+          "stabilite": 2
+        },
+        "coutTresorPctPib": 0.3
+      },
+      {
+        "texte": {
+          "fr": "Laisser le marché s'ajuster",
+          "en": "Let the market adjust"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "stabilite": -2,
+          "chomage": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Réforme du secteur",
+          "en": "Sector reform"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": -2,
+          "croissance": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.1
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "faillites_promoteurs"
+  },
+  {
+    "id": "inondations_chn",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Inondations",
+      "en": "Floods"
+    },
+    "texte": {
+      "fr": "Des inondations majeures touchent le pays.",
+      "en": "Major floods hit the country."
+    },
+    "conditions": {},
+    "recurrentId": "inondations",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "typhons_chn",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Typhons",
+      "en": "Typhoons"
+    },
+    "texte": {
+      "fr": "Des typhons frappent les côtes.",
+      "en": "Typhoons strike the coasts."
+    },
+    "conditions": {},
+    "recurrentId": "typhons",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  }
+]

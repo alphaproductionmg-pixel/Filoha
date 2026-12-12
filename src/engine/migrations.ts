@@ -1,0 +1,91 @@
+/** Migration pure et défensive des sauvegardes (étape 06). */
+import { budgetVide } from './budget';
+import { VERSION_ETAT } from './constants';
+import { initialiserPartie } from './simulation';
+import { paysParId } from '../data/countries';
+import type { GameState, ModeDepart, RapportMensuel } from './types';
+
+export type RaisonMigration = 'abimee' | 'trop_recente';
+export type ResultatMigration =
+  | { ok: true; etat: GameState; rapports: RapportMensuel[] }
+  | { ok: false; raison: RaisonMigration };
+
+const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
+  typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
+
+function dateValide(valeur: unknown): boolean {
+  if (!estObjet(valeur)) return false;
+  return Number.isInteger(valeur.mois) && Number(valeur.mois) >= 1 && Number(valeur.mois) <= 12 &&
+    Number.isInteger(valeur.annee) && Number(valeur.annee) >= 1;
+}
+
+/** Convertit une sauvegarde vers la version courante. Ne lève jamais d'exception. */
+export function migrerEtat(objet: unknown): ResultatMigration {
+  try {
+    if (!estObjet(objet)) return { ok: false, raison: 'abimee' };
+    const source = objet;
+    const version = Number(source.version);
+    if (!Number.isInteger(version) || version < 1) return { ok: false, raison: 'abimee' };
+    if (version > VERSION_ETAT) return { ok: false, raison: 'trop_recente' };
+
+    if (
+      !estObjet(source.pays) || typeof source.pays.id !== 'string' || !source.pays.id ||
+      !estObjet(source.statistiques) || !Number.isFinite(source.seed) ||
+      !Number.isInteger(source.tour) || !dateValide(source.date) ||
+      !estObjet(source.president) || typeof source.president.nom !== 'string'
+    ) return { ok: false, raison: 'abimee' };
+
+    const pays = paysParId(source.pays.id) ?? source.pays;
+    const modeDepart: ModeDepart = source.modeDepart === 'reel_2026' ? 'reel_2026' : 'classique';
+    const valeursInitiales = initialiserPartie(pays as unknown as GameState['pays'], modeDepart);
+    const statistiques = {
+      ...valeursInitiales.statistiques,
+      ...source.statistiques,
+    } as GameState['statistiques'];
+    const reperes = {
+      ...valeursInitiales.reperes,
+      ...(estObjet(source.reperes) ? source.reperes : {}),
+    } as GameState['reperes'];
+    const politiqueFiscale = {
+      ...valeursInitiales.politiqueFiscale,
+      ...(estObjet(source.politiqueFiscale) ? source.politiqueFiscale : {}),
+    } as GameState['politiqueFiscale'];
+
+    // Les valeurs déjà présentes restent intactes ; seuls les champs absents sont ajoutés.
+    const etat = {
+      ...source,
+      version: VERSION_ETAT,
+      pays,
+      president: source.president,
+      date: source.date,
+      modeDepart,
+      statistiques,
+      reperes,
+      politiqueFiscale,
+      capitalPolitique: source.capitalPolitique ?? 30,
+      dernierDiscoursMois: source.dernierDiscoursMois ?? -1,
+      budget: source.budget ?? budgetVide(),
+      chocsPrix: source.chocsPrix ?? [],
+      chocPrixApplique: source.chocPrixApplique ?? 0,
+      effetsDifferes: source.effetsDifferes ?? [],
+      // Étape 07 : ajout du bloc événements (vide) + moteur activé. Une
+      // sauvegarde ancienne n'a pas d'événements : on crée un état vide.
+      evenements: estObjet(source.evenements)
+        ? source.evenements
+        : { enCours: [], historique: [], derniereApparition: {}, drapeaux: [] },
+      evenementsActifs: source.evenementsActifs ?? true,
+    } as unknown as GameState;
+
+    if (
+      !Number.isFinite(etat.capitalPolitique) || !Number.isFinite(etat.dernierDiscoursMois) ||
+      !Array.isArray(etat.effetsDifferes) || !Array.isArray(etat.chocsPrix)
+    ) return { ok: false, raison: 'abimee' };
+
+    const rapports = Array.isArray(source.rapports)
+      ? source.rapports.filter(estObjet).slice(0, 12) as unknown as RapportMensuel[]
+      : [];
+    return { ok: true, etat, rapports };
+  } catch {
+    return { ok: false, raison: 'abimee' };
+  }
+}

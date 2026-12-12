@@ -1,0 +1,511 @@
+[
+  {
+    "id": "cyclone_mdg",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Cyclone (Fytia / Gezani)",
+      "en": "Cyclone (Fytia / Gezani)"
+    },
+    "texte": {
+      "fr": "Un cyclone de catégorie forte s'abat sur le littoral. Des opérations d'évacuation et d'aide sont nécessaires.",
+      "en": "A powerful cyclone strikes the coastline. Evacuation and aid operations are needed."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.25,
+    "delaiReapparitionMois": 1,
+    "choix": [],
+    "choixParDefaut": 0,
+    "recurrentId": "cyclone",
+    "mois": [
+      1,
+      2,
+      3
+    ],
+    "majeur": true,
+    "phases": [
+      {
+        "id": "alerte",
+        "libelle": {
+          "fr": "Alerte",
+          "en": "Alert"
+        },
+        "moment": 0,
+        "choix": [
+          {
+            "texte": {
+              "fr": "Évacuer les zones côtières",
+              "en": "Evacuate coastal zones"
+            },
+            "coutCapital": 5,
+            "effets": {
+              "popularite": 1,
+              "stabilite": 1
+            },
+            "coutTresorPctPib": 0.05
+          },
+          {
+            "texte": {
+              "fr": "Attendre",
+              "en": "Wait"
+            },
+            "coutCapital": 0,
+            "effets": {
+              "popularite": -1
+            },
+            "coutTresorPctPib": 0
+          }
+        ]
+      },
+      {
+        "id": "impact",
+        "libelle": {
+          "fr": "Impact",
+          "en": "Impact"
+        },
+        "moment": 0
+      },
+      {
+        "id": "urgence",
+        "libelle": {
+          "fr": "Urgence",
+          "en": "Emergency"
+        },
+        "moment": 1,
+        "choix": [
+          {
+            "texte": {
+              "fr": "Aide nationale",
+              "en": "National aid"
+            },
+            "coutCapital": 4,
+            "effets": {
+              "popularite": 1,
+              "tresor": -1
+            },
+            "coutTresorPctPib": 0.2
+          },
+          {
+            "texte": {
+              "fr": "Demander l'aide internationale",
+              "en": "Request international aid"
+            },
+            "coutCapital": 3,
+            "effets": {
+              "popularite": 1,
+              "tresor": 1,
+              "corruption": 1
+            },
+            "coutTresorPctPib": 0
+          },
+          {
+            "texte": {
+              "fr": "Les deux",
+              "en": "Both"
+            },
+            "coutCapital": 5,
+            "effets": {
+              "popularite": 2,
+              "tresor": -1,
+              "corruption": 1
+            },
+            "coutTresorPctPib": 0.1
+          }
+        ]
+      },
+      {
+        "id": "distribution",
+        "libelle": {
+          "fr": "Distribution",
+          "en": "Distribution"
+        },
+        "moment": 2,
+        "choix": [
+          {
+            "texte": {
+              "fr": "Contrôle strict",
+              "en": "Strict control"
+            },
+            "coutCapital": 10,
+            "effets": {
+              "popularite": -1,
+              "corruption": -2
+            },
+            "coutTresorPctPib": 0
+          },
+          {
+            "texte": {
+              "fr": "Laisser faire",
+              "en": "Let it be"
+            },
+            "coutCapital": 0,
+            "effets": {
+              "popularite": -2,
+              "corruption": 2
+            },
+            "coutTresorPctPib": 0,
+            "incertain": {
+              "base": 0.5,
+              "facteurs": [
+                {
+                  "cle": "corruption",
+                  "facteur": -0.2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "reconstruction",
+        "libelle": {
+          "fr": "Reconstruction",
+          "en": "Reconstruction"
+        },
+        "moment": 3,
+        "choix": [
+          {
+            "texte": {
+              "fr": "À l'identique (12 mois)",
+              "en": "As-is (12 months)"
+            },
+            "coutCapital": 4,
+            "effets": {
+              "infrastructures": 1,
+              "tresor": -1
+            },
+            "coutTresorPctPib": 0.3,
+            "effetsDifferes": [
+              {
+                "dansMois": 12,
+                "effets": {
+                  "infrastructures": 1
+                },
+                "cause": {
+                  "fr": "Reconstruction standard : infrastructures +1",
+                  "en": "Standard reconstruction: infrastructures +1"
+                }
+              }
+            ]
+          },
+          {
+            "texte": {
+              "fr": "Résistant (24 mois)",
+              "en": "Resilient (24 months)"
+            },
+            "coutCapital": 6,
+            "effets": {
+              "infrastructures": 2,
+              "tresor": -2
+            },
+            "coutTresorPctPib": 0.4
+          }
+        ]
+      }
+    ],
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Fytia (31/01/2026) et Gezani (10/02/2026) : pertes 3,4 % du PIB, plus de 632 000 personnes a aider, 70 % des logements de Toamasina touches.",
+        "en": "Fytia (31/01/2026) and Gezani (10/02/2026): losses 3.4% of GDP, over 632,000 people to aid, 70% of Toamasina housing hit."
+      },
+      "source": "Banque mondiale, citee par Agence Ecofin, 08/07/2026 ; OCHA",
+      "dateVerification": "2026-12"
+    }
+  },
+  {
+    "id": "delestages_jirama",
+    "categorie": "social",
+    "titre": {
+      "fr": "Délestages Jirama",
+      "en": "Jirama power cuts"
+    },
+    "texte": {
+      "fr": "Coupures d'eau et d'électricité répétées. La population s'agace.",
+      "en": "Repeated water and power cuts. The population is getting angry."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.08,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Réparer vite",
+          "en": "Repair fast"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 2,
+          "infrastructures": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Communication",
+          "en": "Communication"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -1,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Ignorer",
+          "en": "Ignore"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "tensions": 3
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "delestages",
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Coupures d'eau et d'électricité, déclencheur du mouvement de septembre-octobre 2025.",
+        "en": "Water and power cuts, trigger of the September-October 2025 movement."
+      },
+      "source": "TV5Monde, 21/10/2025",
+      "dateVerification": "2026-12"
+    }
+  },
+  {
+    "id": "kere_grand_sud",
+    "categorie": "social",
+    "titre": {
+      "fr": "Famine du Grand Sud (kéré)",
+      "en": "Famine in the Grand Sud (kéré)"
+    },
+    "texte": {
+      "fr": "La sécheresse provoque une nouvelle crise alimentaire dans le Grand Sud.",
+      "en": "Drought triggers a new food crisis in the Grand Sud."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.08,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Aide alimentaire",
+          "en": "Food aid"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": 1,
+          "inflation": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.2
+      },
+      {
+        "texte": {
+          "fr": "Accès à l'eau",
+          "en": "Water access"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.15
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "tensions": 3,
+          "inflation": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "kere_grand_sud",
+    "mois": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Famine du Grand Sud (profil keré_grand_sud).",
+        "en": "Famine in the Grand Sud (kéré_grand_sud profile)."
+      },
+      "source": "Profil pays MDG, sources Banque mondiale / OCHA",
+      "dateVerification": "2026-12"
+    }
+  },
+  {
+    "id": "dahalo_vols_zebus",
+    "categorie": "securite",
+    "titre": {
+      "fr": "Vols de zébus (dahalo)",
+      "en": "Zebu rustling (dahalo)"
+    },
+    "texte": {
+      "fr": "Des bandes de dahalos volent des zébus, appauvrissant les éleveurs.",
+      "en": "Dahalo bands steal zebu, impoverishing herders."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.05,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Patrouilles",
+          "en": "Patrols"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "criminalite": -2,
+          "popularite": -1,
+          "liberte": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Réforme foncière",
+          "en": "Land reform"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -2,
+          "criminalite": 1,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "dahalo_vols_zebus",
+    "mois": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "contexteHistorique": {
+      "texte": {
+        "fr": "Vols de zébus (profil dahalo_vols_zebus).",
+        "en": "Zebu rustling (dahalo_vols_zebus profile)."
+      },
+      "source": "Profil pays MDG",
+      "dateVerification": "2026-12"
+    }
+  },
+  {
+    "id": "rassemblement_13_mai",
+    "categorie": "social",
+    "titre": {
+      "fr": "Rassemblement de la place du 13-Mai",
+      "en": "13-Mai square rally"
+    },
+    "texte": {
+      "fr": "Le souvenir des grandes crises resurgit : une foule se rassemble place du 13-Mai.",
+      "en": "The memory of the great crises resurfaces: a crowd gathers on 13-Mai square."
+    },
+    "conditions": {
+      "stat_max": {
+        "infrastructures": 35
+      }
+    },
+    "probabiliteMensuelle": 0.5,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Dialoguer",
+          "en": "Dialogue"
+        },
+        "coutCapital": 5,
+        "effets": {
+          "popularite": -1,
+          "tensions": -3,
+          "stabilite": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Réprimer",
+          "en": "Repress"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -5,
+          "stabilite": -2,
+          "tensions": 3
+        },
+        "coutTresorPctPib": 0,
+        "incertain": {
+          "base": 0.5,
+          "facteurs": [
+            {
+              "cle": "soutienArmee",
+              "facteur": 0.3
+            },
+            {
+              "cle": "liberte",
+              "facteur": -0.2
+            },
+            {
+              "cle": "culture_contestation",
+              "facteur": -0.2
+            }
+          ]
+        }
+      },
+      {
+        "texte": {
+          "fr": "Céder aux revendications",
+          "en": "Grant demands"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "popularite": 1,
+          "tresor": -1,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0.2
+      }
+    ],
+    "choixParDefaut": 0,
+    "memoireId": "crises_place_13_mai",
+    "majeur": true,
+    "contexteHistorique": {
+      "texte": {
+        "fr": "1972, 1991, 2002, 2009, 2025 : l'accès à l'eau et à l'électricité déclenche les grandes crises malgaches.",
+        "en": "1972, 1991, 2002, 2009, 2025: access to water and electricity has triggered Madagascar's great crises."
+      },
+      "source": "Mémoire historique MDG (crises_place_13_mai)",
+      "dateVerification": "2026-12"
+    }
+  }
+]

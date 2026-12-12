@@ -1,0 +1,161 @@
+[
+  {
+    "id": "crise_de_change",
+    "categorie": "economie",
+    "titre": {
+      "fr": "Crise de change",
+      "en": "Exchange-rate crisis"
+    },
+    "texte": {
+      "fr": "La monnaie se déprécie brutalement : crise de change.",
+      "en": "The currency depreciates sharply: exchange-rate crisis."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0.1,
+    "delaiReapparitionMois": 6,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Contrôle des changes",
+          "en": "Capital controls"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": -2,
+          "inflation": 1,
+          "stabilite": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Ancrer la monnaie",
+          "en": "Currency peg"
+        },
+        "coutCapital": 6,
+        "effets": {
+          "popularite": -1,
+          "inflation": -2,
+          "stabilite": -2
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Laisser flotter",
+          "en": "Let it float"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -4,
+          "inflation": 3,
+          "dette": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "recurrentId": "crise_de_change",
+    "majeur": true
+  },
+  {
+    "id": "secheresses_recolte_soja_arg",
+    "categorie": "catastrophe",
+    "titre": {
+      "fr": "Sécheresses de récolte de soja",
+      "en": "Soybean harvest droughts"
+    },
+    "texte": {
+      "fr": "Des sécheresses menacent la récolte de soja.",
+      "en": "Droughts threaten the soybean harvest."
+    },
+    "conditions": {},
+    "recurrentId": "secheresses_recolte_soja",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Intervention publique",
+          "en": "Public response"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": 1,
+          "sante": 1,
+          "tresor": -1
+        },
+        "coutTresorPctPib": 0.05
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "sante": -2,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  },
+  {
+    "id": "greves_generales_arg",
+    "categorie": "social",
+    "titre": {
+      "fr": "Grèves générales",
+      "en": "General strikes"
+    },
+    "texte": {
+      "fr": "Des grèves générales paralysent le pays.",
+      "en": "General strikes paralyse the country."
+    },
+    "conditions": {},
+    "recurrentId": "greves_generales",
+    "choix": [
+      {
+        "texte": {
+          "fr": "Céder",
+          "en": "Give in"
+        },
+        "coutCapital": 4,
+        "effets": {
+          "popularite": 1,
+          "tresor": -1,
+          "tensions": -1
+        },
+        "coutTresorPctPib": 0.1
+      },
+      {
+        "texte": {
+          "fr": "Réformer",
+          "en": "Reform"
+        },
+        "coutCapital": 3,
+        "effets": {
+          "popularite": -2,
+          "sante": 1,
+          "tensions": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Rien",
+          "en": "Do nothing"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -3,
+          "tensions": 2
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 0,
+    "delaiReapparitionMois": 6
+  }
+]

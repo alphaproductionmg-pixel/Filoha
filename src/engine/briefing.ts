@@ -151,6 +151,17 @@ export function construireBriefing(rapport: RapportMensuel, paysId: string): Lig
 
   // --- Changements significatifs (notes) --------------------------------
 
+  if (rapport.budgetEnVigueur) {
+    lignes.push({
+      cle: 'budget_en_vigueur',
+      delta: 0,
+      alerte: false,
+      type: 'note',
+      libelle: 'budget.en_vigueur',
+      causePrincipale: null,
+    });
+  }
+
   for (const changement of rapport.changements) {
     if (changement.cle === 'popularite' || changement.cle === 'inflation' || changement.cle === 'tresor') {
       // Déjà listés en alerte (si le cas se présente).
@@ -181,6 +192,10 @@ export function construireBriefing(rapport: RapportMensuel, paysId: string): Lig
 
   // Tri : alertes en premier, puis |delta| décroissant (le sondage en fin).
   lignes.sort((a, b) => {
+    if (a.type === 'note' && b.type === 'note' && a.cle !== b.cle) {
+      if (a.cle === 'budget_en_vigueur') return -1;
+      if (b.cle === 'budget_en_vigueur') return 1;
+    }
     if (a.type !== b.type) {
       if (a.type === 'alerte') return -1;
       if (b.type === 'alerte') return 1;

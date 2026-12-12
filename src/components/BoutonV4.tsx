@@ -23,6 +23,10 @@ interface ProprietesBoutonV4 {
   /** Bouton compact (colonne droite : largeur de la colonne, icône 24 px,
    *  nom 10 px, carré). */
   compact?: boolean;
+  /** Réduit l'icône et le libellé quand la case est inférieure à 84 px de haut. */
+  compactVertical?: boolean;
+  /** Place le cadenas dans le coin supérieur droit. */
+  verrouEnHaut?: boolean;
 }
 
 /**
@@ -43,6 +47,8 @@ export default function BoutonV4({
   majuscules = false,
   forme = 'carre',
   compact = false,
+  compactVertical = false,
+  verrouEnHaut = false,
 }: ProprietesBoutonV4) {
   const [messageVerrouille, setMessageVerrouille] = useState(false);
 
@@ -73,7 +79,7 @@ export default function BoutonV4({
   const styleArrondi = forme === 'rond' ? 'rounded-full' : compact ? 'rounded-xl' : 'rounded-2xl';
 
   return (
-    <div className="relative flex h-full min-h-0 w-full flex-col">
+    <div className={`relative flex h-full min-h-0 w-full flex-col ${compactVertical ? 'bouton-v4-hauteur' : ''}`}>
       <button
         type="button"
         onClick={handleClick}
@@ -87,10 +93,10 @@ export default function BoutonV4({
             !
           </span>
         )}
-        <IconeImage nom={icone} taille={majuscules ? 28 : compact ? 38 : 40} />
+        <IconeImage nom={icone} taille={majuscules ? 28 : compact ? 38 : 40} className={compactVertical ? 'bouton-v4-image-reductible' : ''} />
         <span
-          className={`font-titre font-semibold leading-tight whitespace-nowrap ${
-            majuscules ? 'text-[9px] uppercase tracking-wide' : compact ? 'text-[10px]' : 'text-[11px]'
+          className={`bouton-v4-libelle font-titre font-semibold leading-tight whitespace-nowrap ${
+            majuscules ? 'text-[9px] uppercase tracking-tight' : compact ? 'text-[10px]' : 'text-[11px]'
           }`}
         >
           {libelle}
@@ -100,7 +106,7 @@ export default function BoutonV4({
             size={10}
             aria-hidden
             data-testid="cadenas"
-            className={`absolute ${forme === 'rond' ? 'bottom-1.5 left-1/2 -translate-x-1/2' : 'bottom-1 right-1'}`}
+            className={`absolute ${verrouEnHaut || majuscules ? 'right-1 top-1' : forme === 'rond' ? 'bottom-1.5 left-1/2 -translate-x-1/2' : 'bottom-1 right-1'}`}
           />
         )}
       </button>

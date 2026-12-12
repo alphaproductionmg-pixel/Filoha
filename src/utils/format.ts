@@ -6,6 +6,7 @@
  */
 
 import type { Country, Langue } from '../engine/types';
+import { TAUX_CHANGE_2025 } from '../data/taux_change';
 
 /** Transforme un texte pour une recherche sans accents ni majuscules. */
 export function normaliser(texte: string): string {
@@ -52,6 +53,18 @@ export function formaterDette(valeur: number, langue: Langue = 'fr'): string {
  */
 export function formaterMilliards(valeur: number, langue: Langue = 'fr'): string {
   return `${formaterNombre(valeur, 2, langue)} Md $`;
+}
+
+/** Montant en milliards de dollars converti en monnaie locale (USA : pas de doublon en USD). */
+export function formaterMilliardsLocal(valeurMdDollars: number, paysId: string, langue: Langue): string {
+  const taux = TAUX_CHANGE_2025[paysId];
+  if (!taux || paysId === 'USA') return '';
+  const montant = valeurMdDollars * taux.parDollar;
+  const format = new Intl.NumberFormat(langue === 'fr' ? 'fr-FR' : 'en-US', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: Math.abs(montant) > 100 ? 0 : 1,
+  }).format(montant).replace(/[\u00a0\u202f]/g, ' ');
+  return `${format} Md ${taux.code}`;
 }
 
 /**

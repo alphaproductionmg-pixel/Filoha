@@ -4,6 +4,13 @@
  * sans toucher aux formules (AGENTS.md, étape 03).
  */
 
+/** Version courante des données d'une partie, utilisée par les migrations. */
+export const VERSION_ETAT = 8;
+/** Taille maximale d'un fichier de sauvegarde, en octets. */
+export const TAILLE_MAX_SAUVEGARDE_OCTETS = 200000;
+/** Nombre maximal de rapports mensuels conservés (du plus récent au plus ancien). */
+export const RAPPORTS_GARDES = 12;
+
 /** Bornes des statistiques : aucune valeur ne peut jamais sortir de ces limites. */
 export const BORNES = {
   popularite: { min: 0, max: 100 },

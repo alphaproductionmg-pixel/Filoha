@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import i18n from 'i18next';
@@ -64,7 +64,7 @@ describe('Parcours complet : nouvelle partie jusqu’à la création du préside
 });
 
 describe('Écran principal (corrections série 4, point 1)', () => {
-  it("sur l'écran de jeu, <main> n'a ni padding py-8 ni px-4", () => {
+  it("sur l'écran de jeu, <main> n'a ni padding py-8 ni px-4", async () => {
     render(<App />);
 
     // Parcours jusqu'à l'écran « jouer » (EcranPrincipal).
@@ -83,6 +83,7 @@ describe('Écran principal (corrections série 4, point 1)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Commencer à gouverner' }));
     // Deuxième « Commencer à gouverner » : on entre dans l'écran de jeu.
     fireEvent.click(screen.getByRole('button', { name: 'Commencer à gouverner' }));
+    await screen.findByTestId('ecran');
 
     const main = document.querySelector('main')!;
     expect(main).toBeInTheDocument();
@@ -91,5 +92,39 @@ describe('Écran principal (corrections série 4, point 1)', () => {
     // n'a AUCUN padding (py-8 / px-4) qui ferait dépasser la page de 64 px.
     expect(classe).not.toContain('py-8');
     expect(classe).not.toContain('px-4');
+  });
+});
+
+describe('Sauvegarde et reprise du menu (étape 06)', () => {
+  it('joue 2 mois, revient au menu puis Continuer restaure le même tour et la même graine', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
+    const carte = screen.getAllByTestId('carte-pays').find((element) => element.textContent?.includes('Madagascar'))!;
+    fireEvent.click(carte);
+    fireEvent.change(screen.getByLabelText('Nom du président'), { target: { value: 'Jean Rakoto' } });
+    fireEvent.change(screen.getByLabelText('Nom de votre parti'), { target: { value: 'Parti du Progrès' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Commencer à gouverner' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Commencer à gouverner' }));
+    await screen.findByTestId('ecran');
+
+    act(() => {
+      useJeuStore.getState().avancerTour();
+      useJeuStore.getState().avancerTour();
+    });
+    await act(async () => { await useJeuStore.getState().sauvegarderAuto(); });
+    const partieAvant = structuredClone(useJeuStore.getState().partie);
+    expect(partieAvant?.tour).toBe(2);
+    expect(partieAvant?.seed).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Réglages' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Menu principal' }));
+    await screen.findByRole('button', { name: 'Continuer' });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    await screen.findByTestId('ecran');
+
+    expect(useJeuStore.getState().partie?.tour).toBe(2);
+    expect(useJeuStore.getState().partie?.seed).toBe(partieAvant?.seed);
+    expect(useJeuStore.getState().partie).toEqual(partieAvant);
+    expect(screen.getByText('03/2026')).toBeInTheDocument();
   });
 });
