@@ -431,11 +431,7 @@
       "fr": "Le souvenir des grandes crises resurgit : une foule se rassemble place du 13-Mai.",
       "en": "The memory of the great crises resurfaces: a crowd gathers on 13-Mai square."
     },
-    "conditions": {
-      "stat_max": {
-        "infrastructures": 35
-      }
-    },
+    "conditions": {},
     "probabiliteMensuelle": 0.5,
     "delaiReapparitionMois": 6,
     "choix": [

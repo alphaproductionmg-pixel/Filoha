@@ -19,7 +19,6 @@ export default function CarteEvenement({
   phase,
   langue,
   onChoisir,
-  onFermer,
 }: {
   evenement: Evenement;
   etat: GameState;
@@ -34,7 +33,10 @@ export default function CarteEvenement({
   const lib = (tr: { fr: string; en: string }) => (langue === 'fr' ? tr.fr : tr.en);
 
   const choix: ChoixEvenement[] = phase?.choix ?? evenement.choix;
-  const titre = phase ? lib(phase.libelle) : lib(evenement.titre);
+  // Le titre est TOUJOURS `evenement.titre` ; le nom de phase (si crise en
+  // plusieurs mois) est affiché en petit dessous, sans remplacer le titre.
+  const titre = lib(evenement.titre);
+  const phaseLibelle = phase ? lib(phase.libelle) : null;
   const texte = lib(evenement.texte);
   const contexte = evenement.contexteHistorique;
 
@@ -62,24 +64,16 @@ export default function CarteEvenement({
 
   return (
     <Card className="flex flex-col gap-3">
-      {/* En-tête : titre + nom de phase en petit + ✕. */}
-      <div className="flex items-start justify-between gap-2">
+      {/* En-tête : titre + nom de phase en petit (pas de bouton fermeture : on ne ferme pas sans choisir). */}
+      <div className="flex items-start gap-2">
         <div className="flex flex-col">
           <h2 className="font-titre text-base font-bold text-or">{titre}</h2>
-          {phase && (
+          {phaseLibelle && (
             <span className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-              {lib(phase.libelle)}
+              {phaseLibelle}
             </span>
           )}
         </div>
-        <button
-          type="button"
-          onClick={onFermer}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-light"
-          aria-label={t('panneau.fermer')}
-        >
-          ✕
-        </button>
       </div>
 
       {/* Texte de l'événement. */}

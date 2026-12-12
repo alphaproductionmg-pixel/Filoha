@@ -10,11 +10,7 @@
       "fr": "La hausse du prix du pain réveille les émeutes du pain.",
       "en": "The rise in bread prices awakens the bread riots."
     },
-    "conditions": {
-      "stat_max": {
-        "inflation_alimentaire": 15
-      }
-    },
+    "conditions": {},
     "probabiliteMensuelle": 0.5,
     "delaiReapparitionMois": 6,
     "choix": [

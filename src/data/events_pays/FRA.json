@@ -10,11 +10,7 @@
       "fr": "La culture de contestation française s'exprime par une grève générale.",
       "en": "French protest culture expresses itself through a general strike."
     },
-    "conditions": {
-      "stat_max": {
-        "liberte": 45
-      }
-    },
+    "conditions": {},
     "probabiliteMensuelle": 0.5,
     "delaiReapparitionMois": 6,
     "choix": [
@@ -75,8 +71,8 @@
     "majeur": true,
     "contexteHistorique": {
       "texte": {
-        "fr": "Mémoire culture_contestation_1789 : la France de la contestation.",
-        "en": "Memory culture_contestation_1789: the France of protest."
+        "fr": "La France de la contestation.",
+        "en": "The France of protest."
       },
       "source": "Mémoire historique FRA",
       "dateVerification": "2026-12"
@@ -156,11 +152,7 @@
       "fr": "Une nouvelle hausse de la taxe carburant ravive le mouvement des gilets jaunes.",
       "en": "A new fuel tax revives the yellow-vest movement."
     },
-    "conditions": {
-      "stat_max": {
-        "prix_energie": 40
-      }
-    },
+    "conditions": {},
     "probabiliteMensuelle": 0.5,
     "delaiReapparitionMois": 6,
     "choix": [

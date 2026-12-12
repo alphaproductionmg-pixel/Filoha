@@ -400,3 +400,51 @@ function run(etat: GameState, mois: number, modeAuto = true): GameState[] {
     // défaut coûte plus que le capital.
     expect(fallbackApplique).toBe(true);
   });
+
+  // 15. Doublons : un universel ne sort pas dans un pays qui a déjà un
+  //     récurrent du même type (règle « remplacePar »). MAR a le récurrent
+  //     `secheresse` : l'universel `secheresse` doit sortir 0 fois sur 10 ans.
+  it('15. Doublons : universel secheresse exclu en MAR (récurrent du même type)', { timeout: 600000 }, () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const hist = run({ ...etatActif('MAR'), seed }, 120, true);
+      for (const h of hist) {
+        // Ne doit jamais être en cours.
+        for (const ec of h.evenements?.enCours ?? []) {
+          expect(ec.id).not.toBe('secheresse');
+        }
+        // Ne doit jamais être dans l'historique (le récurrent secheresse_mar
+        // peut sortir, mais pas l'universel secheresse).
+        for (const he of h.evenements?.historique ?? []) {
+          expect(he.id).not.toBe('secheresse');
+        }
+      }
+    }
+  });
+
+  // 16. Mémoires (seuil = multiplicateur, pas condition) : greve_generale_fra
+  //     (FRA) et delestages_eskom (ZAF) doivent sortir (avant, jamais).
+  it('16. Événements à mémoire sortent : greve_generale_fra (FRA), delestages_eskom (ZAF)', { timeout: 600000 }, () => {
+    // FRA : greve_generale_fra (mémoire culture_contestation_1789, fréquence
+    // 0,019/mois × multiplicateur si liberte ≤ 45). Sur 30 seeds × 120 mois,
+    // l'événement doit apparaître au moins une fois.
+    let fraTotal = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const hist = run({ ...etatActif('FRA'), seed }, 120, true);
+      for (const h of hist) {
+        fraTotal += (h.evenements?.historique ?? []).filter((he) => he.id === 'greve_generale_fra').length;
+        fraTotal += (h.evenements?.enCours ?? []).filter((ec) => ec.id === 'greve_generale_fra').length;
+      }
+    }
+    expect(fraTotal).toBeGreaterThan(0);
+    // ZAF : delestages_eskom (récurrent delestages 0,15/mois, tous les mois).
+    // Sur 30 seeds × 120 mois, l'événement doit apparaître au moins une fois.
+    let zafTotal = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const hist = run({ ...etatActif('ZAF'), seed }, 120, true);
+      for (const h of hist) {
+        zafTotal += (h.evenements?.historique ?? []).filter((he) => he.id === 'delestages_eskom').length;
+        zafTotal += (h.evenements?.enCours ?? []).filter((ec) => ec.id === 'delestages_eskom').length;
+      }
+    }
+    expect(zafTotal).toBeGreaterThan(0);
+  });

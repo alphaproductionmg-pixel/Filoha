@@ -10,11 +10,7 @@
       "fr": "Les délestages d'Eskom ravive les tensions sociales.",
       "en": "Eskom power cuts revive social tensions."
     },
-    "conditions": {
-      "stat_max": {
-        "infrastructures": 35
-      }
-    },
+    "conditions": {},
     "probabiliteMensuelle": 0.5,
     "delaiReapparitionMois": 6,
     "choix": [
@@ -61,8 +57,8 @@
     "majeur": true,
     "contexteHistorique": {
       "texte": {
-        "fr": "Mémoire delestages_2021_emeutes : délestages 2021 et émeutes.",
-        "en": "Memory delestages_2021_emeutes: 2021 power cuts and riots."
+        "fr": "Délestages 2021 et émeutes.",
+        "en": "2021 power cuts and riots."
       },
       "source": "Mémoire historique ZAF",
       "dateVerification": "2026-12"

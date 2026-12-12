@@ -10,11 +10,7 @@
       "fr": "Le mouvement GenZ 212 resurgit sur les réseaux et dans la rue.",
       "en": "The GenZ 212 movement resurfaces online and in the streets."
     },
-    "conditions": {
-      "stat_max": {
-        "infrastructures": 45
-      }
-    },
+    "conditions": {},
     "probabiliteMensuelle": 0.5,
     "delaiReapparitionMois": 6,
     "choix": [

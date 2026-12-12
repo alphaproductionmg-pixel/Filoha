@@ -860,7 +860,10 @@
         "coutTresorPctPib": 0
       }
     ],
-    "choixParDefaut": 1
+    "choixParDefaut": 1,
+    "remplacePar": [
+      "secheresse"
+    ]
   },
   {
     "id": "inondations",
@@ -904,7 +907,10 @@
         "coutTresorPctPib": 0
       }
     ],
-    "choixParDefaut": 0
+    "choixParDefaut": 0,
+    "remplacePar": [
+      "inondations"
+    ]
   },
   {
     "id": "journaliste_arrete",

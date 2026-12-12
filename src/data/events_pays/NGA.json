@@ -10,11 +10,7 @@
       "fr": "La fin de la subvention sur l'essence provoque une flambée des prix.",
       "en": "The end of the fuel subsidy triggers a price surge."
     },
-    "conditions": {
-      "stat_max": {
-        "prix_energie": 40
-      }
-    },
+    "conditions": {},
     "probabiliteMensuelle": 0.5,
     "delaiReapparitionMois": 6,
     "choix": [

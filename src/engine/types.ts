@@ -637,6 +637,12 @@ export interface Evenement {
   recurrentId?: string;
   /** Identifiant de la mémoire historique du profil qui déclenche cet événement (§4.2). */
   memoireId?: string;
+  /**
+   * Universel remplacé par un récurrent du pays du même type (règle : un
+   * universel ne sort pas dans un pays qui a déjà un récurrent du même type,
+   * ex. `secheresse` universel remplacé par le récurrent `secheresse` de MAR).
+   */
+  remplacePar?: string[];
   titre: NomTraduit;
   texte: NomTraduit;
   conditions: ConditionsEvenement;

@@ -501,37 +501,43 @@ function tirerEvenements(
       candidats.push({ ev, p, estRecurrent: true });
       continue;
     }
-    // Les événements liés à une mémoire se déclenchent quand le déclencheur
-    // est atteint (§4.2) : p = fréquence historique réelle × multiplicateur
-    // de la mémoire. Si la variable du seuil n'existe pas dans Statistiques
-    // (ex. inflation_alimentaire, prix_energie), la fréquence seule est utilisée
+    // Les événements liés à une mémoire se déclenchent toujours (§4.2) : le
+    // seuil du déclencheur n'est PAS une condition — il ne fait que multiplier
+    // la probabilité. p = fréquence historique réelle × multiplicateur de la
+    // mémoire UNIQUEMENT si le seuil est atteint ; sinon p = fréquence seule.
+    // Si la variable du seuil n'existe pas dans Statistiques (ex.
+    // inflation_alimentaire, prix_energie), la fréquence seule est utilisée
     // (pas de multiplicateur, la variable ne peut être évaluée).
     if (ev.memoireId) {
       const memoire = profil.memoires_historiques.find((m) => m.id === ev.memoireId);
       if (memoire) {
         const d = memoire.declencheur;
         const frequence = memoire.frequenceMensuelle ?? 0;
-        // Le déclencheur est actif si le seuil est atteint. Si la variable
-        // n'existe pas dans Statistiques, le déclencheur est actif dès que la
-        // fréquence est non nulle (on ne peut pas évaluer le seuil).
-        const variableExiste = d.variable in etat.statistiques;
-        let active = false;
-        if (variableExiste) {
-          if (d.seuil_max !== undefined) {
-            active = (etat.statistiques as unknown as Record<string, number>)[d.variable] <= d.seuil_max;
-          } else if (d.seuil_min !== undefined) {
-            active = (etat.statistiques as unknown as Record<string, number>)[d.variable] >= d.seuil_min;
-          }
-        } else {
-          active = frequence > 0;
-        }
-        if (active && frequence > 0) {
-          const multiplicateur = variableExiste ? multiplicateurMemoires(etat, profil) : 1;
+        if (frequence > 0) {
+          const variableExiste = d.variable in etat.statistiques;
+          // Le seuil est atteint (variable existante + seuil franchi). Sinon,
+          // p = fréquence seule (le multiplicateur ne s'applique pas).
+          const seuilAtteint = variableExiste && (
+            (d.seuil_max !== undefined &&
+              (etat.statistiques as unknown as Record<string, number>)[d.variable] <= d.seuil_max) ||
+            (d.seuil_min !== undefined &&
+              (etat.statistiques as unknown as Record<string, number>)[d.variable] >= d.seuil_min)
+          );
+          // Multiplicateur de la mémoire seulement si le seuil est atteint.
+          const multiplicateur = variableExiste && seuilAtteint ? multiplicateurMemoires(etat, profil) : 1;
           const p = Math.min(1, frequence * multiplicateur);
           if (p > 0) candidats.push({ ev, p, estRecurrent: false });
         }
       }
       continue;
+    }
+    // Règle des doublons : un universel ne sort pas dans un pays qui a déjà un
+    // récurrent du même type (§4.1). Si `remplacePar` liste un récurrent
+    // présent dans le profil du pays, l'universel est remplacé par ce récurrent
+    // (ex. `secheresse` universel remplacé par le récurrent `secheresse` de MAR).
+    if (ev.remplacePar && ev.remplacePar.length > 0) {
+      const recurrentsDuPays = profil.evenements_recurrents.map((r) => r.id);
+      if (ev.remplacePar.some((id) => recurrentsDuPays.includes(id))) continue;
     }
     // Universel : probabilité mensuelle × multiplicateurs.
     const p = probabiliteTirage(etat, ev, profil);
