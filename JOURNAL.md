@@ -1332,7 +1332,8 @@ s'ouvre, choix effectué, carte fermée, temps repris (mois 24 atteint).
 
 - **PR fermée** : https://github.com/alphaproductionmg-pixel/Filoha/pull/17
   (rejetée — cette série de corrections la remplace).
-- **Nouvelle PR** : [à insérer — « Étape 07 — événements »]
+- **Nouvelle PR** : https://github.com/alphaproductionmg-pixel/Filoha/pull/18
+  (« Étape 07 — événements »)
 - **Branche** : `arena/ff778a8b-filoha` (depuis `main` `e2abfff`).
 
 **Ne pas fusionner avant validation du propriétaire.**
