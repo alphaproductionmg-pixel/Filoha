@@ -1512,7 +1512,7 @@ La suite de scénarios déterministes propose trois textes par an dans chacun de
 
 - FRA : 10 recours annuels au 49.3 hors budget pendant 10 sessions; 10 textes en vigueur au terme de la simulation; la motion est évaluée au mois suivant.
 - USA après midterms : bascule de camps de la Chambre au scénario d’opposition sans fabriquer de nouveaux nombres de sièges post-électoraux absents du plan; texte témoin adopté **252/1000** fois, simulation poursuivie 120 tours.
-- Audit sans loi/action : comparaison active/inactive du Parlement, **15 × 120**, identique hors soutien parlementaire; l’audit comparatif complet de `npm run verifier` et les résultats pré-push sont à consigner après leur dernière exécution.
+- Audit sans loi/action : comparaison active/inactive du Parlement, **15 × 120**, identique hors soutien parlementaire; le contrôle de référence complet `npm run verifier` est lui aussi **IDENTIQUE** au fichier de référence (10 ans × 15 pays), sans nouvelle alerte (2 alertes préexistantes).
 
 ### Captures et navigateur
 
@@ -1528,4 +1528,22 @@ Captures **360×640** enregistrées dans `docs/captures/etape-09/` : hémicycle 
 
 ### Vérifications finales / PR
 
-Les tests complets ont été exécutés par groupes pour tenir la limite d’exécution : **328 tests hors événements + 20 tests événements = 348 réussis**. La compilation `npm run build` et le contrôle navigateur passent. `npm run verifier` final (x3, audit de référence et contrôles de dépôt) reste à exécuter après le commit, juste avant le push. La PR ne sera ouverte qu’après cette vérification; ne pas fusionner avant validation du propriétaire.
+Les tests complets ont été exécutés par groupes pour tenir la limite d’exécution : **328 tests hors événements + 20 tests événements = 348 réussis**. Après commit `4a9cf10`, `npm run verifier` final a également réussi :
+```
+Verification Filoha — commit 4a9cf10
+| Contrôle | Résultat |
+|---|---|
+| TypeScript | OK (0 erreur) |
+| Tests Vitest x3 | OK (348 tests verts, 3 fois de suite) |
+| Build | OK |
+| Audit 15 pays × 10 ans | OK (IDENTIQUE à la référence) |
+| Alertes de réalisme | OK (aucune nouvelle; 2 déjà connues) |
+| Fichiers protégés | OK (3 intacts) |
+| Règles de code | OK (hasard, console, emoji, localhost) |
+| Traductions FR / EN | OK (375 clés identiques) |
+| Branche à jour avec main | OK |
+| Tout est commité | OK |
+
+TOUT EST OK (0 attention).
+```
+La compilation `npm run build` et le contrôle navigateur passent aussi. Après l’ajout de ce compte-rendu, relancer les contrôles pré-push; ensuite pousser la branche et ouvrir la PR vers `main`. Ne pas fusionner avant validation du propriétaire.
