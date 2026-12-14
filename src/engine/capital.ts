@@ -119,12 +119,15 @@ export interface ResultatDepense {
 export function depenserCapital(
   etat: GameState,
   action: string,
+  coutPersonnalise?: number,
 ): ResultatDepense {
   // Action non couverte (fonction inexistante ou non encore implémentée).
   if (!(action in COUTS_ACTIONS)) {
     return { accepte: false, raison: 'erreur_action_inconnue', capital: etat.capitalPolitique };
   }
-  const cout = COUTS_ACTIONS[action];
+  const coutBase = coutPersonnalise ?? COUTS_ACTIONS[action];
+  // Les niveaux de jeu modulent les gains de capital, pas le tarif des actions.
+  const cout = coutBase;
   // Capital insuffisant.
   if (etat.capitalPolitique < cout) {
     return { accepte: false, raison: 'refus_capital_insuffisant', capital: etat.capitalPolitique };

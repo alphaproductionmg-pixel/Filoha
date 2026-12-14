@@ -5,7 +5,7 @@
  */
 
 /** Version courante des données d'une partie, utilisée par les migrations. */
-export const VERSION_ETAT = 9;
+export const VERSION_ETAT = 10;
 /** Taille maximale d'un fichier de sauvegarde, en octets. */
 export const TAILLE_MAX_SAUVEGARDE_OCTETS = 200000;
 /** Nombre maximal de rapports mensuels conservés (du plus récent au plus ancien). */
@@ -542,6 +542,20 @@ export const CAPITAL_MULTIPLICATEUR_NIVEAU = {
  *  suivantes ajouteront des lignes sans toucher au code (AGENTS.md). */
 export const COUTS_ACTIONS: Record<string, number> = {
   discours_nation: 10,
+  proposition_loi: 10,
+  negociation: 1,
+  '49_3': 25,
+  dnu: 25,
+  mesure_provisoire: 25,
+  ordonnance: 25,
+  decret_loi: 25,
+  decret: 25,
+  dahir: 25,
+  decret_royal: 25,
+  veto: 10,
+  dissolution: 40,
+  referendum: 30,
+  revision_constitutionnelle: 50,
   /** Etape 05 : valider un budget (cout fixe, sans multiplicateur de niveau). */
   budget: 10,
 };

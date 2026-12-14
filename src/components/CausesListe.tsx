@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { formaterVariation } from '../utils/format';
 import { recupererEvenement } from '../engine/events';
+import { LOIS } from '../data/lois';
 import type { Langue } from '../engine/types';
 import type { CauseStat } from '../engine/causes';
 
@@ -61,7 +62,8 @@ function CauseLigne({ cause, langue }: { cause: CauseStat; langue: Langue }) {
   const positif = cause.valeur >= 0;
   // Si la cause est un événement, le libellé est le titre ; sinon c'est une clé i18n.
   const estEvenement = cause.cause.startsWith('evenement.');
-  const lib = estEvenement ? libCause(cause, langue) : t(`causes.${cause.cause}`);
+  const loi = cause.cause.startsWith('loi:') ? LOIS.find((entree) => entree.id === cause.cause.slice('loi:'.length)) : undefined;
+  const lib = estEvenement ? libCause(cause, langue) : loi ? t('lois.cause',{nom:loi.nom[langue]}) : t(`causes.${cause.cause}`);
   return (
     <li className="flex items-center justify-between gap-2 rounded-lg bg-white/5 px-2 py-1.5 text-sm">
       <span className="text-slate-200">{lib}</span>

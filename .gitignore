@@ -4,6 +4,7 @@
 
 # Dépendances installées (recréées avec « npm install »)
 node_modules/
+.venv/
 
 # Version compilée du jeu (recréée avec « npm run build »)
 dist/

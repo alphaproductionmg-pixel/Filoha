@@ -36,7 +36,7 @@
 
 ### 3.1 Capital politique
 - Il se gagne grâce à une popularité élevée, une victoire électorale, une crise bien gérée ou l'effet « lune de miel » en début de mandat.
-- Il se dépense pour faire voter une loi, mener une réforme difficile, renvoyer un ministre puissant ou réprimer.
+- Il se dépense pour faire voter une loi, mener une réforme difficile, renvoyer un ministre puissant ou réprimer. À l’étape 09, les propositions, amendements, motions, outils constitutionnels et votes de budget ont des coûts distincts et le résultat d’un scrutin utilise un flux aléatoire dédié au Parlement, indépendant des autres simulations.
 - **Lune de miel :** beaucoup de capital les 6 premiers mois, puis usure du pouvoir.
 
 ### 3.2 Délais et inertie

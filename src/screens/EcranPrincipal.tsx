@@ -11,6 +11,8 @@ import BoutonV4 from '../components/BoutonV4';
 import Card from '../components/Card';
 import BudgetPanneau from '../components/BudgetPanneau';
 import CarteEvenement from '../components/CarteEvenement';
+import Lois from './Lois';
+import Parlement from './Parlement';
 import PanneauAge from '../components/PanneauAge';
 import PanneauDate from '../components/PanneauDate';
 import PanneauEconomie from '../components/PanneauEconomie';
@@ -130,6 +132,14 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
       setPanneau((cur) => (cur === 'evenement' ? null : cur));
     }
   }, [evenementEnAttente]);
+
+  // Une motion adoptée impose au joueur de nommer un Premier ministre simple.
+  useEffect(() => {
+    if (partie?.parlement?.nominationRequise) {
+      setModeTemps('pause');
+      setPanneau('parlement');
+    }
+  }, [partie?.parlement?.nominationRequise]);
 
   // Au démarrage : le briefing s'ouvre (mois 1).
   useEffect(() => {
@@ -473,6 +483,8 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
                 onFermer={() => setPanneau(null)}
               />
             )}
+            {panneau === 'lois' && <Lois onFermer={() => setPanneau(null)} />}
+            {panneau === 'parlement' && <Parlement onFermer={() => setPanneau(null)} />}
             {panneau === 'evenement' && evenementEnAttente && (
               <CarteEvenement
                 evenement={evenementEnAttente.ev}

@@ -351,3 +351,17 @@ traçabilité, conformément au protocole de ce fichier.
 - **Seuils inversés** `seuil_max` → `seuil_min` : déjà documenté dans la
   section « Étape 07 — mémoires historiques » ci-dessus. *Statut : réglage de
   jeu (convention de seuil).*
+
+## Étape 09 — éléments à vérifier
+
+- Japon : détail de la catégorie « autres » (63 sièges) à documenter.
+- Brésil : confirmer la composition actualisée du Congrès avant toute publication historique détaillée.
+- Vérifier parti par parti les familles idéologiques lorsque seules des compositions générales sont citées; plusieurs lignes agrègent indépendants, coalitions ou « autres ».
+- Les libellés de source de familles politiques dans `src/data/parlements.ts` sont des pistes (« programme officiel ou page encyclopédique »), pas des références précises consultées; les vérifier individuellement avant de déclarer ces classements sourcés.
+
+Les valeurs parlementaires et règles demeurent celles du plan `docs/plan/etape-09.md`; aucune correction de chiffre réel n’est apportée ici.
+
+
+## Familles politiques parlementaires — étape 09
+
+À revalider par parti dès que des sources officielles ou une composition plus fine sont disponibles : JPN, agrégat « autres » (63 sièges) ; BRA, indépendants classés « allié » ; MDG, indépendants classés « allié » ; EGY, tous les groupes classés « allié ». Les URL de sourceFamille pointent vers la page pays de la liste des partis, et vers Politics of Saudi Arabia pour SAU.

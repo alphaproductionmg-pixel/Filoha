@@ -89,14 +89,14 @@ export const BOUTONS: BoutonDisposition[] = [
   // 4. Colonne droite.
   { id: 'droite_presse', zone: 'colonneDroite', ordre: 0, iconeCle: 'droite_presse', libelle: 'droite.presse', panneau: null, statut: 'verrouille' },
   { id: 'droite_sondages', zone: 'colonneDroite', ordre: 1, iconeCle: 'droite_sondages', libelle: 'droite.sondages', panneau: 'sondage', statut: 'actif' },
-  { id: 'droite_parlement', zone: 'colonneDroite', ordre: 2, iconeCle: 'droite_parlement', libelle: 'droite.parlement', panneau: null, statut: 'verrouille' },
+  { id: 'droite_parlement', zone: 'colonneDroite', ordre: 2, iconeCle: 'droite_parlement', libelle: 'droite.parlement', panneau: 'parlement', statut: 'actif' },
 
   // 5. Centre : le président (Avatar). Pas de bouton (zone d'affichage).
 
   // 6. Bas — gros boutons.
   { id: 'gros_dossiers', zone: 'basGrosBoutons', ordre: 0, iconeCle: 'gros_dossiers', libelle: 'gros.dossiers', panneau: 'dossiers', statut: 'actif' },
   { id: 'gros_budget', zone: 'basGrosBoutons', ordre: 1, iconeCle: 'gros_budget', libelle: 'gros.budget', panneau: 'budget', statut: 'actif' },
-  { id: 'gros_lois', zone: 'basGrosBoutons', ordre: 2, iconeCle: 'gros_lois', libelle: 'gros.lois', panneau: null, statut: 'verrouille' },
+  { id: 'gros_lois', zone: 'basGrosBoutons', ordre: 2, iconeCle: 'gros_lois', libelle: 'gros.lois', panneau: 'lois', statut: 'actif' },
   { id: 'gros_diplomatie', zone: 'basGrosBoutons', ordre: 3, iconeCle: 'gros_diplomatie', libelle: 'gros.diplomatie', panneau: null, statut: 'verrouille' },
 
   // 7. Bas — petits boutons.

@@ -118,7 +118,7 @@ Les riches ont aussi une influence = part du revenu des 10 % les plus riches (§
 - **Popularité** : `popularite_nouvelle = popularite_moteur + Σ poidsElectoral × Σ réactions`.
 
 Sources des réactions (chacune a une valeur −10 à +10 par groupe, [réglage de jeu]) :
-- **lois** (`reactionsGroupes` déjà remplies à l'étape 09) ;
+- **lois** (`reactionsGroupes` déjà remplies à l'étape 09) : valeurs −2 à +2 multipliées par 5 ;
 - **budget** (étape 05) : poste Santé → pauvres +, Éducation → jeunes +,
   Défense → armée +, Subventions → pauvres + agriculteurs +, hausse d'impôt
   sur le revenu → riches −, TVA → pauvres − ;

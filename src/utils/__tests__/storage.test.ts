@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { etatPour } from '../../engine/__tests__/helpers';
 import { nextTurn, rapportDepart } from '../../engine/simulation';
 import { VERSION_ETAT } from '../../engine/constants';
+import { creerParlementPays } from '../../engine/parlement';
 import {
   CLE_SAUVEGARDE_CORROMPUE,
   charger,
@@ -68,7 +69,7 @@ describe('Sauvegardes (étape 06)', () => {
     await expect(promesse).resolves.toBe(true);
   });
 
-  it('stocke une reprise complète avec la version 9 et la date structurée', async () => {
+  it('stocke une reprise complète avec la version 10 et la date structurée', async () => {
     let etat = etatPour('FRA');
     etat.version = VERSION_ETAT;
     const depart = rapportDepart(etat);
@@ -81,7 +82,21 @@ describe('Sauvegardes (étape 06)', () => {
     expect(charge.rapports).toEqual([depart]);
     expect(charge.resume.dateJeu).toEqual({ mois: 1, annee: 2026 });
     expect(charge.resume.emplacement).toBe('slot2');
-    expect(charge.etat.version).toBe(9);
+    expect(charge.etat.version).toBe(10);
+  });
+
+  it('sauve et recharge les sièges parlementaires et les lois en vigueur', async () => {
+    const etat = etatPour('FRA');
+    etat.version = VERSION_ETAT;
+    etat.parlement = creerParlementPays('FRA');
+    etat.parlement!.loisEnVigueur.push('sante_gratuite');
+    const rapports = [rapportDepart(etat)];
+    expect(await sauvegarder('slot1', etat, rapports)).toBe(true);
+    const resultat = await charger('slot1');
+    expect(resultat.ok).toBe(true);
+    if (!resultat.ok) return;
+    expect(resultat.etat.parlement?.chambres).toEqual(etat.parlement?.chambres);
+    expect(resultat.etat.parlement?.loisEnVigueur).toEqual(['sante_gratuite']);
   });
 
   it('les imports corrompus ne lancent jamais d’exception', async () => {
