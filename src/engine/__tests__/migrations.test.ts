@@ -57,26 +57,35 @@ describe('Migrations de sauvegardes (étape 06)', () => {
     expect(etat.version).toBe(VERSION_ETAT);
   });
 
-  it('migration 8 → 9 (étape 07) : crée le bloc événements vide et active le moteur', () => {
-    // Une sauvegarde de version 8 n'a pas de bloc `evenements` : la migration
-    // doit le créer vide et activer `evenementsActifs` (le moteur des événements).
-    const ancien = etatPour('MDG');
-    ancien.version = VERSION_ETAT - 1;
-    delete (ancien as Partial<typeof ancien>).evenements;
-    delete (ancien as Partial<typeof ancien>).evenementsActifs;
+  it('migration v9 → v10 : initialise le Parlement et recalcule le soutien présidentiel', () => {
+    const ancien = etatPour('FRA');
+    ancien.version = 9;
+    delete (ancien as Partial<typeof ancien>).parlement;
 
     const migration = migrerEtat(ancien);
     expect(migration.ok).toBe(true);
     if (!migration.ok) return;
 
     expect(migration.etat.version).toBe(VERSION_ETAT);
-    expect(migration.etat.evenements).toBeDefined();
-    expect(migration.etat.evenements).toEqual({
-      enCours: [],
-      historique: [],
-      derniereApparition: {},
-      drapeaux: [],
-    });
+    expect(migration.etat.parlement?.chambres[0].total).toBe(577);
+    expect(migration.etat.statistiques.soutienParlement).toBe(36.6);
+    expect(migration.etat.evenementsActifs).toBe(false);
+  });
+
+  it('migration v8 → v10 : conserve l’état événements et initialise les sièges', () => {
+    const ancien = etatPour('MDG');
+    ancien.version = 8;
+    const soutienAvant = ancien.statistiques.soutienParlement;
+    delete (ancien as Partial<typeof ancien>).parlement;
+    delete (ancien as Partial<typeof ancien>).evenements;
+    delete (ancien as Partial<typeof ancien>).evenementsActifs;
+    const migration = migrerEtat(ancien);
+    expect(migration.ok).toBe(true);
+    if (!migration.ok) return;
+    expect(migration.etat.version).toBe(VERSION_ETAT);
+    expect(migration.etat.evenements).toEqual({enCours:[],historique:[],derniereApparition:{},drapeaux:[]});
     expect(migration.etat.evenementsActifs).toBe(true);
+    expect(migration.etat.parlement?.chambres[0].partis.reduce((sum,parti)=>sum+parti.sieges,0)).toBe(163);
+    expect(migration.etat.statistiques.soutienParlement).toBe(soutienAvant);
   });
 });

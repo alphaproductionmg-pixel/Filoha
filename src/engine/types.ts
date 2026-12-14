@@ -788,6 +788,29 @@ export interface EffetDiffere {
  * État complet d'une partie en cours : le pays gouverné, le président,
  * la date du jeu et toutes les statistiques calculées par le moteur.
  */
+export type CampParlementaire = 'gouvernement' | 'allie' | 'opposition' | 'opposition_radicale';
+export type FamillePolitique = 'gauche_radicale' | 'gauche' | 'centre' | 'droite' | 'droite_nationaliste' | 'regionaliste' | 'parti_du_pouvoir';
+export interface PartiParlementaire { id: string; nom: string; sieges: number; camp: CampParlementaire; famille: FamillePolitique; sourceFamille: string; }
+export interface ChambreParlementaire { nom: string; total: number; seuil: number | null; source: string; partis: PartiParlementaire[]; }
+export interface LoiEnAttente { id: string; echeanceTour: number; capitalDepense: number; statut: 'vote' | 'decret' | 'mesure_provisoire' | 'ordonnance' | 'decret_loi'; }
+export interface LoiActive { id: string; moisRestants: number; moisEcoules: number; }
+export interface EtatParlement {
+  chambres: ChambreParlementaire[]; siegesInitiaux: ChambreParlementaire[];
+  loisEnVigueur: string[]; loisEnNavette: string[]; loisActives: LoiActive[];
+  decretsEnAttente: LoiEnAttente[]; compteur49_3Session: number;
+  derniereDissolution: number | null; dateDernieresElections: DateJeu | null;
+  electionAnticipee: { echeanceTour: number; siegesParParti: Record<string, number> } | null;
+  motionCensure: { echeanceTour: number; cause: string } | null;
+  referendum: { loiId: string; echeanceTour: number } | null;
+  budgetStatut: 'normal' | 'shutdown' | 'ordonnance_70j' | 'provisoire' | 'douziemes' | 'gestion_provisoire' | 'vote';
+  budgetVoteAnnee: number | null;
+  loisVeto: string[];
+  loisAnnulees: string[];
+  ralliements: Record<string, number>;
+  premierMinistre?: string;
+  nominationRequise?: boolean;
+}
+
 export interface GameState {
   /** Version du format de l'état (pour les migrations de sauvegarde, étape 06). */
   version: number;
@@ -838,6 +861,8 @@ export interface GameState {
   /** Somme des chocs de prix DÉJÀ incluse dans `statistiques.inflation`
    *  (appliquée au dernier tour). 0 sans choc. */
   chocPrixApplique: number;
+  /** Parlement, sièges et lois (étape 09). Absent uniquement des sauvegardes antérieures, complété à la migration. */
+  parlement?: EtatParlement;
   /**
    * Événements (étape 07). Réglage : avec `evenementsActifs = false`, aucun
    * événement ne se déclenche (audit « sans action » identique, règle d'or 1).

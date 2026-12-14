@@ -31,7 +31,7 @@ describe('Store du jeu (GameState, étape 02)', () => {
     expect(partie!.pays.id).toBe('MDG');
     expect(partie!.president).toEqual(PRESIDENT_TEST);
     expect(partie!.date).toEqual({ mois: 1, annee: 2026 });
-    expect(partie!.version).toBe(9); // version 9 : événements (étape 07)
+    expect(partie!.version).toBe(10); // version 10 : parlement (étape 09)
   });
 
   it('remet l’état à zéro quand on quitte la partie', () => {

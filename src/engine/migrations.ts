@@ -3,6 +3,7 @@ import { budgetVide } from './budget';
 import { VERSION_ETAT } from './constants';
 import { initialiserPartie } from './simulation';
 import { paysParId } from '../data/countries';
+import { creerParlementPays, soutienParlementDepart } from './parlement';
 import type { GameState, ModeDepart, RapportMensuel } from './types';
 
 export type RaisonMigration = 'abimee' | 'trop_recente';
@@ -50,6 +51,14 @@ export function migrerEtat(objet: unknown): ResultatMigration {
       ...valeursInitiales.politiqueFiscale,
       ...(estObjet(source.politiqueFiscale) ? source.politiqueFiscale : {}),
     } as GameState['politiqueFiscale'];
+    const paysId = (pays as unknown as { id: string }).id;
+    const parlement = estObjet(source.parlement)
+      ? source.parlement
+      : version < VERSION_ETAT ? creerParlementPays(paysId) : undefined;
+    const soutienInitial = version < VERSION_ETAT && !estObjet(source.parlement)
+      ? soutienParlementDepart(paysId)
+      : undefined;
+    if (soutienInitial !== undefined) statistiques.soutienParlement = soutienInitial;
 
     // Les valeurs déjà présentes restent intactes ; seuls les champs absents sont ajoutés.
     const etat = {
@@ -74,6 +83,7 @@ export function migrerEtat(objet: unknown): ResultatMigration {
         ? source.evenements
         : { enCours: [], historique: [], derniereApparition: {}, drapeaux: [] },
       evenementsActifs: source.evenementsActifs ?? true,
+      parlement,
     } as unknown as GameState;
 
     if (

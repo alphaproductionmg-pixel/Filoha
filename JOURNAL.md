@@ -1478,3 +1478,54 @@ s'ouvre, choix effectué, carte fermée, temps repris (mois 24 atteint).
 - **Branche** : `arena/ff778a8b-filoha` (depuis `main` `e2abfff`).
 
 **Ne pas fusionner avant validation du propriétaire.**
+
+## Étape 09 — Lois, Parlement et Constitution — 2026-12-11
+
+- Mise à jour fast-forward de la branche de `5f7ba09` vers `origin/main` / `d7344e89a4c7e9b04128ceacadb620fc9f59ede0` avant le travail. L’étape 08 n’étant pas fusionnée, conservation de la version 10 prévue; **`docs/plan/etape-09.md` n’a pas été modifié**.
+- Modèles de départ des quinze pays : chambres, 13 compositions multipartites et deux chambres simulées (USA, NGA), camps, familles, seuils et source de composition. Les classements de familles dont la source précise reste à vérifier sont signalés dans `docs/recherches/a_verifier.md`; aucun chiffre réel du plan n’a été changé.
+- Moteur : 40 lois structurées et 8 contextes historiques de l’étape 09; propositions, prévision et votes déterministes sur flux séparé `creerGenerateur(melangerSeed(seed, 'parlement') + tour)`, effets avec causes `loi:<id>`, cour constitutionnelle, outils, censure, référendum, calendrier budgétaire, dissolution suivie d’une élection anticipée au tour suivant et soutien calculé sur les sièges. Procédure 49.3 limitée à un texte hors budget par session, mais sans limite annuelle pour le budget.
+- Interface FR/EN : panneaux Lois et Parlement, hémicycle en demi-cercle, prévision de scrutin, sièges par parti, procédures, fenêtre de censure, budgets, ratification, abrogation et lois en vigueur.
+- Sauvegarde : `VERSION_ETAT = 10`; migration v9→v10 crée le Parlement et recalcule le soutien des pays concernés; migration v8→v10 conserve le bloc événements et ajoute les sièges. Sauvegarde/reprise des sièges et lois testée.
+- Tests ciblés : TypeScript sans erreur; **21 tests Parlement**, **5 migrations**, **11 stockage**, **4 store**. La comparaison moteur sans action sur **15 pays × 120 mois** passe hors soutien parlementaire. Cas observés : 40 lois et huit contextes historiques; les seuils au centième demeurent testés.
+
+### Audit politique — 10 ans (120 tours)
+
+La suite de scénarios déterministes propose trois textes par an dans chacun des quinze pays; le nombre final inclut les textes en vigueur au départ pour NGA, CHN, SAU, RUS et EGY.
+
+| Pays | Lois en vigueur à 10 ans | Popularité | Dette / PIB |
+|---|---:|---:|---:|
+| FRA | 19 | 46,9 | 122,7 % |
+| USA | 15 | 47,8 | 150,4 % |
+| DEU | 23 | 47,6 | 82,3 % |
+| JPN | 23 | 46,7 | 185,6 % |
+| RUS | 28 | 47,2 | 35,9 % |
+| BRA | 25 | 48,7 | 100,9 % |
+| NGA | 21 | 48,4 | 25,0 % |
+| IND | 27 | 53,9 | 66,9 % |
+| ZAF | 27 | 44,1 | 75,4 % |
+| MAR | 27 | 49,8 | 61,3 % |
+| EGY | 28 | 50,1 | 43,0 % |
+| ARG | 24 | 48,2 | 30,7 % |
+| MDG | 23 | 49,7 | 43,8 % |
+| CHN | 31 | 50,0 | 118,2 % |
+| SAU | 31 | 50,2 | 58,2 % |
+
+- FRA : 10 recours annuels au 49.3 hors budget pendant 10 sessions; 10 textes en vigueur au terme de la simulation; la motion est évaluée au mois suivant.
+- USA après midterms : bascule de camps de la Chambre au scénario d’opposition sans fabriquer de nouveaux nombres de sièges post-électoraux absents du plan; texte témoin adopté **252/1000** fois, simulation poursuivie 120 tours.
+- Audit sans loi/action : comparaison active/inactive du Parlement, **15 × 120**, identique hors soutien parlementaire; l’audit comparatif complet de `npm run verifier` et les résultats pré-push sont à consigner après leur dernière exécution.
+
+### Captures et navigateur
+
+Contrôle navigateur après build :
+```
+[320x568] icônes 23/23 | boutons testés 23 | erreurs JS 0
+[360x640] icônes 23/23 | boutons testés 23 | erreurs JS 0
+[412x915] icônes 23/23 | boutons testés 23 | erreurs JS 0
+[OK] démarrage, aucun débordement et tous les boutons principaux s’ouvrent.
+```
+
+Captures **360×640** enregistrées dans `docs/captures/etape-09/` : hémicycle France, prévision de vote, motion de censure en attente et shutdown américain. Automatisation de capture : `scripts/capturer_etape09.py`.
+
+### Vérifications finales / PR
+
+Les tests complets ont été exécutés par groupes pour tenir la limite d’exécution : **328 tests hors événements + 20 tests événements = 348 réussis**. La compilation `npm run build` et le contrôle navigateur passent. `npm run verifier` final (x3, audit de référence et contrôles de dépôt) reste à exécuter après le commit, juste avant le push. La PR ne sera ouverte qu’après cette vérification; ne pas fusionner avant validation du propriétaire.

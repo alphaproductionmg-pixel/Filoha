@@ -70,7 +70,7 @@
 6. **Budget** : sliders pour le budget de chaque ministère, recettes vs dépenses
 7. **Impôts** : impôt sur le revenu, sur les sociétés, TVA, douanes
 8. **Ministères** : liste des ministres, leur compétence, leur loyauté, possibilité de les renvoyer / nommer
-9. **Lois** : proposer une loi, voir si le parlement l'accepte, lois en vigueur
+9. **Lois et Parlement** : proposer, amender, voter, promulguer, contester/ratifier et abroger des lois; sièges, coalition, seuils et outils constitutionnels propres au pays (étape 09 : `docs/plan/etape-09.md`)
 10. **Diplomatie** : carte / liste des pays, relations (−100 à +100), actions
 11. **Armée** : effectifs, équipement, budget, déclarer la guerre, missions
 12. **Économie** : graphiques (PIB, chômage, inflation, dette) sur plusieurs années

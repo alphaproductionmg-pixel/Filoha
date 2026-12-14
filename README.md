@@ -34,7 +34,7 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 | 🌍 | **15 pays jouables** | Des profils complets et réalistes : Madagascar, France, États-Unis, Chine, Russie, Brésil, Nigéria, Inde, Allemagne, Japon, Afrique du Sud, Maroc, Égypte, Arabie saoudite, Argentine |
 | 💰 | **Économie** | PIB, croissance, inflation, chômage, dette, budget, impôts, TVA, douanes |
 | 🏛️ | **Ministres** | Nommez et renvoyez 16 ministres selon leur compétence, leur loyauté et leur corruption |
-| 📜 | **Lois et parlement** | Plus de 40 lois à proposer et à faire voter par le parlement |
+| 📜 | **Lois et Parlement** | Proposer, amender, faire voter, ratifier ou abroger des lois; sièges, coalitions, procédures constitutionnelles et vote budgétaire par pays |
 | 👥 | **Groupes sociaux** | Peuple, armée, entrepreneurs, jeunes, religieux, syndicats… chacun réagit à vos choix |
 | 🤝 | **Diplomatie** | Alliances, accords commerciaux, sanctions, aide internationale, FMI, ONU, Union africaine |
 | ⚔️ | **Armée** | Effectifs, équipement, guerres, traités de paix |
@@ -82,7 +82,7 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 - [x] **Étape 06** — Sauvegarde et chargement (auto à chaque mois · 3 emplacements manuels · migrations version 8 · import/export · reprise exacte avec rapports) ✅
 - [ ] **Étape 07** — Événements aléatoires
 - [ ] **Étape 08** — Ministres
-- [ ] **Étape 09** — Lois et parlement
+- [x] **Étape 09** — Lois et Parlement (sièges, coalitions, lois et procédures institutionnelles, vote budgétaire, écrans FR/EN, migration v10) ✅
 - [ ] **Étape 10** — Groupes sociaux
 - [ ] **Étape 11** — Diplomatie et intelligence artificielle des pays
 - [ ] **Étape 12** — Armée et guerre

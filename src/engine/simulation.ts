@@ -54,6 +54,7 @@ import { majPolitique, risquesRenversement } from './politics';
 import { creerGenerateur, type GenerateurNombre } from './random';
 import { majSociete } from './society';
 import { chargerScenario } from './scenarios';
+import { avancerParlement, soutienParlementEtat } from './parlement';
 import type {
   BudgetDetaille,
   ChangementStat,
@@ -601,6 +602,19 @@ export function nextTurn(
   );
   stats = statsApresEffets;
 
+  // Étape 09 : flux de hasard institutionnel séparé du moteur économique.
+  // Sans loi/action, les seules statistiques potentiellement différentes sont
+  // le soutien parlementaire dérivé des sièges (règle d'or §1).
+  const resultatParlement = avancerParlement(etat, stats, registre);
+  if (resultatParlement.parlement) {
+    const soutienAvantAjustement = stats.soutienParlement;
+    const soutienSieges = soutienParlementEtat(etat.pays.id, resultatParlement.parlement);
+    if (soutienSieges !== undefined) {
+      stats.soutienParlement = soutienSieges;
+      registre.ajouter('soutienParlement', 'parlement', soutienSieges - soutienAvantAjustement);
+    }
+  }
+
   arrondirStatistiques(stats);
 
   // 6. Capital politique : régénération mensuelle (point 6). Le gain dépend
@@ -662,6 +676,7 @@ export function nextTurn(
     // Étape 07 : état des événements (en cours, historique, délais, drapeaux).
     evenements: etatApresEvenements.evenements,
     evenementsActifs: etat.evenementsActifs,
+    ...(resultatParlement.parlement ? { parlement: resultatParlement.parlement } : {}),
   };
 
   return {

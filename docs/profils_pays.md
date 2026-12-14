@@ -114,7 +114,7 @@ Toutes les valeurs « 0–100 » sont des **coefficients de jeu** (50 = moyenne 
 | `confiance_institutions` | Efficacité des réformes, crédibilité des promesses |
 | `poids_jeunesse_connectee` | Vitesse de propagation des mouvements sur les réseaux sociaux |
 | `memoires_historiques` | Événements spéciaux et réactions amplifiées quand un seuil est franchi |
-| `systeme_politique` | Façon de gouverner, de voter les lois et de **perdre le pouvoir** |
+| `systeme_politique` | Façon de gouverner, de voter les lois et de **perdre le pouvoir**; composition et règles détaillées du Parlement dans `src/data/parlements.ts` et `docs/plan/etape-09.md` |
 | `evenements_recurrents` | Catastrophes et crises **saisonnières** réelles |
 | `geopolitique` | Relations de départ, alliances, rivalités, contentieux |
 
