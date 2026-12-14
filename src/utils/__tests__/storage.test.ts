@@ -68,7 +68,7 @@ describe('Sauvegardes (étape 06)', () => {
     await expect(promesse).resolves.toBe(true);
   });
 
-  it('stocke une reprise complète avec la version 8 et la date structurée', async () => {
+  it('stocke une reprise complète avec la version 9 et la date structurée', async () => {
     let etat = etatPour('FRA');
     etat.version = VERSION_ETAT;
     const depart = rapportDepart(etat);
@@ -81,7 +81,7 @@ describe('Sauvegardes (étape 06)', () => {
     expect(charge.rapports).toEqual([depart]);
     expect(charge.resume.dateJeu).toEqual({ mois: 1, annee: 2026 });
     expect(charge.resume.emplacement).toBe('slot2');
-    expect(charge.etat.version).toBe(8);
+    expect(charge.etat.version).toBe(9);
   });
 
   it('les imports corrompus ne lancent jamais d’exception', async () => {

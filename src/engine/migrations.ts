@@ -68,6 +68,12 @@ export function migrerEtat(objet: unknown): ResultatMigration {
       chocsPrix: source.chocsPrix ?? [],
       chocPrixApplique: source.chocPrixApplique ?? 0,
       effetsDifferes: source.effetsDifferes ?? [],
+      // Étape 07 : ajout du bloc événements (vide) + moteur activé. Une
+      // sauvegarde ancienne n'a pas d'événements : on crée un état vide.
+      evenements: estObjet(source.evenements)
+        ? source.evenements
+        : { enCours: [], historique: [], derniereApparition: {}, drapeaux: [] },
+      evenementsActifs: source.evenementsActifs ?? true,
     } as unknown as GameState;
 
     if (

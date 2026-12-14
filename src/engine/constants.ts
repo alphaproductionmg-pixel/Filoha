@@ -5,7 +5,7 @@
  */
 
 /** Version courante des données d'une partie, utilisée par les migrations. */
-export const VERSION_ETAT = 8;
+export const VERSION_ETAT = 9;
 /** Taille maximale d'un fichier de sauvegarde, en octets. */
 export const TAILLE_MAX_SAUVEGARDE_OCTETS = 200000;
 /** Nombre maximal de rapports mensuels conservés (du plus récent au plus ancien). */

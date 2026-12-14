@@ -65,7 +65,7 @@ export default function Bandeau({
         <Flag pays={partie.pays} className="h-4 w-6 shrink-0" />
       </span>
       <div className="flex min-w-0 flex-1 items-center gap-1 text-[10px] font-semibold text-slate-200 min-[360px]:text-[11px]">
-        <span className="truncate text-gold">{mandat}</span>
+        <span className="truncate text-gold" data-testid="mois-mandat">{mandat}</span>
       </div>
       <button
         type="button"
@@ -73,7 +73,7 @@ export default function Bandeau({
         className="group flex h-11 min-w-11 shrink-0 items-center justify-center"
         aria-label={t('bande.date')}
       >
-        <span className="flex h-9 items-center rounded-lg border border-white/10 bg-white/5 px-1.5 text-xs font-semibold text-light group-hover:bg-white/10">
+        <span className="flex h-9 items-center rounded-lg border border-white/10 bg-white/5 px-1.5 text-xs font-semibold text-light group-hover:bg-white/10" data-testid="date-courant">
           {date}
         </span>
       </button>

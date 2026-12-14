@@ -47,6 +47,7 @@ import {
 } from '../data/recherche_economique';
 import { arrondi, borne } from './helpers';
 import { RegistreCauses } from './causes';
+import { calculerEvenements } from './events';
 import { appliquerGainCapital, depenserCapital } from './capital';
 import { sondageMensuel, generateurSondage } from './sondage';
 import { majPolitique, risquesRenversement } from './politics';
@@ -476,6 +477,7 @@ function arrondirStatistiques(stats: Statistiques): void {
 export function nextTurn(
   etat: GameState,
   aleatoire?: GenerateurNombre,
+  modeAuto = false,
 ): { etat: GameState; rapport: RapportMensuel } {
   const gen = aleatoire ?? creerGenerateur(etat.seed + etat.tour);
   const pays = etat.pays;
@@ -571,15 +573,29 @@ export function nextTurn(
     budget,
     etat.pays.id,
   );
+  // Étape 07 : événements (flux de hasard SÉPARÉ, plan §1.2). Appliqués après
+  // la politique, avant les effets différés. Collecte passive des causes.
+  // `etatApresEvenements` porte les effets différés des choix et l'état
+  // `evenements` (en cours, historique, délais, drapeaux, §9).
+  // On passe les statistiques APRÈS la politique : les effets des événements
+  // s'appliquent sur le résultat de la convergence, pas sur les stats initiales
+  // (sinon les causes de la politique seraient perdues et ne correspondraient
+  // plus au delta du rapport).
+  const eve = calculerEvenements({ ...etat, statistiques: stats }, registre, modeAuto);
+  stats = eve.stats;
+  const etatApresEvenements = eve.etat;
+  const capitalCoutEvenements = eve.capitalCout;
+
   // 4. Risques de renversement : seuils propres au rôle politique de l'armée du pays.
   const risques = risquesRenversement(stats, etat.difficulte, mentalite.role_politique_armee);
 
   // 5. Effets différés : les décisions dont le délai est écoulé se produisent
   //    aujourd'hui (système d'effets différés, feuille de route §2.5). La liste
-  //    est mise à jour : les effets appliqués ne restent pas en attente.
+  //    est mise à jour : les effets appliqués ne restent pas en attente. Les
+  //    effets différés des choix d'événements (étape 07) sont inclus.
   const { stats: statsApresEffets, restants: effetsRestants } = appliquerEffetsDifferes(
     stats,
-    etat.effetsDifferes,
+    etatApresEvenements.effetsDifferes,
     etat.tour,
     registre,
   );
@@ -588,13 +604,20 @@ export function nextTurn(
   arrondirStatistiques(stats);
 
   // 6. Capital politique : régénération mensuelle (point 6). Le gain dépend
-  //    de la popularité, du parlement et de la stabilité du mois.
-  const capital = appliquerGainCapital(
-    etat.capitalPolitique,
-    stats,
-    etat.niveauDeJeu,
-    etat.tour,
-  );
+  //    de la popularité, du parlement et de la stabilité du mois. Le coût en
+  //    capital des choix d'événements (étape 07) est déduit du gain.
+  // Le capital politique ne descend jamais sous 0 (règle de correction
+  // étape 07) : le coût des choix d'événements ne peut pas rendre le
+  // capital négatif, même en mode jeu où le joueur pourrait choisir un
+  // choix coûteux avec un capital insuffisant.
+  const capitalRaw =
+    appliquerGainCapital(
+      etat.capitalPolitique,
+      stats,
+      etat.niveauDeJeu,
+      etat.tour,
+    ) - capitalCoutEvenements;
+  const capital = Math.max(0, capitalRaw);
 
   // 7. Sondage du mois (point 5) : chiffre affiché dans la barre Popularité.
   // Générateur RÉSERVÉ au sondage (graine indépendante du tour).
@@ -636,6 +659,9 @@ export function nextTurn(
     budget: etat.budget ?? budgetVide(),
     chocsPrix: chocsRestants,
     chocPrixApplique: chocPrixApres,
+    // Étape 07 : état des événements (en cours, historique, délais, drapeaux).
+    evenements: etatApresEvenements.evenements,
+    evenementsActifs: etat.evenementsActifs,
   };
 
   return {

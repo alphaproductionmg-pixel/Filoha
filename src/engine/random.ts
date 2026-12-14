@@ -13,6 +13,30 @@ export interface GenerateurNombre {
   probabilite(p: number): boolean;
 }
 
+/**
+ * Mélange une graine avec une « marque » (texte) pour obtenir une graine
+ * DÉTERMINISTE et distincte. Utilisé par l'étape 07 (événements) : les
+ * événements consomment leur propre flux de hasard,
+ * `creerGenerateur(melangerSeed(seed, 'evenements') + tour)`, pour ne JAMAIS
+ * toucher au flux principal (sondage, économie) — règle d'or de non-régression.
+ * Même `seed` + même `marque` → même graine mélangée (reproductibilité).
+ * Implémentation : hachage FNV-1a sur la marque, puis combinaison xor avec la graine.
+ */
+export function melangerSeed(seed: number, marque: string): number {
+  // Hachage FNV-1a (32 bits) de la marque.
+  let hachage = 0x811c9dc5;
+  for (let i = 0; i < marque.length; i++) {
+    hachage ^= marque.charCodeAt(i);
+    hachage = Math.imul(hachage, 0x01000193);
+  }
+  // Combinaison déterministe : graine et hachage mélangés (éviter les collisions
+  // triviales et la graine 0).
+  let resultat = (seed >>> 0) ^ (hachage >>> 0);
+  resultat = Math.imul(resultat ^ (resultat >>> 15), 0x2c1b3c6d);
+  resultat = (resultat ^ (resultat >>> 12)) >>> 0;
+  return resultat || 1;
+}
+
 /** Crée un générateur déterministe à partir d'une graine (seed). */
 export function creerGenerateur(seed: number): GenerateurNombre {
   // État interne du générateur ; évite la graine 0, qui donnerait toujours 0.
