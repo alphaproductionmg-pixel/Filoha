@@ -1530,24 +1530,12 @@ Contrôle navigateur après build :
 
 Captures **360×640** enregistrées dans `docs/captures/etape-09/` : hémicycle France, prévision de vote, motion de censure en attente et shutdown américain. Automatisation de capture : `scripts/capturer_etape09.py`.
 
-### Vérifications finales / PR
+### Vérifications finales des corrections / PR #19
 
-Les tests complets ont été exécutés par groupes pour tenir la limite d’exécution : **328 tests hors événements + 20 tests événements = 348 réussis**. Après commit `4a9cf10`, `npm run verifier` final a également réussi :
-```
-Verification Filoha — commit 4a9cf10
-| Contrôle | Résultat |
-|---|---|
-| TypeScript | OK (0 erreur) |
-| Tests Vitest x3 | OK (348 tests verts, 3 fois de suite) |
-| Build | OK |
-| Audit 15 pays × 10 ans | OK (IDENTIQUE à la référence) |
-| Alertes de réalisme | OK (aucune nouvelle; 2 déjà connues) |
-| Fichiers protégés | OK (3 intacts) |
-| Règles de code | OK (hasard, console, emoji, localhost) |
-| Traductions FR / EN | OK (375 clés identiques) |
-| Branche à jour avec main | OK |
-| Tout est commité | OK |
+Sur le commit de corrections `a25eddae6e61138b574a69ef49e32133f22e55a4` :
 
-TOUT EST OK (0 attention).
-```
-La compilation `npm run build` et le contrôle navigateur passent aussi. Après l’ajout de ce compte-rendu, relancer les contrôles pré-push; ensuite pousser la branche et ouvrir la PR vers `main`. Ne pas fusionner avant validation du propriétaire.
+- `npm run verifier` : **356 tests réussis trois fois**; TypeScript, build, audit de référence 15 pays × 10 ans, règles du dépôt et traductions **379/379** concordants. Aucune nouvelle alerte de réalisme (deux alertes préexistantes), trois fichiers protégés intacts, tout commité au moment du contrôle.
+- `npm run build && python3 scripts/verifier_ecran.py` : **réussi** aux résolutions 320×568, 360×640 et 412×915; 23/23 icônes, 23 boutons testés, zéro erreur JavaScript et aucun débordement.
+- Avertissement non bloquant maintenu dans la description de PR : bundle JavaScript minifié de plus de 500 kB. Aucune optimisation du bundle incluse.
+
+La PR #19 reste ouverte vers `main`; **ne pas fusionner avant validation du propriétaire**.
