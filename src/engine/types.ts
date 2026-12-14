@@ -806,6 +806,13 @@ export interface EtatParlement {
   budgetVoteAnnee: number | null;
   loisVeto: string[];
   loisAnnulees: string[];
+  /** Budget voté de référence; variations postérieures déclenchent le vote annuel. */
+  budgetReference: { variationsImpots: Record<CleImpot, number>; variationsPostes: Record<ClePoste, number> };
+  budgetMoisBloquesConsecutifs: number;
+  budgetCause: 'parlement:budget_reconduit' | null;
+  /** Delta fiscal réellement appliqué par chaque loi, pour annulation exacte. */
+  effetsFiscauxLois: Record<string, { cle: CleImpot; delta: number }>;
+  vetosEnAttente: Array<{ loiId: string; echeanceTour: number }>;
   ralliements: Record<string, number>;
   premierMinistre?: string;
   nominationRequise?: boolean;

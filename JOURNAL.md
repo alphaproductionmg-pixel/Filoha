@@ -1479,7 +1479,7 @@ s'ouvre, choix effectué, carte fermée, temps repris (mois 24 atteint).
 
 **Ne pas fusionner avant validation du propriétaire.**
 
-## Étape 09 — Lois, Parlement et Constitution — 2026-12-11
+## Étape 09 — Lois, Parlement et Constitution — 2026-12-14
 
 - Mise à jour fast-forward de la branche de `5f7ba09` vers `origin/main` / `d7344e89a4c7e9b04128ceacadb620fc9f59ede0` avant le travail. L’étape 08 n’étant pas fusionnée, conservation de la version 10 prévue; **`docs/plan/etape-09.md` n’a pas été modifié**.
 - Modèles de départ des quinze pays : chambres, 13 compositions multipartites et deux chambres simulées (USA, NGA), camps, familles, seuils et source de composition. Les classements de familles dont la source précise reste à vérifier sont signalés dans `docs/recherches/a_verifier.md`; aucun chiffre réel du plan n’a été changé.
@@ -1492,30 +1492,42 @@ s'ouvre, choix effectué, carte fermée, temps repris (mois 24 atteint).
 
 Le scénario « lois » est exécuté en démarrage réel avec le Parlement et le soutien créés comme dans `gameStore`; les événements restent inactifs pour comparer à l'audit de référence no-law d7344e8. Les chiffres ci-dessous ont été recomptés avec la graine d'audit.
 
-| Pays | Lois en vigueur à 10 ans | Popularité avec lois | Dette/PIB avec lois | Popularité sans loi (réf. d7344e8) | Dette/PIB sans loi (réf. d7344e8) |
-|---|---:|---:|---:|---:|---:|
-| FRA | 19 | 46,8 | 121,8 % | 46,8 | 122,8 % |
-| USA | 15 | 38,3 | 149,4 % | 47,8 | 150,4 % |
-| DEU | 23 | 48,5 | 83,3 % | 47,6 | 82,3 % |
-| JPN | 23 | 46,9 | 184,5 % | 46,6 | 185,8 % |
-| RUS | 27 | 47,6 | 36,3 % | 47,1 | 35,9 % |
-| BRA | 26 | 48,3 | 100,2 % | 48,6 | 101,0 % |
-| NGA | 21 | 48,0 | 24,9 % | 48,3 | 25,0 % |
-| IND | 27 | 53,3 | 66,6 % | 53,8 | 66,9 % |
-| ZAF | 28 | 46,1 | 76,0 % | 44,0 | 75,4 % |
-| MAR | 27 | 49,4 | 61,2 % | 49,7 | 61,3 % |
-| EGY | 26 | 50,0 | 42,7 % | 50,0 | 43,1 % |
-| ARG | 24 | 48,0 | 30,4 % | 48,1 | 26,0 % |
-| MDG | 23 | 48,8 | 43,7 % | 49,6 | 43,8 % |
-| CHN | 31 | 49,5 | 117,2 % | 49,9 | 118,2 % |
-| SAU | 31 | 49,6 | 57,8 % | 50,0 | 58,2 % |
+| Pays | Lois en vigueur à 10 ans | Popularité avec lois | Dette/PIB avec lois | Popularité sans loi (réf. d7344e8) | Dette/PIB sans loi (réf. d7344e8) | Mois de budget bloqué sur 120 |
+|---|---:|---:|---:|---:|---:|---:|
+| FRA | 19 | 46,8 | 121,8 % | 46,8 | 122,8 % | 0 |
+| USA | 15 | 47,5 | 149,4 % | 47,8 | 150,4 % | 0 |
+| DEU | 23 | 48,5 | 83,3 % | 47,6 | 82,3 % | 0 |
+| JPN | 23 | 46,9 | 184,5 % | 46,6 | 185,8 % | 0 |
+| RUS | 27 | 47,6 | 36,3 % | 47,1 | 35,9 % | 0 |
+| BRA | 26 | 48,3 | 100,2 % | 48,6 | 101,0 % | 0 |
+| NGA | 21 | 48,0 | 24,9 % | 48,3 | 25,0 % | 0 |
+| IND | 27 | 53,3 | 66,6 % | 53,8 | 66,9 % | 0 |
+| ZAF | 28 | 46,1 | 76,0 % | 44,0 | 75,4 % | 0 |
+| MAR | 27 | 49,4 | 61,2 % | 49,7 | 61,3 % | 0 |
+| EGY | 26 | 50,0 | 42,7 % | 50,0 | 43,1 % | 0 |
+| ARG | 24 | 48,0 | 30,4 % | 48,1 | 26,0 % | 0 |
+| MDG | 23 | 48,8 | 43,7 % | 49,6 | 43,8 % | 0 |
+| CHN | 30 | 49,5 | 117,2 % | 49,9 | 118,2 % | 0 |
+| SAU | 30 | 49,6 | 57,8 % | 50,0 | 58,2 % | 0 |
+
+Taux d’adoption du vote budgétaire, **200 tirages par pays** (état réel initial,
+positions budgétaires : +1 gouvernement/alliés, −1 opposition radicale, 0 autres) :
+
+| Pays | Votes adoptés / 200 | Pays | Votes adoptés / 200 | Pays | Votes adoptés / 200 |
+|---|---:|---|---:|---|---:|
+| FRA | 89 (44,5 %) | USA | 136 (68 %) | DEU | 194 (97 %) |
+| JPN | 173 (86,5 %) | RUS | 197 (98,5 %) | BRA | 199 (99,5 %) |
+| NGA | 194 (97 %) | IND | 198 (99 %) | ZAF | 197 (98,5 %) |
+| MAR | 200 (100 %) | EGY | 200 (100 %) | ARG | 181 (90,5 %) |
+| MDG | 198 (99 %) | CHN | 200 (100 %) | SAU | 200 (100 %) |
 
 - Trois textes proposés/an; le total final compte aussi les lois de départ en vigueur (NGA, CHN, SAU, RUS, EGY).
-- France : **10** usages du 49.3 sur 10 sessions; **4 motions adoptées / 10** et **4 lois rejetées** par ces motions.
+- France (scénario 10 sessions) : **10** usages du 49.3; **4 motions adoptées sur 10**, qui ont retiré/rejeté **4 lois**. Popularité finale mesurée : 46,3.
 - Votes soutenus par la coalition, état initial réel, 10 000 tirages : DEU **98,04 % (9 804/10 000)**, FRA **71,55 % (7 155/10 000)**.
 - Test spécial USA après midterms : la Chambre contrôlée par l'opposition bloque parfois le texte; l'audit de 120 tours conserve le total de sièges.
 - Comparaison sans loi/action, Parlement présent comme dans le store : **15 pays × 120 mois**, résultat identique à la référence d7344e8 hors `soutienParlement`.
-- Les effets croissance/inflation/chômage sont appliqués après le recalcul économique mensuel; ils réapparaissent au rythme prévu sans modifier la trajectoire de référence sous-jacente.
+- Résultat b) recompté après correctifs : 0 mois de budget bloqué sur 120 pour les 15 pays; les lois fiscales adoptées synchronisent la référence budgétaire et ne provoquent plus un blocage permanent. Le nombre de lois CHN et SAU est 30 (les lois contraires s’excluent désormais).
+- Effets des lois : croissance ajoute sa valeur complète chaque mois pendant 12 mois (ex. CHN zone économique +0,3), puis s’arrête; inflation et chômage restent en total/12. Shutdown USA : croissance −0,2 point par mois tant qu’il dure (non cumulatif), popularité −1 par mois (cumulatif).
 
 
 ### Captures et navigateur
@@ -1530,7 +1542,7 @@ Contrôle navigateur après build :
 
 Captures **360×640** enregistrées dans `docs/captures/etape-09/` : hémicycle France, prévision de vote, motion de censure en attente et shutdown américain. Automatisation de capture : `scripts/capturer_etape09.py`.
 
-### Vérifications finales des corrections / PR #19
+### Vérifications des corrections — série 1 / PR #19
 
 Sur le commit de corrections `a25eddae6e61138b574a69ef49e32133f22e55a4` :
 
@@ -1539,3 +1551,14 @@ Sur le commit de corrections `a25eddae6e61138b574a69ef49e32133f22e55a4` :
 - Avertissement non bloquant maintenu dans la description de PR : bundle JavaScript minifié de plus de 500 kB. Aucune optimisation du bundle incluse.
 
 La PR #19 reste ouverte vers `main`; **ne pas fusionner avant validation du propriétaire**.
+
+### Série 2 — corrections demandées, PR #19
+
+- Fiscalité des lois : le delta réellement appliqué est enregistré une fois à l'entrée en vigueur; les échéances des textes déjà exécutés ne le rejouent plus. Sortie par censure, caducité, non-ratification, rejet, abrogation, veto ou loi contraire annule le delta exact et resynchronise `budgetReference`.
+- Paires de lois contraires mutuellement exclusives; une loi normalement exclue est de nouveau disponible si sa contraire est active. Le ralliement/défection ne change plus le camp d'un parti.
+- Budget : référence dans `EtatParlement`, vote automatique au mois de l'échéance et nouvelles tentatives mensuelles sans coût; vote de position +1/−1/0. Blocage plafonné à 2 mois aux USA et 3 ailleurs, puis reconduction avec la cause FR/EN. Migration défensive des nouveaux champs sans modifier `VERSION_ETAT = 10` ni la migration v9→v10.
+- Effet de croissance des lois appliqué au niveau complet chaque mois pendant douze mois; les effets inflation/chômage conservent leur distribution sur l'année.
+- Hémicycle refait en SVG : 8 rangées d'arc, 116 sièges, familles de gauche à droite. Veto suivi d'un vote automatique aux deux chambres et rétablissement de l'effet fiscal si annulé. Test statistique de la cour sur 1 000 tirages FRA et contrôles CHN/SAU.
+- Audit (b) re-exécuté sur les mêmes 15 démarrages réels, 120 tours et trois propositions/an; résultats à 10 ans reportés dans le tableau ci-dessus. Compteurs de budget bloqué : **0/120 pour chacun des 15 pays**. FRA : **10** usages du 49.3, **4 motions adoptées sur 10** et **4 textes retirés**. Taux budgétaires recalculés sur **200 tirages par pays**; les décomptes exacts sont consignés dans le tableau.
+- Captures de l'hémicycle à refaire après génération SVG; mise à jour du plan §5/§11.8, plan étape 10 (mise à l'échelle `reactionsGroupes`), README et feuille de route.
+- Vérifications ciblées actuelles : TypeScript OK; **37 tests Parlement + 6 migrations** verts. `npm run verifier`, `npm run build` et `python3 scripts/verifier_ecran.py` restent à exécuter avant push.

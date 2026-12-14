@@ -116,9 +116,20 @@ Règles du jeu sur ces outils :
 | DEU | année civile | Gestion provisoire (art. 111) |
 | autres (RUS, CHN, BRA, NGA, ARG, MAR, SAU, MDG) | année civile | Reconduction du budget précédent par douzièmes |
 
-Le budget de l'étape 05 doit être **voté** au mois réel avant le début de l'année
-budgétaire. Sinon, la règle de blocage du pays s'applique (shutdown USA :
-popularité −, croissance du trimestre − : [réglage de jeu]).
+Le budget de l'étape 05 est comparé à `EtatParlement.budgetReference` (variations
+impôts et postes du dernier budget adopté). Une loi fiscale qui entre en vigueur
+ou sort est déjà autorisée : elle synchronise la référence et n'impose pas un
+nouveau vote budgétaire. Le budget modifié est soumis au vote automatique de la
+chambre au mois réel, sans coût de capital; en cas d'échec, le vote est retenté
+chaque mois de blocage. Pour le budget, chaque famille gouvernementale et alliée
+reçoit une position +1, l'opposition radicale −1, les autres 0.
+
+Durée maximale de blocage : **USA 2 mois** (43 jours dans le plus long shutdown
+réel) et **3 mois dans les autres pays**. À l'échéance, le budget précédent est
+reconduit, le statut revient à `normal`, la référence est alignée sur le budget
+actuel et la cause `parlement:budget_reconduit` s'affiche (« Budget reconduit » /
+« Budget rolled over »). Aux États-Unis, chaque mois en shutdown applique
+popularité −1 et croissance −0,2 point (non cumulatif pour la croissance).
 
 ## 6. Le vote
 
@@ -146,14 +157,17 @@ autres niveaux = « Large majorité / Serré / Perdu d'avance ».
 
 Ralliements et défections : chaque mois, un député sur 100 du camp présidentiel
 part si popularité < 30 ; un député d'opposition sur 100 rejoint si popularité > 65
-**[réglage de jeu]**. `soutienParlement` suit.
+**[réglage de jeu]**. Seuls les sièges changent; les camps des partis restent inchangés.
+`soutienParlement` suit.
 
 ## 7. Les 40 lois
 
 Chaque loi : `id`, `categorie`, `seuil`, `coutCapital`, `coutTresor` (% du PIB par
 an), `effets`, `positionFamille`, `risqueConstitutionnel`, `paysExclus`,
 `casReel` (texte de contexte). `effets` est un objet loi par loi et exprime le
-total des variations sur 12 mois (application mensuelle = total / 12). Aucun
+total des variations sur 12 mois (application mensuelle = total / 12), sauf la
+croissance : sa valeur entière s'applique chaque mois pendant 12 mois (cause
+`loi:<id>`). Aucun
 effet monétaire dans `effets` : les finances passent par `coutTresor` ou le
 budget détaillé. Les lois fiscales ajustent le vrai budget de l’étape 05. **[réglage de jeu]**.
 
@@ -223,9 +237,11 @@ mais **pas encore utilisé** par le moteur.
 
 ## 10. Sauvegarde
 
-`parlement: { chambres, siegesParParti, lois en vigueur, lois en navette,
-decretsEnAttente (date limite), compteur49_3Session, derniereDissolution }`.
-Version + 1. Migration : sièges du §3, lois de départ en vigueur du §7.
+`parlement: { chambres, lois en vigueur, lois en navette, decretsEnAttente,
+compteur49_3Session, derniereDissolution, budgetReference,
+budgetMoisBloquesConsecutifs, budgetCause, effetsFiscauxLois, vetosEnAttente }`.
+`VERSION_ETAT` reste **10**; la migration **v9→v10** initialise ces champs et
+les sièges du §3, les lois de départ en vigueur du §7, et préserve le budget existant.
 
 ## 11. Tests obligatoires (Vitest)
 
@@ -245,14 +261,14 @@ Version + 1. Migration : sièges du §3, lois de départ en vigueur du §7.
    suivi la précédente dissolution.
 6. **Peine de mort** : « abolir » absente pour FRA, DEU, ZAF, ARG, MDG.
 7. **Révision constitutionnelle USA** : impossible sans 2/3 des deux chambres.
-8. **Shutdown USA** : budget modifié non voté à l’échéance → shutdown, popularité −1 et croissance −0,2 point par mois; un vote budgétaire hors calendrier peut le lever.
+8. **Budget (§5)** : variations comparées à `budgetReference`; loi fiscale entrant/sortant synchronise la référence; vote automatique sans capital à l'échéance et nouvelle tentative chaque mois bloqué. Vote avec positions +1 gouvernement/alliés, −1 opposition radicale, 0 autres. USA : pas plus de 2 mois consécutifs de shutdown; autres : 3; puis budget reconduit, statut normal et cause `parlement:budget_reconduit`. Shutdown USA : popularité −1 et croissance −0,2 par mois. Tester USA et FRA 24 mois sans clic, plus audit identique sans loi/action. Auditer les taux d'adoption par pays sur 200 tirages avec l'état réel.
 9. **Vote** : 10 000 votes simulés d’une loi soutenue par le camp gouvernemental,
    avec état réel initialisé par `initialiserPartie` et le Parlement créé comme en jeu :
    DEU → adoptée dans 95 % à 100 % des cas ; FRA → 50 % à 85 % (gouvernement minoritaire).
 10. **CHN, SAU** : toute loi passe ; `soutienParlement` inchangé.
 11. **Causes** : somme des causes = variation du mois (±0,05), 15 pays × 120 mois,
     avec 3 lois votées par an au hasard.
-12. **Sauvegarde** : sauver → recharger → mêmes sièges et lois ; migration v(n−1) → v(n).
+12. **Sauvegarde** : sauver → recharger → mêmes sièges, lois, budgets de référence et vetos en attente ; migration v9→v10 conserve le budget enregistré et initialise tous les nouveaux champs. `VERSION_ETAT` reste 10.
 
 ## 12. Fin d'étape (règles AGENTS 21 et 22)
 

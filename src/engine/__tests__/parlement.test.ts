@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { EXEMPLES_REELS_INSTITUTIONNELS, LOIS } from '../../data/lois';
 import { paysParId } from '../../data/countries';
+import { profilPaysParId } from '../../data/profils';
 import { depenserCapital, ACTION_DISCOURS_NATION } from '../capital';
 import { budgetVide } from '../budget';
 import { PARLEMENTS_DEPART } from '../../data/parlements';
 import { INSTITUTIONS } from '../../data/institutions';
-import { creerParlementPays, dissolutionPossible, previsionVote, revisionConstitutionnelleAdoptee, soutienParlementDepart, voterBudgetAnnuel, vetoAnnule, lancerOutil, loiDisponible, proposerLoi, abrogerLoi, voteMotionCensure, ratifierLoi } from '../parlement';
+import { annulationConstitutionnelle, avancerParlement, creerParlementPays, dissolutionPossible, previsionVote, revisionConstitutionnelleAdoptee, soutienParlementDepart, voterBudgetAnnuel, vetoAnnule, lancerOutil, loiDisponible, proposerLoi, abrogerLoi, voteMotionCensure, ratifierLoi } from '../parlement';
 import { initialiserPartie, nextTurn } from '../simulation';
 import { creerGenerateur } from '../random';
 import { etatPour } from './helpers';
@@ -111,8 +112,8 @@ describe('Étape 09 — Parlement, lois et institutions',()=>{
   expect(revisionConstitutionnelleAdoptee('USA',[289,67],[435,100])).toBe(false);
   expect(revisionConstitutionnelleAdoptee('USA',[290,66],[435,100])).toBe(false);
  });
- it('le shutdown américain affecte chaque mois et un vote de novembre peut y mettre fin',()=>{
-  const base=etatPour('USA');const parliament=creerParlementPays('USA')!;
+ it('le shutdown américain déclenche un vote automatique mensuel puis reconduit le budget au deuxième mois',()=>{
+  const base=etatPour('USA');const parliament=creerParlementPays('USA')!;parliament.chambres[0].partis=parliament.chambres[0].partis.map(x=>({...x,camp:'opposition_radicale'}));
   const state={...base,date:{mois:9,annee:2026},parlement:parliament,budget:{...base.budget,variationsImpots:{...base.budget.variationsImpots,ir:5}}};
   const without=nextTurn({...state,budget:budgetVide()},undefined,false).etat;
   const october=nextTurn(state,undefined,false);
@@ -121,9 +122,9 @@ describe('Étape 09 — Parlement, lois et institutions',()=>{
   expect(october.rapport.changements.find(x=>x.cle==='popularite')?.causes.some(x=>x.cause==='parlement:shutdown')).toBe(true);
   const november=nextTurn(october.etat,undefined,false);
   expect(november.etat.date.mois).toBe(11);expect(november.rapport.changements.find(x=>x.cle==='croissance')?.causes.some(x=>x.cause==='parlement:shutdown')).toBe(true);
-  let result=voterBudgetAnnuel(november.etat);
-  for(let seed=1;!result.adopte&&seed<1000;seed++)result=voterBudgetAnnuel({...november.etat,seed});
-  expect(result.adopte).toBe(true);expect(result.etat?.parlement?.budgetStatut).toBe('normal');
+  expect(november.etat.parlement?.budgetStatut).toBe('normal');
+  expect(november.etat.parlement?.budgetCause).toBe('parlement:budget_reconduit');
+  expect(november.rapport.changements.find(x=>x.cle==='popularite')?.causes.some(x=>x.cause==='parlement:shutdown')).toBe(true);
  });
  it('la prévision de vote suit le flux aléatoire réservé au parlement',()=>{
   const p=etatPour('DEU');const state={...p,parlement:creerParlementPays('DEU')};
@@ -270,6 +271,7 @@ describe('Étape 09 — Parlement, lois et institutions',()=>{
   expect(passed.etat?.budget.variationsImpots.ir).toBe(10);
   const capped=lancerOutil({...base,budget:{...base.budget,variationsImpots:{...base.budget.variationsImpots,ir:45}}},'49_3','ir_hausse');
   expect(capped.etat?.budget.variationsImpots.ir).toBe(50);
+  expect(abrogerLoi(capped.etat!,'ir_hausse').etat?.budget.variationsImpots.ir).toBe(45);
  });
  it('conserve les quatre exemples réels institutionnels et les liens sources pays',()=>{
   expect(EXEMPLES_REELS_INSTITUTIONNELS.map(x=>x.pays).sort()).toEqual(['ARG','EGY','MDG','SAU']);
@@ -283,6 +285,101 @@ describe('Étape 09 — Parlement, lois et institutions',()=>{
    let state=start.etat!;for(let n=0;n<2;n++)state=nextTurn(state,undefined,false).etat;
    expect(state.parlement?.loisEnVigueur).not.toContain('sante_gratuite');
   }
+ });
+
+ it('applique une seule fois l’impôt au lancement des décrets et l’annule dans chaque sortie',()=>{
+  const egypt=etatPour('EGY',{capitalPolitique:100,parlement:creerParlementPays('EGY')});
+  const start=lancerOutil(egypt,'decret_loi','hausse_tva');expect(start.etat?.budget.variationsImpots.tva).toBe(10);
+  let adopted:GameState|undefined;for(let seed=1;seed<500&&!adopted;seed++){const next=nextTurn({...start.etat!,seed},undefined,false).etat;if(next.parlement?.loisEnVigueur.includes('hausse_tva')&&next.budget.variationsImpots.tva===10)adopted=next;}
+  expect(adopted?.budget.variationsImpots.tva).toBe(10);
+  const rejected={...start.etat!,statistiques:{...start.etat!.statistiques,popularite:0},parlement:{...start.etat!.parlement!,chambres:start.etat!.parlement!.chambres.map(c=>({...c,partis:c.partis.map(x=>({...x,camp:'opposition_radicale' as const,famille:'gauche_radicale' as const}))}))}};
+  const refused=nextTurn(rejected,undefined,false).etat;expect(refused.parlement?.loisEnVigueur).not.toContain('hausse_tva');expect(refused.budget.variationsImpots.tva).toBe(0);
+
+  const provisional=lancerOutil(etatPour('BRA',{capitalPolitique:100,parlement:creerParlementPays('BRA')}),'mesure_provisoire','ir_hausse');
+  expect(provisional.etat?.budget.variationsImpots.ir).toBe(10);let expired=provisional.etat!;for(let i=0;i<4;i++)expired=nextTurn(expired,undefined,false).etat;
+  expect(expired.budget.variationsImpots.ir).toBe(0);
+
+  const france=etatPour('FRA',{capitalPolitique:100,parlement:creerParlementPays('FRA')});
+  const french=lancerOutil({...france,statistiques:{...france.statistiques,popularite:20}},'49_3','hausse_tva');
+  expect(french.etat?.budget.variationsImpots.tva).toBe(10);let censured:GameState|undefined;
+  for(let seed=1;seed<1000&&!censured;seed++){const next=nextTurn({...french.etat!,seed},undefined,false).etat;if(next.parlement?.nominationRequise)censured=next;}
+  expect(censured?.budget.variationsImpots.tva).toBe(0);
+  const repealed=abrogerLoi(start.etat!,'hausse_tva');expect(repealed.etat?.budget.variationsImpots.tva).toBe(0);
+  const frenchIr=lancerOutil(etatPour('FRA',{capitalPolitique:100,parlement:creerParlementPays('FRA')}),'49_3','ir_hausse');
+  expect(abrogerLoi(frenchIr.etat!,'ir_hausse').etat?.budget.variationsImpots.ir).toBe(0);
+ });
+ it('rend les lois contraires exclusives et réouvre la loi exclue par le pays',()=>{
+  const china=creerParlementPays('CHN')!;china.loisEnVigueur=['censure_internet'];china.loisActives=[{id:'censure_internet',moisRestants:12,moisEcoules:0}];
+  expect(loiDisponible('CHN','liberte_presse',china)).toBe(true);
+  const freed=lancerOutil({...etatPour('CHN',{capitalPolitique:100,parlement:china}),'budget':budgetVide()},'decret','liberte_presse');
+  expect(freed.etat?.parlement?.loisEnVigueur).toContain('liberte_presse');expect(freed.etat?.parlement?.loisEnVigueur).not.toContain('censure_internet');expect(freed.etat?.parlement?.loisActives.some(x=>x.id==='censure_internet')).toBe(false);
+  const us=creerParlementPays('USA')!;const state={...etatPour('USA',{capitalPolitique:100,parlement:us}),parlement:{...us,chambres:us.chambres.map(c=>({...c,partis:c.partis.map(x=>({...x,camp:'gouvernement' as const}))}))}};
+  expect(loiDisponible('USA','abolir_peine_mort',state.parlement)).toBe(true);
+  const proposal=proposerLoi(state,'abolir_peine_mort');expect(proposal.ok).toBe(true);let adopted:GameState|undefined;
+  for(let seed=1;seed<500&&!adopted;seed++){const next=nextTurn({...proposal.etat!,seed},undefined,false).etat;if(next.parlement?.loisEnVigueur.includes('abolir_peine_mort'))adopted=next;}
+  expect(adopted).toBeTruthy();expect(loiDisponible('USA','retablir_peine_mort',adopted?.parlement)).toBe(true);
+ });
+ it('teste la cour au taux risque × confiance, et aucune annulation CHN/SAU',()=>{
+  const loi={...NEUTRE,risqueConstitutionnel:.35};const fra=etatPour('FRA');
+  const confiance=Number(profilPaysParId('FRA')!.indicateurs_realisme.confiance_justice.valeur);
+  let annulations=0;for(let seed=1;seed<=1000;seed++)if(annulationConstitutionnelle({...fra,seed},loi,creerGenerateur(seed)))annulations++;
+  expect(Math.abs(annulations/1000-.35*confiance/100)).toBeLessThanOrEqual(.03);
+  for(const id of ['CHN','SAU']){let result=0;for(let seed=1;seed<=1000;seed++)if(annulationConstitutionnelle({...etatPour(id),seed},loi,creerGenerateur(seed)))result++;expect(result).toBe(0);}
+  const provisional=lancerOutil(etatPour('BRA',{capitalPolitique:100,parlement:creerParlementPays('BRA')}),'mesure_provisoire','ir_hausse');
+  let cancelled:GameState|undefined;
+  for(let seed=1;seed<=2000&&!cancelled;seed++){
+   let state=provisional.etat!;state={...state,parlement:{...state.parlement!,decretsEnAttente:state.parlement!.decretsEnAttente.map(x=>({...x,ratifiee:true}))}};
+   for(let month=0;month<4;month++)state=nextTurn({...state,seed:month===3?seed:42},undefined,false).etat;
+   if(state.parlement?.loisAnnulees.includes('ir_hausse'))cancelled=state;
+  }
+  expect(cancelled?.parlement?.loisEnVigueur).not.toContain('ir_hausse');expect(cancelled?.budget.variationsImpots.ir).toBe(0);
+ });
+ it('ne modifie que les sièges dans les ralliements et compte exactement trois transferts',()=>{
+  let state=etatPour('FRA',{parlement:creerParlementPays('FRA')});const before=state.parlement!.chambres[0].partis.map(x=>({id:x.id,sieges:x.sieges,camp:x.camp}));
+  for(let month=0;month<3;month++){const stats={...state.statistiques,popularite:20};const result=avancerParlement({...state,tour:month},stats);state={...state,tour:month+1,parlement:result.parlement,statistiques:stats};}
+  const after=state.parlement!.chambres[0].partis;expect(after.reduce((n,x)=>n+Math.max(0,before.find(y=>y.id===x.id)!.sieges-x.sieges),0)).toBe(3);
+  expect(after.map(x=>x.camp)).toEqual(before.map(x=>x.camp));
+ });
+ it('accorde +0,3 à la croissance des lois chaque mois, puis arrête après douze mois',()=>{
+  let plain:GameState=etatPour('CHN');let affected:GameState={...plain,parlement:creerParlementPays('CHN')!};affected.parlement!.loisEnVigueur=['zone_economique'];affected.parlement!.loisActives=[{id:'zone_economique',moisRestants:12,moisEcoules:0}];
+  for(let month=0;month<14;month++){plain=nextTurn(plain,undefined,false).etat;affected=nextTurn(affected,undefined,false).etat;const delta=affected.statistiques.croissance-plain.statistiques.croissance;if(month<12)expect(delta).toBeCloseTo(.3,2);else expect(delta).toBeCloseTo(0,2);}
+ });
+ it('reconduit automatiquement le budget et borne le blocage à deux mois USA, trois ailleurs',()=>{
+  const base=etatPour('USA');const parliament=creerParlementPays('USA')!;parliament.chambres[0].partis=parliament.chambres[0].partis.map(x=>({...x,camp:'opposition_radicale'}));
+  let state:GameState={...base,date:{mois:9,annee:2026},budget:{...budgetVide(),variationsImpots:{...budgetVide().variationsImpots,ir:5}},parlement:parliament};let consecutive=0,max=0;
+  for(let i=0;i<24;i++){state=nextTurn(state,undefined,false).etat;if(state.parlement?.budgetStatut==='shutdown'){consecutive++;max=Math.max(max,consecutive);}else consecutive=0;}
+  expect(max).toBeLessThanOrEqual(2);expect(state.parlement?.budgetCause).toBeNull();
+  const rollover=nextTurn({...base,date:{mois:9,annee:2026},budget:{...budgetVide(),variationsImpots:{...budgetVide().variationsImpots,ir:5}},parlement:parliament},undefined,false).etat;
+  expect(rollover.parlement?.budgetStatut).toBe('shutdown');
+  const france=etatPour('FRA');const franceParlement=creerParlementPays('FRA')!;franceParlement.chambres[0].partis=franceParlement.chambres[0].partis.map(x=>({...x,camp:'opposition_radicale'}));
+  let frenchState:GameState={...france,date:{mois:12,annee:2026},budget:{...budgetVide(),variationsImpots:{...budgetVide().variationsImpots,ir:5}},parlement:franceParlement};let frenchConsecutive=0,frenchMaximum=0;
+  for(let i=0;i<24;i++){frenchState=nextTurn(frenchState,undefined,false).etat;if(frenchState.parlement?.budgetStatut!=='normal'){frenchConsecutive++;frenchMaximum=Math.max(frenchMaximum,frenchConsecutive);}else frenchConsecutive=0;}
+  expect(frenchMaximum).toBeLessThanOrEqual(3);
+  const realBase=etatPour('USA');const realParlement=creerParlementPays('USA')!;realParlement.chambres[0].partis=realParlement.chambres[0].partis.map(x=>({...x,camp:'gouvernement'}));
+  const proposal=proposerLoi({...realBase,date:{mois:7,annee:2026},capitalPolitique:100,parlement:realParlement},'ir_baisse');expect(proposal.ok).toBe(true);
+  let enacted:GameState|undefined;for(let seed=1;seed<=500&&!enacted;seed++){const next=nextTurn({...proposal.etat!,seed},undefined,false).etat;if(next.parlement?.loisEnVigueur.includes('ir_baisse'))enacted=next;}
+  expect(enacted?.budget.variationsImpots.ir).toBe(-10);expect(enacted?.parlement?.budgetReference.variationsImpots.ir).toBe(-10);
+  let noClick=enacted!;let streak=0,streakMax=0;for(let month=0;month<24;month++){noClick=nextTurn(noClick,undefined,false).etat;if(noClick.parlement?.budgetStatut==='shutdown'){streak++;streakMax=Math.max(streakMax,streak);}else streak=0;}
+  expect(streakMax).toBeLessThanOrEqual(2);
+ });
+ it('audite les taux de vote budgétaire sur 200 tirages à l’état réel des quinze pays',()=>{
+  const taux:{[pays:string]:number}={FRA:89,USA:136,DEU:194,JPN:173,RUS:197,BRA:199,NGA:194,IND:198,ZAF:197,MAR:200,EGY:200,ARG:181,MDG:198,CHN:200,SAU:200};
+  for(const id of Object.keys(PARLEMENTS_DEPART)){
+   const pays=paysParId(id)!;const init=initialiserPartie(pays,'reel_2026');const parl=creerParlementPays(id)!;
+   const base=etatPour(id,{pays,modeDepart:'reel_2026',parlement:parl,statistiques:{...init.statistiques,soutienParlement:soutienParlementDepart(id)??init.statistiques.soutienParlement},politiqueFiscale:init.politiqueFiscale,reperes:init.reperes,date:{mois:INSTITUTIONS[id].budgetMois,annee:2026}});
+   let successes=0;for(let seed=1;seed<=200;seed++){const result=voterBudgetAnnuel({...base,seed});if(result.adopte)successes++;}
+   expect(successes,`${id} adoption / 200`).toBe(taux[id]);
+  }
+ });
+ it('un veto américain déclenche le vote des deux chambres et peut rétablir ou maintenir la loi',()=>{
+  const initial=etatPour('USA');const p=creerParlementPays('USA')!;p.loisEnVigueur=['ir_hausse'];p.loisActives=[{id:'ir_hausse',moisRestants:8,moisEcoules:4}];p.effetsFiscauxLois={ir_hausse:{cle:'ir',delta:10}};
+  const budget={...budgetVide(),variationsImpots:{...budgetVide().variationsImpots,ir:10}};p.budgetReference={variationsImpots:{...budget.variationsImpots},variationsPostes:{...budget.variationsPostes}};
+  const veto=lancerOutil({...initial,capitalPolitique:100,budget,parlement:p},'veto','ir_hausse');expect(veto.etat?.budget.variationsImpots.ir).toBe(0);
+  const held={...veto.etat!,parlement:{...veto.etat!.parlement!,chambres:veto.etat!.parlement!.chambres.map(c=>({...c,partis:c.partis.map(x=>({...x,camp:'opposition_radicale' as const}))}))}};
+  const maintained=nextTurn(held,undefined,false).etat;expect(maintained.parlement?.loisEnVigueur).not.toContain('ir_hausse');
+  const overrideState={...veto.etat!,parlement:{...veto.etat!.parlement!,chambres:veto.etat!.parlement!.chambres.map(c=>({...c,partis:c.partis.map(x=>({...x,camp:'gouvernement' as const}))}))}};
+  let overridden:GameState|undefined;for(let seed=1;seed<300&&!overridden;seed++){const next=nextTurn({...overrideState,seed},undefined,false).etat;if(next.parlement?.loisEnVigueur.includes('ir_hausse'))overridden=next;}
+  expect(overridden?.budget.variationsImpots.ir).toBe(10);
  });
 
 });

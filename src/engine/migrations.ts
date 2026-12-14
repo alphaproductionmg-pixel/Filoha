@@ -52,9 +52,31 @@ export function migrerEtat(objet: unknown): ResultatMigration {
       ...(estObjet(source.politiqueFiscale) ? source.politiqueFiscale : {}),
     } as GameState['politiqueFiscale'];
     const paysId = (pays as unknown as { id: string }).id;
-    const parlement = estObjet(source.parlement)
-      ? source.parlement
-      : version < VERSION_ETAT ? creerParlementPays(paysId) : undefined;
+    const parlementInitial = creerParlementPays(paysId);
+    const budgetSource = estObjet(source.budget) ? source.budget : undefined;
+    const budgetReferenceHistorique = budgetSource && estObjet(budgetSource.variationsImpots) && estObjet(budgetSource.variationsPostes)
+      ? { variationsImpots: budgetSource.variationsImpots, variationsPostes: budgetSource.variationsPostes }
+      : parlementInitial?.budgetReference;
+    const budgetReferenceBase = budgetReferenceHistorique ?? parlementInitial?.budgetReference;
+    const budgetReferenceSource = estObjet(source.parlement) && estObjet(source.parlement.budgetReference)
+      ? source.parlement.budgetReference : undefined;
+    const budgetReferenceMigree = budgetReferenceBase ? {
+      variationsImpots: { ...budgetReferenceBase.variationsImpots, ...(budgetReferenceSource && estObjet(budgetReferenceSource.variationsImpots) ? budgetReferenceSource.variationsImpots : {}) },
+      variationsPostes: { ...budgetReferenceBase.variationsPostes, ...(budgetReferenceSource && estObjet(budgetReferenceSource.variationsPostes) ? budgetReferenceSource.variationsPostes : {}) },
+    } : undefined;
+    const parlement = estObjet(source.parlement) && parlementInitial
+      ? {
+          ...parlementInitial,
+          ...source.parlement,
+          budgetReference: budgetReferenceMigree,
+          budgetMoisBloquesConsecutifs: source.parlement.budgetMoisBloquesConsecutifs ?? 0,
+          budgetCause: source.parlement.budgetCause ?? null,
+          effetsFiscauxLois: source.parlement.effetsFiscauxLois ?? {},
+          vetosEnAttente: source.parlement.vetosEnAttente ?? [],
+        }
+      : version < VERSION_ETAT && parlementInitial
+        ? { ...parlementInitial, budgetReference: budgetReferenceMigree ?? parlementInitial.budgetReference }
+        : undefined;
     const soutienInitial = version < VERSION_ETAT && !estObjet(source.parlement)
       ? soutienParlementDepart(paysId)
       : undefined;

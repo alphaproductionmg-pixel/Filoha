@@ -398,6 +398,8 @@
     "choisir_loi": "Choisir une loi",
     "budget_calendrier": "Présentation du budget : mois {{mois}}",
     "shutdown": "Shutdown : dépenses fédérales suspendues faute de crédits votés.",
+    "budget_reconduit": "Budget reconduit",
+    "parlement:budget_reconduit": "Budget reconduit",
     "nomination_requise": "La motion de censure a été adoptée",
     "nomination_explication": "Choisissez un nouveau Premier ministre parmi ces candidats fictifs. Aucun système de ministres n’est créé.",
     "pm_choisi": "{{nom}} est nommé Premier ministre.",

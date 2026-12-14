@@ -155,7 +155,7 @@ Valeurs possibles de `limite_mandats` : `2_consecutifs` · `2_a_vie` · `1_uniqu
 | Mécanique | Description courte | Détail |
 |---|---|---|
 | **Capital politique / points d'action** | Chaque action importante consomme du temps et de l'influence (rencontrer un syndicat, voyager, préparer une loi, gérer une crise) | `gameplay_et_scenarios.md` 3.1 |
-| **Majorité, cohabitation, coalition** | Sièges par chambre, coalitions, négociation, censure et outils institutionnels propres aux pays | Étape 09 — implémentée : `docs/plan/etape-09.md` et `src/engine/parlement.ts` |
+| **Majorité, cohabitation, coalition** | Sièges par chambre, coalitions, censure et outils propres aux pays; budget voté automatiquement, shutdown borné et reconduction en cas de blocage | Étape 09 — implémentée : `docs/plan/etape-09.md` et `src/engine/parlement.ts` |
 | **Effets différés** | Court terme (0–1 an), moyen terme (1–3 ans), long terme (3–8 ans) ; les réformes peuvent profiter au successeur | `gameplay_et_scenarios.md` 3.2 |
 | **Mesures populistes** | Popularité rapide, puis dette et inflation 1 à 2 ans après | Étapes 05 et 09 |
 | **Capacité de l'État** | La corruption et une administration faible réduisent l'effet réel des dépenses | `gameplay_et_scenarios.md` 3.3 |

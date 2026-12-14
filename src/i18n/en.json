@@ -398,6 +398,8 @@
     "choisir_loi": "Choose a law",
     "budget_calendrier": "Budget presentation: month {{mois}}",
     "shutdown": "Shutdown: federal spending suspended because appropriations were not passed.",
+    "budget_reconduit": "Budget rolled over",
+    "parlement:budget_reconduit": "Budget rolled over",
     "nomination_requise": "The no-confidence motion passed",
     "nomination_explication": "Choose a new prime minister from these fictional candidates. No minister system is created.",
     "pm_choisi": "{{nom}} has been appointed prime minister.",

@@ -69,7 +69,26 @@ describe('Migrations de sauvegardes (étape 06)', () => {
     expect(migration.etat.version).toBe(VERSION_ETAT);
     expect(migration.etat.parlement?.chambres[0].total).toBe(577);
     expect(migration.etat.statistiques.soutienParlement).toBe(36.6);
+    expect(migration.etat.parlement?.budgetReference).toEqual(migration.etat.budget);
+    expect(migration.etat.parlement?.budgetMoisBloquesConsecutifs).toBe(0);
+    expect(migration.etat.parlement?.vetosEnAttente).toEqual([]);
     expect(migration.etat.evenementsActifs).toBe(false);
+  });
+
+  it('migration version 10 : complète les nouveaux champs parlementaires sans changer la version ni perdre le budget', () => {
+    const ancien = etatPour('FRA'); ancien.version = 10;
+    ancien.budget.variationsImpots.ir = 15;
+    const parlement = { ...ancien.parlement! } as Partial<NonNullable<typeof ancien.parlement>>;
+    delete parlement.budgetReference; delete parlement.budgetCause; delete parlement.budgetMoisBloquesConsecutifs;
+    delete parlement.effetsFiscauxLois; delete parlement.vetosEnAttente;
+    ancien.parlement = parlement as NonNullable<typeof ancien.parlement>;
+    const migration = migrerEtat(ancien);
+    expect(migration.ok).toBe(true); if (!migration.ok) return;
+    expect(migration.etat.version).toBe(10);
+    expect(migration.etat.budget.variationsImpots.ir).toBe(15);
+    expect(migration.etat.parlement?.budgetReference.variationsImpots.ir).toBe(15);
+    expect(migration.etat.parlement?.budgetCause).toBeNull();
+    expect(migration.etat.parlement?.vetosEnAttente).toEqual([]);
   });
 
   it('migration v8 → v10 : conserve l’état événements et initialise les sièges', () => {
