@@ -333,6 +333,7 @@
     "source": "Source",
     "cout_capital": "Capital cost",
     "cout_tresor": "Treasury cost",
+    "gain_tresor": "Treasury gain",
     "milliards": "bn",
     "risque": "Risk",
     "dans_mois": "In {{mois}} months"

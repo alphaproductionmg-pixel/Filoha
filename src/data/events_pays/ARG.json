@@ -48,10 +48,9 @@
         "coutCapital": 0,
         "effets": {
           "popularite": -4,
-          "inflation": 3,
-          "dette": 1
+          "inflation": 3
         },
-        "coutTresorPctPib": 0
+        "coutTresorPctPib": 0.1
       }
     ],
     "choixParDefaut": 0,
@@ -80,10 +79,9 @@
         "coutCapital": 3,
         "effets": {
           "popularite": 1,
-          "sante": 1,
-          "tresor": -1
+          "sante": 1
         },
-        "coutTresorPctPib": 0.05
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -124,7 +122,6 @@
         "coutCapital": 4,
         "effets": {
           "popularite": 1,
-          "tresor": -1,
           "tensions": -1
         },
         "coutTresorPctPib": 0.1

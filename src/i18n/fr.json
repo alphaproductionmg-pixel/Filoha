@@ -333,6 +333,7 @@
     "source": "Source",
     "cout_capital": "Coût capital",
     "cout_tresor": "Coût trésor",
+    "gain_tresor": "Gain trésor",
     "milliards": "milliards",
     "risque": "Risque",
     "dans_mois": "Dans {{mois}} mois"

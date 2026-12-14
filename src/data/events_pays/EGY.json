@@ -22,10 +22,9 @@
         "coutCapital": 5,
         "effets": {
           "popularite": 2,
-          "inflation": 1,
-          "tresor": -1
+          "inflation": 1
         },
-        "coutTresorPctPib": 0.2
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -61,10 +60,9 @@
         "coutCapital": 6,
         "effets": {
           "popularite": -1,
-          "sante": 1,
-          "tresor": -2
+          "sante": 1
         },
-        "coutTresorPctPib": 0.3
+        "coutTresorPctPib": 0.2
       }
     ],
     "choixParDefaut": 0,
@@ -101,7 +99,6 @@
         "coutCapital": 4,
         "effets": {
           "popularite": 1,
-          "tresor": -2,
           "stabilite": 1
         },
         "coutTresorPctPib": 0.2
@@ -157,10 +154,9 @@
         "coutCapital": 3,
         "effets": {
           "popularite": -1,
-          "stabilite": 1,
-          "tresor": -1
+          "stabilite": 1
         },
-        "coutTresorPctPib": 0.05
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -213,7 +209,6 @@
         "coutCapital": 4,
         "effets": {
           "popularite": 1,
-          "tresor": -2,
           "stabilite": 1
         },
         "coutTresorPctPib": 0.2
@@ -269,10 +264,9 @@
         "coutCapital": 3,
         "effets": {
           "popularite": 1,
-          "sante": 1,
-          "tresor": -1
+          "sante": 1
         },
-        "coutTresorPctPib": 0.05
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {

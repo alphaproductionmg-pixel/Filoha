@@ -22,10 +22,9 @@
         "coutCapital": 5,
         "effets": {
           "popularite": 1,
-          "environnement": 2,
-          "tresor": -2
+          "environnement": 2
         },
-        "coutTresorPctPib": 0.3
+        "coutTresorPctPib": 0.2
       },
       {
         "texte": {
@@ -85,10 +84,9 @@
         "coutCapital": 3,
         "effets": {
           "popularite": 1,
-          "sante": 1,
-          "tresor": -1
+          "sante": 1
         },
-        "coutTresorPctPib": 0.05
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -129,8 +127,7 @@
         "coutCapital": 3,
         "effets": {
           "stabilite": 2,
-          "popularite": -1,
-          "tresor": -1
+          "popularite": -1
         },
         "coutTresorPctPib": 0.1
       },

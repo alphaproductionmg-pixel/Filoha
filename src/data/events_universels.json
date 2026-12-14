@@ -35,10 +35,9 @@
         "coutCapital": 5,
         "effets": {
           "popularite": -1,
-          "education": 2,
-          "tresor": -1
+          "education": 2
         },
-        "coutTresorPctPib": 0.15,
+        "coutTresorPctPib": 0.1,
         "suite": [
           {
             "evenementId": "greve_medecins",
@@ -133,10 +132,9 @@
         "coutCapital": 6,
         "effets": {
           "popularite": -1,
-          "sante": 2,
-          "tresor": -1
+          "sante": 2
         },
-        "coutTresorPctPib": 0.2,
+        "coutTresorPctPib": 0.1,
         "ministreConcerne": "ministre_sante"
       },
       {
@@ -198,8 +196,7 @@
         "coutCapital": 4,
         "effets": {
           "popularite": -3,
-          "tensions": 1,
-          "tresor": -1
+          "tensions": 1
         },
         "coutTresorPctPib": 0.1,
         "suite": [
@@ -312,10 +309,9 @@
         "coutCapital": 5,
         "effets": {
           "popularite": -3,
-          "stabilite": -2,
-          "tresor": -1
+          "stabilite": -2
         },
-        "coutTresorPctPib": 0.2
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -474,8 +470,7 @@
         "coutCapital": 6,
         "effets": {
           "popularite": 2,
-          "inflation": -1,
-          "tresor": -1
+          "inflation": -1
         },
         "coutTresorPctPib": 0.1
       },
@@ -487,10 +482,9 @@
         "coutCapital": 4,
         "effets": {
           "popularite": 1,
-          "inflation": -1,
-          "tresor": -1
+          "inflation": -1
         },
-        "coutTresorPctPib": 0.15
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -534,10 +528,9 @@
         "coutCapital": 5,
         "effets": {
           "popularite": 1,
-          "inflation": 1,
-          "tresor": -1
+          "inflation": 1
         },
-        "coutTresorPctPib": 0.2
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -594,10 +587,9 @@
         "coutCapital": 8,
         "effets": {
           "popularite": -2,
-          "tresor": -1,
           "stabilite": 2
         },
-        "coutTresorPctPib": 1.0
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -711,7 +703,6 @@
         "coutCapital": 4,
         "effets": {
           "croissance": 1,
-          "tresor": 1,
           "popularite": 1
         },
         "coutTresorPctPib": 0,
@@ -726,7 +717,8 @@
               "en": "Premature depletion: growth −1"
             }
           }
-        ]
+        ],
+        "gainTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -785,10 +777,9 @@
         "coutCapital": 6,
         "effets": {
           "sante": 3,
-          "popularite": -1,
-          "tresor": -1
+          "popularite": -1
         },
-        "coutTresorPctPib": 0.15
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -828,10 +819,9 @@
         "coutCapital": 4,
         "effets": {
           "popularite": 1,
-          "inflation": 1,
-          "tresor": -1
+          "inflation": 1
         },
-        "coutTresorPctPib": 0.2
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -841,8 +831,7 @@
         "coutCapital": 3,
         "effets": {
           "inflation": -1,
-          "popularite": -1,
-          "tresor": -1
+          "popularite": -1
         },
         "coutTresorPctPib": 0.1
       },
@@ -862,7 +851,8 @@
     ],
     "choixParDefaut": 1,
     "remplacePar": [
-      "secheresse"
+      "secheresse",
+      "mousson_inondations_ou_secheresse"
     ]
   },
   {
@@ -888,10 +878,9 @@
         "coutCapital": 3,
         "effets": {
           "popularite": 1,
-          "stabilite": 1,
-          "tresor": -1
+          "stabilite": 1
         },
-        "coutTresorPctPib": 0.15
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -901,10 +890,10 @@
         "coutCapital": 2,
         "effets": {
           "popularite": 1,
-          "tresor": 1,
           "corruption": 1
         },
-        "coutTresorPctPib": 0
+        "coutTresorPctPib": 0,
+        "gainTresorPctPib": 0.1
       }
     ],
     "choixParDefaut": 0,
@@ -1048,8 +1037,7 @@
         },
         "coutCapital": 2,
         "effets": {
-          "popularite": -2,
-          "tresor": -1
+          "popularite": -2
         },
         "coutTresorPctPib": 0.1
       },
@@ -1061,10 +1049,9 @@
         "coutCapital": 4,
         "effets": {
           "popularite": -1,
-          "infrastructures": -2,
-          "tresor": -1
+          "infrastructures": -2
         },
-        "coutTresorPctPib": 0.15
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -1105,10 +1092,9 @@
         "coutCapital": 5,
         "effets": {
           "popularite": -1,
-          "sante": -1,
-          "tresor": -1
+          "sante": -1
         },
-        "coutTresorPctPib": 0.2
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -1130,10 +1116,10 @@
         },
         "coutCapital": 3,
         "effets": {
-          "popularite": -1,
-          "tresor": 1
+          "popularite": -1
         },
-        "coutTresorPctPib": 0.05
+        "coutTresorPctPib": 0.05,
+        "gainTresorPctPib": 0.1
       }
     ],
     "choixParDefaut": 2
@@ -1161,8 +1147,7 @@
         "coutCapital": 5,
         "effets": {
           "popularite": 1,
-          "stabilite": 1,
-          "tresor": -1
+          "stabilite": 1
         },
         "coutTresorPctPib": 0.1
       },
@@ -1203,8 +1188,7 @@
         },
         "coutCapital": 3,
         "effets": {
-          "popularite": 3,
-          "tresor": -1
+          "popularite": 3
         },
         "coutTresorPctPib": 0.1
       },
@@ -1250,8 +1234,7 @@
         "effets": {
           "criminalite": -3,
           "popularite": -1,
-          "liberte": -1,
-          "tresor": -1
+          "liberte": -1
         },
         "coutTresorPctPib": 0.1
       },

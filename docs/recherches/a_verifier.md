@@ -338,6 +338,12 @@ traçabilité, conformément au protocole de ce fichier.
 - **Coût en trésor = 0 → ligne cachée** : dans `CarteEvenement`, si le coût en
   trésor d'un choix est nul, la ligne « Coût trésor » est **cachée** (pas de
   « -0,0 milliards »). *Statut : réglage de jeu (affichage).*
+- **Coûts d'événement en trésor en % du PIB (règle 19)** : les coûts fixes en
+  milliards de dollars (`effets.tresor` / `effets.dette`) ont été convertis en
+  coûts proportionnels au PIB via `coutTresorPctPib` / `gainTresorPctPib`.
+  **Conversion 1 Md$ → 0,1 % du PIB** (un coût de -1 Md$ devient un coût de
+  0,1 % du PIB ; -2 Md$ → 0,2 % ; un gain de +1 Md$ → `gainTresorPctPib` = 0,1).
+  *Statut : réglage de jeu.*
 - **Budget à 0 par comptabilité** (RUS, IND, SAU) : certaines lignes du budget
   sont à 0 (grisées) pour des raisons de classification, non liées aux
   événements — déjà documenté dans la section « Étape 05 — budget détaillé »

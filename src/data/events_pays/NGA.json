@@ -22,10 +22,9 @@
         "coutCapital": 5,
         "effets": {
           "popularite": 1,
-          "inflation": 1,
-          "tresor": -1
+          "inflation": 1
         },
-        "coutTresorPctPib": 0.2
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -48,8 +47,7 @@
         "coutCapital": 4,
         "effets": {
           "popularite": -1,
-          "inflation": -1,
-          "tresor": -1
+          "inflation": -1
         },
         "coutTresorPctPib": 0.1
       }
@@ -146,8 +144,7 @@
         "coutCapital": 3,
         "effets": {
           "stabilite": 2,
-          "popularite": -1,
-          "tresor": -1
+          "popularite": -1
         },
         "coutTresorPctPib": 0.1
       },
@@ -203,10 +200,9 @@
         "coutCapital": 3,
         "effets": {
           "popularite": 1,
-          "sante": 1,
-          "tresor": -1
+          "sante": 1
         },
-        "coutTresorPctPib": 0.05
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -247,7 +243,6 @@
         "coutCapital": 4,
         "effets": {
           "popularite": 1,
-          "tresor": -2,
           "stabilite": 1
         },
         "coutTresorPctPib": 0.2

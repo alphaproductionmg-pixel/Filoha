@@ -1337,3 +1337,129 @@ s'ouvre, choix effectué, carte fermée, temps repris (mois 24 atteint).
 - **Branche** : `arena/ff778a8b-filoha` (depuis `main` `e2abfff`).
 
 **Ne pas fusionner avant validation du propriétaire.**
+
+## Corrections Étape 07 — série 3 (points 1–3 : coûts trésor + doublon IND) — 2026-12-14
+
+Deux corrections sur la branche `arena/ff778a8b-filoha` (PR #18). **Ne pas
+fusionner avant validation du propriétaire.**
+
+### Point 1 — coûts en milliards fixes (BLOQUANT, règle 19)
+
+**Problème** : dans les JSON, `effets.tresor` (78 choix : −1, −2, +1) et
+`effets.dette` (1 choix) étaient ajoutés **tels quels, en milliards de $**.
+Le même coût absolu pour Madagascar et pour les États-Unis — violation de la
+règle 19 (les coûts doivent être proportionnels à la taille du pays).
+
+**Correction** :
+- suppression des clés `tresor` et `dette` de tous les `effets` ;
+- conversion en **% du PIB** via `coutTresorPctPib` (déjà utilisé) :
+  `tresor −1 → coutTresorPctPib 0,1` ; `tresor −2 → 0,2` ;
+  `tresor +1 → gainTresorPctPib 0,1` (champ nouveau, signe +) ;
+  `dette 1 → coutTresorPctPib 0,1`.
+- moteur (`src/engine/events.ts`) : fonction `gainTresorChiffre` ajoutée et
+  appliquée dans `appliquerChoix` (gain = `+(pct/100) × pibNominal`) ;
+  type `ChoixEvenement.gainTresorPctPib` ajouté ; affichage du gain dans
+  `CarteEvenement` + clé `evenement.gain_tresor` (FR/EN).
+- note dans `docs/recherches/a_verifier.md` :
+  **« conversion 1 Md$ → 0,1 % du PIB [réglage de jeu] »**.
+
+**Tests ajoutés** (`src/engine/__tests__/events.test.ts`) :
+- **17** : aucun fichier d'événements ne contient la clé `tresor` ou `dette`
+  dans `effets` (15 pays, 76 événements).
+- **18** : le même choix coûte le même % du PIB à MDG et aux USA
+  (écart < 0,001 point).
+
+**Tableau — trésor au mois 15, 30 seeds (moyenne, Md$), événements actifs /
+inactifs — AVANT la correction** :
+
+| Pays | Actifs (avant) | Inactifs | Δ (avant) |
+|---|---|---|---|
+| MDG | -4,47 | 0,95 | -5,42 |
+| FRA | 151,36 | 169,15 | -17,79 |
+| USA | 1449,06 | 1543,05 | -93,99 |
+| CHN | 898,60 | 981,30 | -82,70 |
+| RUS | 121,91 | 128,60 | -6,69 |
+| BRA | 101,57 | 114,00 | -12,43 |
+| NGA | 8,90 | 14,50 | -5,60 |
+| IND | 175,93 | 195,45 | -19,52 |
+| DEU | 236,54 | 255,80 | -19,26 |
+| JPN | 191,22 | 222,65 | -31,43 |
+| ZAF | 15,05 | 21,35 | -6,30 |
+| MAR | 6,63 | 9,20 | -2,57 |
+| EGY | 11,19 | 18,25 | -7,06 |
+| SAU | 59,33 | 62,75 | -3,42 |
+| ARG | 33,51 | 39,37 | -5,86 |
+
+**Tableau — trésor au mois 15, 30 seeds (moyenne, Md$), événements actifs /
+inactifs — APRÈS la correction** :
+
+| Pays | Actifs (après) | Inactifs | Δ (après) |
+|---|---|---|---|
+| MDG | -0,68 | 0,95 | -1,63 |
+| FRA | 159,02 | 169,15 | -10,13 |
+| USA | 1498,75 | 1543,05 | -44,30 |
+| CHN | 945,01 | 981,30 | -36,29 |
+| RUS | 126,27 | 128,60 | -2,33 |
+| BRA | 108,13 | 114,00 | -5,87 |
+| NGA | 12,97 | 14,50 | -1,53 |
+| IND | 186,52 | 195,45 | -8,93 |
+| DEU | 246,20 | 255,80 | -9,60 |
+| JPN | 204,33 | 222,65 | -18,32 |
+| ZAF | 19,79 | 21,35 | -1,56 |
+| MAR | 8,82 | 9,20 | -0,38 |
+| EGY | 16,33 | 18,25 | -1,92 |
+| SAU | 61,11 | 62,75 | -1,65 |
+| ARG | 37,23 | 39,37 | -2,14 |
+
+La colonne **Inactifs** est identique avant/après (la ligne de base sans
+événements est inchangée) ; les coûts sont désormais proportionnels au PIB.
+
+### Point 2 — doublon IND (sécheresse universelle)
+
+La sécheresse universelle ressort encore en Inde alors que le récurrent
+`mousson_inondations_ou_secheresse` la couvre déjà. Ajout de
+`mousson_inondations_ou_secheresse` à `remplacePar` de `secheresse`
+(`events_universels.json`) : l'universel `secheresse` ne sort plus en Inde.
+
+**Test ajouté** — **19** : IND `secheresse` universelle = **0** sur 10 ans
+(30 seeds × 120 mois, mode auto).
+
+### Point 3 — vérifications (à push)
+
+**`npm run verifier` : TOUT OK**
+```
+| Controle | Resultat |
+|---|---|
+| 1. TypeScript (tsc --noEmit) | OK (0 erreur) |
+| 2. Tests (vitest x3) | OK (324 tests verts, 3 fois de suite) |
+| 3. Build (npm run build) | OK |
+| 4. Audit 15 pays x 10 ans | OK (IDENTIQUE a la reference) |
+| 4b. Alertes de realisme (audit A) | OK (aucune nouvelle alerte (2 deja connue(s))) |
+| 5. Fichiers proteges | OK (3 fichier(s) intact(s)) |
+| 6. Regles du code | OK (hasard, console, emoji, localhost) |
+| 7. Traductions FR / EN | OK (269 cles identiques) |
+| 8a. Branche a jour avec main | OK |
+| 8b. Tout est commite | ATTENTION (fichiers de cette session a commiter) |
+
+TOUT EST OK.
+```
+
+**`npm run build && python3 scripts/verifier_ecran.py` : PASSE**
+```
+[320x568] ecran 320x568 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[360x640] ecran 360x640 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[412x915] ecran 412x915 | icones 23/23 | boutons testes 23 | erreurs JS 0
+[OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.
+```
+
+**`python3 scripts/test_evenement_mdg.py` : PASSE**
+Partie MDG en vitesse « Accéléré » sur **24 mois** : carte d'événement qui
+s'ouvre, choix effectué, carte fermée, temps repris (mois 24 atteint).
+
+### PR
+
+- **PR** : https://github.com/alphaproductionmg-pixel/Filoha/pull/18
+  (« Étape 07 — événements ») — **non fusionnée, en attente de validation**.
+- **Branche** : `arena/ff778a8b-filoha` (depuis `main` `e2abfff`).
+
+**Ne pas fusionner avant validation du propriétaire.**

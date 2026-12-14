@@ -448,3 +448,57 @@ function run(etat: GameState, mois: number, modeAuto = true): GameState[] {
     }
     expect(zafTotal).toBeGreaterThan(0);
   });
+
+  // 17. Coûts trésor en % du PIB : aucun « effets » ne contient la clé
+  //     « tresor » ou « dette » (règle 19 : pas de coût fixe en milliards).
+  it('17. Pas de clé tresor/dette dans effets (coûts en % du PIB)', () => {
+    for (const p of PAYS) {
+      const evs = evenementsPourPays(p.id);
+      for (const ev of evs) {
+        for (const c of ev.choix) {
+          const cles = Object.keys(c.effets);
+          expect(cles).not.toContain('tresor');
+          expect(cles).not.toContain('dette');
+        }
+      }
+    }
+  });
+
+  // 18. Même choix = même coût en % du PIB : le même choix coûte le même
+  //     pourcentage du PIB à Madagascar et aux États-Unis (écart < 0,001 point).
+  it('18. Coût trésor identique en % du PIB (MDG = USA)', () => {
+    const ev = recupererEvenement('secheresse')!;
+    expect(ev).toBeTruthy();
+    // Premier choix avec un coût en trésor défini (en % du PIB).
+    const choixIdx = ev.choix.findIndex((c) => (c.coutTresorPctPib ?? 0) > 0);
+    expect(choixIdx).toBeGreaterThanOrEqual(0);
+    const mkg = etatActif('MDG');
+    const usa = etatActif('USA');
+    const registreFaux = { ajouter: () => {}, causesPour: () => [] } as never;
+    const genFaux = { probabilite: () => false } as never;
+    // capitalDisponible élevé : aucun fallback, le choix demandé est appliqué.
+    const resMDG = appliquerChoix(mkg, ev, choixIdx, registreFaux, genFaux, 999);
+    const resUSA = appliquerChoix(usa, ev, choixIdx, registreFaux, genFaux, 999);
+    // Δ trésor en milliards, puis % du PIB.
+    const deltaMDG = resMDG.stats.tresor - mkg.statistiques.tresor;
+    const deltaUSA = resUSA.stats.tresor - usa.statistiques.tresor;
+    const pctMDG = (deltaMDG / resMDG.stats.pibNominal) * 100;
+    const pctUSA = (deltaUSA / resUSA.stats.pibNominal) * 100;
+    expect(Math.abs(pctMDG - pctUSA)).toBeLessThan(0.001);
+  });
+
+  // 19. Doublon IND : l'universel `secheresse` ne sort pas en Inde, le
+  //     récurrent `mousson_inondations_ou_secheresse` le remplace (remplacePar).
+  it('19. Universel secheresse exclu en IND (récurrent mousson)', { timeout: 600000 }, () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const hist = run({ ...etatActif('IND'), seed }, 120, true);
+      for (const h of hist) {
+        for (const ec of h.evenements?.enCours ?? []) {
+          expect(ec.id).not.toBe('secheresse');
+        }
+        for (const he of h.evenements?.historique ?? []) {
+          expect(he.id).not.toBe('secheresse');
+        }
+      }
+    }
+  });

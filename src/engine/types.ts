@@ -603,6 +603,8 @@ export interface ChoixEvenement {
   coutCapital: number;
   /** Dépense ponctuelle en % du PIB (optionnel). */
   coutTresorPctPib?: number;
+  /** Gain ponctuel en % du PIB (optionnel, signe +). */
+  gainTresorPctPib?: number;
   /** Effets immédiats sur les statistiques. */
   effets: EffetsStats;
   /** Effets différés (« Dans N mois : … »). */

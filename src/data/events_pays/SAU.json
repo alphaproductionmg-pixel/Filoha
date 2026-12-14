@@ -34,10 +34,10 @@
         },
         "coutCapital": 5,
         "effets": {
-          "popularite": -1,
-          "tresor": 1
+          "popularite": -1
         },
-        "coutTresorPctPib": 0
+        "coutTresorPctPib": 0,
+        "gainTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -47,10 +47,9 @@
         "coutCapital": 6,
         "effets": {
           "popularite": -2,
-          "croissance": 1,
-          "tresor": -1
+          "croissance": 1
         },
-        "coutTresorPctPib": 0.3
+        "coutTresorPctPib": 0.1
       }
     ],
     "choixParDefaut": 0,
@@ -87,7 +86,6 @@
         "coutCapital": 4,
         "effets": {
           "popularite": 1,
-          "tresor": -2,
           "stabilite": 1
         },
         "coutTresorPctPib": 0.2
@@ -143,10 +141,9 @@
         "coutCapital": 3,
         "effets": {
           "popularite": -1,
-          "stabilite": 1,
-          "tresor": -1
+          "stabilite": 1
         },
-        "coutTresorPctPib": 0.05
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {
@@ -199,10 +196,9 @@
         "coutCapital": 3,
         "effets": {
           "popularite": 1,
-          "sante": 1,
-          "tresor": -1
+          "sante": 1
         },
-        "coutTresorPctPib": 0.05
+        "coutTresorPctPib": 0.1
       },
       {
         "texte": {

@@ -54,6 +54,15 @@ export default function CarteEvenement({
     return local ? '≈ ' + base + ' ≈ ' + local : '≈ ' + base;
   };
 
+  // Gain en trésor formaté (apport ponctuel en % du PIB, signe +).
+  const gainTresorFormate = (c: ChoixEvenement): string => {
+    const g = (c.gainTresorPctPib ?? 0) > 0 ? ((c.gainTresorPctPib ?? 0) / 100) * etat.statistiques.pibNominal : 0;
+    if (g === 0) return '';
+    const local = formaterMilliardsLocal(g, etat.pays.id, langue);
+    const base = formaterMilliards(g, langue);
+    return local ? '≈ ' + base + ' ≈ ' + local : '≈ ' + base;
+  };
+
   // Choix impossible : pas assez de capital (coût brut).
   const impossible = (c: ChoixEvenement): string => {
     if (c.coutCapital > etat.capitalPolitique) {
@@ -129,6 +138,11 @@ export default function CarteEvenement({
                 {cTresorTexte !== '' && (
                   <span>
                     {t('evenement.cout_tresor')} : {cTresorTexte}
+                  </span>
+                )}
+                {gainTresorFormate(c) !== '' && (
+                  <span>
+                    {t('evenement.gain_tresor')} : {gainTresorFormate(c)}
                   </span>
                 )}
                 {chance !== undefined && (

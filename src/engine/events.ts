@@ -281,6 +281,12 @@ function coutTresorChiffre(choix: ChoixEvenement, stats: Statistiques): number {
   return -(pct / 100) * stats.pibNominal;
 }
 
+/** Gain en trésor (en milliards) d'un apport ponctuel en % du PIB (signe +). */
+function gainTresorChiffre(choix: ChoixEvenement, stats: Statistiques): number {
+  const pct = choix.gainTresorPctPib ?? 0;
+  return (pct / 100) * stats.pibNominal;
+}
+
 /* ------------------------------------------------------------------ */
 /* Suites et effets différés                                         */
 /* ------------------------------------------------------------------ */
@@ -366,6 +372,12 @@ export function appliquerChoix(
   if (coutTresor !== 0) {
     stats.tresor += coutTresor;
     registre.ajouter('tresor', `${causeBase}.cout`, coutTresor);
+  }
+  // Gain en trésor (apport ponctuel en % du PIB, signe +) + cause.
+  const gainTresor = gainTresorChiffre(choix, stats);
+  if (gainTresor !== 0) {
+    stats.tresor += gainTresor;
+    registre.ajouter('tresor', `${causeBase}.gain`, gainTresor);
   }
   // Résultat incertain (§6) : tirage du succès avec le flux événements.
   let incertainSucces: number | undefined;
