@@ -37,7 +37,7 @@
           "popularite": -1,
           "education": 2
         },
-        "coutTresorPctPib": 0.1,
+        "coutTresorPctPib": 0.15,
         "suite": [
           {
             "evenementId": "greve_medecins",
@@ -134,7 +134,7 @@
           "popularite": -1,
           "sante": 2
         },
-        "coutTresorPctPib": 0.1,
+        "coutTresorPctPib": 0.2,
         "ministreConcerne": "ministre_sante"
       },
       {
@@ -311,7 +311,7 @@
           "popularite": -3,
           "stabilite": -2
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.2
       },
       {
         "texte": {
@@ -484,7 +484,7 @@
           "popularite": 1,
           "inflation": -1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.15
       },
       {
         "texte": {
@@ -530,7 +530,7 @@
           "popularite": 1,
           "inflation": 1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.2
       },
       {
         "texte": {
@@ -589,7 +589,7 @@
           "popularite": -2,
           "stabilite": 2
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 1.0
       },
       {
         "texte": {
@@ -779,7 +779,7 @@
           "sante": 3,
           "popularite": -1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.15
       },
       {
         "texte": {
@@ -821,7 +821,7 @@
           "popularite": 1,
           "inflation": 1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.2
       },
       {
         "texte": {
@@ -880,7 +880,7 @@
           "popularite": 1,
           "stabilite": 1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.15
       },
       {
         "texte": {
@@ -1051,7 +1051,7 @@
           "popularite": -1,
           "infrastructures": -2
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.15
       },
       {
         "texte": {
@@ -1094,7 +1094,7 @@
           "popularite": -1,
           "sante": -1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.2
       },
       {
         "texte": {

@@ -79,8 +79,7 @@
             },
             "coutCapital": 4,
             "effets": {
-              "popularite": 1,
-              "tresor": -1
+              "popularite": 1
             },
             "coutTresorPctPib": 0.2
           },
@@ -92,10 +91,10 @@
             "coutCapital": 3,
             "effets": {
               "popularite": 1,
-              "tresor": 1,
               "corruption": 1
             },
-            "coutTresorPctPib": 0
+            "coutTresorPctPib": 0,
+            "gainTresorPctPib": 0.1
           },
           {
             "texte": {
@@ -105,7 +104,6 @@
             "coutCapital": 5,
             "effets": {
               "popularite": 2,
-              "tresor": -1,
               "corruption": 1
             },
             "coutTresorPctPib": 0.1
@@ -170,8 +168,7 @@
             },
             "coutCapital": 4,
             "effets": {
-              "infrastructures": 1,
-              "tresor": -1
+              "infrastructures": 1
             },
             "coutTresorPctPib": 0.3,
             "effetsDifferes": [
@@ -194,8 +191,7 @@
             },
             "coutCapital": 6,
             "effets": {
-              "infrastructures": 2,
-              "tresor": -2
+              "infrastructures": 2
             },
             "coutTresorPctPib": 0.4
           }
@@ -299,7 +295,7 @@
           "popularite": 1,
           "inflation": 1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.2
       },
       {
         "texte": {
@@ -311,7 +307,7 @@
           "popularite": 1,
           "sante": 1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.15
       },
       {
         "texte": {
@@ -485,7 +481,7 @@
           "popularite": 1,
           "stabilite": -1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.2
       }
     ],
     "choixParDefaut": 0,

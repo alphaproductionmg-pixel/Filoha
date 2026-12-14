@@ -24,7 +24,7 @@
           "popularite": 1,
           "environnement": 2
         },
-        "coutTresorPctPib": 0.2
+        "coutTresorPctPib": 0.3
       },
       {
         "texte": {
@@ -86,7 +86,7 @@
           "popularite": 1,
           "sante": 1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.05
       },
       {
         "texte": {

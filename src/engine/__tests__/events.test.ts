@@ -10,7 +10,7 @@ import { nextTurn } from '../simulation';
 import { etatPour } from './helpers';
 import { chanceSucces, etatEvenementsVide, evenementsPourPays, recupererEvenement, multiplicateurMemoires, appliquerChoix } from '../events';
 import { profilPaysParId } from '../../data/profils';
-import type { GameState } from '../types';
+import type { GameState, ChoixEvenement } from '../types';
 
 /** État avec les événements ACTIFS (pour les tests « avec événements »). */
 function etatActif(idPays: string): GameState {
@@ -451,11 +451,16 @@ function run(etat: GameState, mois: number, modeAuto = true): GameState[] {
 
   // 17. Coûts trésor en % du PIB : aucun « effets » ne contient la clé
   //     « tresor » ou « dette » (règle 19 : pas de coût fixe en milliards).
+  //     Vérifie les choix TOP-LEVEL et les choix des PHASES.
   it('17. Pas de clé tresor/dette dans effets (coûts en % du PIB)', () => {
     for (const p of PAYS) {
       const evs = evenementsPourPays(p.id);
       for (const ev of evs) {
-        for (const c of ev.choix) {
+        const tousChoix: ChoixEvenement[] = [
+          ...(ev.choix ?? []),
+          ...(ev.phases ?? []).flatMap((ph) => ph.choix ?? []),
+        ];
+        for (const c of tousChoix) {
           const cles = Object.keys(c.effets);
           expect(cles).not.toContain('tresor');
           expect(cles).not.toContain('dette');
@@ -498,6 +503,118 @@ function run(etat: GameState, mois: number, modeAuto = true): GameState[] {
         }
         for (const he of h.evenements?.historique ?? []) {
           expect(he.id).not.toBe('secheresse');
+        }
+      }
+    }
+  });
+
+  // 20. Restauration des coutTresorPctPib d'origine (commit f04203e) :
+  //     effets.tresor était un DOUBLON du coutTresorPctPib déjà présent ; il
+  //     fallait seulement le supprimer, pas écraser le pourcentage. Chaque
+  //     choix qui avait un coutTresorPctPib > 0 garde exactement cette valeur.
+  //     Valeurs attendues en dur, issues de f04203e (top-level + phases).
+  const ATTENTE_CTP: Record<string, [number, number | null]> = {
+    "crise_de_change::Laisser flotter": [0, null],
+    "secheresses_recolte_soja_arg::Intervention publique": [0.05, null],
+    "greves_generales_arg::Céder": [0.1, null],
+    "incendies_amazonie::Lutte active": [0.3, null],
+    "inondations_bra::Intervention publique": [0.05, null],
+    "violence_gangs_bra::Réponse forte": [0.1, null],
+    "faillite_promoteur::Relancer le secteur": [0.3, null],
+    "faillite_promoteur::Réforme du secteur": [0.1, null],
+    "inondations_chn::Intervention publique": [0.05, null],
+    "typhons_chn::Intervention publique": [0.05, null],
+    "crise_automobile::Aides à la transition": [0.2, null],
+    "crise_automobile::Relocalisation": [0.3, null],
+    "greves_transports_deu::Céder": [0.1, null],
+    "inondations_deu::Intervention publique": [0.05, null],
+    "prix_du_pain::Subventionner le pain": [0.2, null],
+    "prix_du_pain::Réforme agraire": [0.3, null],
+    "penuries_devises_egy::Soutien public": [0.2, null],
+    "crise_mer_rouge_egy::Diplomatie": [0.05, null],
+    "crise_eau_nil_egy::Soutien public": [0.2, null],
+    "canicules_egy::Intervention publique": [0.05, null],
+    "greve_generale_fra::Céder": [0.2, null],
+    "colere_agricole::Aides européennes": [0.2, null],
+    "taxe_carburant_gilets_jaunes::Retirer la hausse": [0.1, null],
+    "greves_manifestations_fra::Céder": [0.1, null],
+    "canicule_fra::Intervention publique": [0.05, null],
+    "prix_oignons::Intervenir sur les prix": [0.2, null],
+    "mousson_inondations_ou_secheresse_ind::Intervention publique": [0.05, null],
+    "canicules_ind::Intervention publique": [0.05, null],
+    "cyclones_golfe_bengale_ind::Intervention publique": [0.05, null],
+    "seisme_japon::Évacuer et aide": [0.3, null],
+    "seisme_japon::Résilience": [0.4, null],
+    "typhons_jpn::Intervention publique": [0.05, null],
+    "missiles_nord_coreens_jpn::Diplomatie": [0.05, null],
+    "genz_212::Céder": [0.2, null],
+    "secheresse_mar::Intervention publique": [0.05, null],
+    "crises_algerie_mar::Diplomatie": [0.05, null],
+    "cyclone_mdg::Aide nationale": [0.2, null],
+    "cyclone_mdg::Demander l'aide internationale": [0, 0.1],
+    "cyclone_mdg::Les deux": [0.1, null],
+    "cyclone_mdg::À l'identique (12 mois)": [0.3, null],
+    "cyclone_mdg::Résistant (24 mois)": [0.4, null],
+    "delestages_jirama::Réparer vite": [0.1, null],
+    "kere_grand_sud::Aide alimentaire": [0.2, null],
+    "kere_grand_sud::Accès à l'eau": [0.15, null],
+    "rassemblement_13_mai::Céder aux revendications": [0.2, null],
+    "fin_subvention_carburant::Compenser partiellement": [0.2, null],
+    "fin_subvention_carburant::Fonds de stabilisation": [0.1, null],
+    "attaques_djihadistes_nord_nga::Réponse forte": [0.1, null],
+    "inondations_nga::Intervention publique": [0.05, null],
+    "penuries_carburant_nga::Soutien public": [0.2, null],
+    "incendies_siberie_rus::Intervention publique": [0.05, null],
+    "choc_prix_petrole::Épargne souveraine": [0, 0.1],
+    "choc_prix_petrole::Diversifier": [0.3, null],
+    "decisions_opep_sau::Soutien public": [0.2, null],
+    "attaques_yemen_sau::Diplomatie": [0.05, null],
+    "canicules_extremes_sau::Intervention publique": [0.05, null],
+    "ouragan_usa::Évacuer": [0.2, null],
+    "ouragan_usa::Aide fédérale": [0.3, null],
+    "tornades_usa::Intervention publique": [0.05, null],
+    "incendies_californie_usa::Intervention publique": [0.05, null],
+    "delestages_eskom::Résoudre les délestages": [0.2, null],
+    "greves_mines_zaf::Céder": [0.1, null],
+    "manifestations_services_publics_zaf::Céder": [0.1, null],
+    "greve_enseignants::Céder 20 %": [0.15, null],
+    "greve_medecins::Céder 30 %": [0.2, null],
+    "greve_longue::Céder tard": [0.1, null],
+    "greve_generale::Céder": [0.2, null],
+    "manifestation_vie_chere::Baisser des taxes": [0.1, null],
+    "manifestation_vie_chere::Subventions ciblées": [0.15, null],
+    "penurie_carburant::Importer d'urgence": [0.2, null],
+    "crise_bancaire::Sauver la banque": [1.0, null],
+    "decouverte_ressource::Fonds souverain": [0, 0.1],
+    "epidemie::Campagne de vaccination": [0.15, null],
+    "secheresse::Aide aux agriculteurs": [0.2, null],
+    "secheresse::Importer pour stabiliser": [0.1, null],
+    "inondations::Aide d'urgence": [0.15, null],
+    "inondations::Aide internationale": [0, 0.1],
+    "cyberattaque::Payer": [0.1, null],
+    "cyberattaque::Reconstruire": [0.15, null],
+    "refugies_frontiere::Accueillir": [0.2, null],
+    "refugies_frontiere::Demander de l'aide": [0.05, 0.1],
+    "sommet_international::Y aller": [0.1, null],
+    "record_sportif::Fête nationale": [0.1, null],
+    "criminalite_en_hausse::Police renforcée": [0.1, null],
+  };
+
+  it("20. coutTresorPctPib = valeur d'origine f04203e (doublon tresor supprimé)", () => {
+    for (const p of PAYS) {
+      const evs = evenementsPourPays(p.id);
+      for (const ev of evs) {
+        const tousChoix: ChoixEvenement[] = [
+          ...(ev.choix ?? []),
+          ...(ev.phases ?? []).flatMap((ph) => ph.choix ?? []),
+        ];
+        for (const c of tousChoix) {
+          const clef = `${ev.id}::${c.texte.fr}`;
+          if (clef in ATTENTE_CTP) {
+            const [ctpAtt, gainAtt] = ATTENTE_CTP[clef];
+            expect(c.coutTresorPctPib ?? 0, clef).toBeCloseTo(ctpAtt, 5);
+            expect(c.gainTresorPctPib ?? null, clef).toBe(gainAtt);
+          }
         }
       }
     }

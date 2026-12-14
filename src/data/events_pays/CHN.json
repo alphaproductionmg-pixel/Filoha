@@ -24,7 +24,7 @@
           "popularite": -1,
           "stabilite": 2
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.3
       },
       {
         "texte": {
@@ -79,7 +79,7 @@
           "popularite": 1,
           "sante": 1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.05
       },
       {
         "texte": {
@@ -122,7 +122,7 @@
           "popularite": 1,
           "sante": 1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.05
       },
       {
         "texte": {

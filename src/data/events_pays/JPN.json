@@ -24,7 +24,7 @@
           "popularite": 1,
           "sante": -1
         },
-        "coutTresorPctPib": 0.2
+        "coutTresorPctPib": 0.3
       },
       {
         "texte": {
@@ -36,7 +36,7 @@
           "popularite": 1,
           "infrastructures": -1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.4
       },
       {
         "texte": {
@@ -80,7 +80,7 @@
           "popularite": 1,
           "sante": 1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.05
       },
       {
         "texte": {
@@ -123,7 +123,7 @@
           "popularite": -1,
           "stabilite": 1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.05
       },
       {
         "texte": {

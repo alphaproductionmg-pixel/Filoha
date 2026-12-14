@@ -1340,6 +1340,12 @@ s'ouvre, choix effectué, carte fermée, temps repris (mois 24 atteint).
 
 ## Corrections Étape 07 — série 3 (points 1–3 : coûts trésor + doublon IND) — 2026-12-14
 
+> **Correction (série 3 révisée)** : `effets.tresor` était un **doublon** du
+> `coutTresorPctPib` déjà présent — il fallait seulement le supprimer, pas
+> écraser le pourcentage. Les `coutTresorPctPib` d'origine (`f04203e`) sont
+> restaurés ; les phases oubliées du cyclone sont traitées. Tableau « après »
+> et tests révisés en conséquence.
+
 Deux corrections sur la branche `arena/ff778a8b-filoha` (PR #18). **Ne pas
 fusionner avant validation du propriétaire.**
 
@@ -1350,12 +1356,17 @@ fusionner avant validation du propriétaire.**
 Le même coût absolu pour Madagascar et pour les États-Unis — violation de la
 règle 19 (les coûts doivent être proportionnels à la taille du pays).
 
-**Correction** :
-- suppression des clés `tresor` et `dette` de tous les `effets` ;
-- conversion en **% du PIB** via `coutTresorPctPib` (déjà utilisé) :
-  `tresor −1 → coutTresorPctPib 0,1` ; `tresor −2 → 0,2` ;
-  `tresor +1 → gainTresorPctPib 0,1` (champ nouveau, signe +) ;
-  `dette 1 → coutTresorPctPib 0,1`.
+**Correction** (précision : `effets.tresor` était un **DOUBLON** du
+`coutTresorPctPib` déjà présent — il fallait seulement le supprimer, pas
+écraser le pourcentage) :
+- suppression des clés `tresor` et `dette` de tous les `effets` (top-level
+  **et phases**) ;
+- **restauration des `coutTresorPctPib` d'origine** (commit `f04203e`)
+  partout où ils étaient > 0 — on garde le pourcentage tel quel ;
+- règle exacte : `coutTresorPctPib` d'origine > 0 → garde-le ; = 0 et
+  `tresor` −1/−2 → 0,1/0,2 ; `tresor` +1 → `gainTresorPctPib` 0,1 ;
+  `dette` (ARG « Laisser flotter ») → `coutTresorPctPib` 0 (la dépréciation
+  de la devise est déjà calculée par le moteur) ;
 - moteur (`src/engine/events.ts`) : fonction `gainTresorChiffre` ajoutée et
   appliquée dans `appliquerChoix` (gain = `+(pct/100) × pibNominal`) ;
   type `ChoixEvenement.gainTresorPctPib` ajouté ; affichage du gain dans
@@ -1365,9 +1376,12 @@ règle 19 (les coûts doivent être proportionnels à la taille du pays).
 
 **Tests ajoutés** (`src/engine/__tests__/events.test.ts`) :
 - **17** : aucun fichier d'événements ne contient la clé `tresor` ou `dette`
-  dans `effets` (15 pays, 76 événements).
+  dans `effets` — choix **top-level et phases** (15 pays, 76 événements).
 - **18** : le même choix coûte le même % du PIB à MDG et aux USA
   (écart < 0,001 point).
+- **20** : chaque choix garde exactement le `coutTresorPctPib` d'origine
+  `f04203e` (valeurs en dur, dont `crise_bancaire` 1,0 ; cyclone alerte
+  « Évacuer » 0,05 ; reconstruction 0,3 / 0,4).
 
 **Tableau — trésor au mois 15, 30 seeds (moyenne, Md$), événements actifs /
 inactifs — AVANT la correction** :
@@ -1391,25 +1405,26 @@ inactifs — AVANT la correction** :
 | ARG | 33,51 | 39,37 | -5,86 |
 
 **Tableau — trésor au mois 15, 30 seeds (moyenne, Md$), événements actifs /
-inactifs — APRÈS la correction** :
+inactifs — APRÈS la correction** (valeurs corrigées : `coutTresorPctPib`
+d'origine restaurés, `effets.tresor` simplement supprimé) :
 
 | Pays | Actifs (après) | Inactifs | Δ (après) |
 |---|---|---|---|
-| MDG | -0,68 | 0,95 | -1,63 |
-| FRA | 159,02 | 169,15 | -10,13 |
-| USA | 1498,75 | 1543,05 | -44,30 |
-| CHN | 945,01 | 981,30 | -36,29 |
-| RUS | 126,27 | 128,60 | -2,33 |
-| BRA | 108,13 | 114,00 | -5,87 |
-| NGA | 12,97 | 14,50 | -1,53 |
-| IND | 186,52 | 195,45 | -8,93 |
-| DEU | 246,20 | 255,80 | -9,60 |
-| JPN | 204,33 | 222,65 | -18,32 |
-| ZAF | 19,79 | 21,35 | -1,56 |
-| MAR | 8,82 | 9,20 | -0,38 |
-| EGY | 16,33 | 18,25 | -1,92 |
-| SAU | 61,11 | 62,75 | -1,65 |
-| ARG | 37,23 | 39,37 | -2,14 |
+| MDG | 0,76 | 0,95 | -0,19 |
+| FRA | 154,99 | 169,15 | -14,16 |
+| USA | 1456,69 | 1543,05 | -86,36 |
+| CHN | 902,26 | 981,30 | -79,04 |
+| RUS | 123,11 | 128,60 | -5,49 |
+| BRA | 104,19 | 114,00 | -9,81 |
+| NGA | 12,66 | 14,50 | -1,84 |
+| IND | 180,31 | 195,45 | -15,14 |
+| DEU | 238,95 | 255,80 | -16,85 |
+| JPN | 195,94 | 222,65 | -26,71 |
+| ZAF | 18,55 | 21,35 | -2,80 |
+| MAR | 8,62 | 9,20 | -0,58 |
+| EGY | 15,91 | 18,25 | -2,34 |
+| SAU | 61,10 | 62,75 | -1,65 |
+| ARG | 36,07 | 39,37 | -3,30 |
 
 La colonne **Inactifs** est identique avant/après (la ligne de base sans
 événements est inchangée) ; les coûts sont désormais proportionnels au PIB.
@@ -1431,7 +1446,7 @@ La sécheresse universelle ressort encore en Inde alors que le récurrent
 | Controle | Resultat |
 |---|---|
 | 1. TypeScript (tsc --noEmit) | OK (0 erreur) |
-| 2. Tests (vitest x3) | OK (324 tests verts, 3 fois de suite) |
+| 2. Tests (vitest x3) | OK (325 tests verts, 3 fois de suite) |
 | 3. Build (npm run build) | OK |
 | 4. Audit 15 pays x 10 ans | OK (IDENTIQUE a la reference) |
 | 4b. Alertes de realisme (audit A) | OK (aucune nouvelle alerte (2 deja connue(s))) |

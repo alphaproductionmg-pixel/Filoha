@@ -24,7 +24,7 @@
           "popularite": 1,
           "inflation": 1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.2
       },
       {
         "texte": {
@@ -202,7 +202,7 @@
           "popularite": 1,
           "sante": 1
         },
-        "coutTresorPctPib": 0.1
+        "coutTresorPctPib": 0.05
       },
       {
         "texte": {
