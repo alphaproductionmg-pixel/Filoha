@@ -170,6 +170,7 @@
     "armee": "Armée",
     "bruit": "Bruit du mois",
     "budget": "Budget",
+    "parlement:shutdown": "Shutdown",
     "chomage": "Chômage",
     "corruption": "Corruption",
     "criminalite": "Criminalité",
@@ -384,6 +385,7 @@
   },
   "parlement": {
     "titre": "Parlement",
+    "cas_reel": "Cas réel",
     "absent": "Les données parlementaires ne sont pas disponibles.",
     "soutien": "sièges du camp présidentiel",
     "hemicycle": "Hémicycle",
@@ -457,6 +459,8 @@
     "budget_annuel": "Budget annuel (procédure 49.3)",
     "budget_adopte": "Budget adopté.",
     "budget_refuse": "Budget rejeté.",
+    "ratification_adoptee": "Loi ratifiée : la mesure reste en vigueur.",
+    "ratification_refusee": "Ratification refusée : la mesure devient caduque.",
     "ratifier": "Ratifier",
     "ratification_deposee": "Le texte sera examiné par la chambre au prochain tour."
   }

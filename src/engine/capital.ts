@@ -126,8 +126,8 @@ export function depenserCapital(
     return { accepte: false, raison: 'erreur_action_inconnue', capital: etat.capitalPolitique };
   }
   const coutBase = coutPersonnalise ?? COUTS_ACTIONS[action];
-  const multiplicateur = action === 'budget' ? 1 : CAPITAL_MULTIPLICATEUR_NIVEAU[etat.niveauDeJeu];
-  const cout = Math.ceil(coutBase * multiplicateur);
+  // Les niveaux de jeu modulent les gains de capital, pas le tarif des actions.
+  const cout = coutBase;
   // Capital insuffisant.
   if (etat.capitalPolitique < cout) {
     return { accepte: false, raison: 'refus_capital_insuffisant', capital: etat.capitalPolitique };

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Captures des panneaux parlementaires de l’étape 09 en viewport 360×640.
 
-Les PNG restent dans verification_ecrans/ (dossier local ignoré par Git).
+Les captures validées sont enregistrées dans docs/captures/etape-09/.
 Prérequis : build récent, Playwright Python et Chromium, ou scripts/installer_navigateur.sh.
 """
 import asyncio
@@ -14,7 +14,7 @@ from playwright.async_api import async_playwright
 
 PORT = 4181
 URL = f"http://127.0.0.1:{PORT}/Filoha/"
-OUT = Path("verification_ecrans")
+OUT = Path("docs/captures/etape-09")
 
 async def start_game(page, country):
     await page.goto(URL)
@@ -41,20 +41,31 @@ async def capture_fr(page, name):
     await start_game(page, "France")
     await page.get_by_role("button", name="Parlement").click()
     await page.wait_for_timeout(250)
-    await page.screenshot(path=str(OUT / "etape09_hemicycle_france_360x640.png"), full_page=False)
+    await page.screenshot(path=str(OUT / "hemicycle_france_360x640.png"), full_page=False)
     await page.get_by_role("button", name="Fermer").last.click()
     await page.get_by_role("button", name="Lois").click()
     await page.wait_for_timeout(250)
-    await page.screenshot(path=str(OUT / "etape09_prevision_vote_360x640.png"), full_page=False)
+    await page.screenshot(path=str(OUT / "prevision_vote_360x640.png"), full_page=False)
     await page.get_by_role("button", name="Fermer").last.click()
     await page.get_by_role("button", name="Parlement").click()
-    await page.get_by_role("button", name="Déposer une motion de censure").click()
+    await page.locator("select[aria-label='Choisir une loi']").select_option("salaire_minimum")
+    await page.get_by_role("button", name="Engager le 49.3").click()
     await page.get_by_text("Motion de censure en attente du vote au prochain mois.").scroll_into_view_if_needed()
     await page.wait_for_timeout(150)
-    await page.screenshot(path=str(OUT / "etape09_motion_censure_360x640.png"), full_page=False)
+    await page.screenshot(path=str(OUT / "motion_censure_360x640.png"), full_page=False)
+
+async def resolve_event_choice(page):
+    # Les événements mettent le jeu en pause et interceptent les commandes du timer.
+    while await page.locator('[data-testid="choix-evenement"]').count():
+        choices = page.locator('[data-testid="choix-evenement"]:visible:not([disabled])')
+        if not await choices.count():
+            break
+        await choices.first.click()
+        await page.wait_for_timeout(150)
 
 async def capture_us_shutdown(page):
     await start_game(page, "États-Unis")
+    await resolve_event_choice(page)
     await page.get_by_role("button", name="Budget").click()
     await page.get_by_role("button", name="Impôt sur le revenu +5 %").click()
     await page.get_by_role("button", name="Valider le budget").click()
@@ -64,6 +75,7 @@ async def capture_us_shutdown(page):
       const original = window.setInterval.bind(window);
       window.setInterval = (fn, ms, ...args) => original(fn, ms >= 10000 ? 600 : ms, ...args);
     }""")
+    await resolve_event_choice(page)
     await page.get_by_role("button", name="Accéléré").click()
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
@@ -71,19 +83,16 @@ async def capture_us_shutdown(page):
         if date.strip() == "10/2026":
             break
         # Si un événement suspend le temps, choisir sa première option et relancer le timer.
-        if await page.get_by_text("Coût capital :", exact=False).count():
-            choices = page.locator("button:not([aria-label]):visible")
-            if await choices.count():
-                await choices.first.click()
-                await page.wait_for_timeout(150)
-                await page.get_by_role("button", name="Accéléré").click()
+        if await page.locator('[data-testid="choix-evenement"]').count():
+            await resolve_event_choice(page)
+            await page.get_by_role("button", name="Accéléré").click()
         await page.wait_for_timeout(100)
     else:
         raise RuntimeError("Le jeu n’a pas atteint octobre 2026 pour la capture du shutdown.")
     await page.get_by_role("button", name="Pause").click()
     await page.get_by_role("button", name="Parlement").click()
     await page.wait_for_timeout(250)
-    await page.screenshot(path=str(OUT / "etape09_shutdown_usa_360x640.png"), full_page=False)
+    await page.screenshot(path=str(OUT / "shutdown_usa_360x640.png"), full_page=False)
 
 async def main():
     OUT.mkdir(exist_ok=True)
@@ -119,7 +128,7 @@ async def main():
     finally:
         server.terminate()
     print("Captures étape 09 (360×640) :")
-    for filename in sorted(OUT.glob("etape09_*_360x640.png")):
+    for filename in sorted(OUT.glob("*_360x640.png")):
         print(f"- {filename}")
 
 if __name__ == "__main__":

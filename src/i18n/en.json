@@ -170,6 +170,7 @@
     "armee": "Army",
     "bruit": "Monthly noise",
     "budget": "Budget",
+    "parlement:shutdown": "Shutdown",
     "chomage": "Unemployment",
     "corruption": "Corruption",
     "criminalite": "Crime",
@@ -384,6 +385,7 @@
   },
   "parlement": {
     "titre": "Parliament",
+    "cas_reel": "Real-world case",
     "absent": "Parliament data is unavailable.",
     "soutien": "seats in the president’s camp",
     "hemicycle": "Assembly seating",
@@ -457,6 +459,8 @@
     "budget_annuel": "Annual budget (49.3 procedure)",
     "budget_adopte": "Budget passed.",
     "budget_refuse": "Budget rejected.",
+    "ratification_adoptee": "Law ratified: the measure remains in force.",
+    "ratification_refusee": "Ratification rejected: the measure expires.",
     "ratifier": "Ratify",
     "ratification_deposee": "The chamber will consider the bill next turn."
   }

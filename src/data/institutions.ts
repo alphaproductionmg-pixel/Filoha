@@ -1,8 +1,8 @@
 export type OutilInstitutionnel = 'decret'|'veto'|'dissolution'|'49_3'|'referendum'|'ordonnance'|'mesure_provisoire'|'decret_loi'|'dnu'|'dahir'|'decret_royal'|'revision_constitutionnelle'|'aucun';
 export interface ReglesInstitutionnelles { outils: OutilInstitutionnel[]; dissolution: boolean; censure: boolean; cour: boolean; seuilVeto?: number; seuilCensure?: number; delaiOrdonnanceMois?: number; budgetMois: number; debutAnneeBudget: number; blocage: 'shutdown'|'ordonnance_70j'|'provisoire'|'douziemes'|'gestion_provisoire'|'vote'; confianceJustice?: number; }
 const base: Record<string,ReglesInstitutionnelles> = {
- FRA:{outils:['49_3','ordonnance','dissolution','referendum','revision_constitutionnelle'],dissolution:true,censure:true,cour:true,seuilCensure:289,delaiOrdonnanceMois:1,budgetMois:12,debutAnneeBudget:1,blocage:'ordonnance_70j'},
- USA:{outils:['decret','veto','revision_constitutionnelle'],dissolution:false,censure:false,cour:true,seuilVeto:2/3,budgetMois:9,debutAnneeBudget:10,blocage:'shutdown'},
+ FRA:{outils:['49_3','ordonnance','dissolution','referendum','revision_constitutionnelle'],dissolution:true,censure:true,cour:true,seuilCensure:289,delaiOrdonnanceMois:2,budgetMois:12,debutAnneeBudget:1,blocage:'ordonnance_70j'},
+ USA:{outils:['veto','revision_constitutionnelle'],dissolution:false,censure:false,cour:true,seuilVeto:2/3,budgetMois:9,debutAnneeBudget:10,blocage:'shutdown'},
  DEU:{outils:['aucun','revision_constitutionnelle'],dissolution:true,censure:true,cour:true,budgetMois:12,debutAnneeBudget:1,blocage:'gestion_provisoire'},
  JPN:{outils:['dissolution','revision_constitutionnelle'],dissolution:true,censure:true,cour:true,budgetMois:3,debutAnneeBudget:4,blocage:'douziemes'},
  RUS:{outils:['decret','veto','revision_constitutionnelle'],dissolution:false,censure:false,cour:true,seuilVeto:2/3,budgetMois:12,debutAnneeBudget:1,blocage:'douziemes'},

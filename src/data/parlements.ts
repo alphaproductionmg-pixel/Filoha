@@ -22,8 +22,12 @@ const donnees: PaysParlement[] = [
  {pays:'SAU',chambre:'Majlis al-Choura (nommé)',total:150,seuil:null,source:'Loi fondamentale 1992; Loi du Conseil de la Choura 1992',lignes:[p('nommes','Membres nommés par le Roi',150,'gouvernement','parti_du_pouvoir')]},
 ];
 
-const versChambre = (lignes:Ligne[], nom:string, total:number, seuil:number|null, source:string): ChambreParlementaire => ({nom,total,seuil,source,partis:lignes.map(([id,nomParti,sieges,camp,famille])=>({id,nom:nomParti,sieges,camp,famille,sourceFamille:`À vérifier : programme officiel ou page encyclopédique de ${nomParti}`}))});
-export const PARLEMENTS_DEPART: Record<string, { chambres: ChambreParlementaire[]; campPresidentiel:string[]; transition:boolean }> = Object.fromEntries(donnees.map(d=>[d.pays,{chambres:[versChambre(d.lignes,d.chambre,d.total,d.seuil,d.source),...(d.seconde?[versChambre(d.seconde.lignes,d.seconde.nom,d.seconde.total,d.seconde.seuil,d.seconde.source)]:[])],campPresidentiel:d.lignes.filter(l=>l[3]==='gouvernement'||l[3]==='allie').map(l=>l[0]),transition:d.seuil===null}]));
+const URL_PAYS_PARTIS:Record<string,string>={
+ FRA:'France',DEU:'Germany',JPN:'Japan',RUS:'Russia',BRA:'Brazil',NGA:'Nigeria',IND:'India',ZAF:'South_Africa',MAR:'Morocco',EGY:'Egypt',ARG:'Argentina',MDG:'Madagascar',USA:'the_United_States',CHN:'China',SAU:'Politics_of_Saudi_Arabia',
+};
+const sourceFamille=(pays:string)=>pays==='SAU'?`https://en.wikipedia.org/wiki/${URL_PAYS_PARTIS.SAU}`:`https://en.wikipedia.org/wiki/List_of_political_parties_in_${URL_PAYS_PARTIS[pays]}`;
+const versChambre = (pays:string,lignes:Ligne[], nom:string, total:number, seuil:number|null, source:string): ChambreParlementaire => ({nom,total,seuil,source,partis:lignes.map(([id,nomParti,sieges,camp,famille])=>({id,nom:nomParti,sieges,camp,famille,sourceFamille:sourceFamille(pays)}))});
+export const PARLEMENTS_DEPART: Record<string, { chambres: ChambreParlementaire[]; campPresidentiel:string[]; transition:boolean }> = Object.fromEntries(donnees.map(d=>[d.pays,{chambres:[versChambre(d.pays,d.lignes,d.chambre,d.total,d.seuil,d.source),...(d.seconde?[versChambre(d.pays,d.seconde.lignes,d.seconde.nom,d.seconde.total,d.seconde.seuil,d.seconde.source)]:[])],campPresidentiel:d.lignes.filter(l=>l[3]==='gouvernement'||l[3]==='allie').map(l=>l[0]),transition:d.seuil===null}]));
 export function creerParlementInitial(pays:string) {
  const d=PARLEMENTS_DEPART[pays]; if(!d) return undefined;
  return {chambres:structuredClone(d.chambres), loisEnVigueur:[] as string[], loisEnNavette:[] as string[], loisActives:[], decretsEnAttente:[], compteur49_3Session:0, derniereDissolution:null, electionAnticipee:null, motionCensure:null, referendum:null, budgetStatut:'normal' as const, budgetVoteAnnee:null, loisVeto:[] as string[], loisAnnulees:[] as string[], dateDernieresElections: pays==='FRA'?{mois:7,annee:2024}:pays==='JPN'?{mois:10,annee:2024}:null, siegesInitiaux:structuredClone(d.chambres), ralliements:{}};

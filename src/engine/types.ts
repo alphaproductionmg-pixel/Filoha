@@ -599,7 +599,7 @@ export interface EffetDiffereChoix {
 /** Un choix possible d'un événement (§3). */
 export interface ChoixEvenement {
   texte: NomTraduit;
-  /** Coût en capital politique (multiplié par le multiplicateur de niveau). */
+  /** Coût fixe en capital politique, identique à tous les niveaux de jeu. */
   coutCapital: number;
   /** Dépense ponctuelle en % du PIB (optionnel). */
   coutTresorPctPib?: number;
@@ -792,7 +792,7 @@ export type CampParlementaire = 'gouvernement' | 'allie' | 'opposition' | 'oppos
 export type FamillePolitique = 'gauche_radicale' | 'gauche' | 'centre' | 'droite' | 'droite_nationaliste' | 'regionaliste' | 'parti_du_pouvoir';
 export interface PartiParlementaire { id: string; nom: string; sieges: number; camp: CampParlementaire; famille: FamillePolitique; sourceFamille: string; }
 export interface ChambreParlementaire { nom: string; total: number; seuil: number | null; source: string; partis: PartiParlementaire[]; }
-export interface LoiEnAttente { id: string; echeanceTour: number; capitalDepense: number; statut: 'vote' | 'decret' | 'mesure_provisoire' | 'ordonnance' | 'decret_loi'; }
+export interface LoiEnAttente { id: string; echeanceTour: number; capitalDepense: number; statut: 'vote' | 'decret' | 'mesure_provisoire' | 'ordonnance' | 'decret_loi' | 'dnu'; ratifiee?: boolean; }
 export interface LoiActive { id: string; moisRestants: number; moisEcoules: number; }
 export interface EtatParlement {
   chambres: ChambreParlementaire[]; siegesInitiaux: ChambreParlementaire[];
@@ -800,7 +800,7 @@ export interface EtatParlement {
   decretsEnAttente: LoiEnAttente[]; compteur49_3Session: number;
   derniereDissolution: number | null; dateDernieresElections: DateJeu | null;
   electionAnticipee: { echeanceTour: number; siegesParParti: Record<string, number> } | null;
-  motionCensure: { echeanceTour: number; cause: string } | null;
+  motionCensure: { echeanceTour: number; cause: string; loiId?: string } | null;
   referendum: { loiId: string; echeanceTour: number } | null;
   budgetStatut: 'normal' | 'shutdown' | 'ordonnance_70j' | 'provisoire' | 'douziemes' | 'gestion_provisoire' | 'vote';
   budgetVoteAnnee: number | null;

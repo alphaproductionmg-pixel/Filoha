@@ -670,7 +670,7 @@ export function nextTurn(
     tour: etat.tour + 1,
     effetsDifferes: effetsRestants,
     capitalPolitique: capital,
-    budget: etat.budget ?? budgetVide(),
+    budget: resultatParlement.budget ?? etat.budget ?? budgetVide(),
     chocsPrix: chocsRestants,
     chocPrixApplique: chocPrixApres,
     // Étape 07 : état des événements (en cours, historique, délais, drapeaux).

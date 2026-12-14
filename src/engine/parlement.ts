@@ -26,6 +26,38 @@ export function soutienParlementEtat(pays:string,parlement:EtatParlement):number
  return Math.round(siegesDuCamp(parlement.chambres[0],d.campPresidentiel)/parlement.chambres[0].total*1000)/10;
 }
 export function loiDisponible(pays:string,id:string,state?:EtatParlement){const law=LOIS.find(x=>x.id===id);if(!law||law.paysExclus.includes(pays))return false;if(state?.loisEnVigueur.includes(id))return false;return true;}
+
+export function voteMotionCensure(etat:GameState, gen:GenerateurNombre=creerGenerateur(melangerSeed(etat.seed,'parlement')+etat.tour)) {
+ const chambre=etat.parlement?.chambres[0];
+ if(!chambre) return {pour:0,total:0,seuil:0,adoptee:false};
+ const seuil=INSTITUTIONS[etat.pays.id]?.seuilCensure??Math.floor(chambre.total/2)+1;
+ const popularite=etat.statistiques.popularite;
+ let pour=0;
+ for(const parti of chambre.partis){
+  let chance:number;
+  if(parti.camp==='opposition_radicale') chance=.9;
+  else if(parti.camp==='opposition') chance=.3+.5*(50-popularite)/50+(etat.parlement?.motionCensure?.cause==='49_3' ? .2 : 0);
+  else if(parti.camp==='allie') chance=.05;
+  else chance=.01;
+  chance=borne(chance,.02,.98);
+  const ligne=gen.probabilite(chance);
+  const discipline=DISCIPLINE_VOTE[etat.pays.id]??.85;
+  for(let seat=0;seat<parti.sieges;seat++) if(gen.probabilite(discipline)?ligne:!ligne) pour++;
+ }
+ return {pour,total:chambre.total,seuil,adoptee:pour>=seuil};
+}
+function retirerLoi(p:EtatParlement,id:string):EtatParlement {
+ return {...p,loisEnVigueur:p.loisEnVigueur.filter(x=>x!==id),loisEnNavette:p.loisEnNavette.filter(x=>x!==id),loisActives:p.loisActives.filter(x=>x.id!==id),decretsEnAttente:p.decretsEnAttente.filter(x=>x.id!==id)};
+}
+function appliquerEffetFiscal(etat:GameState,id:string,budget:GameState['budget']=etat.budget):GameState['budget'] {
+ const variations={...budget.variationsImpots};
+ if(id==='ir_baisse') variations.ir=Math.max(-50,variations.ir-10);
+ if(id==='ir_hausse') variations.ir=Math.min(50,variations.ir+10);
+ if(id==='hausse_tva') variations.tva=Math.min(50,variations.tva+10);
+ if(id==='taxe_carbone') variations.accises=Math.min(50,variations.accises+5);
+ return {...budget,variationsImpots:variations};
+}
+
 export function previsionVote(etat:GameState,loi:DefinitionLoi,capitalDepense=0,gen?:GenerateurNombre){
  const p=etat.parlement; if(!p)return {pour:0,total:0,seuil:0,probabilite:0,adoptee:false};
  if(etat.pays.id==='CHN'||etat.pays.id==='SAU')return {pour:p.chambres[0].total,total:p.chambres[0].total,seuil:p.chambres[0].seuil??0,probabilite:1,adoptee:true};
@@ -82,21 +114,39 @@ function annulationConstitutionnelle(etat:GameState,loi:DefinitionLoi,rng:Genera
  return rng.probabilite(loi.risqueConstitutionnel*confiance/100);
 }
 /** Votes échus, promulgations, coûts récurrents et effets graduels de lois (12 mois). */
-export function avancerParlement(etat:GameState,stats:Statistiques,registre?:RegistreCauses):{parlement:EtatParlement|undefined;capital:number;motionAdoptee:boolean;loisPassees:string[]} {
- const p=etat.parlement;if(!p)return {parlement:undefined,capital:etat.capitalPolitique,motionAdoptee:false,loisPassees:[]};
+export function avancerParlement(etat:GameState,stats:Statistiques,registre?:RegistreCauses):{parlement:EtatParlement|undefined;capital:number;motionAdoptee:boolean;loisPassees:string[];budget:GameState['budget']} {
+ const p=etat.parlement;if(!p)return {parlement:undefined,capital:etat.capitalPolitique,motionAdoptee:false,loisPassees:[],budget:etat.budget};
  const rng=creerGenerateur(melangerSeed(etat.seed,'parlement')+etat.tour);
  let next:EtatParlement={...p,chambres:p.chambres.map(c=>({...c,partis:c.partis.map(x=>({...x}))})),loisEnVigueur:[...p.loisEnVigueur],loisEnNavette:[...p.loisEnNavette],loisActives:[...p.loisActives],decretsEnAttente:[...p.decretsEnAttente],ralliements:{...p.ralliements},loisVeto:[...p.loisVeto],loisAnnulees:[...p.loisAnnulees]};
  // Réinitialise le quota en entrant dans la session d’octobre (tour de septembre), avant toute action de la nouvelle session.
  if(etat.pays.id==='FRA'&&etat.date.mois===9)next.compteur49_3Session=0;
  const passed:string[]=[];let motionAdoptee=false;
- for(const pending of next.decretsEnAttente){
+ let budget=etat.budget;
+ for(const pending of [...next.decretsEnAttente]){
   if(pending.echeanceTour>etat.tour+1)continue;
   const law=LOIS.find(x=>x.id===pending.id);if(!law)continue;
-  if(pending.statut!=='vote'){next.loisEnNavette=next.loisEnNavette.filter(x=>x!==pending.id);next.decretsEnAttente=next.decretsEnAttente.filter(x=>x.id!==pending.id);continue;}
-  const result=previsionVote(etat,law,pending.capitalDepense,rng);
-  if(result.adoptee){if(annulationConstitutionnelle(etat,law,rng))next.loisAnnulees.push(law.id);else{next=transmettre(law,next);passed.push(law.id);}}
+  if(pending.statut==='vote'||pending.statut==='dnu'||pending.statut==='decret_loi'){
+   const result=previsionVote(etat,law,pending.capitalDepense,rng);
+   if(result.adoptee&&!annulationConstitutionnelle(etat,law,rng)){
+    if(pending.statut==='vote')next=transmettre(law,next);
+    budget=appliquerEffetFiscal(etat,law.id,budget);
+    passed.push(law.id);
+   } else if(pending.statut==='dnu'||pending.statut==='decret_loi') next=retirerLoi(next,law.id);
+  } else if(pending.statut==='mesure_provisoire'||pending.statut==='ordonnance'){
+   if(!pending.ratifiee)next=retirerLoi(next,law.id);
+  }
   next.loisEnNavette=next.loisEnNavette.filter(x=>x!==law.id);
   next.decretsEnAttente=next.decretsEnAttente.filter(x=>x.id!==law.id);
+ }
+ if(next.motionCensure&&next.motionCensure.echeanceTour<=etat.tour+1){
+  const vote=voteMotionCensure({...etat,statistiques:stats,parlement:next},rng);
+  motionAdoptee=vote.adoptee;
+  const lawId=next.motionCensure.loiId;
+  next.motionCensure=null;
+  if(motionAdoptee){
+   next.nominationRequise=true;
+   if(lawId)next=retirerLoi(next,lawId);
+  }
  }
  // Effets mensuels des lois: l’effet de niveau est étalé sur les douze premiers mois.
  const active:LoiActive[]=[];
@@ -106,7 +156,7 @@ export function avancerParlement(etat:GameState,stats:Statistiques,registre?:Reg
    const statsRecord=stats as unknown as Record<string,unknown>;
    if(typeof statsRecord[key]!=='number')continue;
    const old=statsRecord[key] as number;
-   const bounds:Record<string,[number,number]>={popularite:[0,100],stabilite:[0,100],tensions:[0,100],sante:[10,95],education:[10,95],infrastructures:[0,100],environnement:[0,100],liberte:[0,100],criminalite:[0,100],corruption:[0,100],puissanceMilitaire:[0,100],soutienArmee:[5,95]};
+   const bounds:Record<string,[number,number]>={popularite:[0,100],stabilite:[0,100],tensions:[0,100],sante:[10,95],education:[10,95],infrastructures:[0,100],environnement:[0,100],liberte:[0,100],criminalite:[0,100],corruption:[0,100],puissanceMilitaire:[0,100],soutienArmee:[5,95],croissance:[-10,15],inflation:[0,150],chomage:[1,55]};
    const [min,max]=bounds[key]??[0,100];
    const increment=lawState.moisEcoules<12?annual/12:0;
    const updated=borne(old+increment,min,max);
@@ -139,25 +189,23 @@ export function avancerParlement(etat:GameState,stats:Statistiques,registre?:Reg
    if(source&&target){source.sieges--;target.sieges++;target.camp='allie';}
   }
  }
- if(next.motionCensure&&next.motionCensure.echeanceTour<=etat.tour+1){
-  const totals=next.chambres[0];const opposition=totals.partis.filter(x=>x.camp==='opposition'||x.camp==='opposition_radicale').reduce((s,x)=>s+x.sieges,0);
-  const threshold=INSTITUTIONS[etat.pays.id]?.seuilCensure??Math.ceil(totals.total/2);
-  motionAdoptee=opposition>=threshold;
-  next.motionCensure=null;
-  if(motionAdoptee)next.nominationRequise=true;
- }
  if(next.referendum&&next.referendum.echeanceTour<=etat.tour+1){
   const yes=50+(stats.popularite-50)*.6+(rng.nombre()*10-5);
-  if(yes>=50){const law=LOIS.find(x=>x.id===next.referendum?.loiId);if(law){if(annulationConstitutionnelle(etat,law,rng))next.loisAnnulees.push(law.id);else{next=transmettre(law,next);passed.push(law.id);}}}
+  if(yes>=50){const law=LOIS.find(x=>x.id===next.referendum?.loiId);if(law){if(annulationConstitutionnelle(etat,law,rng))next.loisAnnulees.push(law.id);else{next=transmettre(law,next);budget=appliquerEffetFiscal(etat,law.id,budget);passed.push(law.id);}}}
   next.referendum=null;
  }
- const budgetModifie=Object.values(etat.budget?.variationsImpots??{}).some(x=>x!==0)||Object.values(etat.budget?.variationsPostes??{}).some(x=>x!==0);
- if(budgetModifie&&etat.date.mois===INSTITUTIONS[etat.pays.id]?.budgetMois&&next.budgetVoteAnnee!==etat.date.annee+1){
+ const budgetModifie=Object.values(budget?.variationsImpots??{}).some(x=>x!==0)||Object.values(budget?.variationsPostes??{}).some(x=>x!==0);
+ const demarreShutdown=budgetModifie&&etat.date.mois===INSTITUTIONS[etat.pays.id]?.budgetMois&&next.budgetVoteAnnee!==etat.date.annee+1;
+ if(demarreShutdown){
   const blocage=INSTITUTIONS[etat.pays.id].blocage;
   next.budgetStatut=blocage==='shutdown'?'shutdown':blocage==='gestion_provisoire'?'gestion_provisoire':blocage==='ordonnance_70j'?'ordonnance_70j':blocage==='provisoire'?'provisoire':'douziemes';
  }
  if(next.budgetVoteAnnee===etat.date.annee+1&&next.budgetStatut!=='normal')next.budgetStatut='normal';
- return {parlement:next,capital:etat.capitalPolitique,motionAdoptee,loisPassees:passed};
+ if(etat.pays.id==='USA'&&(p.budgetStatut==='shutdown'||demarreShutdown)){
+  const oldPop=stats.popularite;stats.popularite=borne(oldPop-1,0,100);registre?.ajouter('popularite','parlement:shutdown',stats.popularite-oldPop);
+  const oldGrowth=stats.croissance;stats.croissance=borne(oldGrowth-.2,-10,15);registre?.ajouter('croissance','parlement:shutdown',stats.croissance-oldGrowth);
+ }
+ return {parlement:next,capital:etat.capitalPolitique,motionAdoptee,loisPassees:passed,budget};
 }
 export function lancerOutil(etat:GameState,outil:string,loiId?:string):{ok:boolean;raison:string;etat?:GameState}{
  const inst=INSTITUTIONS[etat.pays.id];const p=etat.parlement;
@@ -179,10 +227,14 @@ export function lancerOutil(etat:GameState,outil:string,loiId?:string):{ok:boole
  let updated={...p};
  if(outil==='49_3'&&loiId){
   if(budget49_3)updated={...updated,budgetStatut:'normal',budgetVoteAnnee:etat.date.annee+1,motionCensure:{echeanceTour:etat.tour+1,cause:'49_3'}};
-  else {const law=LOIS.find(l=>l.id===loiId)!;updated=transmettre(law,{...updated,compteur49_3Session:compteurSession+1,motionCensure:{echeanceTour:etat.tour+1,cause:'49_3'}});}
+  else {const law=LOIS.find(l=>l.id===loiId)!;updated=transmettre(law,{...updated,compteur49_3Session:compteurSession+1,motionCensure:{echeanceTour:etat.tour+1,cause:'49_3',loiId}});}
  }
  if(outil==='revision_constitutionnelle'&&loiId){updated={...updated,loisEnNavette:[...updated.loisEnNavette,loiId],decretsEnAttente:[...updated.decretsEnAttente,{id:loiId,echeanceTour:etat.tour+1,capitalDepense:0,statut:'vote'}]};}
- if(['dnu','mesure_provisoire','ordonnance','decret_loi','decret','decret_royal','dahir'].includes(outil)&&loiId){const delay=outil==='mesure_provisoire'?4:outil==='ordonnance'?2:outil==='decret_loi'?1:2;updated={...updated,loisEnNavette:[...updated.loisEnNavette,loiId],decretsEnAttente:[...updated.decretsEnAttente,{id:loiId,echeanceTour:etat.tour+delay,capitalDepense:0,statut:(outil==='decret'?'decret':outil as never)}]};}
+ if(['dnu','mesure_provisoire','ordonnance','decret_loi','decret','decret_royal','dahir'].includes(outil)&&loiId){
+  const law=LOIS.find(l=>l.id===loiId)!;
+  const delay=outil==='mesure_provisoire'?4:outil==='ordonnance'?(inst.delaiOrdonnanceMois??2):outil==='decret_loi'?1:2;
+  updated=transmettre(law,{...updated,loisEnNavette:[...updated.loisEnNavette,loiId],decretsEnAttente:[...updated.decretsEnAttente,{id:loiId,echeanceTour:etat.tour+delay,capitalDepense:0,statut:(outil==='dnu'?'dnu':outil==='decret_loi'?'decret_loi':outil as never)}]});
+ }
  if(outil==='dissolution'){
   updated.derniereDissolution=etat.tour;
   const chamber=updated.chambres[0],camp=PARLEMENTS_DEPART[etat.pays.id]?.campPresidentiel??[];
@@ -197,15 +249,10 @@ export function lancerOutil(etat:GameState,outil:string,loiId?:string):{ok:boole
   }
   updated.electionAnticipee={echeanceTour:etat.tour+1,siegesParParti};
  }
- if(['decret','decret_royal','dahir'].includes(outil)&&loiId){const law=LOIS.find(l=>l.id===loiId);if(law)updated=transmettre(law,updated);}
  if(outil==='referendum'&&loiId)updated.referendum={loiId,echeanceTour:etat.tour+1};
  if(outil==='veto'&&loiId){updated={...updated,loisVeto:[...updated.loisVeto,loiId],loisEnVigueur:updated.loisEnVigueur.filter(x=>x!==loiId),loisActives:updated.loisActives.filter(x=>x.id!==loiId)};}
- return {ok:true,raison:'',etat:{...etat,capitalPolitique:depense.capital,parlement:updated}};
-}
-export function deposerMotionCensure(etat:GameState):{ok:boolean;raison:string;etat?:GameState}{
- const p=etat.parlement;if(!p||!INSTITUTIONS[etat.pays.id]?.censure)return {ok:false,raison:'censure_indisponible'};
- const depense=depenserCapital(etat,'motion_censure');if(!depense.accepte)return {ok:false,raison:depense.raison};
- return {ok:true,raison:'',etat:{...etat,capitalPolitique:depense.capital,parlement:{...p,motionCensure:{echeanceTour:etat.tour+1,cause:'motion_censure'}}}};
+ const budget=loiId&&['ir_baisse','ir_hausse','hausse_tva','taxe_carbone'].includes(loiId)&&(['49_3','dnu','mesure_provisoire','ordonnance','decret_loi','decret','decret_royal','dahir'].includes(outil))?appliquerEffetFiscal(etat,loiId):etat.budget;
+ return {ok:true,raison:'',etat:{...etat,budget,capitalPolitique:depense.capital,parlement:updated}};
 }
 export function appliquerNominationPremierMinistre(etat:GameState,nom:string):GameState{return {...etat,parlement:etat.parlement?{...etat.parlement,motionCensure:null,nominationRequise:false,premierMinistre:nom}:undefined};}
 
@@ -235,7 +282,7 @@ export function dissolutionPossible(etat:GameState):boolean {
 /** Vote de crédits au mois prévu; une absence de modification budgétaire reste neutre. */
 export function voterBudgetAnnuel(etat:GameState):{ok:boolean;raison:string;etat?:GameState;adopte?:boolean}{
  const p=etat.parlement;const inst=INSTITUTIONS[etat.pays.id];if(!p||!inst)return {ok:false,raison:'parlement_absent'};
- if(etat.date.mois!==inst.budgetMois)return {ok:false,raison:'hors_calendrier'};
+ if(etat.date.mois!==inst.budgetMois&&p.budgetStatut==='normal')return {ok:false,raison:'hors_calendrier'};
  const zero={gauche_radicale:0,gauche:0,centre:0,droite:0,droite_nationaliste:0,regionaliste:0,parti_du_pouvoir:0} as const;
  const budgetLaw:DefinitionLoi={id:'budget_annuel',categorie:'politique',nom:{fr:'Budget annuel',en:'Annual budget'},description:{fr:'Vote des crédits annuels.',en:'Annual appropriations vote.'},seuil:'simple',coutCapital:0,coutTresor:0,effets:{},positionFamille:zero,risqueConstitutionnel:0,paysExclus:[],reactionsGroupes:{}};
  const adopted=previsionVote(etat,budgetLaw,0).adoptee;
@@ -250,8 +297,11 @@ export function abrogerLoi(etat:GameState,id:string):{ok:boolean;raison:string;e
 }
 
 /** Ratification parlementaire d'un texte provisoire ou d'une ordonnance. */
-export function ratifierLoi(etat:GameState,id:string):{ok:boolean;raison:string;etat?:GameState}{
+export function ratifierLoi(etat:GameState,id:string):{ok:boolean;raison:string;etat?:GameState;adopte?:boolean}{
  const p=etat.parlement;const pending=p?.decretsEnAttente.find(x=>x.id===id);
- if(!p||!pending||pending.statut==='vote')return {ok:false,raison:'ratification_indisponible'};
- return {ok:true,raison:'',etat:{...etat,parlement:{...p,decretsEnAttente:p.decretsEnAttente.map(x=>x.id===id?{...x,statut:'vote',echeanceTour:etat.tour+1}:x)}}};
+ if(!p||!pending||pending.ratifiee||!['mesure_provisoire','ordonnance'].includes(pending.statut))return {ok:false,raison:'ratification_indisponible'};
+ const law=LOIS.find(x=>x.id===id);if(!law)return {ok:false,raison:'loi_inconnue'};
+ const approved=previsionVote(etat,law,pending.capitalDepense).adoptee;
+ if(!approved)return {ok:true,raison:'',adopte:false,etat:{...etat,parlement:retirerLoi(p,id)}};
+ return {ok:true,raison:'',adopte:true,etat:{...etat,parlement:{...p,decretsEnAttente:p.decretsEnAttente.map(x=>x.id===id?{...x,ratifiee:true}:x)}}};
 }

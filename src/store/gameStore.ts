@@ -5,7 +5,7 @@ import { ACTION_DISCOURS_NATION, depenserCapital, effetsDiscours } from '../engi
 import { budgetVide } from '../engine/budget';
 import type { BudgetDetaille, Country, GameState, ModeDepart, NiveauDeJeu, President, RapportMensuel } from '../engine/types';
 import { sauvegarder } from '../utils/storage';
-import { creerParlementPays, soutienParlementDepart, proposerLoi as moteurProposerLoi, lancerOutil as moteurOutil, deposerMotionCensure as moteurMotion, appliquerNominationPremierMinistre, abrogerLoi as moteurAbrogerLoi, voterBudgetAnnuel as moteurVoterBudget, ratifierLoi as moteurRatifier } from '../engine/parlement';
+import { creerParlementPays, soutienParlementDepart, proposerLoi as moteurProposerLoi, lancerOutil as moteurOutil, appliquerNominationPremierMinistre, abrogerLoi as moteurAbrogerLoi, voterBudgetAnnuel as moteurVoterBudget, ratifierLoi as moteurRatifier } from '../engine/parlement';
 import type { OutilInstitutionnel } from '../data/institutions';
 import type { Emplacement } from '../utils/storage';
 
@@ -53,13 +53,12 @@ interface EtatJeu {
   /** Utilise un pouvoir constitutionnel disponible dans le pays. */
   utiliserOutil: (outil: OutilInstitutionnel, loiId?: string) => { ok: boolean; raison: string };
   /** Ratifie une ordonnance ou une mesure temporaire avant sa caducité. */
-  ratifierLoi: (id: string) => { ok: boolean; raison: string };
+  ratifierLoi: (id: string) => { ok: boolean; raison: string; adopte?: boolean };
   /** Abroge une loi en vigueur, avec une dépense de capital politique. */
   abrogerLoi: (id: string) => { ok: boolean; raison: string };
   /** Organise le vote du budget au mois prévu par les institutions. */
   voterBudgetAnnuel: () => { ok: boolean; raison: string; adopte?: boolean };
   /** Dépose une motion de censure (vote au tour suivant). */
-  motionCensure: () => { ok: boolean; raison: string };
   /** Choisit un des trois candidats fictifs au poste de Premier ministre. */
   nommerPremierMinistre: (nom: string) => void;
   /**
@@ -214,7 +213,7 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
     if (!partie) return { ok: false, raison: 'partie_absente' };
     const resultat = moteurRatifier(partie, id);
     if (resultat.ok && resultat.etat) { set({ partie: resultat.etat }); void get().sauvegarderAuto(); }
-    return { ok: resultat.ok, raison: resultat.raison };
+    return { ok: resultat.ok, raison: resultat.raison, adopte: resultat.adopte };
   },
   abrogerLoi: (id) => {
     const partie = get().partie;
@@ -229,16 +228,6 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
     const resultat = moteurVoterBudget(partie);
     if (resultat.ok && resultat.etat) { set({ partie: resultat.etat }); void get().sauvegarderAuto(); }
     return { ok: resultat.ok, raison: resultat.raison, adopte: resultat.adopte };
-  },
-  motionCensure: () => {
-    const partie = get().partie;
-    if (!partie) return { ok: false, raison: 'partie_absente' };
-    const resultat = moteurMotion(partie);
-    if (resultat.ok && resultat.etat) {
-      set({ partie: resultat.etat });
-      void get().sauvegarderAuto();
-    }
-    return { ok: resultat.ok, raison: resultat.raison };
   },
   nommerPremierMinistre: (nom) => {
     const partie = get().partie;

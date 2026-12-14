@@ -556,7 +556,6 @@ export const COUTS_ACTIONS: Record<string, number> = {
   dissolution: 40,
   referendum: 30,
   revision_constitutionnelle: 50,
-  motion_censure: 10,
   /** Etape 05 : valider un budget (cout fixe, sans multiplicateur de niveau). */
   budget: 10,
 };

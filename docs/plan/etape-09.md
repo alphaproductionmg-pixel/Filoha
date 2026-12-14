@@ -152,8 +152,10 @@ part si popularité < 30 ; un député d'opposition sur 100 rejoint si popularit
 
 Chaque loi : `id`, `categorie`, `seuil`, `coutCapital`, `coutTresor` (% du PIB par
 an), `effets`, `positionFamille`, `risqueConstitutionnel`, `paysExclus`,
-`casReel` (texte de l'encyclopédie, étape 15B). Effets en points de statistique
-par mois, étalés sur 12 mois : **[réglage de jeu]** sauf mention.
+`casReel` (texte de contexte). `effets` est un objet loi par loi et exprime le
+total des variations sur 12 mois (application mensuelle = total / 12). Aucun
+effet monétaire dans `effets` : les finances passent par `coutTresor` ou le
+budget détaillé. Les lois fiscales ajustent le vrai budget de l’étape 05. **[réglage de jeu]**.
 
 | Catégorie | Lois |
 |---|---|
@@ -175,8 +177,8 @@ par mois, étalés sur 12 mois : **[réglage de jeu]** sauf mention.
 - Moratoire réel (exécutions arrêtées, peine maintenue) : RUS (1996), MAR (1993).
 - Supprimer les subventions au carburant : seulement les pays qui en ont
   (NGA a supprimé la sienne le 29/05/2023 : à NGA, loi déjà « en vigueur » au départ).
-- Liberté de la presse, censure d'internet : CHN, SAU, RUS, EGY partent avec la
-  censure **en vigueur** (RSF 2026, `liberte_presse` du profil).
+- Censure d’internet : CHN, SAU, RUS, EGY partent avec la censure **en vigueur**.
+  La loi « Liberté de la presse » peut être proposée dans les 15 pays.
 
 **Cas réels à mettre dans `casReel`** (faits connus, sans chiffres inventés) :
 FRA réforme des retraites 2023 (âge 62 → 64, adoptée par 49.3) ; FRA taxe carbone
@@ -196,20 +198,24 @@ mais **pas encore utilisé** par le moteur.
   (FRA : 20 à 40 jours, art. 12). Le résultat utilise le vote de l'étape 13 ;
   à cette étape : `nouveauxSieges = siègesActuels × (0,6 + 0,8 × popularite/100)`
   pour le camp présidentiel, le reste réparti au prorata [réglage de jeu].
-- **Censure / défiance** : si adoptée → gouvernement renversé, le joueur doit
-  nommer un nouveau Premier ministre (FRA, MAR, JPN, IND, ZAF : le dirigeant
-  lui-même tombe s'il est le chef du gouvernement : fin de partie de l'étape 13).
+- **Censure / défiance** : c’est un vote de la chambre, jamais une action du joueur.
+  Après un 49.3 français, les députés votent selon leur camp, la popularité et la
+  discipline de vote. Une motion adoptée renverse le gouvernement; après un 49.3,
+  le texte est rejeté et retiré des lois en vigueur. Le joueur doit nommer un
+  nouveau Premier ministre (FRA, MAR, JPN, IND, ZAF : le dirigeant lui-même tombe
+  s’il est le chef du gouvernement : fin de partie de l’étape 13).
   DEU : seulement si une majorité élit un autre chancelier (défiance constructive).
 - **Référendum** : `oui = 50 + (popularite − 50) × 0,6 ± hasard(5)` [réglage de jeu] ;
   MDG : référendum constitutionnel prévu en 2027 (déjà dans `scenarios`).
 
-## 9. Coûts en capital (constantes dans `COUTS_ACTIONS`, × multiplicateur de niveau)
+## 9. Coûts en capital (constantes dans `COUTS_ACTIONS`, sans multiplicateur : le niveau agit déjà sur le gain)
 
 | Action | Coût |
 |---|---|
-| Proposer une loi | `coutCapital` de la loi (10 à 30) |
-| Négocier (+0,01 par point) | 1 à 15 |
-| 49.3 / DNU / mesure provisoire / ordonnance / décret-loi | 25 |
+| Proposer une loi | `coutCapital` de la loi (10 à 30), tarif fixe aux trois niveaux |
+| Discours à la nation (étape 04) | 10 aux trois niveaux |
+| Négocier (+0,01 par point) | 1 à 15, tarif fixe |
+| 49.3 / DNU / mesure provisoire / ordonnance / décret-loi | 25 aux trois niveaux |
 | Veto | 10 |
 | Dissoudre | 40 |
 | Référendum | 30 |
@@ -239,10 +245,10 @@ Version + 1. Migration : sièges du §3, lois de départ en vigueur du §7.
    suivi la précédente dissolution.
 6. **Peine de mort** : « abolir » absente pour FRA, DEU, ZAF, ARG, MDG.
 7. **Révision constitutionnelle USA** : impossible sans 2/3 des deux chambres.
-8. **Shutdown USA** : budget non voté au 1er octobre → état `shutdown` jusqu'au vote.
-9. **Vote** : 10 000 votes simulés d'une loi neutre par le camp gouvernemental
-   DEU → adoptée dans 95 % à 100 % des cas ; même loi en FRA sans négociation →
-   adoptée dans moins de 50 % des cas.
+8. **Shutdown USA** : budget modifié non voté à l’échéance → shutdown, popularité −1 et croissance −0,2 point par mois; un vote budgétaire hors calendrier peut le lever.
+9. **Vote** : 10 000 votes simulés d’une loi soutenue par le camp gouvernemental,
+   avec état réel initialisé par `initialiserPartie` et le Parlement créé comme en jeu :
+   DEU → adoptée dans 95 % à 100 % des cas ; FRA → 50 % à 85 % (gouvernement minoritaire).
 10. **CHN, SAU** : toute loi passe ; `soutienParlement` inchangé.
 11. **Causes** : somme des causes = variation du mois (±0,05), 15 pays × 120 mois,
     avec 3 lois votées par an au hasard.
@@ -255,6 +261,6 @@ Version + 1. Migration : sièges du §3, lois de départ en vigueur du §7.
   (c) FRA avec 49.3 répété ; (d) USA avec Chambre d'opposition après les midterms.
   Tableau dans le `JOURNAL.md`.
 - `a_verifier.md` : JPN « autres 63 », BRA composition à jour, familles discutables.
-- Captures 360×640 : hémicycle FRA, vote prévu, motion de censure, shutdown USA.
+- Captures 360×640 : hémicycle FRA ordonné par familles en colonnes, vote prévu, motion en attente après 49.3, shutdown USA.
 - Pousser sur la branche, ouvrir la PR, donner le **lien de la PR et le commit**.
   Ne pas écrire « terminé » avant le push.

@@ -1488,31 +1488,35 @@ s'ouvre, choix effectué, carte fermée, temps repris (mois 24 atteint).
 - Sauvegarde : `VERSION_ETAT = 10`; migration v9→v10 crée le Parlement et recalcule le soutien des pays concernés; migration v8→v10 conserve le bloc événements et ajoute les sièges. Sauvegarde/reprise des sièges et lois testée.
 - Tests ciblés : TypeScript sans erreur; **21 tests Parlement**, **5 migrations**, **11 stockage**, **4 store**. La comparaison moteur sans action sur **15 pays × 120 mois** passe hors soutien parlementaire. Cas observés : 40 lois et huit contextes historiques; les seuils au centième demeurent testés.
 
-### Audit politique — 10 ans (120 tours)
+### Audit politique — 10 ans (120 tours), après les corrections IA
 
-La suite de scénarios déterministes propose trois textes par an dans chacun des quinze pays; le nombre final inclut les textes en vigueur au départ pour NGA, CHN, SAU, RUS et EGY.
+Le scénario « lois » est exécuté en démarrage réel avec le Parlement et le soutien créés comme dans `gameStore`; les événements restent inactifs pour comparer à l'audit de référence no-law d7344e8. Les chiffres ci-dessous ont été recomptés avec la graine d'audit.
 
-| Pays | Lois en vigueur à 10 ans | Popularité | Dette / PIB |
-|---|---:|---:|---:|
-| FRA | 19 | 46,9 | 122,7 % |
-| USA | 15 | 47,8 | 150,4 % |
-| DEU | 23 | 47,6 | 82,3 % |
-| JPN | 23 | 46,7 | 185,6 % |
-| RUS | 28 | 47,2 | 35,9 % |
-| BRA | 25 | 48,7 | 100,9 % |
-| NGA | 21 | 48,4 | 25,0 % |
-| IND | 27 | 53,9 | 66,9 % |
-| ZAF | 27 | 44,1 | 75,4 % |
-| MAR | 27 | 49,8 | 61,3 % |
-| EGY | 28 | 50,1 | 43,0 % |
-| ARG | 24 | 48,2 | 30,7 % |
-| MDG | 23 | 49,7 | 43,8 % |
-| CHN | 31 | 50,0 | 118,2 % |
-| SAU | 31 | 50,2 | 58,2 % |
+| Pays | Lois en vigueur à 10 ans | Popularité avec lois | Dette/PIB avec lois | Popularité sans loi (réf. d7344e8) | Dette/PIB sans loi (réf. d7344e8) |
+|---|---:|---:|---:|---:|---:|
+| FRA | 19 | 46,8 | 121,8 % | 46,8 | 122,8 % |
+| USA | 15 | 38,3 | 149,4 % | 47,8 | 150,4 % |
+| DEU | 23 | 48,5 | 83,3 % | 47,6 | 82,3 % |
+| JPN | 23 | 46,9 | 184,5 % | 46,6 | 185,8 % |
+| RUS | 27 | 47,6 | 36,3 % | 47,1 | 35,9 % |
+| BRA | 26 | 48,3 | 100,2 % | 48,6 | 101,0 % |
+| NGA | 21 | 48,0 | 24,9 % | 48,3 | 25,0 % |
+| IND | 27 | 53,3 | 66,6 % | 53,8 | 66,9 % |
+| ZAF | 28 | 46,1 | 76,0 % | 44,0 | 75,4 % |
+| MAR | 27 | 49,4 | 61,2 % | 49,7 | 61,3 % |
+| EGY | 26 | 50,0 | 42,7 % | 50,0 | 43,1 % |
+| ARG | 24 | 48,0 | 30,4 % | 48,1 | 26,0 % |
+| MDG | 23 | 48,8 | 43,7 % | 49,6 | 43,8 % |
+| CHN | 31 | 49,5 | 117,2 % | 49,9 | 118,2 % |
+| SAU | 31 | 49,6 | 57,8 % | 50,0 | 58,2 % |
 
-- FRA : 10 recours annuels au 49.3 hors budget pendant 10 sessions; 10 textes en vigueur au terme de la simulation; la motion est évaluée au mois suivant.
-- USA après midterms : bascule de camps de la Chambre au scénario d’opposition sans fabriquer de nouveaux nombres de sièges post-électoraux absents du plan; texte témoin adopté **252/1000** fois, simulation poursuivie 120 tours.
-- Audit sans loi/action : comparaison active/inactive du Parlement, **15 × 120**, identique hors soutien parlementaire; le contrôle de référence complet `npm run verifier` est lui aussi **IDENTIQUE** au fichier de référence (10 ans × 15 pays), sans nouvelle alerte (2 alertes préexistantes).
+- Trois textes proposés/an; le total final compte aussi les lois de départ en vigueur (NGA, CHN, SAU, RUS, EGY).
+- France : **10** usages du 49.3 sur 10 sessions; **4 motions adoptées / 10** et **4 lois rejetées** par ces motions.
+- Votes soutenus par la coalition, état initial réel, 10 000 tirages : DEU **98,04 % (9 804/10 000)**, FRA **71,55 % (7 155/10 000)**.
+- Test spécial USA après midterms : la Chambre contrôlée par l'opposition bloque parfois le texte; l'audit de 120 tours conserve le total de sièges.
+- Comparaison sans loi/action, Parlement présent comme dans le store : **15 pays × 120 mois**, résultat identique à la référence d7344e8 hors `soutienParlement`.
+- Les effets croissance/inflation/chômage sont appliqués après le recalcul économique mensuel; ils réapparaissent au rythme prévu sans modifier la trajectoire de référence sous-jacente.
+
 
 ### Captures et navigateur
 
