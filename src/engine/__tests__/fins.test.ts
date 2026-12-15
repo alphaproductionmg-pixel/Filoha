@@ -9,8 +9,15 @@ import {
 import { nextTurn, initialiserPartie } from "../simulation";
 import { PAYS } from "../../data/countries";
 import { budgetVide } from "../budget";
-import { choisirFinMandat, chanceChangementConstitution } from "../fin_mandat";
-import { calculerHeritage } from "../heritage";
+import {
+  choisirFinMandat,
+  chanceChangementConstitution,
+  risqueRefusDePartir,
+} from "../fin_mandat";
+import {
+  calculerBilanStatistiques,
+  calculerHeritage,
+} from "../heritage";
 import { etatPour as etatCompletPour } from "./helpers";
 import type { GameState, RapportMensuel } from "../types";
 const etatBase = (plus: Record<string, unknown> = {}) =>
@@ -224,6 +231,27 @@ describe("Étape 13 — fins de partie et choix de mandat", () => {
         ?.code,
     ).not.toBe("faillite");
   });
+  it("calcule le risque de refus depuis l'attente de libertés du profil", () => {
+    const france = etatBase({
+      pays: { id: "FRA" },
+      probaCoupDetat: 0,
+      statistiques: { ...etatBase().statistiques, liberte: 100 },
+    });
+    expect(risqueRefusDePartir(france)).toBeCloseTo(0.255);
+
+    const madagascar = etatBase({
+      pays: { id: "MDG" },
+      probaCoupDetat: 0.01,
+      statistiques: { ...etatBase().statistiques, liberte: 0 },
+    });
+    expect(risqueRefusDePartir(madagascar)).toBeCloseTo(0.18);
+    expect(
+      risqueRefusDePartir({
+        ...madagascar,
+        statistiques: { ...madagascar.statistiques, liberte: 100 },
+      }),
+    ).toBeCloseTo(0.18);
+  });
   it("refuser de partir en France présente un risque réel malgré proba coup nulle", () => {
     let fins = 0;
     for (let seed = 1; seed <= 100; seed += 1) {
@@ -240,6 +268,20 @@ describe("Étape 13 — fins de partie et choix de mandat", () => {
       if (resultat.etat.fin?.raison === "refus_de_partir") fins += 1;
     }
     expect(fins).toBeGreaterThanOrEqual(15);
+  });
+  it("classe le bilan sur les statistiques utiles et leur sens", () => {
+    const depart = etatCompletPour("MDG").statistiques;
+    const actuel = {
+      ...depart,
+      population: depart.population + 1_000_000,
+      dette: depart.dette + 12,
+    };
+    const bilan = calculerBilanStatistiques(depart, actuel);
+
+    expect(bilan.meilleure.cle).not.toBe("population");
+    expect(bilan.pire.cle).toBe("dette");
+    expect(bilan.pire.delta).toBeCloseTo(12);
+    expect(bilan.pire.score).toBeLessThan(0);
   });
   it("applique −20 en Stabilité aux fins de coup, révolution et refus", () => {
     const depart = etatCompletPour("FRA");

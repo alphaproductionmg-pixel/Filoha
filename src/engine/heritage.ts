@@ -5,7 +5,7 @@ import {
   EPILOGUES_FINS,
   type NiveauAxe,
 } from "../data/epilogues";
-import type { Langue } from "./types";
+import type { Langue, Statistiques } from "./types";
 import type { GameState } from "./types";
 export type AxesHeritage = {
   prosperite: number;
@@ -15,6 +15,54 @@ export type AxesHeritage = {
   puissance: number;
   total: number;
 };
+
+/** Indicateurs comparés à la fin de partie; la population est volontairement exclue. */
+export const STATS_BILAN = [
+  { cle: "popularite", sens: 1 },
+  { cle: "stabilite", sens: 1 },
+  { cle: "pib", sens: 1 },
+  { cle: "croissance", sens: 1 },
+  { cle: "tresor", sens: 1 },
+  { cle: "liberte", sens: 1 },
+  { cle: "sante", sens: 1 },
+  { cle: "education", sens: 1 },
+  { cle: "infrastructures", sens: 1 },
+  { cle: "dette", sens: -1 },
+  { cle: "chomage", sens: -1 },
+  { cle: "inflation", sens: -1 },
+  { cle: "tensions", sens: -1 },
+  { cle: "corruption", sens: -1 },
+  { cle: "criminalite", sens: -1 },
+] as const satisfies readonly { cle: keyof Statistiques; sens: 1 | -1 }[];
+
+export type StatBilan = (typeof STATS_BILAN)[number]["cle"];
+export interface VariationBilan {
+  cle: StatBilan;
+  delta: number;
+  score: number;
+}
+
+/** Classe les variations relatives en tenant compte du sens souhaitable de chaque indicateur. */
+export function calculerBilanStatistiques(
+  depart: Statistiques,
+  actuel: Statistiques,
+): { meilleure: VariationBilan; pire: VariationBilan } {
+  const variations = STATS_BILAN.map(({ cle, sens }) => {
+    const delta = actuel[cle] - depart[cle];
+    const score =
+      (delta / Math.max(Math.abs(depart[cle]), 1)) * 100 * sens;
+    return { cle, delta, score };
+  });
+  return {
+    meilleure: variations.reduce((best, item) =>
+      item.score > best.score ? item : best,
+    ),
+    pire: variations.reduce((worst, item) =>
+      item.score < worst.score ? item : worst,
+    ),
+  };
+}
+
 const borne = (n: number) => Math.max(0, Math.min(100, n));
 export function croissanceFmiMoyenne(pays: string, annees: number[]): number {
   const valeurs = annees

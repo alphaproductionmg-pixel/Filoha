@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import en from '../en.json';
 import fr from '../fr.json';
-import { CLE_LANGUE, detecterLangue } from '../../i18n/i18n';
+import { CLE_LANGUE, detecterLangue, i18n } from '../../i18n/i18n';
 
 /** Liste toutes les clés d'un objet de traduction, y compris les clés imbriquées. */
 function cles(objet: unknown, prefixe = ''): string[] {
@@ -35,5 +35,39 @@ describe('Configuration i18n (FR / EN)', () => {
     expect(detecterLangue(() => null, 'en-US')).toBe('en');
     expect(detecterLangue(() => null, 'mg-MG')).toBe('en');
     expect(detecterLangue(() => 'italien', 'it-IT')).toBe('en');
+  });
+
+  it('pluralise le bandeau électoral en français et en anglais', async () => {
+    await i18n.changeLanguage('en');
+    expect(
+      i18n.t('etape13.election_dans', {
+        count: 1,
+        valeur: '50.0',
+        marge: 3,
+      }),
+    ).toContain('1 month');
+    expect(
+      i18n.t('etape13.election_dans', {
+        count: 2,
+        valeur: '50.0',
+        marge: 3,
+      }),
+    ).toContain('2 months');
+
+    await i18n.changeLanguage('fr');
+    expect(
+      i18n.t('etape13.election_dans', {
+        count: 1,
+        valeur: '50,0',
+        marge: 3,
+      }),
+    ).toContain('un mois');
+    expect(
+      i18n.t('etape13.election_dans', {
+        count: 2,
+        valeur: '50,0',
+        marge: 3,
+      }),
+    ).toContain('2 mois');
   });
 });

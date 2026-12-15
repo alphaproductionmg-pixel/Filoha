@@ -1,5 +1,6 @@
 /** Moteur des élections et campagne, plan étape 13 §5. Hasard isolé du flux principal. */
 import { ELECTIONS, type ModeScrutin } from "../data/elections";
+import type { DateJeu } from "./types";
 import { creerGenerateur, melangerSeed, type GenerateurNombre } from "./random";
 export interface ResultatElection {
   date: string;
@@ -18,6 +19,44 @@ export interface Campagne {
   debatUtilise?: boolean;
   promesses: number;
 }
+
+function numeroMois(date: string | DateJeu): number {
+  if (typeof date === "string") {
+    const [annee, mois] = date.split("-").map(Number);
+    return annee * 12 + mois;
+  }
+  return date.annee * 12 + date.mois;
+}
+
+/** Mois du mandat en cours, compté depuis l'investiture (ou le début de partie). */
+export function calculerMoisMandat(
+  date: DateJeu,
+  paysId: string,
+  tour: number,
+  resultats: readonly ResultatElection[] = [],
+): number {
+  const regle = ELECTIONS[paysId];
+  const total = Math.max(1, (regle?.mandatAns ?? 0) * 12);
+  const derniereVictoire = [...resultats]
+    .reverse()
+    .find((resultat) => resultat.type === "dirigeant" && resultat.gagne);
+  if (!derniereVictoire) return Math.max(1, Math.min(total, tour + 1));
+
+  const premiereElectionDirigeant = regle?.calendrier.find(
+    (election) => election.type === "dirigeant",
+  );
+  let debutMandat = numeroMois(derniereVictoire.date);
+  if (premiereElectionDirigeant?.investiture) {
+    const delaiInvestiture = Math.max(
+      0,
+      numeroMois(premiereElectionDirigeant.investiture) -
+        numeroMois(premiereElectionDirigeant.date),
+    );
+    debutMandat += delaiInvestiture;
+  }
+  return Math.max(1, Math.min(total, numeroMois(date) - debutMandat + 1));
+}
+
 const borner = (n: number, min: number, max: number) =>
   Math.max(min, Math.min(max, n));
 function bruitNormal(gen: GenerateurNombre): number {

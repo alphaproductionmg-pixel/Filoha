@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import { profilPaysParId } from "../data/profils";
+import { formaterMilliards, formaterMilliardsLocal } from "../utils/format";
 import { useJeuStore } from "../store/gameStore";
 
 export default function Campagne({ onRetour }: { onRetour: () => void }) {
@@ -23,6 +24,14 @@ export default function Campagne({ onRetour }: { onRetour: () => void }) {
     promesses: 0,
   };
   const montant = partie.statistiques.pibNominal * 0.0005;
+  const montantLocal = formaterMilliardsLocal(
+    montant,
+    partie.pays.id,
+    langue,
+  );
+  const coutFormate = `≈ ${formaterMilliards(montant, langue)}${
+    montantLocal ? ` ≈ ${montantLocal}` : ""
+  }`;
   const poll = rapport?.sondageElection;
   const contestation =
     profilPaysParId(partie.pays.id)?.mentalite.culture_contestation ?? 0;
@@ -74,10 +83,7 @@ export default function Campagne({ onRetour }: { onRetour: () => void }) {
           </Button>
           <p className="-mt-2 text-xs text-slate-400">
             {t("etape13.campagne.depense_effet", {
-              cout: montant.toLocaleString(
-                langue === "fr" ? "fr-FR" : "en-US",
-                { maximumFractionDigits: 1 },
-              ),
+              cout: coutFormate,
             })}
           </p>
           <Button

@@ -582,7 +582,8 @@
     "age_hasard": "Random",
     "age_force": "Age fixed by the monarchic office",
     "fin_naturelle": "Estimated natural end of life: {{age}} years",
-    "election_dans": "Election in {{mois}} months — poll: {{valeur}}% (±{{marge}})",
+    "election_dans_one": "Election in {{count}} month — poll: {{valeur}}% (±{{marge}})",
+    "election_dans_other": "Election in {{count}} months — poll: {{valeur}}% (±{{marge}})",
     "campagne": {
       "titre": "Election campaign",
       "poll": "Poll of the month",
@@ -607,6 +608,7 @@
       "voix": "Vote share",
       "sieges": "Seats for your camp",
       "elu": "Elected",
+      "elu_second_tour": "Elected in the second round",
       "battu": "Defeated",
       "tour2": "A second round is required",
       "continuer": "Continue"
@@ -639,7 +641,12 @@
       "rejouer": "Play again",
       "ans_mois": "{{ans}} years and {{mois}} months",
       "an_mois": "{{ans}} year and {{mois}} months",
-      "aucun": "No notable change"
+      "aucun": "No notable change",
+      "unites": {
+        "milliards": "bn $",
+        "pourcentage": "%",
+        "points": "pts"
+      }
     },
     "axes": {
       "prosperite": "Prosperity",

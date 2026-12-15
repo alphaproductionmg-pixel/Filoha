@@ -582,7 +582,8 @@
     "age_hasard": "Hasard",
     "age_force": "Âge fixé par la fonction monarchique",
     "fin_naturelle": "Fin naturelle estimée : {{age}} ans",
-    "election_dans": "Élection dans {{mois}} mois — sondage : {{valeur}} % (±{{marge}})",
+    "election_dans_one": "Élection dans un mois — sondage : {{valeur}} % (±{{marge}})",
+    "election_dans_other": "Élection dans {{count}} mois — sondage : {{valeur}} % (±{{marge}})",
     "campagne": {
       "titre": "Campagne électorale",
       "poll": "Sondage du mois",
@@ -607,6 +608,7 @@
       "voix": "Voix",
       "sieges": "Sièges du camp",
       "elu": "Élu",
+      "elu_second_tour": "Élu au second tour",
       "battu": "Battu",
       "tour2": "Un second tour est nécessaire",
       "continuer": "Continuer"
@@ -639,7 +641,12 @@
       "rejouer": "Rejouer",
       "ans_mois": "{{ans}} ans et {{mois}} mois",
       "an_mois": "{{ans}} an et {{mois}} mois",
-      "aucun": "Aucune variation notable"
+      "aucun": "Aucune variation notable",
+      "unites": {
+        "milliards": "Md $",
+        "pourcentage": "%",
+        "points": "pts"
+      }
     },
     "axes": {
       "prosperite": "Prospérité",

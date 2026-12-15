@@ -1738,3 +1738,44 @@ TOUT EST OK (0 point(s) ATTENTION a lire). Tu peux pousser et ouvrir la PR.
 
 - Contrôle navigateur : un premier lancement a détecté un ancien serveur Vite Preview sur le port 4179; ce processus a été arrêté puis la séquence a été relancée avec succès. Warnings de build non bloquants : bundle JS 708,17 kB minifié (218,30 kB gzip), seuil d’avertissement 500 kB.
 - PR partie 2 ouverte vers `main` : [#23 — Étape 13 partie 2, écrans et version jouable](https://github.com/alphaproductionmg-pixel/Filoha/pull/23). Commit de code `670fe89`; commit documentation final `26619f7`. Le workflow GitHub « Compilation et tests » est passé après 3 min 12 s. PR laissée ouverte, sans fusion, en attente de validation explicite du propriétaire.
+
+## Corrections 13 P2
+
+Bilan statistique relatif et orienté (population exclue), risque de refus de partir partagé et fondé sur le profil, mois de mandat depuis l’investiture, coût de campagne en dollars et monnaie locale, affichage des résultats corrigé, pluralisation FR/EN et script MDG étendu aux résultats, fins de partie et reprises de partie.
+
+### Vérifications finales — corrections 13 P2
+
+- `npm run verifier` : TypeScript OK; 439 tests verts exécutés 3 fois; build OK; audit 15 pays × 10 ans identique à la référence; aucune nouvelle alerte de réalisme; 3 fichiers protégés intacts; règles de code OK; 549 clés FR/EN identiques. Seul point d’attention attendu avant commit : modifications non commitées. Le script affiche sa date interne `2026-12-15`; la date de session demandée est `2026-12-11`.
+- `npm run build && python3 scripts/verifier_ecran.py` : build OK (avertissement non bloquant sur le bundle JS de 710,04 kB minifié); 320×568, 360×640 et 412×915 OK, 23/23 icônes, 23 boutons testés, zéro erreur JavaScript.
+- `python3 scripts/test_evenement_mdg.py` — exécution 1 :
+
+```
+[OK] Parties MDG cumulées, vitesse Accéléré, 24 mois :
+  - carte d'événement ouverte ;
+  - choix effectué ;
+  - carte fermée ;
+  - temps repris après le choix et après Résultats ;
+  - fin de partie vérifiée puis rejouée si nécessaire.
+```
+
+- `python3 scripts/test_evenement_mdg.py` — exécution 2 :
+
+```
+[OK] Parties MDG cumulées, vitesse Accéléré, 24 mois :
+  - carte d'événement ouverte ;
+  - choix effectué ;
+  - carte fermée ;
+  - temps repris après le choix et après Résultats ;
+  - fin de partie vérifiée puis rejouée si nécessaire.
+```
+
+- `python3 scripts/test_evenement_mdg.py` — exécution 3 :
+
+```
+[OK] Parties MDG cumulées, vitesse Accéléré, 24 mois :
+  - carte d'événement ouverte ;
+  - choix effectué ;
+  - carte fermée ;
+  - temps repris après le choix et après Résultats ;
+  - fin de partie vérifiée puis rejouée si nécessaire.
+```

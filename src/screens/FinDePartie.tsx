@@ -4,6 +4,7 @@ import Button from "../components/Button";
 import Card from "../components/Card";
 import { NOMS_FINS } from "../engine/fins";
 import {
+  calculerBilanStatistiques,
   calculerHeritage,
   construireEpilogue,
   croissanceFmiMoyenne,
@@ -11,7 +12,7 @@ import {
   type CleAxeHeritage,
 } from "../engine/heritage";
 import type { GameState } from "../engine/types";
-import { nomPays } from "../utils/format";
+import { formaterVariation, nomPays } from "../utils/format";
 import { useJeuStore } from "../store/gameStore";
 
 export default function FinDePartie({ onRejouer }: { onRejouer: () => void }) {
@@ -55,25 +56,18 @@ export default function FinDePartie({ onRejouer }: { onRejouer: () => void }) {
       ),
     [partie.fin?.code, partie.pays, langue, dureeTexte, heritage],
   );
-  const variations = Object.entries(depart)
-    .filter(
-      ([, valeur]) => typeof valeur === "number" && Number.isFinite(valeur),
-    )
-    .map(([cle, valeur]) => ({
-      cle,
-      delta:
-        Number(partie.statistiques[cle as keyof typeof partie.statistiques]) -
-        Number(valeur),
-    }))
-    .filter((item) => Number.isFinite(item.delta));
-  const meilleure = variations.reduce(
-    (best, item) => (item.delta > best.delta ? item : best),
-    { cle: "", delta: -Infinity },
+  const { meilleure, pire } = calculerBilanStatistiques(
+    depart,
+    partie.statistiques,
   );
-  const pire = variations.reduce(
-    (worst, item) => (item.delta < worst.delta ? item : worst),
-    { cle: "", delta: Infinity },
-  );
+  const variationAvecUnite = (variation: typeof meilleure) => {
+    const unite = ["pib", "tresor", "dette"].includes(variation.cle)
+      ? t("etape13.finPartie.unites.milliards")
+      : ["croissance", "chomage", "inflation"].includes(variation.cle)
+        ? t("etape13.finPartie.unites.pourcentage")
+        : t("etape13.finPartie.unites.points");
+    return `${formaterVariation(variation.delta, 1, langue)} ${unite}`;
+  };
   const nomFin = NOMS_FINS[partie.fin.code][langue];
   const dateFin = `${String(partie.fin.date.mois).padStart(2, "0")}/${partie.fin.date.annee}`;
 
@@ -115,23 +109,16 @@ export default function FinDePartie({ onRejouer }: { onRejouer: () => void }) {
           <div>
             <p className="text-slate-400">{t("etape13.finPartie.meilleur")}</p>
             <p className="font-semibold text-up">
-              {meilleure.cle
-                ? t(`indicateurs.${meilleure.cle}`, {
-                    defaultValue: meilleure.cle,
-                  })
-                : t("etape13.finPartie.aucun")}{" "}
-              {Number.isFinite(meilleure.delta)
-                ? `(+${meilleure.delta.toFixed(1)})`
-                : ""}
+              {t(`indicateurs.${meilleure.cle}`, {
+                defaultValue: meilleure.cle,
+              })} ({variationAvecUnite(meilleure)})
             </p>
           </div>
           <div>
             <p className="text-slate-400">{t("etape13.finPartie.pire")}</p>
             <p className="font-semibold text-down">
-              {pire.cle
-                ? t(`indicateurs.${pire.cle}`, { defaultValue: pire.cle })
-                : t("etape13.finPartie.aucun")}{" "}
-              {Number.isFinite(pire.delta) ? `(${pire.delta.toFixed(1)})` : ""}
+              {t(`indicateurs.${pire.cle}`, { defaultValue: pire.cle })} (
+              {variationAvecUnite(pire)})
             </p>
           </div>
         </Card>
@@ -150,7 +137,7 @@ export default function FinDePartie({ onRejouer }: { onRejouer: () => void }) {
             })}
           </p>
         </Card>
-        <Card className="flex flex-col gap-3">
+        <Card data-testid="epilogue-paragraphes" className="flex flex-col gap-3">
           {paragraphes.map((paragraphe, index) => (
             <p key={index} className="text-sm leading-relaxed text-slate-200">
               {paragraphe}

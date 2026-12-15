@@ -44,7 +44,9 @@ export default function Resultats({
               <p className="text-sm uppercase tracking-widest text-slate-400">
                 {t(
                   resultat.gagne
-                    ? "etape13.resultats.elu"
+                    ? resultat.type === "dirigeant" && resultat.secondTour
+                      ? "etape13.resultats.elu_second_tour"
+                      : "etape13.resultats.elu"
                     : "etape13.resultats.battu",
                 )}
               </p>
@@ -56,22 +58,25 @@ export default function Resultats({
               <p className="text-sm text-slate-300">
                 {t("etape13.resultats.voix")}
               </p>
-              <div
-                className="w-full rounded-full bg-night p-1"
-                aria-label={`${resultat.partSieges.toFixed(1)}%`}
-              >
-                <div
-                  className="h-3 rounded-full bg-gold transition-all duration-1000"
-                  style={{
-                    width: `${Math.max(0, Math.min(100, resultat.partSieges))}%`,
-                  }}
-                />
-              </div>
-              <p className="text-light">
-                {t("etape13.resultats.sieges")}:{" "}
-                {resultat.partSieges.toFixed(1)} %
-              </p>
-              {resultat.secondTour && (
+              {resultat.type === "legislative" && (
+                <>
+                  <div
+                    className="w-full rounded-full bg-night p-1"
+                    aria-label={`${resultat.partSieges.toFixed(1)}%`}
+                  >
+                    <div
+                      className="h-3 rounded-full bg-gold transition-all duration-1000"
+                      style={{
+                        width: `${Math.max(0, Math.min(100, resultat.partSieges))}%`,
+                      }}
+                    />
+                  </div>
+                  <p className="text-light">
+                    {t("etape13.resultats.sieges")}: {resultat.partSieges.toFixed(1)} %
+                  </p>
+                </>
+              )}
+              {resultat.secondTour && !resultat.gagne && (
                 <p className="text-amber-300">{t("etape13.resultats.tour2")}</p>
               )}
             </>

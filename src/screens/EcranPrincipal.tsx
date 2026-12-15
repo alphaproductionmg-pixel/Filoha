@@ -26,6 +26,7 @@ import { boutonsPourZone } from '../ui/disposition';
 import { iconeBouton } from '../ui/icones';
 import { BRIEFING_ALERTES_TRESOR_MOIS } from '../engine/constants';
 import { recupererEvenement } from '../engine/events';
+import { calculerMoisMandat } from '../engine/elections';
 import type { RapportMensuel } from '../engine/types';
 import { useJeuStore } from '../store/gameStore';
 
@@ -296,6 +297,9 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
             president: partie.president,
             pays: partie.pays,
             date: partie.date,
+            tour: partie.tour,
+            mandatsEffectues: partie.mandatsEffectues,
+            resultatsElections: partie.resultatsElections,
           }}
           dureeMandat={partie.pays.duree_mandat}
           regime={partie.pays.regime}
@@ -309,7 +313,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
             className="flex min-h-9 items-center justify-center gap-1 rounded-xl border border-gold/50 bg-gold/10 px-2 text-center text-xs font-semibold text-gold"
           >
             {t('etape13.election_dans', {
-              mois: prochaineElection.distance,
+              count: prochaineElection.distance,
               valeur: rapport.sondageElection?.valeur.toFixed(1) ?? '—',
               marge: rapport.sondageElection?.marge ?? 0,
             })}
@@ -498,6 +502,12 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
                 date={partie.date}
                 dureeMandat={partie.pays.duree_mandat}
                 tour={partie.tour}
+                moisMandat={calculerMoisMandat(
+                  partie.date,
+                  partie.pays.id,
+                  partie.tour,
+                  partie.resultatsElections,
+                )}
                 onFermer={() => setPanneau(null)}
               />
             )}

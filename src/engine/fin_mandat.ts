@@ -64,6 +64,19 @@ export function chanceChangementConstitution(etat: GameState): number {
     Math.min(0.95, base * (etat.statistiques.soutienParlement / 50)),
   );
 }
+
+/** Risque d'un refus de départ : coup d'État ou attente de libertés du profil. */
+export function risqueRefusDePartir(etat: GameState): number {
+  const attenteLibertes =
+    profilPaysParId(etat.pays.id)?.mentalite.attente_libertes ?? 0;
+  return Math.min(
+    1,
+    Math.max(
+      (etat.probaCoupDetat ?? 0) * 3,
+      (attenteLibertes / 100) * 0.3,
+    ),
+  );
+}
 export type ResultatChoixFin = {
   ok: boolean;
   raison: string;
@@ -169,13 +182,7 @@ export function choisirFinMandat(
     };
   }
   if (choix === "refuser_de_partir") {
-    const risque = Math.min(
-      1,
-      Math.max(
-        (etat.probaCoupDetat ?? 0) * 3,
-        (etat.statistiques.liberte / 100) * 0.3,
-      ),
-    );
+    const risque = risqueRefusDePartir(etat);
     const stats = {
       ...etat.statistiques,
       liberte: Math.max(0, etat.statistiques.liberte - 10),

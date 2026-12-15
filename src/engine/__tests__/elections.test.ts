@@ -8,6 +8,7 @@ import {
   partSiegesCube,
   genererResultatElection,
   scoreCampSansBruit,
+  calculerMoisMandat,
 } from "../elections";
 import { creerGenerateur } from "../random";
 import {
@@ -25,6 +26,25 @@ import { calculerHeritage, croissanceFmiMoyenne } from "../heritage";
 import { etatPour } from "./helpers";
 
 describe("Étape 13 — calendrier, élections, âge et migration des règles", () => {
+  it("compte les mois de mandat depuis l'investiture", () => {
+    const victoire = {
+      date: "2027-09",
+      mode: "direct_2_tours" as const,
+      scoreCamp: 60,
+      scoreAffiche: 60,
+      partSieges: 60,
+      gagne: true,
+      secondTour: false,
+      type: "dirigeant",
+    };
+    expect(
+      calculerMoisMandat({ mois: 1, annee: 2026 }, "MDG", 0, []),
+    ).toBe(1);
+    expect(
+      calculerMoisMandat({ mois: 11, annee: 2027 }, "MDG", 22, [victoire]),
+    ).toBe(2);
+  });
+
   it("désactivées, les options nouvelles n'affectent pas le tour legacy", () => {
     const pays = PAYS.find((p) => p.id === "FRA")!;
     const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays);

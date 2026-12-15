@@ -412,3 +412,11 @@ Après 2031 : garder la valeur de 2031. L'écran affiche « Vous » contre
 - `a_verifier.md` : constitution MDG (limites, âge, intérim), dates exactes DEU 2029 et EGY 2029.
 - Pousser sur la branche, ouvrir la PR, donner le **lien de la PR et le commit**.
   Ne pas écrire « terminé » avant le push.
+
+## Historique des corrections — partie 2
+
+- **P17 — A1–A7 :** corrections moteur du sondage et de la campagne, de la mortalité, du renversement parlementaire, des choix de fin de mandat, du risque de refus de départ et du calcul de l’héritage.
+- **P18 — B1–B9 :** corrections d’interface de la partie 2, navigation des écrans, affichage des élections et des fins de partie, avec traductions FR/EN et tests associés.
+- **P19 — Point 1 :** bilan comparatif fixe et orienté des statistiques en fin de partie, avec variations relatives signées et unités, sans population.
+- **P20 — Point 2 :** risque « Refuser de partir » partagé entre moteur et écran, calculé depuis l’attente de libertés du profil pays.
+- **P21 — Point 3 :** bandeau et panneau Date affichent le numéro de mandat et les mois écoulés depuis l’investiture, bornés à la durée du mandat.

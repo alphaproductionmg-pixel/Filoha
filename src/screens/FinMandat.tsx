@@ -2,7 +2,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Button from "../components/Button";
 import Card from "../components/Card";
-import { chanceChangementConstitution } from "../engine/fin_mandat";
+import {
+  chanceChangementConstitution,
+  risqueRefusDePartir,
+} from "../engine/fin_mandat";
 import { useJeuStore } from "../store/gameStore";
 import type { ChoixFinMandat } from "../engine/fin_mandat";
 
@@ -19,14 +22,7 @@ export default function FinMandat({
   if (!partie) return null;
   const coutConstitution = partie.pays.id === "CHN" ? 30 : 50;
   const chance = chanceChangementConstitution(partie) * 100;
-  const risque =
-    Math.min(
-      1,
-      Math.max(
-        (partie.probaCoupDetat ?? 0) * 3,
-        (partie.statistiques.liberte / 100) * 0.3,
-      ),
-    ) * 100;
+  const risque = risqueRefusDePartir(partie) * 100;
   const ministreSource =
     (
       partie as typeof partie & {

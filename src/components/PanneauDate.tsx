@@ -9,8 +9,10 @@ interface ProprietesPanneauDate {
   date: DateJeu;
   /** Durée du mandat en années (0 = pas d'élections). */
   dureeMandat: number;
-  /** Tour actuel (mois du mandat = tour + 1). */
+  /** Tour actuel (utilisé comme repli sans nouvelle investiture). */
   tour: number;
+  /** Mois du mandat calculé depuis l'investiture la plus récente. */
+  moisMandat?: number;
   /** Action fermeture. */
   onFermer: () => void;
 }
@@ -19,11 +21,19 @@ interface ProprietesPanneauDate {
  * Panneau Date (bande, corrections série 2, point A4.5). Affiche la date du
  * jour et le mois du mandat. Ouvert en touchant la date dans le bandeau.
  */
-export default function PanneauDate({ date, dureeMandat, tour, onFermer }: ProprietesPanneauDate) {
+export default function PanneauDate({
+  date,
+  dureeMandat,
+  tour,
+  moisMandat,
+  onFermer,
+}: ProprietesPanneauDate) {
   const { t } = useTranslation();
   const dateDuJour = `${String(date.mois).padStart(2, '0')}/${date.annee}`;
   const moisDuMandat =
-    dureeMandat > 0 ? t('bande.mois_mandat', { mois: tour + 1 }) : t('bande.pas_mandat');
+    dureeMandat > 0
+      ? t('bande.mois_mandat', { mois: moisMandat ?? tour + 1 })
+      : t('bande.pas_mandat');
 
   return (
     <Card className="flex flex-col gap-3">
