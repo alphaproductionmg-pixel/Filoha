@@ -1706,3 +1706,34 @@ Audit de non-régression `npm run verifier` : sans action, les résultats resten
 - Vérification navigateur `python scripts/verifier_ecran.py` (Playwright, Chromium de secours) : 320×568, 360×640 et 412×915 réussis; 23/23 icônes et 23 boutons vérifiés à chaque taille, zéro erreur JavaScript, pas de débordement. Captures générées dans `verification_ecrans/` (dossier de contrôle non versionné; captures principales : `320x568_ecran_principal.png`, `360x640_ecran_principal.png`, `412x915_ecran_principal.png`). Le téléchargement Chromium Playwright standard a échoué à cause du réseau; l’installateur de secours prescrit par le dépôt a réussi.
 - Résumés de vérification avant push à recoller après le dernier passage obligatoire : `npm run verifier` et `npm run build && python scripts/verifier_ecran.py`. La date que le binaire `verifier` imprime doit être vérifiée contre la date de session (2026-12-11).
 - `README.md` actualisé : partie 1 marquée terminée, partie 2 affichée en cours jusqu’à la PR. Pas de fusion de la PR partie 2 sans validation explicite du propriétaire.
+
+### Résumés des vérifications finales avant push
+
+> `scripts/verifier.mjs` affiche la date `2026-12-15`, alors que la date de session Arena est `2026-12-11`; la date d’étape ci-dessus suit la date de session. Les résultats techniques et le commit affichés sont conservés tels quels.
+
+```
+Verification Filoha - commit 670fe89 - 2026-12-15
+| Controle | Resultat |
+|---|---|
+| 1. TypeScript (tsc --noEmit) | OK (0 erreur) |
+| 2. Tests (vitest x3) | OK (430 tests verts, 3 fois de suite) |
+| 3. Build (npm run build) | OK |
+| 4. Audit 15 pays x 10 ans | OK (IDENTIQUE a la reference) |
+| 4b. Alertes de realisme (audit A) | OK (aucune nouvelle alerte (2 deja connue(s))) |
+| 5. Fichiers proteges | OK (3 fichier(s) intact(s)) |
+| 6. Regles du code | OK (hasard, console, emoji, localhost) |
+| 7. Traductions FR / EN | OK (544 cles identiques) |
+| 8a. Branche a jour avec main | OK |
+| 8b. Tout est commite | OK |
+
+TOUT EST OK (0 point(s) ATTENTION a lire). Tu peux pousser et ouvrir la PR.
+```
+
+```
+[OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.
+320x568 : icones 23/23, boutons testes 23, erreurs JS 0
+360x640 : icones 23/23, boutons testes 23, erreurs JS 0
+412x915 : icones 23/23, boutons testes 23, erreurs JS 0
+```
+
+- Contrôle navigateur : un premier lancement a détecté un ancien serveur Vite Preview sur le port 4179; ce processus a été arrêté puis la séquence a été relancée avec succès. Warnings de build non bloquants : bundle JS 708,17 kB minifié (218,30 kB gzip), seuil d’avertissement 500 kB.
