@@ -33,6 +33,9 @@ import type { OutilInstitutionnel } from "../data/institutions";
 import type { Emplacement } from "../utils/storage";
 import { calendrierInitial } from "../data/elections";
 import { ageInitial } from "../engine/vie";
+import { HABITUDES_PAR_DEFAUT, VIE_DIRIGEANT_PAR_DEFAUT, santeInitiale } from "../engine/sante";
+import type { EtatSanteDirigeant } from "../engine/sante";
+import { criseGravePour, rythmeAutorise } from "../engine/agenda";
 import {
   choisirFinMandat as moteurChoisirFinMandat,
   type ChoixFinMandat,
@@ -259,6 +262,12 @@ interface EtatJeu {
    * nouveaux candidats.
    */
   remaniementMinistres: (idMinisteres: string[]) => { accepte: boolean; raison: string };
+  /** Configure la santé, les habitudes, l'agenda, la famille et la sécurité du dirigeant. */
+  configurerVie: (modifications: Partial<EtatSanteDirigeant>) => void;
+  /** Lance des vacances; une crise majeure entraîne le coût politique prévu. */
+  prendreVacances: (type: "courtes" | "longues", lieu?: "locale" | "luxueuse" | "etranger") => { ok: boolean; raison: string };
+  /** Soigne le dirigeant à l'étranger (popularité réduite, risque de coup majoré ce mois). */
+  soignerEtranger: () => { ok: boolean; raison: string };
   /** Étape 13 : choisit une option de fin de mandat. */
   choisirFinMandat: (
     choix: ChoixFinMandat,
@@ -302,12 +311,19 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
     if (soutienInitial !== undefined)
       statistiques.soutienParlement = soutienInitial;
     const societe = initialiserSociete({ pays, statistiques, tour: 0 });
+    const habitudesInitiales = president.habitudesInitiales ?? HABITUDES_PAR_DEFAUT;
+    const familleInitiale = president.familleInitiale ?? VIE_DIRIGEANT_PAR_DEFAUT.famille;
     const partie: GameState = {
       version: VERSION_ETAT,
       pays,
       president: { ...president, age: ageInitial(pays.id, president.age) },
       electionsActives: true,
       ageActif: true,
+      vieDetailleeActive: true,
+      ...VIE_DIRIGEANT_PAR_DEFAUT,
+      habitudes: habitudesInitiales,
+      famille: familleInitiale,
+      santeDirigeant: santeInitiale(ageInitial(pays.id, president.age), habitudesInitiales),
       calendrierElections: calendrierInitial(pays.id),
       resultatsElections: [],
       mandatsEffectues: 1,
@@ -400,6 +416,59 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
     // Le mois est nouveau : le quota d'entretien ministériel est remis à 0 (§9).
     set({ entretiensMois: 0 });
     void get().sauvegarderAuto();
+  },
+  configurerVie: (modifications) => {
+    set((etat) => {
+      if (!etat.partie || !etat.partie.vieDetailleeActive) return etat;
+      if (modifications.rythme && !rythmeAutorise(modifications.rythme, criseGravePour(etat.partie))) return etat;
+      let partie = { ...etat.partie, ...modifications };
+      if (modifications.habitudes) {
+        partie.habitudesSouhaitees = { ...modifications.habitudes };
+        partie.moisHabitudesEnAttente = 0;
+      }
+      if (modifications.secretMedical === "annonce" && etat.partie.secretMedical === "cache") {
+        const avant = partie.statistiques.popularite;
+        const sympathie = creerGenerateur(melangerSeed(partie.seed, "vie") + partie.tour + 0x4a22).probabilite(0.2) ? 2 : 0;
+        const apres = Math.max(0, avant - 3 + sympathie);
+        partie = { ...partie, statistiques: { ...partie.statistiques, popularite: apres } };
+        const rapport = rapportAvecCauses(etat.rapport, [{ cle: "popularite", ancien: avant, nouveau: apres }], "Annonce du secret médical");
+        return { partie, rapport, rapports: rapport && etat.rapports.length ? [rapport, ...etat.rapports.slice(1)] : etat.rapports };
+      }
+      return { partie };
+    });
+    void get().sauvegarderAuto();
+  },
+  prendreVacances: (type, lieu = "locale") => {
+    const partie = get().partie;
+    if (!partie?.vieDetailleeActive) return { ok: false, raison: "vie_detaillee_inactive" };
+    if (partie.vacancesEnCours && partie.vacancesEnCours.moisRestants > 0) return { ok: false, raison: "vacances_deja_en_cours" };
+    const crise = criseGravePour(partie);
+    set({ partie: { ...partie, vacancesEnCours: { moisRestants: 1, type, lieu } } });
+    void get().sauvegarderAuto();
+    return { ok: true, raison: crise ? "scandale_pendant_crise" : "vacances_lancees" };
+  },
+  soignerEtranger: () => {
+    const { partie, rapport, rapports } = get();
+    if (!partie?.vieDetailleeActive) return { ok: false, raison: "vie_detaillee_inactive" };
+    const nationalisme = profilPaysParId(partie.pays.id)?.mentalite.nationalisme ?? 0;
+    const pertePopularite = nationalisme >= 70 ? 10 : 5;
+    const ancienPop = partie.statistiques.popularite;
+    const nouveauPop = Math.max(0, ancienPop - pertePopularite);
+    const ancienneSante = partie.santeDirigeant ?? 95;
+    const nouvelleSante = Math.min(100, ancienneSante + 5);
+    const nouvellePartie = {
+      ...partie,
+      statistiques: { ...partie.statistiques, popularite: nouveauPop },
+      santeDirigeant: nouvelleSante,
+      soinsEtrangerCeMois: true,
+    };
+    const nouveauRapport = rapportAvecCauses(rapport, [
+      { cle: "popularite", ancien: ancienPop, nouveau: nouveauPop },
+      { cle: "santeDirigeant", ancien: ancienneSante, nouveau: nouvelleSante },
+    ], "Soins médicaux à l'étranger");
+    set({ partie: nouvellePartie, rapport: nouveauRapport, rapports: nouveauRapport && rapports.length ? [nouveauRapport, ...rapports.slice(1)] : rapports });
+    void get().sauvegarderAuto();
+    return { ok: true, raison: "risque_de_coup_majore_ce_mois" };
   },
   choisirFinMandat: (choix, options) => {
     const partie = get().partie;

@@ -33,7 +33,7 @@ describe("Store du jeu (GameState, étape 02)", () => {
     expect(partie!.pays.id).toBe("MDG");
     expect(partie!.president).toEqual(PRESIDENT_TEST);
     expect(partie!.date).toEqual({ mois: 1, annee: 2026 });
-    expect(partie!.version).toBe(VERSION_ETAT); // VERSION_ETAT reste 13 après l'étape 13.
+    expect(partie!.version).toBe(VERSION_ETAT); // VERSION_ETAT passe à 14 avec l'étape 13B.
 
   });
 

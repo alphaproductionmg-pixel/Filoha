@@ -84,7 +84,7 @@ export const BOUTONS: BoutonDisposition[] = [
   // 3. Colonne gauche. (L'âge est le seul bouton ; « PAR MOIS » et le
   //    contrôle temps ⏸▶⏩ sont des éléments fixes de la colonne, hors tableau
   //    des boutons — le spec V4 compte exactement 19 boutons.)
-  { id: 'gauche_age', zone: 'colonneGauche', ordre: 0, iconeCle: 'gauche_age', libelle: 'gauche.age', panneau: null, statut: 'verrouille' },
+  { id: 'gauche_age', zone: 'colonneGauche', ordre: 0, iconeCle: 'gauche_age', libelle: 'gauche.age', panneau: 'age', statut: 'actif' },
 
   // 4. Colonne droite.
   { id: 'droite_presse', zone: 'colonneDroite', ordre: 0, iconeCle: 'droite_presse', libelle: 'droite.presse', panneau: null, statut: 'verrouille' },

@@ -368,7 +368,7 @@ describe("Étape 13 — calendrier, élections, âge et migration des règles", 
     expect(a.ok).toBe(true);
     expect(b.ok).toBe(true);
     if (a.ok && b.ok) {
-      expect(a.etat.version).toBe(13);
+      expect(a.etat.version).toBe(14);
       expect(a.etat.electionsActives).toBe(true);
       expect(a.etat.ageActif).toBe(true);
       expect(a.etat.age).toBe(42);

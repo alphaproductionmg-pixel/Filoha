@@ -147,6 +147,9 @@ export interface President {
   ideologie: Ideologie;
   /** Âge du personnage (étape 13, partie 1). */
   age?: number;
+  /** Choix faits à l'écran de création (étape 13B partie 1). */
+  habitudesInitiales?: import("./sante").HabitudesVie;
+  familleInitiale?: import("./sante").FamilleDirigeant;
 }
 
 /**
@@ -1058,6 +1061,30 @@ export interface GameState {
   loyautePolice?: number;
   promesses?: EtatPromesses;
   rue?: EtatRue;
+  /** Étape 13B partie 1 : interrupteur de non-régression. Absent = faux. */
+  vieDetailleeActive?: boolean;
+  /** État du personnage (absent = ancien comportement inchangé). */
+  santeDirigeant?: number;
+  stress?: number;
+  stressMoisEleve?: number;
+  habitudes?: import("./sante").HabitudesVie;
+  habitudesSouhaitees?: import("./sante").HabitudesVie;
+  moisHabitudesEnAttente?: number;
+  rythme?: import("./sante").RythmeVie;
+  travailPersonnalise?: number;
+  reposPersonnalise?: number;
+  sportPersonnalise?: number;
+  familleHeures?: number;
+  medecin?: { competence: number; cout: number; loyaute: number } | null;
+  bilansFrequents?: boolean;
+  secretMedical?: "annonce" | "cache";
+  famille?: import("./sante").FamilleDirigeant;
+  securite?: import("./sante").NiveauSecurite;
+  vacancesEnCours?: { moisRestants: number; type: "courtes" | "longues"; lieu?: "locale" | "luxueuse" | "etranger" };
+  maladieGraveMoisRestants?: number;
+  soinsEtrangerCeMois?: boolean;
+  incapaciteEnCours?: boolean;
+  vieAlertesPrealables?: number;
   /** Étape 13 : options et état de calendrier (désactivées par défaut sans écran). */
   electionsActives?: boolean;
   ageActif?: boolean;

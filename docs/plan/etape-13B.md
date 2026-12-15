@@ -1,5 +1,7 @@
 # Étape 13B — Vie du dirigeant (santé, stress, agenda) et dauphin complet
 
+> Partie 1 = §1–§8 ; partie 2 = §9–§15.
+
 > Fichier de plan. Lis-le en entier avant de coder. Les chiffres et règles réels
 > ci-dessous sont **déjà recherchés et sourcés** : ne cherche pas d'autres chiffres,
 > ne change aucune valeur. Si une valeur te semble fausse, écris-le dans

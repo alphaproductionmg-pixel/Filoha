@@ -2012,3 +2012,41 @@ Bilan statistique relatif et orienté (population exclue), risque de refus de pa
 - Vérifications après fusion : `npm run verifier` — 491 tests verts ×3, audit 15 pays ×10 ans identique (référence inchangée, section C comprise), trois fichiers protégés intacts et 573 clés FR/EN identiques. Le vérificateur imprime `2026-12-15`, alors que la date de session est `2026-12-11`.
 - `npm run build && python3 scripts/verifier_ecran.py` réussi : 320×568, 360×640 et 412×915, 23/23 icônes, 23 boutons testés, zéro erreur JavaScript. Avertissement non bloquant du bundle (759,82 kB minifié, 236,54 kB gzip).
 - `python3 scripts/test_evenement_mdg.py` réussi : 24 mois cumulés, événement traité, reprise après choix et résultats, écran de fin vérifié puis rejoué si nécessaire.
+
+## Étape 13B — partie 1 (vie du dirigeant)
+
+- Synchronisation préalable avec `origin/main` (fusion de l'étape 13, commit `27b3e29`); la PR #23 est déjà fusionnée. Travail effectué sur `arena/2a0e594b-filoha`. **Partie 2 (dauphin) non commencée.**
+- Ajout de l'interrupteur `vieDetailleeActive` : nouvelle partie activée; champ absent/désactivé sans effet sur l'ancien moteur. Migration des sauvegardes v13 → v14 vers une vie détaillée active, avec defaults validés, et test v12 sans ministres → v14.
+- Ajout des données `src/data/sante_pays.ts` (15 pays, valeurs du plan inchangées), du moteur santé/habitudes, d'un agenda permanent et des risques de soins, tabac, maladie, fuite médicale et sécurité. `esperanceDirigeant(etat)` est le point de calcul partagé par l'interface et le multiplicateur de risque du moteur. Aucun changement aux tables OMS.
+- Création du dirigeant : cinq habitudes (défauts conformes au plan), famille (conjoint, 2 enfants, soutien par défaut) et descriptions sous chaque choix. Le bouton d'âge ouvre désormais le panneau santé complet, avec agenda, médecin, bilans, secret médical, soins à l'étranger, vacances, famille et sécurité.
+- Chaque variation du briefing liée à la vie garde une cause claire, notamment « Rythme Mode crise », « Président absent », « Vacances pendant une crise » et « Sécurité renforcée ». Les vacances distinguent aussi lieu local/luxe/étranger; luxe ou étranger en pays où la pauvreté dépasse 30 % coûte 3 points de popularité.
+- Sauvegarde `VERSION_ETAT = 14`; migrations préexistantes d'élections/calendriers limitées aux véritables anciennes versions pour ne pas réappliquer les migrations 13 lors du passage 13 → 14.
+- Tests ajoutés/actualisés : non-régression vie inactive, multiplicateurs tabac NGA/EGY, habitudes (0,728), bornes d'espérance (10 000 états), moyenne FRA (10 000 dirigeants), agenda/causes, sevrage et rechute, deux alertes préalables en Découverte (10 000 tirages), migration et ouverture d'écran.
+
+**Tableau d'audit (10 ans maximum) :**
+
+| Audit | Résultat | Espérance affichée (ans) | Santé moyenne | Stress moyen |
+|---|---|---:|---:|---:|
+| MDG, fumeur de 65 ans, mode crise permanent | Mort à 66 ans | 76 | 71,3 | 71,2 |
+| JPN, 45 ans, 5 bonnes habitudes | 55 ans à 10 ans | 91 | 99,9 | 30 |
+| Vie détaillée coupée/absente, 15 pays × 10 ans | 15/15 identiques | — | — | — |
+
+**Vérifications finales (résumé vérificateur : date interne 2026-12-15) :**
+
+```
+| Controle | Resultat |
+|---|---|
+| TypeScript | OK (0 erreur) |
+| Tests Vitest x3 | OK (500 tests verts, 3 fois de suite) |
+| Build | OK |
+| Audit référence 15 pays × 10 ans | IDENTIQUE à la référence |
+| Alertes de réalisme | aucune nouvelle (2 connues) |
+| Fichiers protégés | 3 intacts |
+| Règles de code | OK |
+| Traductions FR / EN | 576 clés identiques |
+| Branche à jour avec main | OK |
+```
+
+- `npm run build && python3 scripts/verifier_ecran.py` : build OK; navigateur de secours Chromium 147; 320×568, 360×640 et 412×915 : 23/23 icônes chargées, 23 boutons testés, zéro erreur JS et aucun débordement.
+- `python3 scripts/test_evenement_mdg.py` : OK, 24 mois cumulés en vitesse accélérée; événement ouvert, choix effectué, carte fermée, temps repris et fin vérifiée.
+- `npm run verifier` signalait uniquement les changements non commités attendus avant publication. **Pas de fusion effectuée**; une nouvelle PR doit être ouverte et laissée ouverte pour validation du propriétaire.

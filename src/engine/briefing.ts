@@ -168,7 +168,7 @@ export function construireBriefing(rapport: RapportMensuel, paysId: string): Lig
       continue;
     }
     if (Math.abs(changement.delta) < seuilPour(changement.cle, changement.nouveau)) continue;
-    if (!CLES_RAPPORT.includes(changement.cle)) continue;
+    if (!CLES_RAPPORT.includes(changement.cle) && !['santeDirigeant', 'stress', 'capitalPolitique'].includes(changement.cle)) continue;
     lignes.push({
       cle: changement.cle,
       delta: changement.delta,
