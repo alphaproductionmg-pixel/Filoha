@@ -2008,4 +2008,7 @@ Bilan statistique relatif et orienté (population exclue), risque de refus de pa
 
 - Fusion de `origin/main` (étape 08) dans la branche de la PR #23 ; les cinq conflits ont été résolus en conservant le briefing et les messages de main, l’arrêt du serveur MDG suivi de `liberer_port()`, les attentes d’événements `forcesEnAttente` et VERSION_ETAT 13.
 - Le dauphin est maintenant choisi parmi les ministres réels (`nomComplet`, compétence décroissante) ; le dauphin générique 5/10 n’apparaît qu’en l’absence de ministres.
-- Migration v12 sans ministres couverte : v13, 16 ministres générés et résultats électoraux préservés. Tests/verifications finales à consigner après leur passage.
+- Migration v12 sans ministres couverte : v13, 16 ministres générés et résultats électoraux préservés. VERSION_ETAT reste 13.
+- Vérifications après fusion : `npm run verifier` — 491 tests verts ×3, audit 15 pays ×10 ans identique (référence inchangée, section C comprise), trois fichiers protégés intacts et 573 clés FR/EN identiques. Le vérificateur imprime `2026-12-15`, alors que la date de session est `2026-12-11`.
+- `npm run build && python3 scripts/verifier_ecran.py` réussi : 320×568, 360×640 et 412×915, 23/23 icônes, 23 boutons testés, zéro erreur JavaScript. Avertissement non bloquant du bundle (759,82 kB minifié, 236,54 kB gzip).
+- `python3 scripts/test_evenement_mdg.py` réussi : 24 mois cumulés, événement traité, reprise après choix et résultats, écran de fin vérifié puis rejoué si nécessaire.
