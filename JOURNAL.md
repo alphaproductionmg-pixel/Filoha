@@ -1737,3 +1737,4 @@ TOUT EST OK (0 point(s) ATTENTION a lire). Tu peux pousser et ouvrir la PR.
 ```
 
 - Contrôle navigateur : un premier lancement a détecté un ancien serveur Vite Preview sur le port 4179; ce processus a été arrêté puis la séquence a été relancée avec succès. Warnings de build non bloquants : bundle JS 708,17 kB minifié (218,30 kB gzip), seuil d’avertissement 500 kB.
+- PR partie 2 ouverte vers `main` : [#23 — Étape 13 partie 2, écrans et version jouable](https://github.com/alphaproductionmg-pixel/Filoha/pull/23). Commit de code `670fe89`; commit documentation final `26619f7`. Le workflow GitHub « Compilation et tests » est passé après 3 min 12 s. PR laissée ouverte, sans fusion, en attente de validation explicite du propriétaire.

@@ -85,7 +85,7 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 - [x] **Étape 09** — Lois et Parlement (sièges, coalitions, lois et procédures institutionnelles, vote budgétaire, écrans FR/EN, migration v9→v10) ✅
 - [ ] **Étape 10 partie 1 (moteur)** — Groupes sociaux, piliers, rue, répression et promesses en cours; l’écran Société viendra en partie 2 après l’étape Apparence.
 - [x] **Étape 13 — partie 1 (moteur, données, store, tests)** — terminée et fusionnée.
-- [ ] **Étape 13 — partie 2 (écrans, version jouable)** — écrans, élections et âge activés; validation finale et PR en cours.
+- [x] **Étape 13 — partie 2 (écrans, version jouable)** — validée localement, CI verte, PR #23 ouverte (non fusionnée).
 - [ ] **Étape 13B** — Vie du dirigeant (santé, stress, agenda) et dauphin
 - [ ] **Étape 11** — Diplomatie et intelligence artificielle des pays
 - [ ] **Étape 12** — Armée et guerre
