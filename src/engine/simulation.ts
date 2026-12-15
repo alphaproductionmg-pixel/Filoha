@@ -58,6 +58,7 @@ import {
 import { creerGenerateur, type GenerateurNombre } from "./random";
 import { majSociete } from "./society";
 import { chargerScenario } from "./scenarios";
+import { appliquerEtape13 } from "./etape13";
 import { avancerParlement, soutienParlementEtat } from "./parlement";
 import {
   appliquerReactions,
@@ -556,7 +557,21 @@ export function nextTurn(
   etat: GameState,
   aleatoire?: GenerateurNombre,
   modeAuto = false,
-): { etat: GameState; rapport: RapportMensuel } {
+): {
+  etat: GameState;
+  rapport: RapportMensuel;
+  raison?: "partie_terminee" | "choix_fin_mandat_requis";
+} {
+  if (etat.fin) {
+    return { etat, rapport: rapportDepart(etat), raison: "partie_terminee" };
+  }
+  if (etat.finMandatEnAttente) {
+    return {
+      etat,
+      rapport: rapportDepart(etat),
+      raison: "choix_fin_mandat_requis",
+    };
+  }
   const gen = aleatoire ?? creerGenerateur(etat.seed + etat.tour);
   const pays = etat.pays;
   const economie = economieDe(pays);
@@ -932,9 +947,10 @@ export function nextTurn(
     ...(resultatParlement.parlement
       ? { parlement: resultatParlement.parlement }
       : {}),
+    ...(resultatParlement.motionAdoptee ? { renverseParlement: true } : {}),
   };
 
-  return {
+  const resultatBase = {
     etat: nouvelEtat,
     rapport: {
       date,
@@ -952,6 +968,7 @@ export function nextTurn(
       budgetEnVigueur: etat.budgetValideAuTour === etat.tour,
     },
   };
+  return appliquerEtape13(etat, resultatBase.etat, resultatBase.rapport);
 }
 
 /**

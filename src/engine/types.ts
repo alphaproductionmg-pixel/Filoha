@@ -153,6 +153,8 @@ export interface President {
   /** Nom du parti politique (choisi librement par le joueur). */
   parti: string;
   ideologie: Ideologie;
+  /** Âge du personnage (étape 13, partie 1). */
+  age?: number;
 }
 
 /**
@@ -1038,6 +1040,27 @@ export interface GameState {
   loyautePolice?: number;
   promesses?: EtatPromesses;
   rue?: EtatRue;
+  /** Étape 13 : options et état de calendrier (désactivées par défaut sans écran). */
+  electionsActives?: boolean;
+  ageActif?: boolean;
+  calendrierElections?: import("../data/elections").ElectionCalendrier[];
+  resultatsElections?: import("./elections").ResultatElection[];
+  mandatsEffectues?: number;
+  mandatsConsecutifs?: number;
+  /** Popularité du premier mois, référence des scrutins contrôlés. */
+  populariteDepart?: number;
+  campagne?: import("./elections").Campagne;
+  age?: number;
+  dateNaissance?: DateJeu;
+  fin?: import("./fins").FinPartie;
+  failliteMois?: number;
+  bonusHeritageStabilite?: number;
+  probaCoupDetat?: number;
+  vieEnCours?: { mortAuTour: number; alertesEmises: number };
+  /** Le joueur doit résoudre les choix de fin du dernier mandat. */
+  finMandatEnAttente?: boolean;
+  /** Résultat de motion de censure parlementaire du tour courant (étape 09 → 13). */
+  renverseParlement?: boolean;
 }
 
 /** Un changement d'une statistique, pour le rapport mensuel. */
@@ -1105,6 +1128,10 @@ export interface RapportMensuel {
   sondage: SondageMensuel;
   /** true si un budget validé le tour précédent entre en vigueur ce mois-ci. */
   budgetEnVigueur?: boolean;
+  /** Messages moteur affichables par l'interface future (étape 13). */
+  messagesEtape13?: Array<{ cle: string; fr: string; en: string }>;
+  /** Sondage électoral de campagne : valeur bruitée, jamais le score réel. */
+  sondageElection?: { date: string; valeur: number; marge: number };
 }
 
 /* ------------------------------------------------------------------ */

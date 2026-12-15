@@ -1639,3 +1639,38 @@ Audit de non-régression `npm run verifier` : sans action, les résultats resten
 - Résultats à surveiller : le scénario « répression dès que possible » produit 3 renversements sur 10 en FRA et 2/10 en ARG; ne pas masquer ce résultat. Satisfaction moyenne des pauvres sous TVA+5 : minimum 44,91 (ZAF), maximum 54,71 (IND).
 - Séquence pré-push finale, dans l'ordre : `npm run verifier` réussi (399 tests ×3; TypeScript/build/audit référence/protections/traductions OK; seuls les 21 fichiers attendus sont non committés). Puis `npm run build && python3 scripts/verifier_ecran.py` réussi aux trois tailles 320×568, 360×640 et 412×915 : icônes 23/23, 23 boutons testés, zéro erreur JS; avertissement du bundle 654,47 kB conservé sans optimisation. Enfin `python3 scripts/test_evenement_mdg.py` réussi : événement ouvert, choix effectué, carte fermée, temps repris et 24 mois atteints.
 - Environnement navigateur : `playwright` Python installé; le téléchargement Playwright standard a échoué par réseau, le navigateur Chromium de secours prescrit par le dépôt a été installé. Le processus Vite preview orphelin du contrôle écran a été arrêté avant le test MDG; le test MDG s'est terminé avec succès.
+
+## Étape 13 — partie 1 (moteur) — 2026-12-11
+
+- Périmètre gardé côté moteur/données/store/tests : aucun fichier de `src/screens/`, `src/components/` ou `src/ui/` n’a été modifié. Les fichiers protégés `budget_pays.ts`, `budget.ts` et `budget.test.ts` sont intacts.
+- `VERSION_ETAT` passe de 11 à 12. Les nouvelles options `electionsActives` et `ageActif` restent fausses par défaut; migration, calendrier, âge de départ, mandats et résultats sont conservés.
+- Moteurs ajoutés : calendrier et modes électoraux, campagne, choix de fin de mandat, tables de vie, succession, détection de fins et héritage/FMI. Les tirages d’élection, de vie et de fin utilisent des flux nommés distincts. Les `probaCoupDetat` du moteur `politics.ts` sont calculées à chaque `nextTurn` : il s’agit bien d’une probabilité **mensuelle**, passée à un tirage mensuel (P4). La fin Révolution repose uniquement sur `piliers.renverse` (P5).
+- Calendrier NGA réglé à `2027-01` conformément à P3. La page officielle INEC consultée (`https://www.inecnigeria.org/elections/calendar`) indique présidentielle/Assemblée nationale le 16 janvier 2027 et gouverneurs/assemblées d’État le 6 février 2027; aucun conflit officiel n’a été observé. ARG est corrigé en présidentielle 2027-10. Les calendriers de scénarios incluent les échéances prévues au plan.
+- Limites de mandats modifiées dans les six profils prévus : USA, NGA, ZAF, MDG, EGY et RUS `2_a_vie`; FRA, BRA et ARG inchangés `2_consecutifs`.
+- Contrôle P15 : comparaison numérique des 15 lignes des tables nqx/ex OMS, et des prévisions de croissance/inflation 2026–2031 FMI avec les tableaux §§8 et 11b du plan : **0 différence**. Les deux fichiers préparés `src/data/tables_vie.ts` et `src/data/realite_fmi.ts` n’ont pas été modifiés. À noter : l’en-tête FMI indique une provenance datée du 14/12/2026, postérieure à la date de journal; point signalé dans `docs/recherches/a_verifier.md` sans toucher aux données.
+- Tests étape 13 : non-régression options coupées, calendrier, limites, règles de vote, scrutin contrôlé, constitution, âge et référence OMS (15 pays), simulation de mortalité, héritage, Découverte (deux alertes et report de 12 mois), succession MAR, fin qui fige le temps, store et migration — 20 nouveaux tests ciblés verts (les suites ciblées du 11/12 affichent 37 tests verts avec stockage/store).
+- Audit actif 10 ans × 15 pays, 10 graines par pays, sans actions ni événements; chaque fin est notée à la date de jeu et les victoires/défaites de scrutin du dirigeant sont cumulées :
+
+| Pays | Victoires | Défaites | Fins observées (date:code) |
+|---|---:|---:|---|
+| MDG | 8 | 2 | 2027-09 `defaite_electorale`; 2032-09 `choix_fin_mandat_requis` |
+| FRA | 8 | 2 | 2027-04 `defaite_electorale`; 2032-04 `choix_fin_mandat_requis` |
+| USA | 7 | 3 | 2028-11 `defaite_electorale`; 2032-11 `choix_fin_mandat_requis` |
+| CHN | 20 | 0 | aucune fin sur 10 ans |
+| RUS | 10 | 0 | aucune fin sur 10 ans |
+| BRA | 9 | 1 | 2026-10 `defaite_electorale`; 2030-10 `choix_fin_mandat_requis` |
+| NGA | 10 | 0 | 2031-01 `choix_fin_mandat_requis` |
+| IND | 15 | 4 | 2029-04 / 2034-04 `defaite_electorale`; autres parties sans fin en 10 ans |
+| DEU | 9 | 9 | 2029-02 / 2033-02 `defaite_electorale`; une partie sans fin |
+| JPN | 1 | 10 | 2030-02 / 2034-02 `defaite_electorale` |
+| ZAF | 1 | 9 | 2029-05 `defaite_electorale`; 2034-05 `choix_fin_mandat_requis` |
+| MAR | 0 | 0 | aucune élection du roi; aucune fin en 10 ans |
+| EGY | 10 | 0 | 2035-12 `choix_fin_mandat_requis` |
+| SAU | 0 | 0 | aucune élection du roi; aucune fin en 10 ans |
+| ARG | 10 | 0 | 2031-10 `choix_fin_mandat_requis` |
+
+- Scénarios ciblés : FRA réélu en 2027 puis `depart_volontaire` au choix de 2032 (`2032-04`); RUS change la constitution avec chance 0,95 (seed 17, succès); MDG, dirigeant âgé de 70 ans, 10 graines : décès `mort_au_pouvoir` aux dates 2027-05, 2027-09, 2028-10, 2030-11, 2031-06, 2033-02 et 2035-05; 3 graines sans décès à la fin des 10 ans.
+- L’audit baseline `npm run verifier` a confirmé 15 pays × 10 ans **identiques à la référence** avec les options nouvelles désactivées.
+- Séquence de validation finale prescrite : `npm run verifier` réussi (TypeScript sans erreur, **419 tests verts ×3**, build réussi, audit 15 pays × 10 ans identique à la référence, aucune nouvelle alerte de réalisme, fichiers protégés intacts, règles du code et 482 clés FR/EN identiques). Seul avertissement non bloquant : les nouveaux changements restent non commités à ce stade.
+- `npm run build && python3 scripts/verifier_ecran.py` réussi : tailles 320×568, 360×640 et 412×915, 23/23 icônes chargées, 23 boutons testés, zéro erreur JS. Avertissement de bundle conservé : 675,19 kB minifiés (>500 kB), gzip 207,89 kB.
+- `python3 scripts/test_evenement_mdg.py` réussi : parcours MDG atteint 24 mois, carte ouverte, choix fait, carte fermée et temps repris.

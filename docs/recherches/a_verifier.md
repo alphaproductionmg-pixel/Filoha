@@ -371,3 +371,11 @@ Les valeurs parlementaires et règles demeurent celles du plan `docs/plan/etape-
 - **SAU, pauvreté sociétale** : valeur 5 % estimée à partir de la valeur de pauvreté du profil, faute d’indicateur Banque mondiale comparable retenu. À remplacer seulement après validation d’une source vérifiable.
 - **MAR** : indicateurs pauvreté et revenu des 10 % les plus riches datés de 2013; utiliser les nouvelles années Banque mondiale comparables si elles sont disponibles.
 - **SAU, revenu des 10 % les plus riches** : aucune donnée retenue; valeur de repli 30 % pour le calcul des influences et des piliers, conformément à la décision du plan.
+
+## Étape 13 — points à vérifier
+
+- **Madagascar (MDG)** : la Constitution de 2010 prévoit deux mandats, mais son application durant la transition actuelle, l’âge minimum présidentiel et la succession/intérim par le président du Sénat restent à confirmer pour le contexte politique en cours. Les valeurs du plan (limite `2_a_vie`, âge 35, président du Sénat) sont conservées provisoirement.
+- **Allemagne (DEU)** : la date exacte des législatives de février 2029 n’est pas encore fixée; calendrier de jeu provisoire `2029-02` conformément au plan.
+- **Égypte (EGY)** : la date exacte de la présidentielle de décembre 2029 n’est pas encore publiée; calendrier provisoire `2029-12` conformément au plan.
+- **Nigéria (NGA)** : le calendrier officiel INEC consulté indique la présidentielle/Assemblée nationale le **16 janvier 2027** et les élections des gouverneurs/assemblées d’État le **6 février 2027** ([calendrier INEC](https://www.inecnigeria.org/elections/calendar)). Cela confirme `2027-01` exigé par P3; aucune date concurrente n’a été trouvée dans la source officielle consultée. Le mandat actuel se termine le 28 mai et l’investiture est prévue le 29 mai 2027 selon P3.
+- **Date de provenance des prévisions FMI préparées** : l’en-tête de `src/data/realite_fmi.ts` indique un téléchargement le 14/12/2026, ultérieur à la date de cette reprise (11/12/2026). Le fichier préparé a été conservé intact selon P15; les valeurs de croissance et d’inflation ont été comparées aux tableaux du plan (0 différence numérique). La date de provenance mérite confirmation.

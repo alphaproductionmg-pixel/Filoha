@@ -14,6 +14,27 @@
 
 ---
 
+## Précisions
+
+Les précisions ci-dessous priment sur toute formulation contradictoire du plan. Elles sont celles des instructions de l’étape 13 partie 1.
+
+- **P1 — Non-régression :** élections et âge désactivés, audit identique à la fin de l’étape 10 (et non à une étape ultérieure).
+- **P2 — Partie 1 :** `electionsActives` et `ageActif` valent `false` par défaut dans une partie normale ; l’étape 13 partie 2 les activera avec les écrans. Les tests et audits les activent explicitement.
+- **P3 — NGA :** conserver le scrutin présidentiel/Assemblée nationale en `2027-01`, investir le 29 mai 2027 ; gouverneurs le 6 février 2027. Source INEC : https://www.inecnigeria.org/elections/calendar. Signaler les deux dates dans `a_verifier.md` si une source diverge, sans changer la date de jeu.
+- **P4 — Coup d’État :** avant l’étape 12, tirage mensuel sur `melangerSeed(seed, 'fins') + tour`, probabilité `rapport.risques.probaCoupDetat` (déjà ajustée par l’étape 10).
+- **P5 — Révolution :** seule la condition `piliers.renverse` de l’étape 10 déclenche la fin ; ne pas utiliser le drapeau `risquesRenversement.revolution`.
+- **P6 — Défaite militaire :** exposer et tester le code de fin par appel direct ; aucun déclenchement moteur avant l’étape 12.
+- **P7 — Programme FMI :** jusqu’à l’étape 11, considérer MDG, EGY et ARG comme ayant un programme en cours pour l’exemption de faillite.
+- **P8 — Fin de mandat :** les effets diplomatiques sont des fonctions vides `effetsRelationsFinMandat` jusqu’à l’étape 11. En interne, changement constitutionnel : liberté −10, contestation +15 ; refus : risque de coup ×3 et contestation +30.
+- **P9 — Dauphin :** compétence ministérielle sur 1–10 ; appliquer `(compétence × 10 − 50)` dans le score.
+- **P10 — Destitution :** scandale actif = événement `scandale_ministre` résolu au cours des six derniers mois.
+- **P11 — CHN :** contrôle du pilier Parti au congrès d’octobre 2027 et à l’Assemblée de mars 2028, puis tous les cinq ans ; seuil de fin <30.
+- **P12 — Découverte :** une mort tirée au mois M est reportée à M+12, avec alertes à M et M+6. Réaliste et Impitoyable conservent le mois M tiré.
+- **P13 — Âge :** `President.age?`, 50 ans par défaut, âge forcé au départ MAR 62 / SAU 90 ; +1 chaque 12 tours.
+- **P14 — Fin :** un état ayant `fin` ne progresse plus et retourne la raison `partie_terminee`. Mort monarchique : continuer avec l’héritier (MAR 22 ans, SAU 40 ans).
+- **P15 — Données préparées :** copier `tables_vie.ts` et `realite_fmi.ts` tels quels ; comparer aux tableaux §§8 et 11b et documenter « 0 différence » ou détailler les écarts dans le journal.
+- **P16 — Héritage :** le terme « relations » de l’axe Puissance vaut 0 avant l’étape 11.
+
 ## 0. Le but en une phrase
 
 Les élections arrivent **aux vraies dates** avec les **vrais modes de scrutin** ;

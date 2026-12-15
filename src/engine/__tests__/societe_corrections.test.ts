@@ -388,7 +388,7 @@ describe("Corrections de l’étape 10 P1", () => {
     const migration = migrerEtat(ancienSansSociete);
     expect(migration.ok).toBe(true);
     if (!migration.ok) return;
-    expect(migration.etat.version).toBe(11);
+    expect(migration.etat.version).toBe(12);
     expect(migration.etat.groupes).toBeDefined();
     expect(migration.etat.piliers).toBeDefined();
     expect(migration.etat.loyautePolice).toBe(

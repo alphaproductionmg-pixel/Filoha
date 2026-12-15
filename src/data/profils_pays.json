@@ -8,7 +8,7 @@
         "en": "President of the Republic"
       },
       "duree_mandat": 5,
-      "limite_mandats": "2_consecutifs",
+      "limite_mandats": "2_a_vie",
       "mode_perte_pouvoir": [
         "election",
         "revolution",
@@ -614,7 +614,7 @@
         "en": "President of the United States"
       },
       "duree_mandat": 4,
-      "limite_mandats": "2_consecutifs",
+      "limite_mandats": "2_a_vie",
       "mode_perte_pouvoir": [
         "election",
         "destitution"
@@ -1188,7 +1188,7 @@
         "en": "President of the Russian Federation"
       },
       "duree_mandat": 6,
-      "limite_mandats": "illimite",
+      "limite_mandats": "2_a_vie",
       "mode_perte_pouvoir": [
         "election",
         "coup_etat",
@@ -1769,7 +1769,7 @@
         "en": "President of the Federal Republic of Nigeria"
       },
       "duree_mandat": 4,
-      "limite_mandats": "2_consecutifs",
+      "limite_mandats": "2_a_vie",
       "mode_perte_pouvoir": [
         "election",
         "coup_etat",
@@ -2962,7 +2962,7 @@
         "en": "President of South Africa (elected by Parliament)"
       },
       "duree_mandat": 5,
-      "limite_mandats": "2_consecutifs",
+      "limite_mandats": "2_a_vie",
       "mode_perte_pouvoir": [
         "election",
         "motion_censure",
@@ -3539,7 +3539,7 @@
         "en": "President of the Arab Republic of Egypt"
       },
       "duree_mandat": 6,
-      "limite_mandats": "illimite",
+      "limite_mandats": "2_a_vie",
       "mode_perte_pouvoir": [
         "election",
         "coup_etat",
