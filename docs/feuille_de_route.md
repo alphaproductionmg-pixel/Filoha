@@ -176,6 +176,8 @@ Valeurs possibles de `limite_mandats` : `2_consecutifs` · `2_a_vie` · `1_uniqu
 | **Score d'héritage et épilogue** | Bilan sur 5 axes et texte final écrit comme un livre d'histoire |
 
 ### 2.7 Technique
+
+> **Étape 10 partie 1 (moteur) en cours** : données, moteur, store et tests Société. Aucun écran n’est inclus; l’écran Société sera la partie 2, après l’étape Apparence.
 - **Architecture par scénarios** : un scénario = un pays + une époque, dans `src/data/scenarios/` (exemple : `MDG_2026.json`). Le moteur est **générique** : ajouter un pays ou une époque = ajouter des fichiers, **sans toucher au code**.
 - **Événements en deux familles** : `events_universels.json` (inflation, grève, sommet…) et `events_pays/XXX.json` (événements exclusifs).
 - **Textes historiques et encyclopédie** dans `src/data/encyclopedie/`, avec leurs sources.

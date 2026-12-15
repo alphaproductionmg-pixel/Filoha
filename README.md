@@ -83,7 +83,7 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 - [ ] **Étape 07** — Événements aléatoires
 - [ ] **Étape 08** — Ministres
 - [x] **Étape 09** — Lois et Parlement (sièges, coalitions, lois et procédures institutionnelles, vote budgétaire, écrans FR/EN, migration v9→v10) ✅
-- [ ] **Étape 10** — Groupes sociaux
+- [ ] **Étape 10 partie 1 (moteur)** — Groupes sociaux, piliers, rue, répression et promesses en cours; l’écran Société viendra en partie 2 après l’étape Apparence.
 - [ ] **Étape 11** — Diplomatie et intelligence artificielle des pays
 - [ ] **Étape 12** — Armée et guerre
 - [ ] **Étape 13** — Élections et fins de partie

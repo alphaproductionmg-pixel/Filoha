@@ -5,7 +5,7 @@
  */
 
 /** Version courante des données d'une partie, utilisée par les migrations. */
-export const VERSION_ETAT = 10;
+export const VERSION_ETAT = 11;
 /** Taille maximale d'un fichier de sauvegarde, en octets. */
 export const TAILLE_MAX_SAUVEGARDE_OCTETS = 200000;
 /** Nombre maximal de rapports mensuels conservés (du plus récent au plus ancien). */
@@ -558,6 +558,8 @@ export const COUTS_ACTIONS: Record<string, number> = {
   revision_constitutionnelle: 50,
   /** Etape 05 : valider un budget (cout fixe, sans multiplicateur de niveau). */
   budget: 10,
+  /** Réprimer une manifestation ou une grève (étape 10 §7). */
+  reprimer: 20,
 };
 
 /** Retrouve le coût d'une action en capital politique. */

@@ -57,7 +57,7 @@ describe('Migrations de sauvegardes (étape 06)', () => {
     expect(etat.version).toBe(VERSION_ETAT);
   });
 
-  it('migration v9 → v10 : initialise le Parlement et recalcule le soutien présidentiel', () => {
+  it('migration v9 → v11 : initialise le Parlement et recalcule le soutien présidentiel', () => {
     const ancien = etatPour('FRA');
     ancien.version = 9;
     delete (ancien as Partial<typeof ancien>).parlement;
@@ -75,7 +75,7 @@ describe('Migrations de sauvegardes (étape 06)', () => {
     expect(migration.etat.evenementsActifs).toBe(false);
   });
 
-  it('migration version 10 : complète les nouveaux champs parlementaires sans changer la version ni perdre le budget', () => {
+  it('migration version 10 → 11 : ajoute les données sociales sans perdre le budget', () => {
     const ancien = etatPour('FRA'); ancien.version = 10;
     ancien.budget.variationsImpots.ir = 15;
     const parlement = { ...ancien.parlement! } as Partial<NonNullable<typeof ancien.parlement>>;
@@ -84,7 +84,7 @@ describe('Migrations de sauvegardes (étape 06)', () => {
     ancien.parlement = parlement as NonNullable<typeof ancien.parlement>;
     const migration = migrerEtat(ancien);
     expect(migration.ok).toBe(true); if (!migration.ok) return;
-    expect(migration.etat.version).toBe(10);
+    expect(migration.etat.version).toBe(11);
     expect(migration.etat.budget.variationsImpots.ir).toBe(15);
     expect(migration.etat.parlement?.budgetReference.variationsImpots.ir).toBe(15);
     expect(migration.etat.parlement?.budgetCause).toBeNull();

@@ -71,11 +71,11 @@ import {
   USURE_EFFET_CONFIANCE,
   USURE_MODULATION_PARLEMENTAIRE,
   USURE_MOIS_BASE,
-} from './constants';
-import { arrondi, borne, bruit, variationLimitee } from './helpers';
-import { RegistreCauses, enregistrerConvergence } from './causes';
-import { budgetVide, ecartEquivalentPoste } from './budget';
-import type { GenerateurNombre } from './random';
+} from "./constants";
+import { arrondi, borne, bruit, variationLimitee } from "./helpers";
+import { RegistreCauses, enregistrerConvergence } from "./causes";
+import { budgetVide, ecartEquivalentPoste } from "./budget";
+import type { GenerateurNombre } from "./random";
 import type {
   BudgetDetaille,
   Difficulte,
@@ -86,7 +86,7 @@ import type {
   Regime,
   Statistiques,
   TypeSystemePolitique,
-} from './types';
+} from "./types";
 
 /**
  * Applique les multiplicateurs de difficulté ET de niveau de jeu à une
@@ -97,11 +97,11 @@ import type {
 function appliquerDifficulte(
   delta: number,
   difficulte: Difficulte,
-  niveauDeJeu: NiveauDeJeu = 'réaliste',
+  niveauDeJeu: NiveauDeJeu = "réaliste",
 ): number {
   const parDifficulte = MULTIPLICATEURS_DIFFICULTE[difficulte];
   const parNiveau = MULTIPLICATEURS_NIVEAU_JEU[niveauDeJeu];
-  const cle = delta < 0 ? 'negatif' : 'positif';
+  const cle = delta < 0 ? "negatif" : "positif";
   return delta * parDifficulte[cle] * parNiveau[cle];
 }
 
@@ -115,18 +115,26 @@ function appliquerDifficulte(
  * docs/feuille_de_route.md) : une démocratie où l'on manifeste beaucoup n'est
  * pas forcément au bord de l'effondrement.
  */
-export function stabiliteCible(stats: Statistiques, reperes: ReperesPays): number {
+export function stabiliteCible(
+  stats: Statistiques,
+  reperes: ReperesPays,
+): number {
   return (
     reperes.stabilite +
     (stats.popularite - POPULARITE_REPERE) * STABILITE_EFFET_POPULARITE +
     (stats.soutienArmee - reperes.soutienArmee) * STABILITE_EFFET_ARMEE +
     (stats.liberte - reperes.liberte) * STABILITE_EFFET_LIBERTE -
-    Math.max(stats.criminalite - reperes.criminalite, 0) * STABILITE_EFFET_CRIMINALITE
+    Math.max(stats.criminalite - reperes.criminalite, 0) *
+      STABILITE_EFFET_CRIMINALITE
   );
 }
 
 /** Cible de soutien du parlement : popularité + identité du pays (corruption, régime). */
-export function soutienParlementCible(popularite: number, corruption: number, regime: Regime): number {
+export function soutienParlementCible(
+  popularite: number,
+  corruption: number,
+  regime: Regime,
+): number {
   return (
     SOUTIEN_PARLEMENT_BASE +
     popularite * SOUTIEN_PARLEMENT_EFFET_POPULARITE +
@@ -150,19 +158,19 @@ export function majPolitique(
   difficulte: Difficulte,
   gen: GenerateurNombre,
   moisDepuisDebutMandat = 0,
-  typeSysteme: TypeSystemePolitique = 'presidentiel',
-  niveauDeJeu: NiveauDeJeu = 'réaliste',
+  typeSysteme: TypeSystemePolitique = "presidentiel",
+  niveauDeJeu: NiveauDeJeu = "réaliste",
   registre: RegistreCauses = new RegistreCauses(),
   // Étape 05 : budget détaillé (plan §4a : défense → soutien armée,
   // social → tensions). Par défaut : budget vide (aucun effet nouveau).
   budget: BudgetDetaille = budgetVide(),
-  paysId: string = '',
+  paysId: string = "",
 ): void {
   // Écarts équivalents PAR POSTE (points de PIB) pour les effets nouveaux
   // (défense, social). Si toutes les lignes bougent du même %, ils valent
   // l'ancien écart total (règle d'or).
-  const eqDefense = ecartEquivalentPoste(paysId, reperes, budget, 'defense');
-  const eqSocial = ecartEquivalentPoste(paysId, reperes, budget, 'social');
+  const eqDefense = ecartEquivalentPoste(paysId, reperes, budget, "defense");
+  const eqSocial = ecartEquivalentPoste(paysId, reperes, budget, "social");
   // 1. Popularité : chômage (−), inflation (−), impôts élevés (−), santé/éducation (+),
   //    sécurité (+). Les SENSIBILITÉS du pays (mentalité, docs/profils_pays.md)
   //    multiplient chaque effet : une même décision n'a pas le même effet partout.
@@ -172,10 +180,12 @@ export function majPolitique(
       mentalite.sensibilite_energie_services) /
     3 /
     SENSIBILITE_REFERENCE;
-  const sensibiliteChomage = mentalite.sensibilite_chomage / SENSIBILITE_REFERENCE;
+  const sensibiliteChomage =
+    mentalite.sensibilite_chomage / SENSIBILITE_REFERENCE;
   const freinInflation =
     Math.min(
-      Math.max(stats.inflation - POPULARITE_SEUIL_INFLATION, 0) * POPULARITE_EFFET_INFLATION,
+      Math.max(stats.inflation - POPULARITE_SEUIL_INFLATION, 0) *
+        POPULARITE_EFFET_INFLATION,
       POPULARITE_EFFET_INFLATION_MAX,
     ) * sensibiliteCoutVie;
   // Chômage : l'effet principal dépend de l'ÉCART avec le niveau habituel du
@@ -185,8 +195,15 @@ export function majPolitique(
   // popularité ~2× moins que la hausse n'en fait descendre. Plus un petit
   // effet du niveau absolu (étape 03C, point 3).
   const ecartChomage = stats.chomage - reperes.chomage;
-  const effetHaut = Math.max(ecartChomage, 0) * POPULARITE_EFFET_CHOMAGE_ECART * sensibiliteChomage;
-  const effetBas = Math.min(ecartChomage, 0) * POPULARITE_EFFET_CHOMAGE_ECART * POPULARITE_CHOMAGE_ASYMMETRIE * sensibiliteChomage;
+  const effetHaut =
+    Math.max(ecartChomage, 0) *
+    POPULARITE_EFFET_CHOMAGE_ECART *
+    sensibiliteChomage;
+  const effetBas =
+    Math.min(ecartChomage, 0) *
+    POPULARITE_EFFET_CHOMAGE_ECART *
+    POPULARITE_CHOMAGE_ASYMMETRIE *
+    sensibiliteChomage;
   const freinChomage =
     effetHaut +
     effetBas +
@@ -201,7 +218,9 @@ export function majPolitique(
     (mentalite.tolerance_impots + REACTION_IMPOTS_DIVISEUR);
   const plafondImpots = POPULARITE_EFFET_IMPOTS_MAX * reactionImpots;
   const effetImpots = borne(
-    -(fiscale.tauxImpots - reperes.tauxImpots) * POPULARITE_EFFET_IMPOTS * reactionImpots,
+    -(fiscale.tauxImpots - reperes.tauxImpots) *
+      POPULARITE_EFFET_IMPOTS *
+      reactionImpots,
     -plafondImpots,
     plafondImpots,
   );
@@ -210,9 +229,13 @@ export function majPolitique(
   // pouvoir : l'usure se ralentit avec le temps, modulée par la confiance
   // dans les institutions et par le type de système (un dirigeant élu par le
   // parlement s'use moins vite qu'un président direct — ZAF, étape 03C).
-  const luneDeMiel = HONEYMOON_DEPART * Math.exp(-moisDepuisDebutMandat / HONEYMOON_DECROISSANCE_MOIS);
-  const facteurUsure = 1 - ((mentalite.confiance_institutions - 50) / 100) * USURE_EFFET_CONFIANCE;
-  const facteurSysteme = typeSysteme === 'parlementaire' ? USURE_MODULATION_PARLEMENTAIRE : 1;
+  const luneDeMiel =
+    HONEYMOON_DEPART *
+    Math.exp(-moisDepuisDebutMandat / HONEYMOON_DECROISSANCE_MOIS);
+  const facteurUsure =
+    1 - ((mentalite.confiance_institutions - 50) / 100) * USURE_EFFET_CONFIANCE;
+  const facteurSysteme =
+    typeSysteme === "parlementaire" ? USURE_MODULATION_PARLEMENTAIRE : 1;
   const usure =
     USURE_MOIS_BASE *
     USURE_DECROISSANCE_MOIS *
@@ -226,7 +249,8 @@ export function majPolitique(
       usure +
       (stats.sante - reperes.sante) * POPULARITE_EFFET_SANTE +
       (stats.education - reperes.education) * POPULARITE_EFFET_EDUCATION -
-      Math.max(stats.criminalite - POPULARITE_SEUIL_CRIMINALITE, 0) * POPULARITE_EFFET_CRIMINALITE -
+      Math.max(stats.criminalite - POPULARITE_SEUIL_CRIMINALITE, 0) *
+        POPULARITE_EFFET_CRIMINALITE -
       freinInflation -
       freinChomage +
       effetImpots +
@@ -241,12 +265,15 @@ export function majPolitique(
   );
   // Facteur global (difficulté × niveau de jeu) appliqué à la variation : il
   // permet d'enregistrer chaque cause avec sa vraie valeur (point 4c).
-  const cleSigne = ciblePopularite - stats.popularite < 0 ? 'negatif' : 'positif';
+  const cleSigne =
+    ciblePopularite - stats.popularite < 0 ? "negatif" : "positif";
   const facteurPopularite =
-    MULTIPLICATEURS_DIFFICULTE[difficulte][cleSigne] * MULTIPLICATEURS_NIVEAU_JEU[niveauDeJeu][cleSigne];
+    MULTIPLICATEURS_DIFFICULTE[difficulte][cleSigne] *
+    MULTIPLICATEURS_NIVEAU_JEU[niveauDeJeu][cleSigne];
   const populariteAvant = stats.popularite;
   stats.popularite = borne(
-    stats.popularite + variationLimitee(deltaPopularite, POPULARITE_VARIATION_MAX),
+    stats.popularite +
+      variationLimitee(deltaPopularite, POPULARITE_VARIATION_MAX),
     BORNES.popularite.min,
     BORNES.popularite.max,
   );
@@ -255,25 +282,36 @@ export function majPolitique(
   // services, criminalité, bruit. « Retour à la normale » = convergence vers 50.
   enregistrerConvergence(
     registre,
-    'popularite',
+    "popularite",
     stats.popularite - populariteAvant,
     POPULARITE_CONVERGENCE,
     POPULARITE_REPERE,
     populariteAvant,
     [
-      { cause: 'lune_de_miel', valeur: luneDeMiel },
-      { cause: 'usure', valeur: -usure },
-      { cause: 'chomage', valeur: -freinChomage },
-      { cause: 'inflation', valeur: -freinInflation },
-      { cause: 'impots', valeur: effetImpots },
-      { cause: 'services', valeur: (stats.sante - reperes.sante) * POPULARITE_EFFET_SANTE + (stats.education - reperes.education) * POPULARITE_EFFET_EDUCATION },
-      { cause: 'criminalite', valeur: -Math.max(stats.criminalite - POPULARITE_SEUIL_CRIMINALITE, 0) * POPULARITE_EFFET_CRIMINALITE },
-      { cause: 'bruit', valeur: bruitPopularite },
+      { cause: "lune_de_miel", valeur: luneDeMiel },
+      { cause: "usure", valeur: -usure },
+      { cause: "chomage", valeur: -freinChomage },
+      { cause: "inflation", valeur: -freinInflation },
+      { cause: "impots", valeur: effetImpots },
+      {
+        cause: "services",
+        valeur:
+          (stats.sante - reperes.sante) * POPULARITE_EFFET_SANTE +
+          (stats.education - reperes.education) * POPULARITE_EFFET_EDUCATION,
+      },
+      {
+        cause: "criminalite",
+        valeur:
+          -Math.max(stats.criminalite - POPULARITE_SEUIL_CRIMINALITE, 0) *
+          POPULARITE_EFFET_CRIMINALITE,
+      },
+      { cause: "bruit", valeur: bruitPopularite },
     ],
     POPULARITE_VARIATION_MAX,
     facteurPopularite,
     0,
-    stats.popularite === BORNES.popularite.min || stats.popularite === BORNES.popularite.max,
+    stats.popularite === BORNES.popularite.min ||
+      stats.popularite === BORNES.popularite.max,
   );
 
   // 2. Stabilité : référence du pays, corrigée par la conjoncture politique.
@@ -288,7 +326,8 @@ export function majPolitique(
     difficulte,
     niveauDeJeu,
   );
-  const cleSigneStabilite = cibleStabilite - stats.stabilite < 0 ? 'negatif' : 'positif';
+  const cleSigneStabilite =
+    cibleStabilite - stats.stabilite < 0 ? "negatif" : "positif";
   const facteurStabilite =
     MULTIPLICATEURS_DIFFICULTE[difficulte][cleSigneStabilite] *
     MULTIPLICATEURS_NIVEAU_JEU[niveauDeJeu][cleSigneStabilite];
@@ -303,22 +342,39 @@ export function majPolitique(
   // = convergence vers la stabilité de référence du pays.
   enregistrerConvergence(
     registre,
-    'stabilite',
+    "stabilite",
     stats.stabilite - stabiliteAvant,
     STABILITE_CONVERGENCE,
     reperes.stabilite,
     stabiliteAvant,
     [
-      { cause: 'popularite', valeur: (stats.popularite - POPULARITE_REPERE) * STABILITE_EFFET_POPULARITE },
-      { cause: 'armee', valeur: (stats.soutienArmee - reperes.soutienArmee) * STABILITE_EFFET_ARMEE },
-      { cause: 'liberte', valeur: (stats.liberte - reperes.liberte) * STABILITE_EFFET_LIBERTE },
-      { cause: 'criminalite', valeur: -Math.max(stats.criminalite - reperes.criminalite, 0) * STABILITE_EFFET_CRIMINALITE },
-      { cause: 'bruit', valeur: bruitStabilite },
+      {
+        cause: "popularite",
+        valeur:
+          (stats.popularite - POPULARITE_REPERE) * STABILITE_EFFET_POPULARITE,
+      },
+      {
+        cause: "armee",
+        valeur:
+          (stats.soutienArmee - reperes.soutienArmee) * STABILITE_EFFET_ARMEE,
+      },
+      {
+        cause: "liberte",
+        valeur: (stats.liberte - reperes.liberte) * STABILITE_EFFET_LIBERTE,
+      },
+      {
+        cause: "criminalite",
+        valeur:
+          -Math.max(stats.criminalite - reperes.criminalite, 0) *
+          STABILITE_EFFET_CRIMINALITE,
+      },
+      { cause: "bruit", valeur: bruitStabilite },
     ],
     STABILITE_VARIATION_MAX,
     facteurStabilite,
     0,
-    stats.stabilite === BORNES.stabilite.min || stats.stabilite === BORNES.stabilite.max,
+    stats.stabilite === BORNES.stabilite.min ||
+      stats.stabilite === BORNES.stabilite.max,
   );
 
   // 3. Soutien de l'armée : revient très lentement vers l'équilibre du pays,
@@ -326,7 +382,9 @@ export function majPolitique(
   //    Powell 2012 : mieux payer l'armée réduit le risque de coup d'État).
   const soutienArmeeAvant = stats.soutienArmee;
   const convergenceArmee =
-    (reperes.soutienArmee + eqDefense * SOUTIEN_ARMEE_EFFET_BUDGET - stats.soutienArmee) *
+    (reperes.soutienArmee +
+      eqDefense * SOUTIEN_ARMEE_EFFET_BUDGET -
+      stats.soutienArmee) *
     SOUTIEN_ARMEE_CONVERGENCE;
   const bruitArmee = bruit(gen, SOUTIEN_ARMEE_BRUIT);
   stats.soutienArmee = borne(
@@ -340,7 +398,7 @@ export function majPolitique(
   );
   enregistrerConvergence(
     registre,
-    'soutienArmee',
+    "soutienArmee",
     stats.soutienArmee - soutienArmeeAvant,
     1,
     0,
@@ -348,24 +406,39 @@ export function majPolitique(
     [
       // « pays » = retour vers l'équilibre du pays SANS la part du budget
       // (sinon la part Défense serait comptée deux fois).
-      { cause: 'pays', valeur: convergenceArmee - eqDefense * SOUTIEN_ARMEE_EFFET_BUDGET * SOUTIEN_ARMEE_CONVERGENCE },
-      { cause: 'bruit', valeur: bruitArmee },
+      {
+        cause: "pays",
+        valeur:
+          convergenceArmee -
+          eqDefense * SOUTIEN_ARMEE_EFFET_BUDGET * SOUTIEN_ARMEE_CONVERGENCE,
+      },
+      { cause: "bruit", valeur: bruitArmee },
       // Étape 05 : la cause budgétaire porte le nom du POSTE (plan §6).
-      { cause: 'budget_defense', valeur: eqDefense * SOUTIEN_ARMEE_EFFET_BUDGET * SOUTIEN_ARMEE_CONVERGENCE },
+      {
+        cause: "budget_defense",
+        valeur:
+          eqDefense * SOUTIEN_ARMEE_EFFET_BUDGET * SOUTIEN_ARMEE_CONVERGENCE,
+      },
     ],
     SOUTIEN_ARMEE_VARIATION_MAX,
     1,
     0,
-    stats.soutienArmee === BORNES.soutienArmee.min || stats.soutienArmee === BORNES.soutienArmee.max,
+    stats.soutienArmee === BORNES.soutienArmee.min ||
+      stats.soutienArmee === BORNES.soutienArmee.max,
   );
 
   // 4. Soutien du parlement : suit la popularité, teinté par le pays (corruption, régime).
   const soutienParlementAvant = stats.soutienParlement;
-  const cibleParlement = soutienParlementCible(stats.popularite, stats.corruption, regime);
+  const cibleParlement = soutienParlementCible(
+    stats.popularite,
+    stats.corruption,
+    regime,
+  );
   stats.soutienParlement = borne(
     stats.soutienParlement +
       variationLimitee(
-        (cibleParlement - stats.soutienParlement) * SOUTIEN_PARLEMENT_CONVERGENCE,
+        (cibleParlement - stats.soutienParlement) *
+          SOUTIEN_PARLEMENT_CONVERGENCE,
         SOUTIEN_PARLEMENT_VARIATION_MAX,
       ),
     BORNES.soutienParlement.min,
@@ -373,20 +446,27 @@ export function majPolitique(
   );
   enregistrerConvergence(
     registre,
-    'soutienParlement',
+    "soutienParlement",
     stats.soutienParlement - soutienParlementAvant,
     SOUTIEN_PARLEMENT_CONVERGENCE,
     SOUTIEN_PARLEMENT_BASE,
     soutienParlementAvant,
     [
-      { cause: 'popularite', valeur: stats.popularite * SOUTIEN_PARLEMENT_EFFET_POPULARITE },
-      { cause: 'corruption', valeur: stats.corruption * SOUTIEN_PARLEMENT_EFFET_CORRUPTION },
-      { cause: 'regime', valeur: REGIME_BONUS_PARLEMENT[regime] },
+      {
+        cause: "popularite",
+        valeur: stats.popularite * SOUTIEN_PARLEMENT_EFFET_POPULARITE,
+      },
+      {
+        cause: "corruption",
+        valeur: stats.corruption * SOUTIEN_PARLEMENT_EFFET_CORRUPTION,
+      },
+      { cause: "regime", valeur: REGIME_BONUS_PARLEMENT[regime] },
     ],
     SOUTIEN_PARLEMENT_VARIATION_MAX,
     1,
     0,
-    stats.soutienParlement === BORNES.soutienParlement.min || stats.soutienParlement === BORNES.soutienParlement.max,
+    stats.soutienParlement === BORNES.soutienParlement.min ||
+      stats.soutienParlement === BORNES.soutienParlement.max,
   );
 
   // 5. Tensions sociales (grèves, manifestations) : niveau de départ propre au
@@ -406,28 +486,43 @@ export function majPolitique(
   const tensionsAvant = stats.tensions;
   stats.tensions = borne(
     stats.tensions +
-      variationLimitee((cibleTensions - stats.tensions) * TENSIONS_CONVERGENCE, TENSIONS_VARIATION_MAX),
+      variationLimitee(
+        (cibleTensions - stats.tensions) * TENSIONS_CONVERGENCE,
+        TENSIONS_VARIATION_MAX,
+      ),
     BORNES.tensions.min,
     BORNES.tensions.max,
   );
   enregistrerConvergence(
     registre,
-    'tensions',
+    "tensions",
     stats.tensions - tensionsAvant,
     TENSIONS_CONVERGENCE,
     reperes.tensions,
     tensionsAvant,
     [
-      { cause: 'chomage', valeur: (stats.chomage - reperes.chomage) * TENSIONS_EFFET_CHOMAGE },
-      { cause: 'inflation', valeur: (stats.inflation - reperes.inflation) * TENSIONS_EFFET_INFLATION },
-      { cause: 'popularite', valeur: -(stats.popularite - POPULARITE_REPERE) * TENSIONS_EFFET_POPULARITE },
+      {
+        cause: "chomage",
+        valeur: (stats.chomage - reperes.chomage) * TENSIONS_EFFET_CHOMAGE,
+      },
+      {
+        cause: "inflation",
+        valeur:
+          (stats.inflation - reperes.inflation) * TENSIONS_EFFET_INFLATION,
+      },
+      {
+        cause: "popularite",
+        valeur:
+          -(stats.popularite - POPULARITE_REPERE) * TENSIONS_EFFET_POPULARITE,
+      },
       // Étape 05 : la cause budgétaire porte le nom du POSTE (plan §6).
-      { cause: 'budget_social', valeur: -eqSocial * TENSIONS_EFFET_SOCIAL },
+      { cause: "budget_social", valeur: -eqSocial * TENSIONS_EFFET_SOCIAL },
     ],
     TENSIONS_VARIATION_MAX,
     1,
     0,
-    stats.tensions === BORNES.tensions.min || stats.tensions === BORNES.tensions.max,
+    stats.tensions === BORNES.tensions.min ||
+      stats.tensions === BORNES.tensions.max,
   );
 }
 
@@ -438,26 +533,55 @@ export function majPolitique(
  * Madagascar ≠ France ou Japon) ; révolution si popularité < 15 et stabilité < 20.
  * L'application de ces fins de partie arrive à l'étape 13.
  */
+export function ajusterRisqueCoupDetat<
+  T extends { coupDetat: boolean; probaCoupDetat: number },
+>(
+  risques: T,
+  soutienArmee: number,
+  poidsPilierArmee: number,
+  rolePolitiqueArmee: number,
+): T {
+  let proba =
+    risques.probaCoupDetat *
+    (0.5 + poidsPilierArmee / 100) *
+    (soutienArmee < 30 ? 2 : 1);
+  if (rolePolitiqueArmee <= 5 && soutienArmee >= 30) proba = 0;
+  return {
+    ...risques,
+    probaCoupDetat: proba,
+    coupDetat: risques.coupDetat && proba > 0,
+  };
+}
+
 export function risquesRenversement(
   stats: Statistiques,
   difficulte: Difficulte,
   rolePolitiqueArmee: number,
-): { coupDetat: boolean; revolution: boolean; probaCoupDetat: number; probaRevolution: number; seuils: { armee: number; stabilite: number } } {
+): {
+  coupDetat: boolean;
+  revolution: boolean;
+  probaCoupDetat: number;
+  probaRevolution: number;
+  seuils: { armee: number; stabilite: number };
+} {
   const facteur = MULTIPLICATEURS_DIFFICULTE[difficulte].negatif;
 
   // Seuils propres au pays : plus le rôle politique de l'armée est fort,
   // plus elle intervient tôt et plus sa probabilité est grande.
   const seuilArmee = borne(
-    SEUIL_COUP_ARMEE_BASE + (rolePolitiqueArmee - 50) * SEUIL_COUP_ARMEE_EFFET_ROLE,
+    SEUIL_COUP_ARMEE_BASE +
+      (rolePolitiqueArmee - 50) * SEUIL_COUP_ARMEE_EFFET_ROLE,
     10,
     55,
   );
   const seuilStabilite = borne(
-    SEUIL_COUP_STABILITE_BASE + (rolePolitiqueArmee - 50) * SEUIL_COUP_STABILITE_EFFET_ROLE,
+    SEUIL_COUP_STABILITE_BASE +
+      (rolePolitiqueArmee - 50) * SEUIL_COUP_STABILITE_EFFET_ROLE,
     10,
     40,
   );
-  const probaBaseCoup = COUP_DETAT_PROBA * (PROBA_COUP_EFFET_ROLE + rolePolitiqueArmee / 100);
+  const probaBaseCoup =
+    COUP_DETAT_PROBA * (PROBA_COUP_EFFET_ROLE + rolePolitiqueArmee / 100);
 
   let probaCoupDetat = 0;
   if (stats.soutienArmee < seuilArmee && stats.stabilite < seuilStabilite) {
@@ -469,10 +593,15 @@ export function risquesRenversement(
   }
 
   let probaRevolution = 0;
-  if (stats.popularite < REVOLUTION_SEUIL_POPULARITE && stats.stabilite < REVOLUTION_SEUIL_STABILITE) {
+  if (
+    stats.popularite < REVOLUTION_SEUIL_POPULARITE &&
+    stats.stabilite < REVOLUTION_SEUIL_STABILITE
+  ) {
     probaRevolution =
-      ((REVOLUTION_SEUIL_POPULARITE - stats.popularite) / REVOLUTION_SEUIL_POPULARITE) *
-      ((REVOLUTION_SEUIL_STABILITE - stats.stabilite) / REVOLUTION_SEUIL_STABILITE) *
+      ((REVOLUTION_SEUIL_POPULARITE - stats.popularite) /
+        REVOLUTION_SEUIL_POPULARITE) *
+      ((REVOLUTION_SEUIL_STABILITE - stats.stabilite) /
+        REVOLUTION_SEUIL_STABILITE) *
       REVOLUTION_PROBA *
       facteur;
   }
@@ -482,6 +611,9 @@ export function risquesRenversement(
     revolution: probaRevolution >= RISQUE_PROBA_ALERTE,
     probaCoupDetat: Math.min(probaCoupDetat, 0.95),
     probaRevolution: Math.min(probaRevolution, 0.95),
-    seuils: { armee: arrondi(seuilArmee, 1), stabilite: arrondi(seuilStabilite, 1) },
+    seuils: {
+      armee: arrondi(seuilArmee, 1),
+      stabilite: arrondi(seuilStabilite, 1),
+    },
   };
 }

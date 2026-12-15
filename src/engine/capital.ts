@@ -156,7 +156,7 @@ export function effetsDiscours(etat: GameState): {
 } {
   const effets: EffetDiffere[] = DISCOURS_EFFETS_POPULARITE.map((delta, i) => ({
     id: `discours-${etat.tour}-${i}`,
-    effet: { cle: 'popularite', delta },
+    effet: { cle: 'popularite', delta: delta * ((etat.promesses?.credibilite ?? 50) / 50) },
     delaiMois: DISCOURS_EFFETS_DELAIS_MOIS[i],
     echeanceMois: etat.tour + DISCOURS_EFFETS_DELAIS_MOIS[i],
     applique: false,

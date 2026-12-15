@@ -1,13 +1,47 @@
-import { create } from 'zustand';
-import { initialiserPartie, nextTurn, rapportDepart, validerBudget } from '../engine/simulation';
-import { CAPITAL_DEPART, RAPPORTS_GARDES, VERSION_ETAT } from '../engine/constants';
-import { ACTION_DISCOURS_NATION, depenserCapital, effetsDiscours } from '../engine/capital';
-import { budgetVide } from '../engine/budget';
-import type { BudgetDetaille, Country, GameState, ModeDepart, NiveauDeJeu, President, RapportMensuel } from '../engine/types';
-import { sauvegarder } from '../utils/storage';
-import { creerParlementPays, soutienParlementDepart, proposerLoi as moteurProposerLoi, lancerOutil as moteurOutil, appliquerNominationPremierMinistre, abrogerLoi as moteurAbrogerLoi, voterBudgetAnnuel as moteurVoterBudget, ratifierLoi as moteurRatifier } from '../engine/parlement';
-import type { OutilInstitutionnel } from '../data/institutions';
-import type { Emplacement } from '../utils/storage';
+import { create } from "zustand";
+import {
+  initialiserPartie,
+  nextTurn,
+  rapportDepart,
+  validerBudget,
+} from "../engine/simulation";
+import {
+  CAPITAL_DEPART,
+  RAPPORTS_GARDES,
+  VERSION_ETAT,
+} from "../engine/constants";
+import {
+  ACTION_DISCOURS_NATION,
+  depenserCapital,
+  effetsDiscours,
+} from "../engine/capital";
+import { appliquerReactions, reactionsBudget } from "../engine/groupes";
+import { reprimer as moteurReprimer } from "../engine/rue";
+import { initialiserSociete } from "../engine/societe";
+import { creerPromesse } from "../engine/promesses";
+import { budgetVide } from "../engine/budget";
+import type {
+  BudgetDetaille,
+  Country,
+  GameState,
+  ModeDepart,
+  NiveauDeJeu,
+  President,
+  RapportMensuel,
+} from "../engine/types";
+import { sauvegarder } from "../utils/storage";
+import {
+  creerParlementPays,
+  soutienParlementDepart,
+  proposerLoi as moteurProposerLoi,
+  lancerOutil as moteurOutil,
+  appliquerNominationPremierMinistre,
+  abrogerLoi as moteurAbrogerLoi,
+  voterBudgetAnnuel as moteurVoterBudget,
+  ratifierLoi as moteurRatifier,
+} from "../engine/parlement";
+import type { OutilInstitutionnel } from "../data/institutions";
+import type { Emplacement } from "../utils/storage";
 
 /** État de la partie au démarrage : janvier 2026, 1 tour = 1 mois. */
 const DATE_DEBUT = { mois: 1, annee: 2026 } as const;
@@ -47,17 +81,49 @@ interface EtatJeu {
    * de prix de la TVA/accises est stocké dans l'état). UNIQUE lieu de
    * validation : le bouton Valider de l'écran Budget.
    */
-  validerBudget: (budget: BudgetDetaille) => { accepte: boolean; raison: string };
+  validerBudget: (budget: BudgetDetaille) => {
+    accepte: boolean;
+    raison: string;
+  };
   /** Propose une loi et l'inscrit au prochain vote institutionnel. */
-  proposerLoi: (id: string, negociation?: number) => { ok: boolean; raison: string; prevision?: { pour: number; total: number; seuil: number; probabilite: number; adoptee: boolean } };
+  proposerLoi: (
+    id: string,
+    negociation?: number,
+  ) => {
+    ok: boolean;
+    raison: string;
+    prevision?: {
+      pour: number;
+      total: number;
+      seuil: number;
+      probabilite: number;
+      adoptee: boolean;
+    };
+  };
   /** Utilise un pouvoir constitutionnel disponible dans le pays. */
-  utiliserOutil: (outil: OutilInstitutionnel, loiId?: string) => { ok: boolean; raison: string };
+  utiliserOutil: (
+    outil: OutilInstitutionnel,
+    loiId?: string,
+  ) => { ok: boolean; raison: string };
   /** Ratifie une ordonnance ou une mesure temporaire avant sa caducité. */
-  ratifierLoi: (id: string) => { ok: boolean; raison: string; adopte?: boolean };
+  ratifierLoi: (id: string) => {
+    ok: boolean;
+    raison: string;
+    adopte?: boolean;
+  };
   /** Abroge une loi en vigueur, avec une dépense de capital politique. */
   abrogerLoi: (id: string) => { ok: boolean; raison: string };
   /** Organise le vote du budget au mois prévu par les institutions. */
   voterBudgetAnnuel: () => { ok: boolean; raison: string; adopte?: boolean };
+  /** Réprime une manifestation ou grève en cours (coût de 20 capital). */
+  reprimer: () => {
+    ok: boolean;
+    raison: string;
+    succes?: boolean;
+    chance?: number;
+  };
+  /** Fait une promesse publique (maximum trois en cours). */
+  fairePromesse: (id: string) => { ok: boolean; raison: string };
   /** Dépose une motion de censure (vote au tour suivant). */
   /** Choisit un des trois candidats fictifs au poste de Premier ministre. */
   nommerPremierMinistre: (nom: string) => void;
@@ -72,7 +138,9 @@ interface EtatJeu {
   /** Enregistre la partie courante dans la sauvegarde automatique. */
   sauvegarderAuto: () => Promise<boolean>;
   /** Enregistre la partie courante dans un emplacement manuel. */
-  sauvegarderDans: (emplacement: Exclude<Emplacement, 'auto'>) => Promise<boolean>;
+  sauvegarderDans: (
+    emplacement: Exclude<Emplacement, "auto">,
+  ) => Promise<boolean>;
 }
 
 /**
@@ -84,11 +152,21 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
   partie: null,
   rapport: null,
   rapports: [],
-  demarrerPartie: (pays, president, modeDepart: ModeDepart = 'classique', niveauDeJeu: NiveauDeJeu = 'réaliste') => {
-    const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays, modeDepart);
+  demarrerPartie: (
+    pays,
+    president,
+    modeDepart: ModeDepart = "classique",
+    niveauDeJeu: NiveauDeJeu = "réaliste",
+  ) => {
+    const { statistiques, politiqueFiscale, reperes } = initialiserPartie(
+      pays,
+      modeDepart,
+    );
     const parlement = creerParlementPays(pays.id);
     const soutienInitial = soutienParlementDepart(pays.id);
-    if (soutienInitial !== undefined) statistiques.soutienParlement = soutienInitial;
+    if (soutienInitial !== undefined)
+      statistiques.soutienParlement = soutienInitial;
+    const societe = initialiserSociete({ pays, statistiques, tour: 0 });
     const partie: GameState = {
       version: VERSION_ETAT,
       pays,
@@ -114,8 +192,14 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
       // Étape 07 : événements actifs par défaut dans le jeu (plan §1.1), état
       // des événements vide au départ (§9).
       evenementsActifs: true,
-      evenements: { enCours: [], historique: [], derniereApparition: {}, drapeaux: [] },
+      evenements: {
+        enCours: [],
+        historique: [],
+        derniereApparition: {},
+        drapeaux: [],
+      },
       parlement,
+      ...societe,
     };
     // Correction A1 : un premier briefing + un premier sondage au mois 1,
     // avant tout tour (la partie démarre en pause, briefing ouvert).
@@ -125,12 +209,16 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
   chargerPartie: (partie, rapports) => {
     const historique = rapports.slice(0, RAPPORTS_GARDES);
     const rapport = historique[0] ?? rapportDepart(partie);
-    set({ partie, rapport, rapports: historique.length ? historique : [rapport] });
+    set({
+      partie,
+      rapport,
+      rapports: historique.length ? historique : [rapport],
+    });
   },
   sauvegarderAuto: async () => {
     const { partie, rapports } = get();
     if (!partie) return false;
-    return sauvegarder('auto', partie, rapports);
+    return sauvegarder("auto", partie, rapports);
   },
   sauvegarderDans: async (emplacement) => {
     const { partie, rapports } = get();
@@ -161,7 +249,8 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
   faireDiscours: () => {
     const etat = get();
     const partie = etat.partie;
-    if (!partie) return { accepte: false, raison: 'erreur_action_inconnue', capital: 0 };
+    if (!partie)
+      return { accepte: false, raison: "erreur_action_inconnue", capital: 0 };
     // Validation + dépense : `depenserCapital` est l'unique fonction de dépense.
     const res = depenserCapital(partie, ACTION_DISCOURS_NATION);
     if (!res.accepte) return res;
@@ -180,27 +269,32 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
   validerBudget: (budget) => {
     const etat = get();
     const partie = etat.partie;
-    if (!partie) return { accepte: false, raison: 'erreur_action_inconnue' };
+    if (!partie) return { accepte: false, raison: "erreur_action_inconnue" };
     // Validation + dépense : `validerBudget` déduit le capital et stocke le
     // choc de prix pour 12 mois (le budget s'applique au début du mois suivant).
     const res = validerBudget(partie, budget);
-    if (!res.accepte || !res.etat) return { accepte: false, raison: res.raison };
+    if (!res.accepte || !res.etat)
+      return { accepte: false, raison: res.raison };
     set({ partie: res.etat });
-    return { accepte: true, raison: '' };
+    return { accepte: true, raison: "" };
   },
   proposerLoi: (id, negociation = 0) => {
     const partie = get().partie;
-    if (!partie) return { ok: false, raison: 'partie_absente' };
+    if (!partie) return { ok: false, raison: "partie_absente" };
     const resultat = moteurProposerLoi(partie, id, negociation);
     if (resultat.ok && resultat.etat) {
       set({ partie: resultat.etat });
       void get().sauvegarderAuto();
     }
-    return { ok: resultat.ok, raison: resultat.raison, prevision: resultat.prevision };
+    return {
+      ok: resultat.ok,
+      raison: resultat.raison,
+      prevision: resultat.prevision,
+    };
   },
   utiliserOutil: (outil, loiId) => {
     const partie = get().partie;
-    if (!partie) return { ok: false, raison: 'partie_absente' };
+    if (!partie) return { ok: false, raison: "partie_absente" };
     const resultat = moteurOutil(partie, outil, loiId);
     if (resultat.ok && resultat.etat) {
       set({ partie: resultat.etat });
@@ -210,24 +304,82 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
   },
   ratifierLoi: (id) => {
     const partie = get().partie;
-    if (!partie) return { ok: false, raison: 'partie_absente' };
+    if (!partie) return { ok: false, raison: "partie_absente" };
     const resultat = moteurRatifier(partie, id);
-    if (resultat.ok && resultat.etat) { set({ partie: resultat.etat }); void get().sauvegarderAuto(); }
-    return { ok: resultat.ok, raison: resultat.raison, adopte: resultat.adopte };
+    if (resultat.ok && resultat.etat) {
+      set({ partie: resultat.etat });
+      void get().sauvegarderAuto();
+    }
+    return {
+      ok: resultat.ok,
+      raison: resultat.raison,
+      adopte: resultat.adopte,
+    };
   },
   abrogerLoi: (id) => {
     const partie = get().partie;
-    if (!partie) return { ok: false, raison: 'partie_absente' };
+    if (!partie) return { ok: false, raison: "partie_absente" };
     const resultat = moteurAbrogerLoi(partie, id);
-    if (resultat.ok && resultat.etat) { set({ partie: resultat.etat }); void get().sauvegarderAuto(); }
+    if (resultat.ok && resultat.etat) {
+      set({ partie: resultat.etat });
+      void get().sauvegarderAuto();
+    }
     return { ok: resultat.ok, raison: resultat.raison };
   },
   voterBudgetAnnuel: () => {
     const partie = get().partie;
-    if (!partie) return { ok: false, raison: 'partie_absente' };
+    if (!partie) return { ok: false, raison: "partie_absente" };
     const resultat = moteurVoterBudget(partie);
-    if (resultat.ok && resultat.etat) { set({ partie: resultat.etat }); void get().sauvegarderAuto(); }
-    return { ok: resultat.ok, raison: resultat.raison, adopte: resultat.adopte };
+    if (resultat.ok && resultat.etat) {
+      let prochain = resultat.etat;
+      if (
+        resultat.adopte &&
+        partie.parlement?.budgetReference &&
+        prochain.groupes
+      ) {
+        const ancien = {
+          ...partie.budget,
+          variationsImpots: partie.parlement.budgetReference.variationsImpots,
+          variationsPostes: partie.parlement.budgetReference.variationsPostes,
+        };
+        prochain = appliquerReactions(
+          prochain,
+          reactionsBudget(ancien, prochain.budget),
+        );
+      }
+      set({ partie: prochain });
+      void get().sauvegarderAuto();
+    }
+    return {
+      ok: resultat.ok,
+      raison: resultat.raison,
+      adopte: resultat.adopte,
+    };
+  },
+  reprimer: () => {
+    const partie = get().partie;
+    if (!partie) return { ok: false, raison: "partie_absente" };
+    const resultat = moteurReprimer(partie);
+    if (resultat.ok && resultat.etat) {
+      set({ partie: resultat.etat });
+      void get().sauvegarderAuto();
+    }
+    return {
+      ok: resultat.ok,
+      raison: resultat.raison,
+      succes: resultat.succes,
+      chance: resultat.chance,
+    };
+  },
+  fairePromesse: (id) => {
+    const partie = get().partie;
+    if (!partie) return { ok: false, raison: "partie_absente" };
+    const resultat = creerPromesse(partie, id);
+    if (resultat.ok && resultat.etat) {
+      set({ partie: resultat.etat });
+      void get().sauvegarderAuto();
+    }
+    return { ok: resultat.ok, raison: resultat.raison };
   },
   nommerPremierMinistre: (nom) => {
     const partie = get().partie;
@@ -242,7 +394,9 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
       const enCours = partie.evenements.enCours.map((e) =>
         e.id === evenementId ? { ...e, choix: choixIndex } : e,
       );
-      return { partie: { ...partie, evenements: { ...partie.evenements, enCours } } };
+      return {
+        partie: { ...partie, evenements: { ...partie.evenements, enCours } },
+      };
     });
   },
 }));

@@ -3,32 +3,38 @@
  * Ces types sont la base de toutes les données du jeu (voir cahier des charges, parties 2.2 et 2.3).
  */
 
-import type { CauseStat } from './causes';
+import type { CauseStat } from "./causes";
 
 /** Langues du jeu. */
-export type Langue = 'fr' | 'en';
+export type Langue = "fr" | "en";
 
 /** Continents (clés traduites dans src/i18n). */
-export type Continent = 'afrique' | 'europe' | 'asie' | 'amerique_nord' | 'amerique_sud' | 'oceanie';
+export type Continent =
+  | "afrique"
+  | "europe"
+  | "asie"
+  | "amerique_nord"
+  | "amerique_sud"
+  | "oceanie";
 
 /** Régimes politiques (clés traduites dans src/i18n). */
 export type Regime =
-  | 'republique_presidentielle'
-  | 'republique_parlementaire'
-  | 'republique_semi_presidentielle'
-  | 'monarchie_parlementaire'
-  | 'monarchie_constitutionnelle'
-  | 'monarchie_absolue'
-  | 'parti_unique';
+  | "republique_presidentielle"
+  | "republique_parlementaire"
+  | "republique_semi_presidentielle"
+  | "monarchie_parlementaire"
+  | "monarchie_constitutionnelle"
+  | "monarchie_absolue"
+  | "parti_unique";
 
 /** Niveaux de difficulté d'une partie. */
-export type Difficulte = 'facile' | 'normal' | 'difficile';
+export type Difficulte = "facile" | "normal" | "difficile";
 
 /** Idéologies politiques du président. */
-export type Ideologie = 'gauche' | 'centre' | 'droite' | 'autoritaire';
+export type Ideologie = "gauche" | "centre" | "droite" | "autoritaire";
 
 /** Genre du président. */
-export type Genre = 'feminin' | 'masculin';
+export type Genre = "feminin" | "masculin";
 
 /**
  * Mode de départ d'une partie (docs/profils_pays.md) :
@@ -36,47 +42,51 @@ export type Genre = 'feminin' | 'masculin';
  * pays au 1er janvier 2026 ; « classique » = institutions normales du pays,
  * sans crise particulière au départ.
  */
-export type ModeDepart = 'reel_2026' | 'classique';
+export type ModeDepart = "reel_2026" | "classique";
 
 /** Types de systèmes politiques (docs/profils_pays.md, section 3). */
 export type TypeSystemePolitique =
-  | 'presidentiel'
-  | 'semi_presidentiel'
-  | 'parlementaire'
-  | 'monarchie_constitutionnelle_forte'
-  | 'monarchie_absolue'
-  | 'parti_unique';
+  | "presidentiel"
+  | "semi_presidentiel"
+  | "parlementaire"
+  | "monarchie_constitutionnelle_forte"
+  | "monarchie_absolue"
+  | "parti_unique";
 
 /** Mode de scrutin pour l'élection du dirigeant (feuille de route §2.3). */
 export type ModeScrutin =
-  | 'direct_1_tour'
-  | 'direct_2_tours'
-  | 'grands_electeurs'
-  | 'elu_par_parlement'
-  | 'aucune_election';
+  | "direct_1_tour"
+  | "direct_2_tours"
+  | "grands_electeurs"
+  | "elu_par_parlement"
+  | "aucune_election";
 
 /** Limite de mandats du dirigeant (feuille de route §2.3). */
-export type LimiteMandats = '2_consecutifs' | '2_a_vie' | '1_unique' | 'illimite';
+export type LimiteMandats =
+  | "2_consecutifs"
+  | "2_a_vie"
+  | "1_unique"
+  | "illimite";
 
 /** Niveaux de jeu (choix du joueur) : aide et sévérité du hasard (feuille de route §2.2). */
-export type NiveauDeJeu = 'decouverte' | 'réaliste' | 'impitoyable';
+export type NiveauDeJeu = "decouverte" | "réaliste" | "impitoyable";
 
 /** Comment le joueur peut perdre le pouvoir dans ce pays. */
 export type ModePertePouvoir =
-  | 'election'
-  | 'election_legislative'
-  | 'election_intermediaire'
-  | 'motion_censure'
-  | 'coalition_perdue'
-  | 'destitution'
-  | 'revolution'
-  | 'coup_etat'
-  | 'coup_etat_palais'
-  | 'destabilisation_elites'
-  | 'congres_parti'
-  | 'instabilite_sociale'
-  | 'demission_interne_parti'
-  | 'succession_familiale';
+  | "election"
+  | "election_legislative"
+  | "election_intermediaire"
+  | "motion_censure"
+  | "coalition_perdue"
+  | "destitution"
+  | "revolution"
+  | "coup_etat"
+  | "coup_etat_palais"
+  | "destabilisation_elites"
+  | "congres_parti"
+  | "instabilite_sociale"
+  | "demission_interne_parti"
+  | "succession_familiale";
 
 /** Nom traduit en français et en anglais (les données viennent des fichiers JSON). */
 export interface NomTraduit {
@@ -341,7 +351,7 @@ export interface IndicateurRealiste {
   /** Date de vérification (AAAA-MM). */
   date_verification: string;
   /** Statut : verifie / estimation / a_verifier. */
-  statut: 'verifie' | 'estimation' | 'a_verifier';
+  statut: "verifie" | "estimation" | "a_verifier";
 }
 
 /** Indicateurs de réalisme du pays (feuille de route §2.4). */
@@ -534,13 +544,13 @@ export interface ProfilPays {
 
 /** Catégorie d'un événement (pour le tri et l'affichage). */
 export type CategorieEvenement =
-  | 'catastrophe'
-  | 'economie'
-  | 'politique'
-  | 'social'
-  | 'international'
-  | 'securite'
-  | 'personnel';
+  | "catastrophe"
+  | "economie"
+  | "politique"
+  | "social"
+  | "international"
+  | "securite"
+  | "personnel";
 
 /** Effets nommés d'un choix : deltas sur les statistiques (ex. « pop : −3 »). */
 export type EffetsStats = Partial<Record<keyof Statistiques, number>>;
@@ -599,6 +609,8 @@ export interface EffetDiffereChoix {
 /** Un choix possible d'un événement (§3). */
 export interface ChoixEvenement {
   texte: NomTraduit;
+  /** Réactions facultatives des groupes, absentes des événements historiques par défaut. */
+  groupes?: Record<string, number>;
   /** Coût fixe en capital politique, identique à tous les niveaux de jeu. */
   coutCapital: number;
   /** Dépense ponctuelle en % du PIB (optionnel). */
@@ -665,7 +677,11 @@ export interface Evenement {
   /** Index du choix appliqué si le joueur ne répond pas (audit, mode auto). */
   choixParDefaut: number;
   /** Contexte historique (obligatoire pour les événements par pays). */
-  contexteHistorique?: { texte: NomTraduit; source: string; dateVerification: string };
+  contexteHistorique?: {
+    texte: NomTraduit;
+    source: string;
+    dateVerification: string;
+  };
 }
 
 /** Un événement en cours de crise (phase active) ou en attente de choix. */
@@ -782,40 +798,175 @@ export interface EffetDiffere {
   /** Identifiant de la cause enregistrée dans le rapport (ex. « discours_nation »).
    *  Défaut « effet_differe » pour un effet générique. */
   cause?: string;
+  /** Variation de crédibilité appliquée en même temps que l'effet différé. */
+  deltaCredibilite?: number;
 }
 
 /**
  * État complet d'une partie en cours : le pays gouverné, le président,
  * la date du jeu et toutes les statistiques calculées par le moteur.
  */
-export type CampParlementaire = 'gouvernement' | 'allie' | 'opposition' | 'opposition_radicale';
-export type FamillePolitique = 'gauche_radicale' | 'gauche' | 'centre' | 'droite' | 'droite_nationaliste' | 'regionaliste' | 'parti_du_pouvoir';
-export interface PartiParlementaire { id: string; nom: string; sieges: number; camp: CampParlementaire; famille: FamillePolitique; sourceFamille: string; }
-export interface ChambreParlementaire { nom: string; total: number; seuil: number | null; source: string; partis: PartiParlementaire[]; }
-export interface LoiEnAttente { id: string; echeanceTour: number; capitalDepense: number; statut: 'vote' | 'decret' | 'mesure_provisoire' | 'ordonnance' | 'decret_loi' | 'dnu'; ratifiee?: boolean; }
-export interface LoiActive { id: string; moisRestants: number; moisEcoules: number; }
+export type CampParlementaire =
+  | "gouvernement"
+  | "allie"
+  | "opposition"
+  | "opposition_radicale";
+export type FamillePolitique =
+  | "gauche_radicale"
+  | "gauche"
+  | "centre"
+  | "droite"
+  | "droite_nationaliste"
+  | "regionaliste"
+  | "parti_du_pouvoir";
+export interface PartiParlementaire {
+  id: string;
+  nom: string;
+  sieges: number;
+  camp: CampParlementaire;
+  famille: FamillePolitique;
+  sourceFamille: string;
+}
+export interface ChambreParlementaire {
+  nom: string;
+  total: number;
+  seuil: number | null;
+  source: string;
+  partis: PartiParlementaire[];
+}
+export interface LoiEnAttente {
+  id: string;
+  echeanceTour: number;
+  capitalDepense: number;
+  statut:
+    | "vote"
+    | "decret"
+    | "mesure_provisoire"
+    | "ordonnance"
+    | "decret_loi"
+    | "dnu";
+  ratifiee?: boolean;
+}
+export interface LoiActive {
+  id: string;
+  moisRestants: number;
+  moisEcoules: number;
+}
 export interface EtatParlement {
-  chambres: ChambreParlementaire[]; siegesInitiaux: ChambreParlementaire[];
-  loisEnVigueur: string[]; loisEnNavette: string[]; loisActives: LoiActive[];
-  decretsEnAttente: LoiEnAttente[]; compteur49_3Session: number;
-  derniereDissolution: number | null; dateDernieresElections: DateJeu | null;
-  electionAnticipee: { echeanceTour: number; siegesParParti: Record<string, number> } | null;
+  chambres: ChambreParlementaire[];
+  siegesInitiaux: ChambreParlementaire[];
+  loisEnVigueur: string[];
+  loisEnNavette: string[];
+  loisActives: LoiActive[];
+  decretsEnAttente: LoiEnAttente[];
+  compteur49_3Session: number;
+  derniereDissolution: number | null;
+  dateDernieresElections: DateJeu | null;
+  electionAnticipee: {
+    echeanceTour: number;
+    siegesParParti: Record<string, number>;
+  } | null;
   motionCensure: { echeanceTour: number; cause: string; loiId?: string } | null;
   referendum: { loiId: string; echeanceTour: number } | null;
-  budgetStatut: 'normal' | 'shutdown' | 'ordonnance_70j' | 'provisoire' | 'douziemes' | 'gestion_provisoire' | 'vote';
+  budgetStatut:
+    | "normal"
+    | "shutdown"
+    | "ordonnance_70j"
+    | "provisoire"
+    | "douziemes"
+    | "gestion_provisoire"
+    | "vote";
   budgetVoteAnnee: number | null;
   loisVeto: string[];
   loisAnnulees: string[];
   /** Budget voté de référence; variations postérieures déclenchent le vote annuel. */
-  budgetReference: { variationsImpots: Record<CleImpot, number>; variationsPostes: Record<ClePoste, number> };
+  budgetReference: {
+    variationsImpots: Record<CleImpot, number>;
+    variationsPostes: Record<ClePoste, number>;
+  };
   budgetMoisBloquesConsecutifs: number;
-  budgetCause: 'parlement:budget_reconduit' | null;
+  budgetCause: "parlement:budget_reconduit" | null;
   /** Delta fiscal réellement appliqué par chaque loi, pour annulation exacte. */
   effetsFiscauxLois: Record<string, { cle: CleImpot; delta: number }>;
   vetosEnAttente: Array<{ loiId: string; echeanceTour: number }>;
   ralliements: Record<string, number>;
   premierMinistre?: string;
   nominationRequise?: boolean;
+}
+
+/** Groupes sociaux démographiques et d'influence de l'étape 10. */
+export type IdGroupe =
+  | "peuple"
+  | "pauvres"
+  | "riches"
+  | "jeunes"
+  | "agriculteurs"
+  | "ouvriers"
+  | "religieux"
+  | "armee"
+  | "opposition"
+  | "medias"
+  | "investisseurs_etrangers";
+/** État mensuel d'un groupe social. */
+export interface EtatGroupe {
+  satisfaction: number;
+  poidsElectoral: number;
+  influence: number;
+  ecartDepart: number;
+  reactions: Record<string, number>;
+}
+/** État des groupes sociaux d'un pays. */
+export interface EtatGroupes {
+  groupes: Record<IdGroupe, EtatGroupe>;
+}
+/** Piliers du pouvoir politique. */
+export type IdPilier =
+  | "peuple"
+  | "armee"
+  | "police"
+  | "elites"
+  | "religieux"
+  | "parti"
+  | "etranger"
+  | "royal";
+/** État d'un pilier du pouvoir. */
+export interface Pilier {
+  id: IdPilier;
+  satisfaction: number;
+  poids: number;
+}
+/** État des piliers et du risque de renversement. */
+export interface EtatPiliers {
+  piliers: Pilier[];
+  poidsLache: number;
+  moisPoidsLache: number;
+  criseRegime: boolean;
+  renverse: boolean;
+}
+/** Promesse publique en cours d'évaluation. */
+export interface PromesseEnCours {
+  id: string;
+  faiteAuTour: number;
+  echeanceTour: number;
+  reference: number;
+  tauxImpotsReference?: number;
+  variationsImpotsReference?: Record<string, number>;
+}
+/** État des promesses, dont la date de fin des dernières promesses par thème. */
+export interface EtatPromesses {
+  enCours: PromesseEnCours[];
+  credibilite: number;
+  electionsTenues: boolean;
+  dernieresFins?: Record<string, number>;
+}
+/** État des mouvements de rue et des manifestations. */
+export interface EtatRue {
+  manifestationEnCours: boolean;
+  greveEnCours: boolean;
+  martyrsJusquAuTour: number;
+  manifestations: number;
+  greves: number;
+  crisesRegime: number;
 }
 
 export interface GameState {
@@ -881,6 +1032,12 @@ export interface GameState {
   evenements?: EtatEvenements;
   /** Tour où le budget a été validé (pour le briefing du mois d'application). */
   budgetValideAuTour?: number;
+  /** Étape 10 partie 1 : groupes, piliers, rue et promesses (écran ajouté en partie 2). */
+  groupes?: EtatGroupes;
+  piliers?: EtatPiliers;
+  loyautePolice?: number;
+  promesses?: EtatPromesses;
+  rue?: EtatRue;
 }
 
 /** Un changement d'une statistique, pour le rapport mensuel. */
@@ -955,13 +1112,27 @@ export interface RapportMensuel {
 /* ------------------------------------------------------------------ */
 
 /** Impots modifiables par le joueur. */
-export type CleImpot = 'ir' | 'is' | 'cotisations' | 'tva' | 'accises' | 'douane' | 'autresImpots';
+export type CleImpot =
+  | "ir"
+  | "is"
+  | "cotisations"
+  | "tva"
+  | "accises"
+  | "douane"
+  | "autresImpots";
 /** Recettes non modifiables (dependent du petrole et des entreprises publiques). */
-export type CleRecetteFixe = 'petrole' | 'nonFiscal';
+export type CleRecetteFixe = "petrole" | "nonFiscal";
 /** Toutes les lignes de recettes (tableau R). */
 export type CleRecette = CleImpot | CleRecetteFixe;
 /** Postes de depenses (tableau D, hors interets). */
-export type ClePoste = 'sante' | 'education' | 'defense' | 'securite' | 'social' | 'economie' | 'administration';
+export type ClePoste =
+  | "sante"
+  | "education"
+  | "defense"
+  | "securite"
+  | "social"
+  | "economie"
+  | "administration";
 
 /** Un choc de prix TVA/accises : points d'inflation, et mois restant a appliquer. */
 export interface ChocPrix {

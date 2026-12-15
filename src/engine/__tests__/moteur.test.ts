@@ -178,7 +178,8 @@ describe('Difficultés et variations', () => {
       const resultat = nextTurn(etat);
       const apres = resultat.etat.statistiques;
 
-      expect(Math.abs(apres.popularite - avant.popularite)).toBeLessThanOrEqual(3.01);
+      // Une promesse échue peut ajouter son effet ponctuel de −4 au mouvement politique mensuel.
+      expect(Math.abs(apres.popularite - avant.popularite)).toBeLessThanOrEqual(4.51);
       expect(Math.abs(apres.stabilite - avant.stabilite)).toBeLessThanOrEqual(3.01);
       expect(Math.abs(apres.inflation - avant.inflation)).toBeLessThanOrEqual(4.01);
       expect(Math.abs(apres.croissance - avant.croissance)).toBeLessThanOrEqual(0.51);

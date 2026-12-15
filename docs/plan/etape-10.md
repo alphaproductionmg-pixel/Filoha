@@ -251,3 +251,19 @@ perdre `popularité × (0,5 + influenceMedias/100)`. La loi « censure d'interne
 - `a_verifier.md` : SAU pauvreté (estimation), MAR données de 2013.
 - Pousser sur la branche, ouvrir la PR, donner le **lien de la PR et le commit**.
   Ne pas écrire « terminé » avant le push.
+
+## Précisions du 14/12/2026
+
+- **P1 (§3b)** : agriculteurs = emploi agricole × tauxEmploi × 0,5, même facteur 0,5 que les ouvriers.
+- **P2 (§3c)** : Opposition = 100 − soutienParlementDepart de l’étape 09; CHN et SAU = 5; MDG (fonction undefined, parlement de transition) = 100 − statistiques.soutienParlement de départ; plancher 5 (EGY = 5).
+- **P3 (§3c)** : riches SAU sans donnée « 10 % les plus riches » : valeur 30.
+- **P4 (§4)** : chômage total = statistiques.chomage de départ du moteur; les quatre groupes d’influence ont un écart de départ nul.
+- **P5 (§4)** : choix d’événement sans champ `groupes` aujourd’hui; ajouter `groupes?: Record<string, number>` optionnel au type et le lire si présent; aucune valeur inventée pour les événements existants.
+- **P6 (§4)** : l’étape 08 n’est pas fusionnée; prévoir `ajouterReaction(etat, groupe, valeur, cause)` réutilisable, brancher les ministres après fusion de 08.
+- **P7 (§4, budget)** : à l’adoption (vote, 49.3, automatique ou reconduction étape 09), chaque variation modifiée depuis le budget précédent donne (nouvelle − ancienne)/5, bornée −10…+10, une fois : santé → pauvres; éducation → jeunes; défense → armée; social → pauvres et agriculteurs. IR relevé de X points → riches −X/5; TVA relevée de X points → pauvres −X/5 (baisse inverse). Les lois fiscales de l’étape 09 passent par `reactionsGroupes`, sans double compte.
+- **P8 (§4, lois)** : à l’entrée en vigueur, chaque groupe reçoit `reactionsGroupes × 5`, cause `loi:<id>`. Pour les groupes de population, retirer la moyenne pondérée par les poids électoraux avant application afin de ne pas changer la popularité totale (déjà affectée par l’effet `popularite` de la loi). Groupes d’influence : pas de recentrage. Budget, répression, promesses et événements : pas de recentrage.
+- **P9 (§5, coup d’État)** : prendre `rapport.risques.probaCoupDetat` de `politics.ts`; si le risque est déjà positif pour FRA, DEU, JPN ou USA avec soutien de l’armée ≥30, le mettre à zéro et consigner dans le JOURNAL les pays touchés.
+- **P10 (§5, partenaires étrangers)** : poids 70 pour MDG, EGY, ARG, sinon 20; satisfaction initiale 70 pour le programme FMI MDG/EGY/ARG, sinon 50.
+- **P11 (§9, sauvegarde)** : `VERSION_ETAT` 10 → 11; migration v10 → v11 avec valeurs de départ (groupes, piliers, loyauté de la police, crédibilité, promesses); MDG commence avec « Organiser des élections », échéance 2027-09. Si l’étape 08 est fusionnée avant cette partie, demander le passage en 12.
+
+**Périmètre de cette partie** : moteur, données, store et tests uniquement; aucun fichier de `src/screens/`, `src/components/` ou `src/ui/` ne doit être modifié. L’écran Société sera réalisé en partie 2 après l’étape Apparence.
