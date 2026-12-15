@@ -150,6 +150,28 @@ describe("Interface des choix de fin de mandat (étape 13)", () => {
   });
 });
 
+describe("Habitudes différées et soins à l'étranger (étape 13B)", () => {
+  it("applique l'arrêt du tabac seulement après douze tours complets", () => {
+    useJeuStore.getState().demarrerPartie(paysParId("FRA")!, PRESIDENT_TEST);
+    useJeuStore.setState((state) => ({ partie: { ...state.partie!, vieDetailleeActive: true, habitudes: { ...state.partie!.habitudes!, fumeur: true, etapeArretTabac: 0 } } }));
+    useJeuStore.getState().configurerVie({ habitudes: { ...useJeuStore.getState().partie!.habitudes!, fumeur: false } });
+    expect(useJeuStore.getState().partie?.habitudes?.fumeur).toBe(true);
+    expect(useJeuStore.getState().partie?.moisHabitudesEnAttente).toBe(0);
+    for (let i = 0; i < 12; i += 1) useJeuStore.getState().avancerTour();
+    expect(useJeuStore.getState().partie?.habitudes?.fumeur).toBe(false);
+    expect(useJeuStore.getState().partie?.habitudes?.etapeArretTabac).toBe(1);
+  });
+
+  it("refuse un second soin à l'étranger dans le même mois sans changer la santé", () => {
+    useJeuStore.getState().demarrerPartie(paysParId("FRA")!, PRESIDENT_TEST);
+    useJeuStore.setState((state) => ({ partie: { ...state.partie!, vieDetailleeActive: true, santeDirigeant: 50, soinsEtrangerCeMois: false } }));
+    expect(useJeuStore.getState().soignerEtranger().ok).toBe(true);
+    const santeApresPremierSoin = useJeuStore.getState().partie?.santeDirigeant;
+    expect(useJeuStore.getState().soignerEtranger()).toEqual({ ok: false, raison: "deja_soigne_ce_mois" });
+    expect(useJeuStore.getState().partie?.santeDirigeant).toBe(santeApresPremierSoin);
+  });
+});
+
 describe("Sauvegarde automatique du store (étape 06)", () => {
   it("sauvegarde auto le nouvel état et le rapport après chaque mois", async () => {
     const madagascar = paysParId("MDG")!;

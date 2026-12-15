@@ -3,9 +3,9 @@ import { etatPour } from "./helpers";
 import type { GameState } from "../types";
 import { appliquerAgenda, rythmeAutorise } from "../agenda";
 import { appliquerHabitudesDuMois } from "../sante";
-import { HABITUDES_PAR_DEFAUT, esperanceDirigeant, multHabitudes, multSante, multTabac } from "../sante";
+import { HABITUDES_PAR_DEFAUT, appliquerSanteMensuelle, esperanceAvecMultiplicateur, esperanceDirigeant, multHabitudes, multSante, multSoins, multTabac } from "../sante";
 import { nextTurn } from "../simulation";
-import { finNaturelleAffichee, tirageMort } from "../vie";
+import { finNaturelleAffichee, risqueMortMensuel, tirageMort } from "../vie";
 import { multVie } from "../sante";
 
 describe("Étape 13B — santé et agenda, partie 1", () => {
@@ -44,6 +44,73 @@ describe("Étape 13B — santé et agenda, partie 1", () => {
     expect(multSante(100)).toBe(0.5);
     expect(multSante(50)).toBe(1);
     expect(multSante(20)).toBe(3);
+  });
+  it("calcule une espérance mensuelle cohérente avec le risque et borne l'écart du multiplicateur", () => {
+    const age = 50;
+    const reference = finNaturelleAffichee("FRA", age);
+    let survie = 1;
+    let esperanceReference = age;
+    for (let k = 0; k < (100 - age) * 12; k += 1) {
+      survie *= 1 - Math.min(1, risqueMortMensuel("FRA", age + k / 12));
+      esperanceReference += survie / 12;
+    }
+    expect(Math.abs(esperanceAvecMultiplicateur("FRA", age, 1) - esperanceReference)).toBeLessThanOrEqual(0.01);
+    const habitudesM1 = HABITUDES_PAR_DEFAUT;
+    const facteurSansSante = multTabac("FRA", habitudesM1) * multHabitudes(habitudesM1) * multSoins("FRA");
+    const santeM1 = 50 - (1 / facteurSansSante - 1) * 15;
+    const etatM1 = etatPour("FRA", { vieDetailleeActive: true, age, president: { ...etatPour("FRA").president, age }, habitudes: habitudesM1, santeDirigeant: santeM1 });
+    expect(multVie(etatM1)).toBeCloseTo(1, 12);
+    expect(Math.abs(esperanceDirigeant(etatM1) - reference)).toBeLessThanOrEqual(0.01);
+    const fumeur = etatPour("FRA", { vieDetailleeActive: true, age, president: { ...etatPour("FRA").president, age }, habitudes: { ...HABITUDES_PAR_DEFAUT, fumeur: true }, santeDirigeant: 50 });
+    const ecartFumeur = esperanceAvecMultiplicateur("FRA", age, multVie(fumeur)) - esperanceAvecMultiplicateur("FRA", age, 1);
+    expect(ecartFumeur).toBeGreaterThanOrEqual(-4.3);
+    expect(ecartFumeur).toBeLessThanOrEqual(-3.4);
+    const base = etatPour("FRA", { vieDetailleeActive: true, age });
+    for (let i = 0; i < 10_000; i += 1) {
+      const etat = {
+        ...base,
+        santeDirigeant: i % 101,
+        habitudes: {
+          ...HABITUDES_PAR_DEFAUT,
+          fumeur: i % 2 === 0,
+          poidsNormal: i % 3 === 0,
+          sportRegulier: i % 5 === 0,
+          alimentationSaine: i % 7 === 0,
+          alcoolModere: i % 11 === 0,
+        },
+        maladieGraveMoisRestants: i % 13 === 0 ? 6 : 0,
+        soinsEtrangerCeMois: i % 17 === 0,
+      };
+      const m = multVie(etat);
+      const ecart = esperanceAvecMultiplicateur("FRA", age, m) - esperanceAvecMultiplicateur("FRA", age, 1);
+      expect(ecart).toBeGreaterThanOrEqual(-15.01);
+      expect(ecart).toBeLessThanOrEqual(8.01);
+    }
+  });
+  it("fait évoluer la santé vers sa référence d'âge et d'habitudes avec une cause explicite", () => {
+    let etat = etatPour("FRA", {
+      vieDetailleeActive: true,
+      age: 50,
+      president: { ...etatPour("FRA").president, age: 50 },
+      habitudes: HABITUDES_PAR_DEFAUT,
+      rythme: "equilibre",
+      stress: 30,
+      santeDirigeant: 95,
+      seed: 42,
+      statistiques: { ...etatPour("FRA").statistiques, tensions: 40 },
+    });
+    let rapportFinal: ReturnType<typeof appliquerSanteMensuelle>;
+    for (let mois = 0; mois < 240; mois += 1) {
+      rapportFinal = appliquerSanteMensuelle(etat);
+      etat = { ...rapportFinal.etat, tour: etat.tour + 1 };
+      if ((mois + 1) % 12 === 0) {
+        etat = { ...etat, age: (etat.age ?? 50) + 1, president: { ...etat.president, age: (etat.president.age ?? 50) + 1 } };
+      }
+    }
+    expect(etat.age).toBe(70);
+    expect(etat.santeDirigeant).toBeGreaterThanOrEqual(68);
+    expect(etat.santeDirigeant).toBeLessThanOrEqual(80);
+    expect(rapportFinal!.changements.find((c) => c.cle === "santeDirigeant")?.causes.some((cause) => cause.cause === "Âge et hygiène de vie")).toBe(true);
   });
   it("attend douze mois pour changer une habitude et permet une rechute au stress élevé", () => {
     let etat = etatPour("FRA", { vieDetailleeActive: true, stress: 30, habitudes: { ...HABITUDES_PAR_DEFAUT, fumeur: true }, habitudesSouhaitees: { ...HABITUDES_PAR_DEFAUT, fumeur: false }, moisHabitudesEnAttente: 0 });

@@ -2017,18 +2017,18 @@ Bilan statistique relatif et orienté (population exclue), risque de refus de pa
 
 - Synchronisation préalable avec `origin/main` (fusion de l'étape 13, commit `27b3e29`); la PR #23 est déjà fusionnée. Travail effectué sur `arena/2a0e594b-filoha`. **Partie 2 (dauphin) non commencée.**
 - Ajout de l'interrupteur `vieDetailleeActive` : nouvelle partie activée; champ absent/désactivé sans effet sur l'ancien moteur. Migration des sauvegardes v13 → v14 vers une vie détaillée active, avec defaults validés, et test v12 sans ministres → v14.
-- Ajout des données `src/data/sante_pays.ts` (15 pays, valeurs du plan inchangées), du moteur santé/habitudes, d'un agenda permanent et des risques de soins, tabac, maladie, fuite médicale et sécurité. `esperanceDirigeant(etat)` est le point de calcul partagé par l'interface et le multiplicateur de risque du moteur. Aucun changement aux tables OMS.
+- Ajout des données `src/data/sante_pays.ts` (15 pays, valeurs du plan inchangées), du moteur santé/habitudes, d'un agenda permanent et des risques de soins, tabac, maladie, fuite médicale et sécurité. `esperanceDirigeant(etat)` reste le calcul partagé par l'interface et le moteur; l'espérance suit désormais la survie mensuelle réelle et le multiplicateur est borné par dichotomie à l'écart de −15 à +8 ans. La santé converge aussi mensuellement vers sa référence d'âge et d'habitudes. Aucun changement aux tables OMS.
 - Création du dirigeant : cinq habitudes (défauts conformes au plan), famille (conjoint, 2 enfants, soutien par défaut) et descriptions sous chaque choix. Le bouton d'âge ouvre désormais le panneau santé complet, avec agenda, médecin, bilans, secret médical, soins à l'étranger, vacances, famille et sécurité.
-- Chaque variation du briefing liée à la vie garde une cause claire, notamment « Rythme Mode crise », « Président absent », « Vacances pendant une crise » et « Sécurité renforcée ». Les vacances distinguent aussi lieu local/luxe/étranger; luxe ou étranger en pays où la pauvreté dépasse 30 % coûte 3 points de popularité.
+- Les habitudes demandées restent en attente douze mois complets (avec sevrage tabagique par étapes); l'écran indique le délai restant. Les soins à l'étranger sont limités à une utilisation par mois, et le bouton est désactivé avec sa raison après utilisation. Chaque variation du briefing liée à la vie garde une cause claire, notamment « Âge et hygiène de vie », « Rythme Mode crise », « Président absent », « Vacances pendant une crise » et « Sécurité renforcée ». Les vacances distinguent aussi lieu local/luxe/étranger; luxe ou étranger en pays où la pauvreté dépasse 30 % coûte 3 points de popularité.
 - Sauvegarde `VERSION_ETAT = 14`; migrations préexistantes d'élections/calendriers limitées aux véritables anciennes versions pour ne pas réappliquer les migrations 13 lors du passage 13 → 14.
-- Tests ajoutés/actualisés : non-régression vie inactive, multiplicateurs tabac NGA/EGY, habitudes (0,728), bornes d'espérance (10 000 états), moyenne FRA (10 000 dirigeants), agenda/causes, sevrage et rechute, deux alertes préalables en Découverte (10 000 tirages), migration et ouverture d'écran.
+- Tests ajoutés/actualisés : non-régression vie inactive, multiplicateurs tabac NGA/EGY, habitudes (0,728), bornes de l'écart de vie réelle sur 10 000 états, écart du cas FRA 50 ans fumeur/santé 50/soins FRA, référence m=1, évolution santé FRA de 50 à 70 ans, application store des habitudes après 12 tours, refus du second soin étranger, moyenne FRA (10 000 dirigeants), agenda/causes, sevrage et rechute, deux alertes préalables en Découverte (10 000 tirages), migration et ouverture d'écran.
 
 **Tableau d'audit (10 ans maximum) :**
 
 | Audit | Résultat | Espérance affichée (ans) | Santé moyenne | Stress moyen |
 |---|---|---:|---:|---:|
-| MDG, fumeur de 65 ans, mode crise permanent | Mort à 66 ans | 76 | 71,3 | 71,2 |
-| JPN, 45 ans, 5 bonnes habitudes | 55 ans à 10 ans | 91 | 99,9 | 30 |
+| MDG, fumeur de 65 ans, mode crise permanent | Mort à 66 ans | 76 | 71,5 | 71,2 |
+| JPN, 45 ans, 5 bonnes habitudes | Âge à dix ans : 55 ans | 91 | 97,9 | 30 |
 | Vie détaillée coupée/absente, 15 pays × 10 ans | 15/15 identiques | — | — | — |
 
 **Vérifications finales (résumé vérificateur : date interne 2026-12-15) :**

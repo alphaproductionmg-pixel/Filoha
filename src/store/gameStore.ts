@@ -421,9 +421,10 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
     set((etat) => {
       if (!etat.partie || !etat.partie.vieDetailleeActive) return etat;
       if (modifications.rythme && !rythmeAutorise(modifications.rythme, criseGravePour(etat.partie))) return etat;
-      let partie = { ...etat.partie, ...modifications };
-      if (modifications.habitudes) {
-        partie.habitudesSouhaitees = { ...modifications.habitudes };
+      const { habitudes: habitudesDemandees, ...autresModifications } = modifications;
+      let partie = { ...etat.partie, ...autresModifications };
+      if (habitudesDemandees) {
+        partie.habitudesSouhaitees = { ...habitudesDemandees };
         partie.moisHabitudesEnAttente = 0;
       }
       if (modifications.secretMedical === "annonce" && etat.partie.secretMedical === "cache") {
@@ -450,6 +451,7 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
   soignerEtranger: () => {
     const { partie, rapport, rapports } = get();
     if (!partie?.vieDetailleeActive) return { ok: false, raison: "vie_detaillee_inactive" };
+    if (partie.soinsEtrangerCeMois) return { ok: false, raison: "deja_soigne_ce_mois" };
     const nationalisme = profilPaysParId(partie.pays.id)?.mentalite.nationalisme ?? 0;
     const pertePopularite = nationalisme >= 70 ? 10 : 5;
     const ancienPop = partie.statistiques.popularite;

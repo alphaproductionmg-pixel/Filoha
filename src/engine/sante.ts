@@ -56,24 +56,68 @@ export function multSoins(pays: string, bonusMedecins = 0): number {
   const medecins = donneesSantePays(pays).medecinsPourMille + bonusMedecins;
   return medecins >= 3 ? 0.9 : medecins >= 1 ? 1 : 1.2;
 }
+const risquesMensuelsParAge = new Map<string, number[]>();
+const esperancesDeReference = new Map<string, number>();
+function risquesMensuels(pays: string, age: number): number[] {
+  const cle = `${pays}:${age}`;
+  const caches = risquesMensuelsParAge.get(cle);
+  if (caches) return caches;
+  const risques = Array.from({ length: Math.max(0, Math.ceil((100 - age) * 12)) }, (_, k) => risqueMortMensuel(pays, age + k / 12));
+  risquesMensuelsParAge.set(cle, risques);
+  return risques;
+}
+export function esperanceAvecMultiplicateur(pays: string, age: number, multiplicateur: number): number {
+  let survie = 1;
+  let anneesRestantes = 0;
+  for (const risqueBase of risquesMensuels(pays, age)) {
+    const risque = Math.min(1, risqueBase * multiplicateur);
+    survie *= 1 - risque;
+    anneesRestantes += survie / 12;
+    if (survie === 0) break;
+  }
+  return age + anneesRestantes;
+}
 function multVieBrut(etat: GameState): number {
   const vie = etat as GameState & Partial<EtatSanteDirigeant>;
   const habitudes = vie.habitudes ?? HABITUDES_PAR_DEFAUT;
   return multTabac(etat.pays.id, habitudes, etat.age ?? 50) * multHabitudes(habitudes) * multSante(vie.santeDirigeant ?? 100) * multSoins(etat.pays.id) * (etat.soinsEtrangerCeMois ? 0.9 : 1) * ((etat.maladieGraveMoisRestants ?? 0) > 0 ? 3 : 1);
 }
+function ecartEsperance(pays: string, age: number, multiplicateur: number): number {
+  const cle = `${pays}:${age}`;
+  let reference = esperancesDeReference.get(cle);
+  if (reference === undefined) {
+    reference = esperanceAvecMultiplicateur(pays, age, 1);
+    esperancesDeReference.set(cle, reference);
+  }
+  return esperanceAvecMultiplicateur(pays, age, multiplicateur) - reference;
+}
+function multVieBorne(etat: GameState): number {
+  const age = etat.age ?? etat.president.age ?? 50;
+  const pays = etat.pays.id;
+  const brut = multVieBrut(etat);
+  if (ecartEsperance(pays, age, brut) >= -15 && ecartEsperance(pays, age, brut) <= 8) return brut;
+  const cible = ecartEsperance(pays, age, brut) < -15 ? -15 : 8;
+  let bas = 0;
+  let haut = Number.isFinite(brut) ? Math.max(1, brut) : 1;
+  while (ecartEsperance(pays, age, haut) > cible && haut < 1e12) haut *= 2;
+  for (let i = 0; i < 40; i += 1) {
+    const milieu = (bas + haut) / 2;
+    if (ecartEsperance(pays, age, milieu) > cible) bas = milieu;
+    else haut = milieu;
+  }
+  return (bas + haut) / 2;
+}
 /** Unique calcul pur d'espérance; partagé par le moteur et l'écran. */
 export function esperanceDirigeant(etat: GameState): number {
   const base = finNaturelleAffichee(etat.pays.id, etat.age ?? etat.president.age ?? 50);
   if (!etat.vieDetailleeActive) return base;
-  const brut = multVieBrut(etat);
-  const effet = Number.isFinite(brut) ? -6 * Math.log(Math.max(0.0001, brut)) : -15;
-  return Math.max(base - 15, Math.min(base + 8, base + effet));
+  const multiplicateur = multVieBorne(etat);
+  return base + ecartEsperance(etat.pays.id, etat.age ?? etat.president.age ?? 50, multiplicateur);
 }
 /** Le moteur convertit la même espérance affichée en multiplicateur de risque. */
 export function multVie(etat: GameState): number {
   if (!etat.vieDetailleeActive) return 1;
-  const base = finNaturelleAffichee(etat.pays.id, etat.age ?? etat.president.age ?? 50);
-  return Math.exp(-(esperanceDirigeant(etat) - base) / 6);
+  return multVieBorne(etat);
 }
 export function risqueMortDirigeant(etat: GameState): number {
   const base = risqueMortMensuel(etat.pays.id, etat.age ?? 50);
@@ -105,6 +149,10 @@ export function appliquerSanteMensuelle<T extends GameState & Partial<EtatSanteD
   const capital0 = etat.capitalPolitique;
   let stress = etat.stress ?? 30;
   let sante = etat.santeDirigeant ?? 95;
+  const santeAvantAge = sante;
+  const referenceSante = santeInitiale(etat.age ?? etat.president.age ?? 50, etat.habitudes ?? HABITUDES_PAR_DEFAUT);
+  sante += (referenceSante - sante) * 0.1;
+  const santeApresAge = sante;
   const tensionsHaute = stats.tensions >= 70;
   if (tensionsHaute) stress += 2;
   if (stats.popularite < 25) stress += 2;
@@ -154,7 +202,13 @@ export function appliquerSanteMensuelle<T extends GameState & Partial<EtatSanteD
     if (ancien !== nouveau) changements.push({ cle, ancien, nouveau, delta: nouveau - ancien, causes: [{ statistique: cle, cause, valeur: nouveau - ancien }] });
   };
   ajout("stress", etat.stress ?? 30, stress, "Santé et stress du dirigeant");
-  ajout("santeDirigeant", etat.santeDirigeant ?? 95, sante, "Santé du dirigeant");
+  const santeAvantMois = etat.santeDirigeant ?? 95;
+  if (santeAvantMois !== sante) {
+    const causes: ChangementStat["causes"] = [];
+    if (santeApresAge !== santeAvantAge) causes.push({ statistique: "santeDirigeant", cause: "Âge et hygiène de vie", valeur: santeApresAge - santeAvantAge });
+    if (sante !== santeApresAge) causes.push({ statistique: "santeDirigeant", cause: "Santé du dirigeant", valeur: sante - santeApresAge });
+    changements.push({ cle: "santeDirigeant", ancien: santeAvantMois, nouveau: sante, delta: sante - santeAvantMois, causes });
+  }
   if (sante < 40) etat = { ...etat, capitalPolitique: Math.max(0, etat.capitalPolitique - 1) };
   if ((etat.famille?.soutenue ?? false) && (etat.tour + 1) % 12 === 0) {
     const gen = creerGenerateur(melangerSeed(etat.seed, "vie") + etat.tour + 0xfa11);
