@@ -27,6 +27,7 @@ import { boutonsPourZone } from '../ui/disposition';
 import { iconeBouton } from '../ui/icones';
 import { BRIEFING_ALERTES_TRESOR_MOIS } from '../engine/constants';
 import { recupererEvenement } from '../engine/events';
+import { calculerMoisMandat } from '../engine/elections';
 import type { RapportMensuel } from '../engine/types';
 import { indicateurAffiché } from '../engine/ministres';
 import { useJeuStore } from '../store/gameStore';
@@ -34,6 +35,7 @@ import { useJeuStore } from '../store/gameStore';
 interface ProprietesEcranPrincipal {
   onChargerPartie?: () => void;
   onMenuPrincipal?: () => void;
+  onOuvrirCampagne?: () => void;
 }
 
 /**
@@ -49,7 +51,7 @@ interface ProprietesEcranPrincipal {
  * Les panneaux s'ouvrent en fenêtre par-dessus l'écran (avec ✕). Pause
  * automatique en cas d'alerte.
  */
-export default function EcranPrincipal({ onChargerPartie = () => undefined, onMenuPrincipal = () => undefined }: ProprietesEcranPrincipal) {
+export default function EcranPrincipal({ onChargerPartie = () => undefined, onMenuPrincipal = () => undefined, onOuvrirCampagne = () => undefined }: ProprietesEcranPrincipal) {
   const { t, i18n } = useTranslation();
   const langue = i18n.language.startsWith('en') ? 'en' : 'fr';
   const partie = useJeuStore((etat) => etat.partie);
@@ -186,6 +188,22 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
     return null;
   }
 
+  const dateCourante = partie.date.annee * 12 + partie.date.mois;
+  const prochaineElection = (partie.calendrierElections ?? [])
+    .map((election) => {
+      const [annee, mois] = election.date.split('-').map(Number);
+      return { election, distance: annee * 12 + mois - dateCourante };
+    })
+    .filter(({ distance }) => distance >= 0)
+    .sort((a, b) => a.distance - b.distance)[0];
+  const afficherBandeauElection = Boolean(
+    partie.electionsActives &&
+    !partie.fin &&
+    !partie.finMandatEnAttente &&
+    prochaineElection &&
+    prochaineElection.distance <= 6,
+  );
+
   const stats = partie.statistiques;
   const zone = (z: string) => boutonsPourZone(z as never);
   const barres = zone('barreHaut');
@@ -312,12 +330,28 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
             president: partie.president,
             pays: partie.pays,
             date: partie.date,
+            tour: partie.tour,
+            mandatsEffectues: partie.mandatsEffectues,
+            resultatsElections: partie.resultatsElections,
           }}
           dureeMandat={partie.pays.duree_mandat}
           regime={partie.pays.regime}
           onOuvrirDate={() => setPanneau('date')}
           onOuvrirReglages={ouvrirReglages}
         />
+        {afficherBandeauElection && prochaineElection && (
+          <button
+            type="button"
+            onClick={onOuvrirCampagne}
+            className="flex min-h-9 items-center justify-center gap-1 rounded-xl border border-gold/50 bg-gold/10 px-2 text-center text-xs font-semibold text-gold"
+          >
+            {t('etape13.election_dans', {
+              count: prochaineElection.distance,
+              valeur: rapport.sondageElection?.valeur.toFixed(1) ?? '—',
+              marge: rapport.sondageElection?.marge ?? 0,
+            })}
+          </button>
+        )}
 
         {/* 3. Zone du milieu : 3 colonnes sur la même ligne.
             Point 3 : `fr` (minmax(0, …)) et non `%` : 22+56+22 % + les 12 px
@@ -496,6 +530,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
                 paysId={partie.pays.id}
                 langue={langue}
                 sondagePrecedent={sondagePrecedent}
+                messagesEtape13={rapport.messagesEtape13}
                 onFermer={() => setPanneau(null)}
               />
             )}
@@ -505,6 +540,12 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
                 date={partie.date}
                 dureeMandat={partie.pays.duree_mandat}
                 tour={partie.tour}
+                moisMandat={calculerMoisMandat(
+                  partie.date,
+                  partie.pays.id,
+                  partie.tour,
+                  partie.resultatsElections,
+                )}
                 onFermer={() => setPanneau(null)}
               />
             )}

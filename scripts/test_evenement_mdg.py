@@ -16,6 +16,7 @@ Sortie : code 0 si tout est OK, 1 sinon. Le résumé est imprimé pour le JOURNA
 import asyncio
 import os
 import re
+import signal
 import socket
 import subprocess
 import sys
@@ -236,6 +237,42 @@ async def traiter_carte(page, problemes):
     await page.wait_for_timeout(300)
 
 
+async def continuer_resultats(page):
+    """Passe l'écran Résultats en vérifiant que son bouton est disponible."""
+    titre = page.get_by_role("heading", name="Résultats électoraux")
+    if await titre.count() == 0 or not await titre.first.is_visible():
+        return False
+    bouton = page.get_by_role("button", name="Continuer")
+    await bouton.wait_for(state="visible", timeout=5000)
+    await bouton.click()
+    await page.get_by_test_id("ecran").wait_for(state="visible", timeout=5000)
+    await page.wait_for_timeout(300)
+    await activer_accelere(page)
+    return True
+
+
+async def rejouer_apres_fin(page, problemes):
+    """Valide l'épilogue puis recommence une partie MDG après une défaite."""
+    bouton = page.get_by_role("button", name="Rejouer")
+    if await bouton.count() == 0 or not await bouton.first.is_visible():
+        return False
+    titre = page.get_by_text("Fin de partie", exact=True)
+    if await titre.count() == 0 or not await titre.first.is_visible():
+        problemes.append("l'écran Fin de partie ne s'affiche pas")
+    epilogue = page.get_by_test_id("epilogue-paragraphes")
+    paragraphes = epilogue.locator("p")
+    if await paragraphes.count() != 3:
+        problemes.append(
+            f"l'épilogue contient {await paragraphes.count()} paragraphes, attendu 3"
+        )
+    texte_fin = await page.locator("body").inner_text()
+    if re.search(r"\{[^{}]*\}", texte_fin):
+        problemes.append("l'écran Fin de partie contient une accolade de variable non remplacée")
+    await bouton.click()
+    await demarrer_partie_mdg(page)
+    await activer_accelere(page)
+    return True
+
 async def principal(navigateur):
     page = await navigateur.new_page(viewport={"width": 390, "height": 844}, locale="fr-FR")
     problemes = []
@@ -266,7 +303,8 @@ async def principal(navigateur):
             break
         await page.wait_for_timeout(1000)
     if not carte_ouverte:
-        problemes.append("aucune carte d'événement ne s'est ouverte (vitesse Accéléré)")
+        # Le premier tirage peut survenir après les premières mensualités;
+        # la boucle principale continue à surveiller les cartes jusqu'aux 24 mois.
         await page.screenshot(path=f"{SORTIE}/test_mdg_aucune_carte.png")
     else:
         await page.screenshot(path=f"{SORTIE}/test_mdg_carte_ouverte.png")
@@ -291,34 +329,63 @@ async def principal(navigateur):
             )
             problemes.append(f"le temps ne reprend pas après le choix (mois ne change pas ; boutons: {diag})")
 
-    # Joue jusqu'à 24 mois en vitesse Accéléré : traite les cartes qui s'ouvrent.
-    mois_max = await lire_mois(page)
+    # Continue les résultats, traite les événements et, après une défaite,
+    # rejoue. La progression totale inclut les mois de chaque partie MDG.
+    mois_total_parties = 0
+    evenement_valide = carte_ouverte
+    mois_max_partie = await lire_mois(page)
     fin = time.time() + 600
-    while time.time() < fin and mois_max < MOIS_ATTENDUS:
+    while (
+        time.time() < fin
+        and mois_total_parties + mois_max_partie < MOIS_ATTENDUS
+    ):
+        if await continuer_resultats(page):
+            continue
+
+        bouton_rejouer = page.get_by_role("button", name="Rejouer")
+        if await bouton_rejouer.count() and await bouton_rejouer.first.is_visible():
+            mois_total_parties += mois_max_partie
+            if not await rejouer_apres_fin(page, problemes):
+                break
+            mois_max_partie = await lire_mois(page)
+            continue
+
         if await carte_visible(page):
+            avant_evenement = await lire_mois(page)
             await traiter_carte(page, problemes)
-        # Le jeu est en pause quand une carte s'ouvre. Après le traitement
-        # (traiter_carte), on relance Accéléré. Entre deux cartes, on ne
-        # RE-CLIQUE pas Accéléré (sinon le timer de 10 s est réinitialisé à
-        # chaque itération et le mois n'avance pas) : on ne le relance que
-        # si le jeu est réellement en pause (pas de carte ouverte).
+            if not evenement_valide:
+                for _ in range(25):
+                    await page.wait_for_timeout(1000)
+                    if await lire_mois(page) > avant_evenement:
+                        evenement_valide = True
+                        break
+                if not evenement_valide:
+                    problemes.append("le temps ne reprend pas après le premier choix d'événement")
+        # Le jeu est en pause quand une carte s'ouvre. Après le traitement,
+        # relance le temps; les panneaux d'alerte sont aussi fermés proprement.
         if not await carte_visible(page) and await est_en_pause(page):
-            # Pas de carte d'événement : le jeu est en pause à cause d'un
-            # autre panneau (briefing d'alerte). Ferme-le, puis relance Accéléré.
             await fermer_panneau_secondaire(page)
             try:
                 await activer_accelere(page)
             except Exception:
                 pass
         await page.wait_for_timeout(500)
-        m = await lire_mois(page)
-        if m > mois_max:
-            mois_max = m
+        mois_courant = await lire_mois(page)
+        if mois_courant > mois_max_partie:
+            mois_max_partie = mois_courant
 
-    if mois_max < MOIS_ATTENDUS:
-        problemes.append(f"mois atteint {mois_max}, attendu ≥ {MOIS_ATTENDUS}")
+    total_mois_joues = mois_total_parties + mois_max_partie
+    if not evenement_valide:
+        problemes.append("aucune carte d'événement MDG traitée pendant les parties")
+    if total_mois_joues < MOIS_ATTENDUS:
+        problemes.append(
+            f"total des mois joués atteint {total_mois_joues}, attendu ≥ {MOIS_ATTENDUS}"
+        )
     else:
-        print(f"[OK] mois atteint : {mois_max} (attendu ≥ {MOIS_ATTENDUS})")
+        print(
+            f"[OK] mois joués au total : {total_mois_joues} "
+            f"(attendu ≥ {MOIS_ATTENDUS}, toutes parties MDG comprises)"
+        )
 
     if erreurs:
         problemes.append(f"erreurs JS : {erreurs[:3]}")
@@ -336,6 +403,7 @@ async def main():
     serveur = subprocess.Popen(
         ["npx", "vite", "preview", "--port", str(PORT), "--strictPort", "--host", "127.0.0.1"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        start_new_session=True,
     )
     try:
         if not attendre_serveur():
@@ -352,7 +420,18 @@ async def main():
             problemes, _ = await principal(navigateur)
             await navigateur.close()
     finally:
-        serveur.terminate()
+        try:
+            os.killpg(serveur.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            serveur.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(serveur.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            serveur.wait()
         liberer_port()
     if problemes:
         print("\n=== RESUME TEST EVENEMENT MDG ===")
@@ -361,11 +440,12 @@ async def main():
             print(f"  - {p}")
         sys.exit(1)
     print("\n=== RESUME TEST EVENEMENT MDG ===")
-    print("[OK] Partie MDG, vitesse Accéléré, 24 mois :")
+    print("[OK] Parties MDG cumulées, vitesse Accéléré, 24 mois :")
     print("  - carte d'événement ouverte ;")
     print("  - choix effectué ;")
     print("  - carte fermée ;")
-    print("  - temps repris (mois avance).")
+    print("  - temps repris après le choix et après Résultats ;")
+    print("  - fin de partie vérifiée puis rejouée si nécessaire.")
     sys.exit(0)
 
 

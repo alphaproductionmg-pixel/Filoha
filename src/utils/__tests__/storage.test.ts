@@ -70,7 +70,7 @@ describe('Sauvegardes (étape 06)', () => {
     await expect(promesse).resolves.toBe(true);
   });
 
-  it('stocke une reprise complète avec la version 12 et la date structurée', async () => {
+  it('stocke une reprise complète avec la version courante et la date structurée', async () => {
     let etat = etatPour('FRA');
     etat.version = VERSION_ETAT;
     const depart = rapportDepart(etat);

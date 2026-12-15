@@ -1898,3 +1898,117 @@ Audit de non-régression `npm run verifier` : sans action, les résultats resten
 - Séquence de validation finale prescrite : `npm run verifier` réussi (TypeScript sans erreur, **419 tests verts ×3**, build réussi, audit 15 pays × 10 ans identique à la référence, aucune nouvelle alerte de réalisme, fichiers protégés intacts, règles du code et 482 clés FR/EN identiques). Seul avertissement non bloquant : les nouveaux changements restent non commités à ce stade.
 - `npm run build && python3 scripts/verifier_ecran.py` réussi : tailles 320×568, 360×640 et 412×915, 23/23 icônes chargées, 23 boutons testés, zéro erreur JS. Avertissement de bundle conservé : 675,19 kB minifiés (>500 kB), gzip 207,89 kB.
 - `python3 scripts/test_evenement_mdg.py` réussi : parcours MDG atteint 24 mois, carte ouverte, choix fait, carte fermée et temps repris.
+
+## Étape 13 — partie 2 (écrans, version jouable) — 2026-12-11
+
+- Partie 2 ajoutée sur la branche de la partie 1 : écrans dédiés `Campagne`, `Resultats`, `FinMandat` et `FinDePartie`, bandeau électoral cliquable dans l’écran principal, navigation vers les vues et messages du moteur affichés dans le briefing. `EcranPrincipal.tsx` ne porte que les éléments de bandeau et l’ouverture de campagne (plus la transmission des messages au briefing); les nouveaux écrans restent séparés. Aucune refonte générale de l’écran principal.
+- Création du président : âge et contraintes selon le pays, avec les exceptions prévues; les nouvelles parties activent élections et âge. Les sauvegardes antérieures sont migrées de la version 12 à 13, activent ces systèmes, reconstituent les champs d’héritage et avancent les dates électorales passées. Les calendriers portent leur `periodiciteAns`, y compris MAR (législatives 2026-09, puis tous les cinq ans).
+- Corrections moteur A1–A7 : sondage limité à ±5 selon le score de campagne; sondage et campagne cohérents; mortalité sans mutation de l’état source; renversement parlementaire limité au mois de motion; effets des choix de fin de mandat consignés dans le rapport avec causes nommées; risque de refus de départ calculé depuis le risque de coup et la liberté; héritage alimenté par les statistiques de départ, croissance cumulée et durée jouée. Épilogues intégrés en trois paragraphes et messages FR/EN.
+- Tests ciblés migrations + parcours `App` après corrections : 12/12 verts. Suite complète Vitest : 35 fichiers, 430 tests verts. `npx tsc --noEmit` passe; `npm run build` passe (avertissement préexistant/de taille du bundle : JS 708,17 kB minifié, supérieur au seuil de 500 kB; gzip 218,30 kB). Fichiers protégés `budget_pays.ts`, `budget.ts`, `budget.test.ts` intacts.
+- Audit actif exécuté avec `scripts/audit_etape13.ts` : 15 pays × 10 graines × 120 mois, élections activées, événements désactivés; le dirigeant perd uniquement aux élections listées ci-dessous. Les états « choix_fin_mandat_requis » interrompent le parcours pour attendre la décision du joueur, conformément au flux interactif.
+
+| Pays | Victoires | Défaites | Fins observées (code : nombre, date) |
+|---|---:|---:|---|
+| MDG | 8 | 2 | `choix_fin_mandat_requis` ×8 (2032-09); `defaite_electorale` ×2 (2027-09) |
+| FRA | 8 | 2 | `choix_fin_mandat_requis` ×8 (2032-04); `defaite_electorale` ×2 (2027-04) |
+| USA | 7 | 3 | `choix_fin_mandat_requis` ×7 (2032-11); `defaite_electorale` ×3 (2028-11) |
+| CHN | 20 | 0 | aucune fin sur 10 ans |
+| RUS | 10 | 0 | aucune fin sur 10 ans |
+| BRA | 9 | 1 | `choix_fin_mandat_requis` ×9 (2030-10); `defaite_electorale` ×1 (2026-10) |
+| NGA | 10 | 0 | `choix_fin_mandat_requis` ×10 (2031-01) |
+| IND | 15 | 4 | `defaite_electorale` : 1 en 2029-04, 3 en 2034-04; autres parties sans fin en 10 ans |
+| DEU | 9 | 9 | `defaite_electorale` ×2 (2029-02), ×7 (2033-02); 1 partie sans fin |
+| JPN | 1 | 10 | `defaite_electorale` ×9 (2030-02), ×1 (2034-02) |
+| ZAF | 1 | 9 | `defaite_electorale` ×9 (2029-05); `choix_fin_mandat_requis` ×1 (2034-05) |
+| MAR | 0 | 0 | aucune élection du roi; aucune fin en 10 ans |
+| EGY | 10 | 0 | `choix_fin_mandat_requis` ×10 (2035-12) |
+| SAU | 0 | 0 | aucune élection du roi; aucune fin en 10 ans |
+| ARG | 10 | 0 | `choix_fin_mandat_requis` ×10 (2031-10) |
+
+- Scénarios de contrôle du même audit : FRA réélu puis départ volontaire en 2032-04; RUS, seed 17, changement constitutionnel réussi (chance 0,95); MDG, président de 70 ans, décès `mort_au_pouvoir` sur 7/10 graines (les trois autres sans décès à 10 ans).
+- Baseline : `npm run verifier` confirme que l’audit 15 pays × 10 ans avec élections et âge désactivés est identique à sa référence. Le contrôle rapporte également zéro nouvelle alerte de réalisme, trois fichiers protégés intacts et 544 clés FR/EN identiques.
+- Vérification navigateur `python scripts/verifier_ecran.py` (Playwright, Chromium de secours) : 320×568, 360×640 et 412×915 réussis; 23/23 icônes et 23 boutons vérifiés à chaque taille, zéro erreur JavaScript, pas de débordement. Captures générées dans `verification_ecrans/` (dossier de contrôle non versionné; captures principales : `320x568_ecran_principal.png`, `360x640_ecran_principal.png`, `412x915_ecran_principal.png`). Le téléchargement Chromium Playwright standard a échoué à cause du réseau; l’installateur de secours prescrit par le dépôt a réussi.
+- Résumés de vérification avant push à recoller après le dernier passage obligatoire : `npm run verifier` et `npm run build && python scripts/verifier_ecran.py`. La date que le binaire `verifier` imprime doit être vérifiée contre la date de session (2026-12-11).
+- `README.md` actualisé : partie 1 marquée terminée, partie 2 affichée en cours jusqu’à la PR. Pas de fusion de la PR partie 2 sans validation explicite du propriétaire.
+
+### Résumés des vérifications finales avant push
+
+> `scripts/verifier.mjs` affiche la date `2026-12-15`, alors que la date de session Arena est `2026-12-11`; la date d’étape ci-dessus suit la date de session. Les résultats techniques et le commit affichés sont conservés tels quels.
+
+```
+Verification Filoha - commit 670fe89 - 2026-12-15
+| Controle | Resultat |
+|---|---|
+| 1. TypeScript (tsc --noEmit) | OK (0 erreur) |
+| 2. Tests (vitest x3) | OK (430 tests verts, 3 fois de suite) |
+| 3. Build (npm run build) | OK |
+| 4. Audit 15 pays x 10 ans | OK (IDENTIQUE a la reference) |
+| 4b. Alertes de realisme (audit A) | OK (aucune nouvelle alerte (2 deja connue(s))) |
+| 5. Fichiers proteges | OK (3 fichier(s) intact(s)) |
+| 6. Regles du code | OK (hasard, console, emoji, localhost) |
+| 7. Traductions FR / EN | OK (544 cles identiques) |
+| 8a. Branche a jour avec main | OK |
+| 8b. Tout est commite | OK |
+
+TOUT EST OK (0 point(s) ATTENTION a lire). Tu peux pousser et ouvrir la PR.
+```
+
+```
+[OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.
+320x568 : icones 23/23, boutons testes 23, erreurs JS 0
+360x640 : icones 23/23, boutons testes 23, erreurs JS 0
+412x915 : icones 23/23, boutons testes 23, erreurs JS 0
+```
+
+- Contrôle navigateur : un premier lancement a détecté un ancien serveur Vite Preview sur le port 4179; ce processus a été arrêté puis la séquence a été relancée avec succès. Warnings de build non bloquants : bundle JS 708,17 kB minifié (218,30 kB gzip), seuil d’avertissement 500 kB.
+- PR partie 2 ouverte vers `main` : [#23 — Étape 13 partie 2, écrans et version jouable](https://github.com/alphaproductionmg-pixel/Filoha/pull/23). Commit de code `670fe89`; commit documentation final `26619f7`. Le workflow GitHub « Compilation et tests » est passé après 3 min 12 s. PR laissée ouverte, sans fusion, en attente de validation explicite du propriétaire.
+
+## Corrections 13 P2
+
+Bilan statistique relatif et orienté (population exclue), risque de refus de partir partagé et fondé sur le profil, mois de mandat depuis l’investiture, coût de campagne en dollars et monnaie locale, affichage des résultats corrigé, pluralisation FR/EN et script MDG étendu aux résultats, fins de partie et reprises de partie.
+
+### Vérifications finales — corrections 13 P2
+
+- `npm run verifier` : TypeScript OK; 439 tests verts exécutés 3 fois; build OK; audit 15 pays × 10 ans identique à la référence; aucune nouvelle alerte de réalisme; 3 fichiers protégés intacts; règles de code OK; 549 clés FR/EN identiques. Seul point d’attention attendu avant commit : modifications non commitées. Le script affiche sa date interne `2026-12-15`; la date de session demandée est `2026-12-11`.
+- `npm run build && python3 scripts/verifier_ecran.py` : build OK (avertissement non bloquant sur le bundle JS de 710,04 kB minifié); 320×568, 360×640 et 412×915 OK, 23/23 icônes, 23 boutons testés, zéro erreur JavaScript.
+- `python3 scripts/test_evenement_mdg.py` — exécution 1 :
+
+```
+[OK] Parties MDG cumulées, vitesse Accéléré, 24 mois :
+  - carte d'événement ouverte ;
+  - choix effectué ;
+  - carte fermée ;
+  - temps repris après le choix et après Résultats ;
+  - fin de partie vérifiée puis rejouée si nécessaire.
+```
+
+- `python3 scripts/test_evenement_mdg.py` — exécution 2 :
+
+```
+[OK] Parties MDG cumulées, vitesse Accéléré, 24 mois :
+  - carte d'événement ouverte ;
+  - choix effectué ;
+  - carte fermée ;
+  - temps repris après le choix et après Résultats ;
+  - fin de partie vérifiée puis rejouée si nécessaire.
+```
+
+- `python3 scripts/test_evenement_mdg.py` — exécution 3 :
+
+```
+[OK] Parties MDG cumulées, vitesse Accéléré, 24 mois :
+  - carte d'événement ouverte ;
+  - choix effectué ;
+  - carte fermée ;
+  - temps repris après le choix et après Résultats ;
+  - fin de partie vérifiée puis rejouée si nécessaire.
+```
+
+## Fusion avec l’étape 08
+
+- Fusion de `origin/main` (étape 08) dans la branche de la PR #23 ; les cinq conflits ont été résolus en conservant le briefing et les messages de main, l’arrêt du serveur MDG suivi de `liberer_port()`, les attentes d’événements `forcesEnAttente` et VERSION_ETAT 13.
+- Le dauphin est maintenant choisi parmi les ministres réels (`nomComplet`, compétence décroissante) ; le dauphin générique 5/10 n’apparaît qu’en l’absence de ministres.
+- Migration v12 sans ministres couverte : v13, 16 ministres générés et résultats électoraux préservés. VERSION_ETAT reste 13.
+- Vérifications après fusion : `npm run verifier` — 491 tests verts ×3, audit 15 pays ×10 ans identique (référence inchangée, section C comprise), trois fichiers protégés intacts et 573 clés FR/EN identiques. Le vérificateur imprime `2026-12-15`, alors que la date de session est `2026-12-11`.
+- `npm run build && python3 scripts/verifier_ecran.py` réussi : 320×568, 360×640 et 412×915, 23/23 icônes, 23 boutons testés, zéro erreur JavaScript. Avertissement non bloquant du bundle (759,82 kB minifié, 236,54 kB gzip).
+- `python3 scripts/test_evenement_mdg.py` réussi : 24 mois cumulés, événement traité, reprise après choix et résultats, écran de fin vérifié puis rejoué si nécessaire.

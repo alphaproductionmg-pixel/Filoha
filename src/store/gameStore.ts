@@ -59,7 +59,6 @@ function campagneOuverte(partie: GameState): boolean {
   if (!partie.electionsActives) return false;
   const courant = partie.date.annee * 12 + partie.date.mois;
   return (partie.calendrierElections ?? []).some((election) => {
-    if (election.type !== "dirigeant") return false;
     const [annee, mois] = election.date.split("-").map(Number);
     const ecart = annee * 12 + mois - courant;
     return ecart >= 0 && ecart <= 6;
@@ -96,6 +95,49 @@ function rapportAvecCauses(
         nouveau: variation.nouveau,
         delta: variation.nouveau - variation.ancien,
         causes: [causeStat],
+      });
+    }
+  }
+  return { ...rapport, changements };
+}
+
+function ajouterCausesFinMandat(
+  rapport: RapportMensuel,
+  pending: NonNullable<GameState["causesFinMandatPending"]>,
+): RapportMensuel {
+  const changements = [...rapport.changements];
+  const parCle = new Map<string, typeof pending>();
+  for (const variation of pending) {
+    if (variation.ancien === variation.nouveau) continue;
+    parCle.set(variation.cle, [
+      ...(parCle.get(variation.cle) ?? []),
+      variation,
+    ]);
+  }
+  for (const [cle, variations] of parCle) {
+    const premier = variations[0];
+    const index = changements.findIndex((item) => item.cle === cle);
+    const causes = variations.map((variation) => ({
+      statistique: cle,
+      cause: variation.cause,
+      valeur: variation.nouveau - variation.ancien,
+    }));
+    if (index >= 0) {
+      const courant = changements[index];
+      changements[index] = {
+        ...courant,
+        ancien: premier.ancien,
+        delta: courant.nouveau - premier.ancien,
+        causes: [...causes, ...courant.causes],
+      };
+    } else {
+      const dernier = variations[variations.length - 1];
+      changements.push({
+        cle,
+        ancien: premier.ancien,
+        nouveau: dernier.nouveau,
+        delta: dernier.nouveau - premier.ancien,
+        causes,
       });
     }
   }
@@ -264,13 +306,16 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
       version: VERSION_ETAT,
       pays,
       president: { ...president, age: ageInitial(pays.id, president.age) },
-      electionsActives: false,
-      ageActif: false,
+      electionsActives: true,
+      ageActif: true,
       calendrierElections: calendrierInitial(pays.id),
       resultatsElections: [],
       mandatsEffectues: 1,
       mandatsConsecutifs: 1,
       populariteDepart: statistiques.popularite,
+      statsDepart: { ...statistiques },
+      croissanceCumulee: 0,
+      moisJoues: 0,
       age: ageInitial(pays.id, president.age),
       dateNaissance: {
         mois: DATE_DEBUT.mois,
@@ -336,7 +381,14 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
   avancerTour: () => {
     set((etat) => {
       if (!etat.partie) return etat;
-      const { etat: nouvelEtat, rapport } = nextTurn(etat.partie);
+      const resultat = nextTurn(etat.partie);
+      const pending = etat.partie.causesFinMandatPending ?? [];
+      const rapport = pending.length
+        ? ajouterCausesFinMandat(resultat.rapport, pending)
+        : resultat.rapport;
+      const nouvelEtat = pending.length
+        ? { ...resultat.etat, causesFinMandatPending: undefined }
+        : resultat.etat;
       // Historique des 12 derniers rapports (du plus récent au plus ancien).
       return {
         partie: nouvelEtat,
@@ -356,25 +408,22 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
       return { ok: false, raison: "limite_non_atteinte" };
     const resultat = moteurChoisirFinMandat(partie, choix, options);
     if (resultat.ok) {
-      const rapport = rapportAvecCauses(
-        get().rapport,
-        ["liberte", "tensions", "popularite"].map((cle) => ({
+      const variations = (["liberte", "tensions", "popularite"] as const)
+        .map((cle) => ({
           cle,
-          ancien:
-            partie.statistiques[cle as "liberte" | "tensions" | "popularite"],
-          nouveau:
-            resultat.etat.statistiques[
-              cle as "liberte" | "tensions" | "popularite"
-            ],
-        })),
-        `fin_mandat_${choix}`,
-      );
-      const historique = get().rapports;
+          ancien: partie.statistiques[cle],
+          nouveau: resultat.etat.statistiques[cle],
+          cause: `fin_mandat:${choix}`,
+        }))
+        .filter((variation) => variation.ancien !== variation.nouveau);
       set({
-        partie: resultat.etat,
-        ...(rapport
-          ? { rapport, rapports: [rapport, ...historique.slice(1)] }
-          : {}),
+        partie: {
+          ...resultat.etat,
+          causesFinMandatPending: [
+            ...(partie.causesFinMandatPending ?? []),
+            ...variations,
+          ],
+        },
       });
       void get().sauvegarderAuto();
     }
@@ -451,6 +500,7 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
         campagne: { ...campagne, meetings: campagne.meetings + 1 },
       },
     });
+    void get().sauvegarderAuto();
     return { ok: true, raison: "" };
   },
   choisirReponseDebat: (index) => {
@@ -467,12 +517,25 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
       debat: 0,
       promesses: 0,
     };
+    if (campagne.debatUtilise) return { ok: false, raison: "debat_deja_fait" };
+    const profil = profilPaysParId(partie.pays.id);
+    const effet =
+      index === 0
+        ? partie.statistiques.popularite >= 50
+          ? 2
+          : -2
+        : index === 1
+          ? 0
+          : (profil?.mentalite.culture_contestation ?? 0) >= 50
+            ? 2
+            : -2;
     set({
       partie: {
         ...partie,
-        campagne: { ...campagne, debat: [2, 0, -2][index] },
+        campagne: { ...campagne, debat: effet, debatUtilise: true },
       },
     });
+    void get().sauvegarderAuto();
     return { ok: true, raison: "" };
   },
   faireDiscours: () => {

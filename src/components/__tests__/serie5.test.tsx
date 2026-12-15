@@ -2,15 +2,20 @@
  * Corrections série 5 : boutons du bas et bande.
  */
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import '../../i18n/i18n';
+import { i18n } from '../../i18n/i18n';
 import BoutonV4 from '../BoutonV4';
 import Bandeau from '../Bandeau';
+import PanneauDate from '../PanneauDate';
 import { paysParId } from '../../data/countries';
 import { ICONES_BOUTONS } from '../../ui/icones';
 
 afterEach(cleanup);
+beforeEach(async () => {
+  await i18n.changeLanguage('fr');
+});
 
 describe('Série 5 — BoutonV4', () => {
   it("l'enveloppe du bouton prend la hauteur de sa case (h-full min-h-0)", () => {
@@ -61,5 +66,72 @@ describe('Série 5 — Bande', () => {
     const bande = screen.getByTestId('bande');
     expect(bande.textContent).not.toContain('Madagascar');
     expect(screen.getByRole('img', { name: 'Madagascar' })).toBeInTheDocument();
+  });
+
+  it('affiche le numéro et le mois du mandat courant après investiture', () => {
+    const pays = paysParId('MDG')!;
+    const partieBase = {
+      president: { nom: 'Jean Rakoto', genre: 'masculin' as const, avatar: 'couronne', parti: 'P', ideologie: 'centre' as const },
+      pays,
+      dureeMandat: pays.duree_mandat,
+      regime: pays.regime,
+      onOuvrirDate: () => {},
+      onOuvrirReglages: () => {},
+    };
+    const { rerender } = render(
+      <Bandeau
+        {...partieBase}
+        partie={{
+          president: partieBase.president,
+          pays,
+          date: { mois: 1, annee: 2026 },
+          tour: 0,
+        }}
+      />,
+    );
+    expect(screen.getByTestId('mois-mandat')).toHaveTextContent(
+      'Mandat 1 · Mois 1 / 60',
+    );
+
+    rerender(
+      <Bandeau
+        {...partieBase}
+        partie={{
+          president: partieBase.president,
+          pays,
+          date: { mois: 11, annee: 2027 },
+          tour: 22,
+          mandatsEffectues: 2,
+          resultatsElections: [
+            {
+              date: '2027-09',
+              mode: 'direct_2_tours',
+              scoreCamp: 60,
+              scoreAffiche: 60,
+              partSieges: 60,
+              gagne: true,
+              secondTour: false,
+              type: 'dirigeant',
+            },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByTestId('mois-mandat')).toHaveTextContent(
+      'Mandat 2 · Mois 2 / 60',
+    );
+  });
+
+  it('le panneau Date utilise le mois courant calculé du mandat', () => {
+    render(
+      <PanneauDate
+        date={{ mois: 11, annee: 2027 }}
+        dureeMandat={5}
+        tour={22}
+        moisMandat={2}
+        onFermer={() => {}}
+      />,
+    );
+    expect(screen.getByText('Mois 2')).toBeInTheDocument();
   });
 });

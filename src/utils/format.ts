@@ -60,10 +60,13 @@ export function formaterMilliardsLocal(valeurMdDollars: number, paysId: string, 
   const taux = TAUX_CHANGE_2025[paysId];
   if (!taux || paysId === 'USA') return '';
   const montant = valeurMdDollars * taux.parDollar;
+  const montantAffiche = Math.abs(montant) > 100
+    ? Math.round(montant)
+    : Math.round((montant + Math.sign(montant || 1) * 1e-9) * 10) / 10;
   const format = new Intl.NumberFormat(langue === 'fr' ? 'fr-FR' : 'en-US', {
-    minimumFractionDigits: 0,
+    minimumFractionDigits: Math.abs(montant) > 100 ? 0 : 1,
     maximumFractionDigits: Math.abs(montant) > 100 ? 0 : 1,
-  }).format(montant).replace(/[\u00a0\u202f]/g, ' ');
+  }).format(montantAffiche).replace(/[\u00a0\u202f]/g, ' ');
   return `${format} Md ${taux.code}`;
 }
 

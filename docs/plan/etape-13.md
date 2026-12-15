@@ -83,7 +83,7 @@ ajoutant la durée du mandat.
 | DEU | législatives 2029-02 [date exacte non fixée : 4 ans après février 2025] | — | vote du Bundestag après la coalition (2025 : élection le 23/02, chancelier élu le 06/05) |
 | JPN | législatives (chambre basse) au plus tard 2030-02 | chambre haute 2028-07 | moins de 30 jours (2026 : vote le 08/02, Premier ministre réélu mi-février) |
 | ZAF | législatives 2029-05 | — | environ 3 semaines (2024 : vote le 29/05, président élu par l'Assemblée le 14/06) |
-| MAR | aucune pour le roi | législatives 2031-09 (la dernière a eu lieu en 2026-09) | — |
+| MAR | aucune pour le roi | législatives 2026-09, puis tous les 5 ans (2031-09) | — |
 | EGY | présidentielle 2029-12 [date exacte non fixée : même calendrier qu'en décembre 2023] | — | environ 4 mois (avril suivant) |
 | SAU | aucune | — | — |
 | ARG | **présidentielle 2027-10** (et non « élection intermédiaire » : **à corriger** dans `scenarios.json`) | mi-mandat 2029-10 | 10 décembre suivant |
@@ -412,3 +412,11 @@ Après 2031 : garder la valeur de 2031. L'écran affiche « Vous » contre
 - `a_verifier.md` : constitution MDG (limites, âge, intérim), dates exactes DEU 2029 et EGY 2029.
 - Pousser sur la branche, ouvrir la PR, donner le **lien de la PR et le commit**.
   Ne pas écrire « terminé » avant le push.
+
+## Historique des corrections — partie 2
+
+- **P17 — A1–A7 :** corrections moteur du sondage et de la campagne, de la mortalité, du renversement parlementaire, des choix de fin de mandat, du risque de refus de départ et du calcul de l’héritage.
+- **P18 — B1–B9 :** corrections d’interface de la partie 2, navigation des écrans, affichage des élections et des fins de partie, avec traductions FR/EN et tests associés.
+- **P19 — Point 1 :** bilan comparatif fixe et orienté des statistiques en fin de partie, avec variations relatives signées et unités, sans population.
+- **P20 — Point 2 :** risque « Refuser de partir » partagé entre moteur et écran, calculé depuis l’attente de libertés du profil pays.
+- **P21 — Point 3 :** bandeau et panneau Date affichent le numéro de mandat et les mois écoulés depuis l’investiture, bornés à la durée du mandat.
