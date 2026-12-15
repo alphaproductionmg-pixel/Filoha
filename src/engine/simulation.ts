@@ -50,11 +50,16 @@ import { RegistreCauses } from './causes';
 import { calculerEvenements } from './events';
 import { appliquerGainCapital, depenserCapital } from './capital';
 import { sondageMensuel, generateurSondage } from './sondage';
-import { majPolitique, risquesRenversement } from './politics';
+import { majPolitique, risquesRenversement, ajusterRisqueCoupDetat } from './politics';
 import { creerGenerateur, type GenerateurNombre } from './random';
 import { majSociete } from './society';
 import { chargerScenario } from './scenarios';
 import { avancerParlement, soutienParlementEtat } from './parlement';
+import { appliquerReactions, actualiserGroupes, reactionsBudget, reactionsLoi, decroitreReactions, type EtatGroupes } from './groupes';
+import { actualiserRue, rueInitiale } from './rue';
+import { evaluerPromesses, noterElectionsTenues } from './promesses';
+import { synchroniserPiliers, initialiserPiliers } from './piliers';
+import { LOIS } from '../data/lois';
 import type {
   BudgetDetaille,
   ChangementStat,
@@ -484,6 +489,16 @@ export function nextTurn(
   const pays = etat.pays;
   const economie = economieDe(pays);
   const mentalite = mentaliteDe(pays);
+  const profilSociete = profilPaysParId(pays.id);
+  const groupesAvantAction = etat.groupes ? (etat.groupes as unknown as EtatGroupes) : undefined;
+  const groupesAvantMois = groupesAvantAction ? decroitreReactions(groupesAvantAction) : undefined;
+  const etatSociete: GameState = groupesAvantMois ? {
+    ...etat,
+    groupes: groupesAvantMois,
+    loyautePolice: etat.loyautePolice ?? Number(profilSociete?.indicateurs_realisme.loyaute_police.valeur ?? 50),
+    rue: etat.rue ?? rueInitiale(),
+  } : etat;
+  if (!etatSociete.piliers && etatSociete.groupes) etatSociete.piliers = initialiserPiliers(etatSociete, etatSociete.groupes as unknown as EtatGroupes);
 
   // Copie de travail : l'état fourni n'est jamais modifié.
   let stats: Statistiques = { ...etat.statistiques };
@@ -582,13 +597,12 @@ export function nextTurn(
   // s'appliquent sur le résultat de la convergence, pas sur les stats initiales
   // (sinon les causes de la politique seraient perdues et ne correspondraient
   // plus au delta du rapport).
-  const eve = calculerEvenements({ ...etat, statistiques: stats }, registre, modeAuto);
+  const eve = calculerEvenements({ ...etatSociete, statistiques: stats }, registre, modeAuto);
   stats = eve.stats;
   const etatApresEvenements = eve.etat;
   const capitalCoutEvenements = eve.capitalCout;
 
-  // 4. Risques de renversement : seuils propres au rôle politique de l'armée du pays.
-  const risques = risquesRenversement(stats, etat.difficulte, mentalite.role_politique_armee);
+  // Les risques de renversement sont calculés après l'ensemble des effets sociaux du mois.
 
   // 5. Effets différés : les décisions dont le délai est écoulé se produisent
   //    aujourd'hui (système d'effets différés, feuille de route §2.5). La liste
@@ -605,7 +619,7 @@ export function nextTurn(
   // Étape 09 : flux de hasard institutionnel séparé du moteur économique.
   // Sans loi/action, les seules statistiques potentiellement différentes sont
   // le soutien parlementaire dérivé des sièges (règle d'or §1).
-  const resultatParlement = avancerParlement(etat, stats, registre);
+  const resultatParlement = avancerParlement(etatSociete, stats, registre);
   if (resultatParlement.parlement) {
     const soutienAvantAjustement = stats.soutienParlement;
     const soutienSieges = soutienParlementEtat(etat.pays.id, resultatParlement.parlement);
@@ -614,6 +628,56 @@ export function nextTurn(
       registre.ajouter('soutienParlement', 'parlement', soutienSieges - soutienAvantAjustement);
     }
   }
+
+  let etatSocial = etatApresEvenements;
+  if (etatSocial.groupes) {
+    let groupesCourants = etatSocial.groupes as unknown as EtatGroupes;
+    const loisPassees = resultatParlement.loisPassees.map((id) => LOIS.find((loi) => loi.id === id)).filter((loi): loi is NonNullable<typeof loi> => !!loi);
+    for (const loi of loisPassees) if (loi.reactionsGroupes) {
+      etatSocial = appliquerReactions(etatSocial, reactionsLoi(loi.reactionsGroupes, groupesCourants).map((r) => ({ ...r, cause: `loi:${loi.id}` })));
+      groupesCourants = etatSocial.groupes as unknown as EtatGroupes;
+    }
+    if (loisPassees.some((loi) => loi.id === 'censure_internet')) {
+      const media = groupesCourants.groupes.medias;
+      groupesCourants = { ...groupesCourants, groupes: {
+        ...groupesCourants.groupes, medias: { ...media, influence: borne(media.influence - 30, 0, 100) },
+      } };
+      etatSocial = { ...etatSocial, groupes: groupesCourants };
+      etatSocial = appliquerReactions(etatSocial, [{ groupe: 'jeunes', valeur: -8, cause: 'loi:censure_internet' }]);
+      groupesCourants = etatSocial.groupes as unknown as EtatGroupes;
+    }
+    const refAvant = etatSociete.parlement?.budgetReference;
+    const refApres = resultatParlement.parlement?.budgetReference;
+    const budgetAdopte = !!refApres && (!!resultatParlement.parlement?.budgetCause || JSON.stringify(refAvant) !== JSON.stringify(refApres));
+    if (budgetAdopte && resultatParlement.budget) {
+      const ancienBudget = refAvant ? { ...resultatParlement.budget, variationsImpots: refAvant.variationsImpots as typeof resultatParlement.budget.variationsImpots, variationsPostes: refAvant.variationsPostes as typeof resultatParlement.budget.variationsPostes } : (etat.budget ?? budgetVide());
+      let reactions = reactionsBudget(ancienBudget, resultatParlement.budget);
+      if (loisPassees.some((loi) => loi.id === 'ir_hausse' || loi.id === 'ir_baisse')) reactions = reactions.filter((r) => r.cause !== 'budget:ir');
+      if (loisPassees.some((loi) => loi.id === 'hausse_tva')) reactions = reactions.filter((r) => r.cause !== 'budget:tva');
+      etatSocial = appliquerReactions(etatSocial, reactions);
+      groupesCourants = etatSocial.groupes as unknown as EtatGroupes;
+    }
+    const groupeResultat = actualiserGroupes(stats, groupesCourants, registre, groupesAvantAction);
+    stats = groupeResultat.stats;
+    etatSocial = { ...etatSocial, groupes: groupeResultat.groupes };
+    const rueResultat = actualiserRue(etatSocial, stats, registre);
+    stats = rueResultat.stats;
+    etatSocial = { ...etatSocial, rue: rueResultat.rue };
+    if (etatSocial.piliers) {
+      const piliers = synchroniserPiliers(etatSocial.piliers as unknown as import('../data/piliers').EtatPiliers, stats, groupesCourants, etatSocial.loyautePolice ?? 50);
+      const criseAvant = etatSocial.piliers.criseRegime;
+      etatSocial = { ...etatSocial, piliers: { ...piliers, criseRegime: piliers.criseRegime || criseAvant }, rue: { ...(etatSocial.rue ?? rueInitiale()), crisesRegime: (etatSocial.rue?.crisesRegime ?? 0) + (!criseAvant && piliers.criseRegime ? 1 : 0) } };
+    }
+  }
+  if (resultatParlement.parlement && JSON.stringify(resultatParlement.parlement.dateDernieresElections) !== JSON.stringify(etatSociete.parlement?.dateDernieresElections)) etatSocial = noterElectionsTenues(etatSocial);
+  if (etatSocial.promesses) {
+    const promesses = evaluerPromesses({ ...etatSocial, statistiques: stats }, registre);
+    stats = promesses.stats;
+    etatSocial = { ...promesses.etat, statistiques: stats };
+  }
+  const risquesBruts = risquesRenversement(stats, etat.difficulte, mentalite.role_politique_armee);
+  const poidsArmeePilier = etatSocial.piliers?.piliers.find((p) => p.id === 'armee')?.poids ?? mentalite.role_politique_armee;
+  const risques = ajusterRisqueCoupDetat(risquesBruts, etat.pays.id, stats.soutienArmee, poidsArmeePilier);
 
   arrondirStatistiques(stats);
 
@@ -676,6 +740,11 @@ export function nextTurn(
     // Étape 07 : état des événements (en cours, historique, délais, drapeaux).
     evenements: etatApresEvenements.evenements,
     evenementsActifs: etat.evenementsActifs,
+    ...(etatSocial.groupes ? { groupes: etatSocial.groupes } : {}),
+    ...(etatSocial.piliers ? { piliers: etatSocial.piliers } : {}),
+    ...(etatSocial.loyautePolice !== undefined ? { loyautePolice: etatSocial.loyautePolice } : {}),
+    ...(etatSocial.promesses ? { promesses: etatSocial.promesses } : {}),
+    ...(etatSocial.rue ? { rue: etatSocial.rue } : {}),
     ...(resultatParlement.parlement ? { parlement: resultatParlement.parlement } : {}),
   };
 

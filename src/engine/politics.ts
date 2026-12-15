@@ -438,6 +438,12 @@ export function majPolitique(
  * Madagascar ≠ France ou Japon) ; révolution si popularité < 15 et stabilité < 20.
  * L'application de ces fins de partie arrive à l'étape 13.
  */
+export function ajusterRisqueCoupDetat<T extends { coupDetat:boolean; probaCoupDetat:number }>(risques:T,paysId:string,soutienArmee:number,poidsArmee:number):T {
+  let proba=risques.probaCoupDetat*(0.5+poidsArmee/100)*(soutienArmee<30?2:1);
+  if(['FRA','DEU','JPN','USA'].includes(paysId)&&soutienArmee>=30&&risques.probaCoupDetat>0)proba=0;
+  return {...risques,probaCoupDetat:proba,coupDetat:risques.coupDetat&&proba>0};
+}
+
 export function risquesRenversement(
   stats: Statistiques,
   difficulte: Difficulte,

@@ -22,6 +22,8 @@ import { creerGenerateur, melangerSeed, type GenerateurNombre } from './random';
 import { RegistreCauses } from './causes';
 import { programmerEffet } from './simulation';
 import { profilPaysParId } from '../data/profils';
+import { ajouterReaction } from './groupes';
+import type { IdGroupe } from '../data/groupes';
 import universels from '../data/events_universels.json';
 import mdf from '../data/events_pays/MDG.json';
 import fra from '../data/events_pays/FRA.json';
@@ -391,6 +393,9 @@ export function appliquerChoix(
   }
   // Suites (§7c) : programme le déclenchement futur.
   let nouvelEtat = { ...etat, statistiques: stats };
+  for (const [groupe, valeur] of Object.entries(choix.groupes ?? {})) {
+    if (Number.isFinite(valeur)) nouvelEtat = ajouterReaction(nouvelEtat, groupe as IdGroupe, valeur, `evenement:${ev.id}`);
+  }
   for (const suite of choix.suite ?? []) {
     nouvelEtat = programmerSuite(nouvelEtat, suite);
   }

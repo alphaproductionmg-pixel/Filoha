@@ -3,6 +3,7 @@ import { etatPour } from '../../engine/__tests__/helpers';
 import { nextTurn, rapportDepart } from '../../engine/simulation';
 import { VERSION_ETAT } from '../../engine/constants';
 import { creerParlementPays } from '../../engine/parlement';
+import { migrerEtat } from '../../engine/migrations';
 import {
   CLE_SAUVEGARDE_CORROMPUE,
   charger,
@@ -69,7 +70,7 @@ describe('Sauvegardes (étape 06)', () => {
     await expect(promesse).resolves.toBe(true);
   });
 
-  it('stocke une reprise complète avec la version 10 et la date structurée', async () => {
+  it('stocke une reprise complète avec la version 11 et la date structurée', async () => {
     let etat = etatPour('FRA');
     etat.version = VERSION_ETAT;
     const depart = rapportDepart(etat);
@@ -78,11 +79,14 @@ describe('Sauvegardes (étape 06)', () => {
     const charge = await charger('slot2');
     expect(charge.ok).toBe(true);
     if (!charge.ok) return;
-    expect(charge.etat).toEqual(etat);
+    const normalise = migrerEtat(etat);
+    expect(normalise.ok).toBe(true);
+    if (!normalise.ok) return;
+    expect(charge.etat).toEqual(normalise.etat);
     expect(charge.rapports).toEqual([depart]);
     expect(charge.resume.dateJeu).toEqual({ mois: 1, annee: 2026 });
     expect(charge.resume.emplacement).toBe('slot2');
-    expect(charge.etat.version).toBe(10);
+    expect(charge.etat.version).toBe(11);
   });
 
   it('sauve et recharge les sièges parlementaires et les lois en vigueur', async () => {
@@ -116,7 +120,9 @@ describe('Sauvegardes (étape 06)', () => {
     const importe = await lireFichierSauvegarde(exporte!);
     expect(importe.ok).toBe(true);
     if (importe.ok) {
-      expect(importe.etat).toEqual(etat);
+      const normalise = migrerEtat(etat);
+      expect(normalise.ok).toBe(true);
+      if (normalise.ok) expect(importe.etat).toEqual(normalise.etat);
       expect(importe.rapports).toEqual(rapports);
     }
     await supprimer('slot2');

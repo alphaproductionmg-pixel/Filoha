@@ -365,3 +365,9 @@ Les valeurs parlementaires et règles demeurent celles du plan `docs/plan/etape-
 ## Familles politiques parlementaires — étape 09
 
 À revalider par parti dès que des sources officielles ou une composition plus fine sont disponibles : JPN, agrégat « autres » (63 sièges) ; BRA, indépendants classés « allié » ; MDG, indépendants classés « allié » ; EGY, tous les groupes classés « allié ». Les URL de sourceFamille pointent vers la page pays de la liste des partis, et vers Politics of Saudi Arabia pour SAU.
+
+## Étape 10 — groupes sociaux
+
+- **SAU, pauvreté sociétale** : valeur 5 % estimée à partir de la valeur de pauvreté du profil, faute d’indicateur Banque mondiale comparable retenu. À remplacer seulement après validation d’une source vérifiable.
+- **MAR** : indicateurs pauvreté et revenu des 10 % les plus riches datés de 2013; utiliser les nouvelles années Banque mondiale comparables si elles sont disponibles.
+- **SAU, revenu des 10 % les plus riches** : aucune donnée retenue; valeur de repli 30 % pour le calcul des influences et des piliers, conformément à la décision du plan.

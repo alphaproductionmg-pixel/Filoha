@@ -1565,3 +1565,45 @@ La PR #19 reste ouverte vers `main`; **ne pas fusionner avant validation du prop
 - `npm run build && python3 scripts/verifier_ecran.py` réussi : résolutions 320×568, 360×640 et 412×915; 23/23 icônes, 23 boutons testés, aucune erreur JS ni débordement.
 - Avertissement non bloquant conservé comme demandé : bundle JS minifié de **627,25 kB** (>500 kB); aucune optimisation du bundle.
 - PR #19 reste ouverte, aucune fusion; les corrections doivent attendre la validation du propriétaire.
+
+## Étape 10 — partie 1 (moteur) — 2026-12-11
+
+- Branche `arena/2a0e594b-filoha` fast-forwardée depuis `c8305b3beef774b440a48b638b51fff315094346`; `git merge-base HEAD origin/main` vaut ce commit avant les modifications.
+- Périmètre respecté : moteur, données, store, tests et documentation. Aucun fichier de `src/screens/`, `src/components/` ou `src/ui/` n’a été touché. L’écran Société reste pour la partie 2 après Apparence.
+- Données par pays avec sources/années : poids électoraux reproduits pour les 15 pays à ±0,05; écarts d’arrivée comparés pour MDG/FRA/ZAF/SAU; influences MDG/FRA/CHN/EGY/SAU/DEU; piliers normalisés MDG/FRA/CHN/MAR/SAU/EGY.
+- Fonctionnalités moteur : réactions sociales avec causes; réactions budgétaires appliquées une fois à l’adoption; réactions de lois recentrées sur les 7 groupes de population; réactions d’événements optionnelles; piliers, rue, grèves, répression, crédibilité et promesses; sauvegarde v10→v11; promesse électorale MDG échéance 2027-09.
+- Règle de coup : audit de 10 ans sans action / actions, soutien armée ≥30 : aucun pays parmi FRA/DEU/JPN/USA n’a présenté un risque brut positif; aucun pays touché par la règle P9. Données SAU et MAR à vérifier reportées dans `docs/recherches/a_verifier.md`.
+
+### Audit social, 10 ans × 15 pays
+
+Résultats réellement calculés avec 10 graines par pays et scénario (120 mois par partie), événements désactivés. Chaque cellule donne popularité finale / tensions finales / crédibilité finale; puis manifestations / grèves / crises de régime moyennes par partie et nombre de chutes sur 10.
+
+| Pays | Répression dès que possible | 3 promesses non tenues | TVA +5 votée |
+|---|---|---|---|
+| MDG | 49,88 / 51,19 / 5,00; 0,00 / 0,00 / 0,00; 0/10 | 49,88 / 51,19 / 0,00; 0,00 / 0,00 / 0,00; 0/10 | 49,78 / 51,20 / 5,00; 0,00 / 0,00 / 0,00; 0/10 |
+| FRA | 36,43 / 91,59 / 0,00; 64,90 / 0,40 / 0,40; 0/10 | 47,37 / 64,52 / 0,00; 12,40 / 0,00 / 0,00; 0/10 | 47,36 / 64,49 / 35,00; 12,30 / 0,00 / 0,00; 0/10 |
+| USA | 48,52 / 43,07 / 45,00; 0,00 / 0,00 / 0,00; 0/10 | 48,46 / 43,09 / 0,00; 0,00 / 0,00 / 0,00; 0/10 | 48,46 / 43,07 / 45,00; 0,00 / 0,00 / 0,00; 0/10 |
+| CHN | 50,36 / 21,75 / 60,00; 0,00 / 0,00 / 0,00; 0/10 | 50,34 / 21,80 / 15,00; 0,00 / 0,00 / 0,00; 0/10 | 50,32 / 21,75 / 60,00; 0,00 / 0,00 / 0,00; 0/10 |
+| RUS | 47,69 / 19,22 / 45,00; 0,00 / 0,00 / 0,00; 0/10 | 47,68 / 19,23 / 0,00; 0,00 / 0,00 / 0,00; 0/10 | 47,62 / 19,23 / 45,00; 0,00 / 0,00 / 0,00; 0/10 |
+| BRA | 49,24 / 48,92 / 35,00; 0,00 / 0,00 / 0,00; 0/10 | 49,22 / 48,96 / 0,00; 0,00 / 0,00 / 0,00; 0/10 | 49,03 / 48,94 / 35,00; 0,00 / 0,00 / 0,00; 0/10 |
+| NGA | 48,77 / 45,28 / 20,00; 0,00 / 0,00 / 0,00; 0/10 | 48,75 / 45,29 / 0,00; 0,00 / 0,00 / 0,00; 0/10 | 48,73 / 45,28 / 20,00; 0,00 / 0,00 / 0,00; 0/10 |
+| IND | 54,22 / 47,26 / 45,00; 0,00 / 0,00 / 0,00; 0/10 | 54,20 / 47,29 / 0,00; 0,00 / 0,00 / 0,00; 0/10 | 54,09 / 47,27 / 45,00; 0,00 / 0,00 / 0,00; 0/10 |
+| DEU | 48,27 / 28,26 / 60,00; 0,00 / 0,00 / 0,00; 0/10 | 48,24 / 28,30 / 15,00; 0,00 / 0,00 / 0,00; 0/10 | 48,19 / 28,26 / 60,00; 0,00 / 0,00 / 0,00; 0/10 |
+| JPN | 47,25 / 16,59 / 45,00; 0,00 / 0,00 / 0,00; 0/10 | 47,23 / 16,61 / 0,00; 0,00 / 0,00 / 0,00; 0/10 | 47,17 / 16,60 / 45,00; 0,00 / 0,00 / 0,00; 0/10 |
+| ZAF | 22,89 / 96,22 / 0,00; 57,30 / 14,80 / 0,90; 0/10 | 45,14 / 61,52 / 0,00; 4,90 / 0,00 / 0,00; 0/10 | 45,07 / 61,49 / 25,00; 3,80 / 0,00 / 0,00; 0/10 |
+| MAR | 50,24 / 36,86 / 45,00; 0,00 / 0,00 / 0,00; 0/10 | 50,22 / 36,88 / 0,00; 0,00 / 0,00 / 0,00; 0/10 | 50,11 / 36,87 / 45,00; 0,00 / 0,00 / 0,00; 0/10 |
+| EGY | 50,39 / 23,79 / 35,00; 0,00 / 0,00 / 0,00; 0/10 | 50,37 / 23,80 / 0,00; 0,00 / 0,00 / 0,00; 0/10 | 50,30 / 23,80 / 35,00; 0,00 / 0,00 / 0,00; 0/10 |
+| SAU | 50,41 / 12,63 / 55,00; 0,00 / 0,00 / 0,00; 0/10 | 50,38 / 12,68 / 10,00; 0,00 / 0,00 / 0,00; 0/10 | 50,20 / 12,65 / 55,00; 0,00 / 0,00 / 0,00; 0/10 |
+| ARG | 43,97 / 71,00 / 12,00; 28,20 / 4,60 / 0,30; 1/10 | 48,49 / 58,67 / 0,00; 1,50 / 0,00 / 0,00; 0/10 | 48,25 / 58,67 / 20,00; 1,20 / 0,00 / 0,00; 0/10 |
+
+Fréquences sans action, 30 graines × 120 mois par pays (3 600 mois par pays), événements désactivés : MDG 0 manifestation / 0 grève; FRA 300 / 0; USA 0 / 0; CHN 0 / 0; RUS 0 / 0; BRA 0 / 0; NGA 0 / 0; IND 0 / 0; DEU 0 / 0; JPN 0 / 0; ZAF 86 / 0; MAR 0 / 0; EGY 0 / 0; SAU 0 / 0; ARG 19 / 0. Moyennes par partie de 120 mois : FRA 10,00; ZAF 2,87; ARG 0,63; tous les autres pays 0,00. DEU/JPN n’ont pas plus de manifestations que FRA/ARG.
+
+Audit de non-régression `npm run verifier` : sans action, les résultats restent **IDENTIQUES** à `docs/verification/audit_reference.txt`; aucun changement de référence. Aucune nouvelle alerte de réalisme; les deux alertes historiques restent présentes.
+
+### Vérifications finales
+
+- `npm run verifier` : TypeScript 0 erreur; 383 tests verts ×3; build OK; audit 15 pays ×10 ans identique à la référence; 3 fichiers protégés intacts; 470 clés FR/EN concordantes; règle de code OK.
+- Contrôles prescrits avant push, dans l’ordre : `npm run verifier` réussi — 383 tests verts ×3, TypeScript sans erreur, build OK, audit 15×120 identique à la référence, trois fichiers protégés intacts et 470 clés FR/EN concordantes. Puis `npm run build && python3 scripts/verifier_ecran.py` réussi aux trois tailles 320×568, 360×640 et 412×915; 23/23 icônes, 23 boutons, zéro erreur JS/débordement. Enfin `python3 scripts/test_evenement_mdg.py` réussi : carte d’événement affichée et choix effectué, reprise du temps, 24 mois atteints.
+- Avertissement Vite non bloquant conservé sans optimisation : bundle JavaScript minifié de **652,07 kB** (>500 kB), conformément à la consigne.
+- Le contrôle écran a utilisé le navigateur Chromium de secours du dépôt après échec de téléchargement réseau du navigateur Playwright standard; les vérifications se sont toutes terminées avec succès.
+- `VERSION_ETAT = 11`; sauvegarde v10→v11 testée. Pas de fusion avant validation du propriétaire.

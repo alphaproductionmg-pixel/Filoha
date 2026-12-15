@@ -4,6 +4,11 @@ import { VERSION_ETAT } from './constants';
 import { initialiserPartie } from './simulation';
 import { paysParId } from '../data/countries';
 import { creerParlementPays, soutienParlementDepart } from './parlement';
+import { profilPaysParId } from '../data/profils';
+import { initialiserGroupes } from './groupes';
+import { initialiserPiliers } from './piliers';
+import { promesseInitiale } from './promesses';
+import { rueInitiale } from './rue';
 import type { GameState, ModeDepart, RapportMensuel } from './types';
 
 export type RaisonMigration = 'abimee' | 'trop_recente';
@@ -82,6 +87,13 @@ export function migrerEtat(objet: unknown): ResultatMigration {
       : undefined;
     if (soutienInitial !== undefined) statistiques.soutienParlement = soutienInitial;
 
+    const profil = profilPaysParId(paysId);
+    const loyautePolice = Number.isFinite(source.loyautePolice) ? Number(source.loyautePolice) : version < VERSION_ETAT ? (Number(profil?.indicateurs_realisme.loyaute_police.valeur) || 50) : undefined;
+    const groupes = estObjet(source.groupes) ? source.groupes as unknown as GameState['groupes'] : version < VERSION_ETAT ? initialiserGroupes(paysId, statistiques) : undefined;
+    const promesses = estObjet(source.promesses) ? source.promesses as unknown as GameState['promesses'] : version < VERSION_ETAT ? promesseInitiale(paysId, Number(source.tour) || 0, profil?.mentalite.confiance_institutions ?? 50) : undefined;
+    const rue = estObjet(source.rue) ? source.rue as unknown as GameState['rue'] : version < VERSION_ETAT ? rueInitiale() : undefined;
+    const piliers = estObjet(source.piliers) ? source.piliers as unknown as GameState['piliers'] : version < VERSION_ETAT && groupes ? initialiserPiliers({ pays: pays as GameState['pays'], statistiques, loyautePolice: loyautePolice ?? 50 }, groupes as NonNullable<GameState['groupes']>) : undefined;
+
     // Les valeurs déjà présentes restent intactes ; seuls les champs absents sont ajoutés.
     const etat = {
       ...source,
@@ -105,7 +117,12 @@ export function migrerEtat(objet: unknown): ResultatMigration {
         ? source.evenements
         : { enCours: [], historique: [], derniereApparition: {}, drapeaux: [] },
       evenementsActifs: source.evenementsActifs ?? true,
-      parlement,
+      ...(parlement ? { parlement } : {}),
+      ...(groupes ? { groupes } : {}),
+      ...(piliers ? { piliers } : {}),
+      ...(loyautePolice !== undefined ? { loyautePolice } : {}),
+      ...(promesses ? { promesses } : {}),
+      ...(rue ? { rue } : {}),
     } as unknown as GameState;
 
     if (

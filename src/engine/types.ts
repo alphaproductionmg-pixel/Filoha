@@ -599,6 +599,8 @@ export interface EffetDiffereChoix {
 /** Un choix possible d'un événement (§3). */
 export interface ChoixEvenement {
   texte: NomTraduit;
+  /** Réactions facultatives des groupes, absentes des événements historiques par défaut. */
+  groupes?: Record<string, number>;
   /** Coût fixe en capital politique, identique à tous les niveaux de jeu. */
   coutCapital: number;
   /** Dépense ponctuelle en % du PIB (optionnel). */
@@ -818,6 +820,14 @@ export interface EtatParlement {
   nominationRequise?: boolean;
 }
 
+export interface EtatGroupeSociete { satisfaction:number; poidsElectoral:number; influence:number; ecartDepart:number; reactions:Record<string,number>; }
+export interface EtatSociete { groupes:Record<string,EtatGroupeSociete>; }
+export interface PilierSociete { id:string; satisfaction:number; poids:number; }
+export interface EtatPiliersSociete { piliers:PilierSociete[]; poidsLache:number; moisPoidsLache:number; criseRegime:boolean; renverse:boolean; }
+export interface PromesseEnCours { id:string; faiteAuTour:number; echeanceTour:number; reference:number; tauxImpotsReference?:number; }
+export interface EtatPromesses { enCours:PromesseEnCours[]; credibilite:number; electionsTenues:boolean; }
+export interface EtatRue { manifestationEnCours:boolean; greveEnCours:boolean; martyrsJusquAuTour:number; manifestations:number; greves:number; crisesRegime:number; }
+
 export interface GameState {
   /** Version du format de l'état (pour les migrations de sauvegarde, étape 06). */
   version: number;
@@ -881,6 +891,12 @@ export interface GameState {
   evenements?: EtatEvenements;
   /** Tour où le budget a été validé (pour le briefing du mois d'application). */
   budgetValideAuTour?: number;
+  /** Étape 10 partie 1 : groupes, piliers, rue et promesses (écran ajouté en partie 2). */
+  groupes?: EtatSociete;
+  piliers?: EtatPiliersSociete;
+  loyautePolice?: number;
+  promesses?: EtatPromesses;
+  rue?: EtatRue;
 }
 
 /** Un changement d'une statistique, pour le rapport mensuel. */
