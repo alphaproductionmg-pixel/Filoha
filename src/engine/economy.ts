@@ -286,6 +286,10 @@ export function majEconomie(
   // précédent) ; `chocPrixApres` = part à inclure ce mois-ci. 0 sans action.
   chocPrixAvant = 0,
   chocPrixApres = 0,
+  // Étape 08 : facteur multiplicatif des recettes dû au ministre de
+  // l'Économie et des Finances (plan §5 : recettes × (1 + (comp − 5,5) × 0,004)).
+  // 1 = ministre neutre ou absent : non-régression parfaite (règle d'or 1).
+  facteurRecettesMinistre = 1,
 ): ResultatEconomie {
   // PIB NOMINAL du mois : la valeur stockée (indexée chaque mois sur la
   // croissance réelle + inflation). Les finances publiques (recettes, dette,
@@ -353,7 +357,11 @@ export function majEconomie(
   const efficaciteImpots =
     (1 - economie.part_informel / INFORMEL_DIVISEUR) * (1 - stats.corruption / 200);
   const recettesPourcent = recettesPourcentPib(recettesBase, deltaImpots, efficaciteImpots);
-  const recettes = recettesMensuelles(pibNominal, recettesPourcent);
+  // Étape 08 : le ministre de l'Économie et des Finances module le rendement
+  // des impôts (plan §5). Avec un ministre neutre (compétence 5,5) : facteur 1
+  // → non-régression parfaite. L'effet s'inscrit naturellement dans le solde
+  // et les causes de la dette / du Trésor (causes calculées sur le solde réel).
+  const recettes = recettesMensuelles(pibNominal, recettesPourcent) * facteurRecettesMinistre;
   // Intérêts : calculés sur le taux EFFECTIF (progressif). Un plafond très
   // élevé évite seulement les valeurs absurdes.
   const interets = Math.min(

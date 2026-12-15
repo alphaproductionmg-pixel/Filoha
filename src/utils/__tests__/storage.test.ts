@@ -70,7 +70,7 @@ describe('Sauvegardes (étape 06)', () => {
     await expect(promesse).resolves.toBe(true);
   });
 
-  it('stocke une reprise complète avec la version 12 et la date structurée', async () => {
+  it('stocke une reprise complète avec la version courante et la date structurée', async () => {
     let etat = etatPour('FRA');
     etat.version = VERSION_ETAT;
     const depart = rapportDepart(etat);
@@ -86,7 +86,7 @@ describe('Sauvegardes (étape 06)', () => {
     expect(charge.rapports).toEqual([depart]);
     expect(charge.resume.dateJeu).toEqual({ mois: 1, annee: 2026 });
     expect(charge.resume.emplacement).toBe('slot2');
-    expect(charge.etat.version).toBe(13);
+    expect(charge.etat.version).toBe(VERSION_ETAT);
   });
 
   it('sauve et recharge les sièges parlementaires et les lois en vigueur', async () => {
@@ -100,6 +100,30 @@ describe('Sauvegardes (étape 06)', () => {
     expect(resultat.ok).toBe(true);
     if (!resultat.ok) return;
     expect(resultat.etat.parlement?.chambres).toEqual(etat.parlement?.chambres);
+    expect(resultat.etat.parlement?.loisEnVigueur).toEqual(['sante_gratuite']);
+  });
+
+  it('migration v10 → v11 : une sauvegarde v10 sans ministres obtient 16 ministres neutres et conserve les lois de l’étape 09', async () => {
+    // Une sauvegarde v10 (étape 09) : parlement + lois, mais pas de ministres.
+    const etat = etatPour('FRA');
+    etat.version = 10;
+    delete (etat as Partial<typeof etat>).ministres;
+    delete (etat as Partial<typeof etat>).candidatsEnCours;
+    etat.parlement = creerParlementPays('FRA');
+    etat.parlement!.loisEnVigueur.push('sante_gratuite');
+    const rapports = [rapportDepart(etat)];
+    expect(await sauvegarder('slot1', etat, rapports)).toBe(true);
+    const resultat = await charger('slot1');
+    expect(resultat.ok).toBe(true);
+    if (!resultat.ok) return;
+    // Migré vers la version courante (11).
+    expect(resultat.etat.version).toBe(VERSION_ETAT);
+    // 16 ministres NEUTRES générés (rôle 'neutre', tourNomination = tour).
+    const ministres = Object.values(resultat.etat.ministres ?? {});
+    expect(ministres.length).toBe(16);
+    expect(ministres.every((m) => m.role === 'neutre')).toBe(true);
+    expect(resultat.etat.candidatsEnCours).toEqual({});
+    // Les lois de l’étape 09 sont conservées.
     expect(resultat.etat.parlement?.loisEnVigueur).toEqual(['sante_gratuite']);
   });
 

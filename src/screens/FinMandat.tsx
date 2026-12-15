@@ -23,15 +23,15 @@ export default function FinMandat({
   const coutConstitution = partie.pays.id === "CHN" ? 30 : 50;
   const chance = chanceChangementConstitution(partie) * 100;
   const risque = risqueRefusDePartir(partie) * 100;
-  const ministreSource =
-    (
-      partie as typeof partie & {
-        ministres?: Array<{ nom: string; competence: number }>;
-      }
-    ).ministres ?? [];
-  const dauphins = ministreSource.length
-    ? ministreSource
-    : [{ nom: "Dauphin", competence: 5 }];
+  const dauphins = Object.values(partie.ministres ?? {})
+    .map((ministre) => ({
+      nom: ministre.nomComplet,
+      competence: ministre.competence,
+    }))
+    .sort((a, b) => b.competence - a.competence);
+  if (dauphins.length === 0) {
+    dauphins.push({ nom: "Dauphin", competence: 5 });
+  }
   const agir = (choix: ChoixFinMandat, dauphin = dauphins[0]) => {
     const resultat = choisir(choix, {
       competenceDauphin: dauphin.competence,

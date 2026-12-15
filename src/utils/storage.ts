@@ -31,6 +31,12 @@ export type ResultatChargement =
   | { ok: false; raison: RaisonChargement };
 
 const PREFIXE = 'filoha:sauvegarde:';
+
+/** true si la valeur est un objet (pas un tableau, pas null). */
+function estObjet(valeur: unknown): valeur is Record<string, unknown> {
+  return typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
+}
+
 const supportNavigateur: SupportStockage = {
   lire: async (cle) => localStorage.getItem(cle),
   ecrire: async (cle, valeur) => localStorage.setItem(cle, valeur),
@@ -121,8 +127,10 @@ async function parserSauvegarde(texte: string, emplacement: Emplacement): Promis
     const migration = migrerEtat(contenu.etat);
     if (!migration.ok) return { ok: false, raison: migration.raison };
     const resume = estResume(contenu.resume) ? contenu.resume : creerResume(emplacement, migration.etat);
+    // Correction étape 08 : ignore chaque élément de « rapports » qui n'est
+    // pas un objet (une sauvegarde abîmée peut contenir des valeurs invalides).
     const rapports = Array.isArray(contenu.rapports)
-      ? contenu.rapports.slice(0, RAPPORTS_GARDES) as RapportMensuel[]
+      ? contenu.rapports.filter(estObjet).slice(0, RAPPORTS_GARDES) as unknown as RapportMensuel[]
       : migration.rapports.slice(0, RAPPORTS_GARDES);
     return { ok: true, etat: migration.etat, rapports, resume: { ...resume, emplacement } };
   } catch {

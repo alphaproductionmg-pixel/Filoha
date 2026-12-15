@@ -43,6 +43,42 @@ def port_occupe():
         s.close()
 
 
+def liberer_port():
+    """Tue tout processus encore écouteur sur le port (vite preview enfant
+    peut survivre à `terminate()` du lanceur npx). Ne lance pas d'exception."""
+    import shutil
+    import signal
+    if shutil.which("fuser"):
+        subprocess.run(["fuser", "-k", str(PORT), "/tcp"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
+    if shutil.which("lsof"):
+        try:
+            sortie = subprocess.run(["lsof", "-ti", f":{PORT}"],
+                                    capture_output=True, text=True, check=False)
+            for pid in sortie.stdout.split():
+                try:
+                    os.kill(int(pid), signal.SIGKILL)
+                except (ProcessLookupError, ValueError):
+                    pass
+            return
+        except Exception:
+            return
+    # Repli final : `ss -tlnp` liste le pid (sans fuser/lsof sur l'image).
+    try:
+        sortie = subprocess.run(["ss", "-tlnp"], capture_output=True, text=True, check=False)
+        for ligne in sortie.stdout.splitlines():
+            if f":{PORT}" in ligne and "pid=" in ligne:
+                for pid in re.findall(r"pid=(\d+)", ligne):
+                    try:
+                        os.kill(int(pid), signal.SIGKILL)
+                    except (ProcessLookupError, ValueError):
+                        pass
+    except Exception:
+        pass
+    time.sleep(0.5)
+
+
 def attendre_serveur(delai=40):
     fin = time.time() + delai
     while time.time() < fin:
@@ -256,13 +292,16 @@ async def principal(navigateur):
     await activer_accelere(page)
     await page.wait_for_timeout(500)
 
-    # Attend qu'un événement se déclenche (carte d'événement).
+    # Attend qu'un événement se déclenche (carte d'événement). On ferme
+    # d'abord les panneaux non-événements (briefing/alerte) qui pausent le
+    # jeu et bloquent le contrôle du temps, puis on allonge le délai.
     carte_ouverte = False
-    for _ in range(60):
+    for _ in range(180):
+        await fermer_panneau_secondaire(page)
         if await carte_visible(page):
             carte_ouverte = True
             break
-        await page.wait_for_timeout(500)
+        await page.wait_for_timeout(1000)
     if not carte_ouverte:
         # Le premier tirage peut survenir après les premières mensualités;
         # la boucle principale continue à surveiller les cartes jusqu'aux 24 mois.
@@ -393,6 +432,7 @@ async def main():
             except ProcessLookupError:
                 pass
             serveur.wait()
+        liberer_port()
     if problemes:
         print("\n=== RESUME TEST EVENEMENT MDG ===")
         print("[ECHEC]")

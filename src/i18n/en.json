@@ -410,6 +410,28 @@
     "risque": "Risk",
     "dans_mois": "In {{mois}} months"
   },
+  "ministres": {
+    "titre": "Ministers",
+    "competence": "Skill",
+    "loyaute": "Loyalty",
+    "corruption": "Corruption",
+    "remplacer": "Replace",
+    "entretien": "Interview",
+    "renvoyer": "Fire",
+    "nommer": "Appoint",
+    "role": {
+      "fidèle": "Loyalist",
+      "technocrate": "Technocrat",
+      "allié": "Political ally",
+      "neutre": "Neutral"
+    },
+    "candidats": "Candidates",
+    "remaniement": "Reshuffle",
+    "valider_remaniement": "Validate reshuffle",
+    "chance_approbation": "Approval chance",
+    "sans_approbation": "No approval",
+    "choix_palais": "Palace's choice"
+  },
   "lois": {
     "titre": "Laws",
     "a_proposer": "Propose a law and review its vote forecast",
@@ -536,6 +558,16 @@
     "ratification_refusee": "Ratification rejected: the measure expires.",
     "ratifier": "Ratify",
     "ratification_deposee": "The chamber will consider the bill next turn."
+  },
+  "ministeres": {
+    "crise_coalition": "Coalition crisis: stability and popularity drop.",
+    "indis_depart_technocrate": "The technocrat {nom} has left office (art. 75(5))."
+  },
+  "evenements_forces": {
+    "scandale_titre": "Scandal: {nom}",
+    "scandale_texte": "Minister {nom} is implicated in an embezzlement scandal. The press seizes on it.",
+    "chiffres_titre": "Fudged figures: {nom}",
+    "chiffres_texte": "Minister {nom}'s figures were fudged. The truth finally comes out."
   },
   "societe": {
     "groupes": {

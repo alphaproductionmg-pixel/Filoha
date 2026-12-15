@@ -172,7 +172,7 @@ qui déclenche `scandale_ministre` (étape 07) avec son nom.
 
 ## 9. Actions et capital (constantes dans `COUTS_ACTIONS`)
 
-| Action | Coût en capital (× multiplicateur de niveau) |
+| Action | Coût en capital |
 |---|---|
 | Nommer un ministre (poste vide) | 5 |
 | Renvoyer un ministre | 10 ; 20 si loyauté ≥ 8 (réseau fidèle) ou partenaire de coalition |
@@ -209,7 +209,7 @@ nécessaire (§6), afficher la chance d'être approuvé (Découverte : exacte ; 
    jamais deux fois le même nom complet dans une partie.
 10. **Causes** : somme des causes = variation du mois (±0,05), 15 pays × 120 mois,
     avec 16 ministres tirés au hasard.
-11. **Capital** : renvoyer coûte 10 × multiplicateur (20 si loyauté ≥ 8) ;
+11. **Capital** : renvoyer coûte 10 (20 si loyauté ≥ 8 ou partenaire) ;
     impossible sous ce seuil.
 
 ## 11. Fin d'étape (règles AGENTS 21 et 22)

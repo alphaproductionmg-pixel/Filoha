@@ -100,10 +100,18 @@ function run(etat: GameState, mois: number, modeAuto = true): GameState[] {
       const hist = run(e, 120, true);
       for (const h of hist) {
         if (h.date.mois >= 4 && h.date.mois <= 12) {
-          // Un cyclone ne peut pas être en cours de déclenchement hors saison.
+          // Un cyclone ne peut pas être DÉCLENCHÉ (ouvert) hors saison : sa
+          // date d'ouverture est en saison (janv-mars). La carte peut rester
+          // ouverte hors saison car c'est une crise multi-phases (5 phases,
+          // moments 0/0/1/2/3 → ~4 mois de progression) — ce n'est pas un
+          // déclenchement hors saison. Point 10 : la copie `evenements` rend
+          // les snapshots fidèles ; l'aliasing précédent masquait cela.
           const encours = h.evenements?.enCours ?? [];
           for (const ec of encours) {
-            expect(ec.id).not.toBe('cyclone_mdg');
+            if (ec.id === 'cyclone_mdg') {
+              expect(ec.date.mois).toBeGreaterThanOrEqual(1);
+              expect(ec.date.mois).toBeLessThanOrEqual(3);
+            }
           }
         }
       }

@@ -688,6 +688,11 @@ export interface EvenementEnCours {
   choix: number | null;
   /** Titre mémorisé pour l'affichage. */
   titre: NomTraduit;
+  /**
+   * Nom du ministre concerné (étape 08, point 4 : scandale forcé avec le
+   * nom du ministre dans le texte). Absent = événement classique.
+   */
+  nomMinistre?: string;
 }
 
 /** Un événement résolu, dans l'historique (Dossiers). */
@@ -706,6 +711,10 @@ export interface EtatEvenements {
   derniereApparition: Record<string, number>;
   /** Marqueurs posés par des choix. */
   drapeaux: string[];
+  /** Scandales / chiffres truqués en attente : une carte est déjà ouverte,
+   *  ils ne sont pas perdus (étape 08, point 3b). Injectés le premier mois
+   *  sans carte ouverte — une seule carte forcée par mois. */
+  forcesEnAttente: { id: string; nomMinistre: string }[];
 }
 
 /**
@@ -1021,6 +1030,26 @@ export interface GameState {
   /** État des événements (en cours, historique, délais, drapeaux, §9).
    *  Tolérant si absent : listes vides. */
   evenements?: EtatEvenements;
+  /**
+   * Ministres en poste (étape 08). Tolérant si absent : pas de ministres
+   * (comportement neutre — non-régression règle d'or 1). Une partie ancienne
+   * n'a pas de ministres : le moteur applique l'efficacité de poste = capacité
+   * de l'État (ministres neutres implicites).
+   */
+  ministres?: Record<string, Ministre>;
+  /** Candidats en cours de sélection (étape 08, §9). Tolérant si absent. */
+  candidatsEnCours?: Record<string, CandidatMinistre[]>;
+  /** true si la crise de coalition est déjà en cours (étape 08, point 4).
+   *  Le choc (stabilité −5, popularité −2) s'applique une seule fois, au
+   *  mois où la crise COMMUNE (passage pas de crise → crise). Tolérant si
+   *  absent (premier mois : état calculé). */
+  criseCoalitionEnCours?: boolean;
+  /** Majorité au Sénat (étape 08, point 8b). Absent = valeur de
+   *  regles_nomination.ts (true par défaut). Lu par le store et l'écran. */
+  senatMajoritaire?: boolean;
+  /** Postes remaniés ce mois-ci (étape 08, point 8d). Nommer sur un de ces
+   *  postes ne coûte rien (le remaniement a payé 25). Vidé à la fin du mois. */
+  remaniementPostes?: string[];
   /** Tour où le budget a été validé (pour le briefing du mois d'application). */
   budgetValideAuTour?: number;
   /** Étape 10 partie 1 : groupes, piliers, rue et promesses (écran ajouté en partie 2). */
@@ -1130,6 +1159,10 @@ export interface RapportMensuel {
   sondage: SondageMensuel;
   /** true si un budget validé le tour précédent entre en vigueur ce mois-ci. */
   budgetEnVigueur?: boolean;
+  /** Messages événementiels du mois : crise de coalition (étape 08, point 4),
+   *  départ du technocrate IND (point 5), etc. `cle` est une clé i18n FR/EN ;
+   *  `nom` (facultatif) est le nom du ministre pour les messages nommés. */
+  messages?: { cle: string; nom?: string }[];
   /** Messages moteur affichables par l'interface future (étape 13). */
   messagesEtape13?: Array<{ cle: string; fr: string; en: string }>;
   /** Sondage électoral de campagne : valeur bruitée, jamais le score réel. */
@@ -1161,6 +1194,65 @@ export type ClePoste =
 export interface ChocPrix {
   valeur: number;
   moisRestants: number;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ministres (etape 08)                                               */
+/* ------------------------------------------------------------------ */
+
+/** Rôle d'un candidat par rapport au poste (plan §4b). */
+export type RôleCandidat = 'fidèle' | 'technocrate' | 'allié';
+
+/** Rôle d'un ministre en poste (étape 08, point 2a : + « neutre »). */
+export type RôleMinistre = 'fidèle' | 'technocrate' | 'allié' | 'neutre';
+
+/** Un ministre en poste (étape 08, plan §1 à §5). */
+export interface Ministre {
+  /** Identifiant du ministère (ex. « santé »). */
+  idMinistere: string;
+  /** Nom complet affiché (prénom + nom, ou NOM + prénom pour CHN). */
+  nomComplet: string;
+  prenom: string;
+  nomFamille: string;
+  genre: Genre;
+  /** Compétence, 1 à 10 (entier). */
+  competence: number;
+  /** Loyauté, 1 à 10 (entier). */
+  loyaute: number;
+  /** Corruption, 1 à 10 (entier). */
+  corruption: number;
+  /** Parti politique. */
+  parti: string;
+  /** Groupe régional (NGA, IND, ZAF, MAR ; pour l'étape 10). */
+  groupe?: string;
+  /** Rôle du ministre (étape 08, point 2a). */
+  role: RôleMinistre;
+  /** Tour de nomination (étape 08, point 2a : base des délais IND/JPN). */
+  tourNomination: number;
+  /** true si le vrai chiffre a été révélé pour ce ministre (étape 08, §7). */
+  chiffresReveles?: boolean;
+}
+
+/** Un candidat proposé pour remplacer un ministre (plan §4b). */
+export interface CandidatMinistre {
+  prenom: string;
+  nomFamille: string;
+  nomComplet: string;
+  genre: Genre;
+  competence: number;
+  loyaute: number;
+  corruption: number;
+  parti: string;
+  groupe?: string;
+  rôle: RôleCandidat;
+}
+
+/** État des ministres dans une partie (plan §9). */
+export interface EtatMinistres {
+  /** Ministres en poste, par identifiant de ministère. */
+  ministres: Record<string, Ministre>;
+  /** Candidats en cours de sélection, par identifiant de ministère. */
+  candidatsEnCours: Record<string, CandidatMinistre[]>;
 }
 
 /** Choix du joueur : variation de chaque ligne en %, de -50 a +50, par pas de 5. */

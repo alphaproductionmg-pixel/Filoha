@@ -1,55 +1,55 @@
 import { create } from "zustand";
+import { initialiserPartie, nextTurn, rapportDepart, validerBudget } from "../engine/simulation";
+import { CAPITAL_DEPART, COUTS_ACTIONS, RAPPORTS_GARDES, VERSION_ETAT } from "../engine/constants";
+import { ACTION_DISCOURS_NATION, depenserCapital, effetsDiscours } from "../engine/capital";
+import { budgetVide } from "../engine/budget";
 import {
-  initialiserPartie,
-  nextTurn,
-  rapportDepart,
-  validerBudget,
-} from "../engine/simulation";
-import {
-  CAPITAL_DEPART,
-  RAPPORTS_GARDES,
-  VERSION_ETAT,
-} from "../engine/constants";
-import {
-  ACTION_DISCOURS_NATION,
-  depenserCapital,
-  effetsDiscours,
-} from "../engine/capital";
+  MAX_REMANIEMENT_POSTES,
+  genererGouvernementNeutre,
+  genererCandidatsPourPoste,
+  entretienMinistre,
+  coutRenvoi,
+  approbationReussie,
+  estChoixDuPalais,
+  nbTechnocrates,
+  type CandidatMinistre,
+  type Ministre,
+} from "../engine/ministres";
+import { PART_FEMMES_MINISTERES } from "../engine/ministres";
+import { creerGenerateur, melangerSeed } from "../engine/random";
+import { NOMS, donneesNomsPour } from "../data/noms";
+import { nomsInterditsPourPays } from "../data/noms_interdits";
+import { MINISTERES } from "../data/ministeres";
+import { regleNominationPour } from "../data/regles_nomination";
+import { profilPaysParId } from "../data/profils";
 import { appliquerReactions, reactionsBudget } from "../engine/groupes";
 import { reprimer as moteurReprimer } from "../engine/rue";
 import { initialiserSociete } from "../engine/societe";
 import { creerPromesse } from "../engine/promesses";
-import { budgetVide } from "../engine/budget";
-import type {
-  BudgetDetaille,
-  Country,
-  GameState,
-  ModeDepart,
-  NiveauDeJeu,
-  President,
-  RapportMensuel,
-} from "../engine/types";
+import type { BudgetDetaille, Country, GameState, ModeDepart, NiveauDeJeu, President, RapportMensuel } from "../engine/types";
 import { sauvegarder } from "../utils/storage";
-import {
-  creerParlementPays,
-  soutienParlementDepart,
-  proposerLoi as moteurProposerLoi,
-  lancerOutil as moteurOutil,
-  appliquerNominationPremierMinistre,
-  abrogerLoi as moteurAbrogerLoi,
-  voterBudgetAnnuel as moteurVoterBudget,
-  ratifierLoi as moteurRatifier,
-} from "../engine/parlement";
+import { creerParlementPays, soutienParlementDepart, proposerLoi as moteurProposerLoi, lancerOutil as moteurOutil, appliquerNominationPremierMinistre, abrogerLoi as moteurAbrogerLoi, voterBudgetAnnuel as moteurVoterBudget, ratifierLoi as moteurRatifier } from "../engine/parlement";
 import type { OutilInstitutionnel } from "../data/institutions";
 import type { Emplacement } from "../utils/storage";
 import { calendrierInitial } from "../data/elections";
-import { profilPaysParId } from "../data/profils";
 import { ageInitial } from "../engine/vie";
 import {
   choisirFinMandat as moteurChoisirFinMandat,
   type ChoixFinMandat,
 } from "../engine/fin_mandat";
 import type { Campagne } from "../engine/elections";
+
+/** Capacité de l'État du pays (§5, `indicateurs_realisme.capacite_etat`). */
+function capaciteEtatPour(paysId: string): number {
+  return profilPaysParId(paysId)?.indicateurs_realisme.capacite_etat.valeur as number ?? 100;
+}
+
+/** Noms déjà utilisés dans la partie (règle 7 : jamais deux fois le même). */
+function nomsUtilisesPartie(ministres: Record<string, { nomComplet: string }> | undefined): Set<string> {
+  const utilises = new Set<string>();
+  for (const m of Object.values(ministres ?? {})) utilises.add(m.nomComplet);
+  return utilises;
+}
 
 /** État de la partie au démarrage : janvier 2026, 1 tour = 1 mois. */
 const DATE_DEBUT = { mois: 1, annee: 2026 } as const;
@@ -153,6 +153,8 @@ interface EtatJeu {
   /** Historique des rapports (du plus récent au plus ancien), pour le panneau
    *  Dossiers (12 derniers mois) et Sondages (courbe des 12 sondages). */
   rapports: RapportMensuel[];
+  /** Nombre d'entretiens ministériels déjà faits le mois courant (max 1, §9). */
+  entretiensMois: number;
   /** Lance une nouvelle partie avec le pays choisi, le président créé et le mode de départ. */
   demarrerPartie: (
     pays: Country,
@@ -231,6 +233,32 @@ interface EtatJeu {
    * par le moteur (plan §8 : la carte s'ouvre en pause, le joueur choisit).
    */
   faireChoixEvenement: (evenementId: string, choixIndex: number) => void;
+  /**
+   * Étape 08 : génère 3 candidats pour un poste et mémorise la sélection.
+   * Utilise le flux de hasard ministres (plan §1.2).
+   */
+  preparerCandidatsMinistre: (idMinistere: string) => { accepte: boolean; raison: string; candidats: CandidatMinistre[] };
+  /**
+   * Étape 08 : nomme un candidat pour un poste. Coûte 5 × multiplicateur.
+   * Le poste doit être vide ou accepter le remplacement.
+   */
+  nommerMinistre: (idMinistere: string, candidat: CandidatMinistre) => { accepte: boolean; raison: string };
+  /**
+   * Étape 08 : renvoie un ministre. Coûte 10 (ou 20 si loyauté ≥ 8 ou
+   * partenaire de coalition). Renvoie le coût et la raison si impossible.
+   */
+  renvoyerMinistre: (idMinistere: string) => { accepte: boolean; raison: string; cout: number };
+  /**
+   * Étape 08 : entretien avec un ministre (loyauté +1, max 1 par mois).
+   * Coûte 3 (sans multiplicateur de niveau, point 7).
+   */
+  faireEntretienMinistre: (idMinistere: string) => { accepte: boolean; raison: string };
+  /**
+   * Étape 08, point 8 : remaniement — remplace jusqu'à 5 postes à la fois
+   * pour 25 (au lieu de 5 par nomination). Chaque poste remanié reçoit 3
+   * nouveaux candidats.
+   */
+  remaniementMinistres: (idMinisteres: string[]) => { accepte: boolean; raison: string };
   /** Étape 13 : choisit une option de fin de mandat. */
   choisirFinMandat: (
     choix: ChoixFinMandat,
@@ -261,16 +289,14 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
   partie: null,
   rapport: null,
   rapports: [],
-  demarrerPartie: (
-    pays,
-    president,
-    modeDepart: ModeDepart = "classique",
-    niveauDeJeu: NiveauDeJeu = "réaliste",
-  ) => {
-    const { statistiques, politiqueFiscale, reperes } = initialiserPartie(
-      pays,
-      modeDepart,
-    );
+  entretiensMois: 0,
+  demarrerPartie: (pays, president, modeDepart: ModeDepart = 'classique', niveauDeJeu: NiveauDeJeu = 'réaliste') => {
+    const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays, modeDepart);
+    // Étape 08 : 16 ministres NEUTRES au début de la partie (plan §1).
+    // Compétence 5,5, loyauté 5,5, corruption = corruptionNeutre. Avec ces
+    // ministres et sans action, l'audit est identique à l'étape 07 (§1).
+    const seed = Math.floor(Math.random() * 2147483647) + 1;
+    const ministres = genererGouvernementNeutre(NOMS, pays.id, statistiques, seed);
     const parlement = creerParlementPays(pays.id);
     const soutienInitial = soutienParlementDepart(pays.id);
     if (soutienInitial !== undefined)
@@ -301,7 +327,7 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
       difficulte: pays.difficulte,
       niveauDeJeu,
       // Graine aléatoire unique pour cette partie : le joueur peut la reproduire.
-      seed: Math.floor(Math.random() * 2147483647) + 1,
+      seed,
       tour: 0,
       modeDepart,
       politiqueFiscale,
@@ -318,12 +344,10 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
       // Étape 07 : événements actifs par défaut dans le jeu (plan §1.1), état
       // des événements vide au départ (§9).
       evenementsActifs: true,
-      evenements: {
-        enCours: [],
-        historique: [],
-        derniereApparition: {},
-        drapeaux: [],
-      },
+      evenements: { enCours: [], historique: [], derniereApparition: {}, drapeaux: [], forcesEnAttente: [] },
+      // Étape 08 : ministres neutres au départ.
+      ministres,
+      candidatsEnCours: {},
       parlement,
       ...societe,
     };
@@ -335,11 +359,7 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
   chargerPartie: (partie, rapports) => {
     const historique = rapports.slice(0, RAPPORTS_GARDES);
     const rapport = historique[0] ?? rapportDepart(partie);
-    set({
-      partie,
-      rapport,
-      rapports: historique.length ? historique : [rapport],
-    });
+    set({ partie, rapport, rapports: historique.length ? historique : [rapport], entretiensMois: 0 });
   },
   sauvegarderAuto: async () => {
     const { partie, rapports } = get();
@@ -377,6 +397,8 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
       };
     });
     // L'état et le rapport du mois sont installés ensemble avant sérialisation.
+    // Le mois est nouveau : le quota d'entretien ministériel est remis à 0 (§9).
+    set({ entretiensMois: 0 });
     void get().sauvegarderAuto();
   },
   choisirFinMandat: (choix, options) => {
@@ -668,5 +690,214 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
         partie: { ...partie, evenements: { ...partie.evenements, enCours } },
       };
     });
+  },
+  preparerCandidatsMinistre: (idMinistere) => {
+    const etat = get();
+    const partie = etat.partie;
+    if (!partie) return { accepte: false, raison: 'erreur_action_inconnue', candidats: [] };
+    const ministere = MINISTERES.find((m) => m.id === idMinistere);
+    if (!ministere) return { accepte: false, raison: 'ministere_inconnu', candidats: [] };
+    // MAR : ministères « choix du Palais » ne peuvent pas être remplacés.
+    if (estChoixDuPalais(partie.pays.id, idMinistere)) {
+      return { accepte: false, raison: 'choix_du_palais', candidats: [] };
+    }
+    const donneesPays = donneesNomsPour(partie.pays.id);
+    const capacite = capaciteEtatPour(partie.pays.id);
+    const partFemmes = PART_FEMMES_MINISTERES[partie.pays.id] ?? 0;
+    const nomsUtilises = nomsUtilisesPartie(partie.ministres);
+    const nomsInterdits = new Set(
+      nomsInterditsPourPays(partie.pays.id).map((n) => n.complet),
+    );
+    const candidats = genererCandidatsPourPoste(
+      donneesPays,
+      capacite,
+      partie.statistiques,
+      partFemmes,
+      partie.seed,
+      partie.tour,
+      nomsUtilises,
+      nomsInterdits,
+      partie.pays.id,
+    );
+    if (candidats.length === 0) return { accepte: false, raison: 'aucun_candidat', candidats: [] };
+    set((etat) => {
+      const p = etat.partie;
+      if (!p) return etat;
+      return {
+        partie: {
+          ...p,
+          candidatsEnCours: { ...p.candidatsEnCours, [idMinistere]: candidats },
+        },
+      };
+    });
+    return { accepte: true, raison: '', candidats };
+  },
+  nommerMinistre: (idMinistere, candidat) => {
+    const etat = get();
+    const partie = etat.partie;
+    if (!partie) return { accepte: false, raison: 'erreur_action_inconnue' };
+    const ministere = MINISTERES.find((m) => m.id === idMinistere);
+    if (!ministere) return { accepte: false, raison: 'ministere_inconnu' };
+    // MAR : choix du Palais — refus.
+    if (estChoixDuPalais(partie.pays.id, idMinistere)) {
+      return { accepte: false, raison: 'choix_du_palais' };
+    }
+    // JPN : au plus 7 technocrates (point 2d).
+    if (partie.pays.id === 'JPN' && candidat.rôle === 'technocrate' && nbTechnocrates(partie.ministres ?? {}) >= 7) {
+      return { accepte: false, raison: 'jpn_limite_technocrates' };
+    }
+    // Étape 08, point 8d : si le poste est en remaniement, la nomination ne
+    // coûte rien (le remaniement a payé 25). L'approbation du Sénat s'applique
+    // TOUJOURS. Sinon, dépense unique via `depenserCapital` (point 7).
+    const enRemaniement = (partie.remaniementPostes ?? []).includes(idMinistere);
+    const res = enRemaniement
+      ? { accepte: true, capital: partie.capitalPolitique, raison: '' }
+      : depenserCapital(partie, 'ministre_nommer');
+    if (!res.accepte) return { accepte: false, raison: res.raison };
+    // Approbation (§6, point 2b) : tirage avec le flux ministres.
+    const regle = regleNominationPour(partie.pays.id);
+    const gen = creerGenerateur(melangerSeed(partie.seed, 'ministres') + partie.tour);
+    const senatMajoritaire = partie.senatMajoritaire ?? regle?.senatMajoritaire ?? true;
+    if (!approbationReussie(gen, partie.pays.id, idMinistere, senatMajoritaire)) {
+      // Étape 08, point 8a : refus — le capital est DÉPENSÉ (retiré de l'état)
+      // mais le poste reste inchangé. Message « Le Sénat a rejeté X ».
+      set((etat) => {
+        const p = etat.partie;
+        if (!p) return etat;
+        return { partie: { ...p, capitalPolitique: res.capital } };
+      });
+      return { accepte: false, raison: 'senat_rejette', capital: res.capital };
+    }
+    const nouveau: Ministre = {
+      idMinistere,
+      nomComplet: candidat.nomComplet,
+      prenom: candidat.prenom,
+      nomFamille: candidat.nomFamille,
+      genre: candidat.genre,
+      competence: candidat.competence,
+      loyaute: candidat.loyaute,
+      corruption: candidat.corruption,
+      parti: candidat.parti,
+      groupe: candidat.groupe,
+      role: candidat.rôle,
+      tourNomination: partie.tour,
+    };
+    set((etat) => {
+      const p = etat.partie;
+      if (!p) return etat;
+      const ministres = { ...p.ministres, [idMinistere]: nouveau };
+      const candidatsEnCours = { ...p.candidatsEnCours };
+      delete candidatsEnCours[idMinistere];
+      return {
+        partie: { ...p, ministres, candidatsEnCours, capitalPolitique: res.capital },
+      };
+    });
+    return { accepte: true, raison: '' };
+  },
+  renvoyerMinistre: (idMinistere) => {
+    const etat = get();
+    const partie = etat.partie;
+    if (!partie) return { accepte: false, raison: 'erreur_action_inconnue', cout: 0 };
+    const ministre = partie.ministres?.[idMinistere];
+    if (!ministre) return { accepte: false, raison: 'pas_de_ministre', cout: 0 };
+    // MAR : choix du Palais — refus.
+    if (estChoixDuPalais(partie.pays.id, idMinistere)) {
+      return { accepte: false, raison: 'choix_du_palais', cout: 0 };
+    }
+    // Coût : 20 si loyauté ≥ 8 ou partenaire de coalition (point 2f).
+    const regle = regleNominationPour(partie.pays.id);
+    const estPartenaire = !!regle?.coalition?.partenaires.includes(ministre.parti);
+    const action = coutRenvoi(ministre.loyaute, estPartenaire) === COUTS_ACTIONS.ministre_renvoyer_fidele
+      ? 'ministre_renvoyer_fidele'
+      : 'ministre_renvoyer';
+    const res = depenserCapital(partie, action);
+    if (!res.accepte) return { accepte: false, raison: res.raison, cout: COUTS_ACTIONS[action] };
+    const cout = COUTS_ACTIONS[action];
+    set((etat) => {
+      const p = etat.partie;
+      if (!p) return etat;
+      const ministres = { ...p.ministres };
+      delete ministres[idMinistere];
+      // Poste vacant : on génère un ministre neutre pour le remplacer (§9).
+      const neutre = genererGouvernementNeutre(NOMS, p.pays.id, p.statistiques, p.seed, p.tour + 1)[idMinistere];
+      if (neutre) ministres[idMinistere] = neutre;
+      return {
+        partie: { ...p, ministres, capitalPolitique: res.capital },
+      };
+    });
+    return { accepte: true, raison: '', cout };
+  },
+  faireEntretienMinistre: (idMinistere) => {
+    const etat = get();
+    const partie = etat.partie;
+    if (!partie) return { accepte: false, raison: 'erreur_action_inconnue' };
+    if (etat.entretiensMois >= 1) return { accepte: false, raison: 'entretien_mensuel_depasse' };
+    const ministre = partie.ministres?.[idMinistere];
+    if (!ministre) return { accepte: false, raison: 'pas_de_ministre' };
+    const res = depenserCapital(partie, 'ministre_entretien');
+    if (!res.accepte) return { accepte: false, raison: res.raison };
+    set((etat) => {
+      const p = etat.partie;
+      if (!p) return etat;
+      const ministere = MINISTERES.find((m) => m.id === idMinistere);
+      if (!ministere || !p.ministres?.[idMinistere]) return etat;
+      const ministres = { ...p.ministres, [idMinistere]: entretienMinistre(p.ministres[idMinistere]) };
+      return {
+        partie: { ...p, ministres, capitalPolitique: res.capital },
+        entretiensMois: etat.entretiensMois + 1,
+      };
+    });
+    return { accepte: true, raison: '' };
+  },
+  remaniementMinistres: (idMinisteres: string[]) => {
+    const etat = get();
+    const partie = etat.partie;
+    if (!partie) return { accepte: false, raison: 'erreur_action_inconnue' };
+    // Jusqu'à MAX_REMANIEMENT_POSTES postes (point 8).
+    if (idMinisteres.length > MAX_REMANIEMENT_POSTES) {
+      return { accepte: false, raison: 'remaniement_trop_postes' };
+    }
+    for (const id of idMinisteres) {
+      if (estChoixDuPalais(partie.pays.id, id)) {
+        return { accepte: false, raison: 'choix_du_palais' };
+      }
+    }
+    const res = depenserCapital(partie, 'remaniement');
+    if (!res.accepte) return { accepte: false, raison: res.raison };
+    // Étape 08, point 8d : chaque poste remanié reçoit 3 nouveaux candidats
+    // (préparés) avec UN FLUX PAR POSTE (melangerSeed(seed, 'ministres:'+id))
+    // et les noms générés sont ajoutés à nomsUtilises entre les postes
+    // (pas de doublon entre les postes du remaniement). Les postes vont dans
+    // `remaniementPostes` : nommer sur un de ces postes ne coûe rien ensuite.
+    const candidatsEnCours = { ...(partie.candidatsEnCours ?? {}) };
+    const nomsUtilises = nomsUtilisesPartie(partie.ministres);
+    for (const id of idMinisteres) {
+      const donneesPays = donneesNomsPour(partie.pays.id);
+      const capacite = capaciteEtatPour(partie.pays.id);
+      const partFemmes = PART_FEMMES_MINISTERES[partie.pays.id] ?? 0;
+      const nomsInterdits = new Set(
+        nomsInterditsPourPays(partie.pays.id).map((n) => n.complet),
+      );
+      candidatsEnCours[id] = genererCandidatsPourPoste(
+        donneesPays,
+        capacite,
+        partie.statistiques,
+        partFemmes,
+        partie.seed,
+        partie.tour,
+        nomsUtilises,
+        nomsInterdits,
+        partie.pays.id,
+        `ministres:${id}`,
+      );
+    }
+    set((etat) => {
+      const p = etat.partie;
+      if (!p) return etat;
+      return {
+        partie: { ...p, candidatsEnCours, capitalPolitique: res.capital, remaniementPostes: idMinisteres },
+      };
+    });
+    return { accepte: true, raison: '' };
   },
 }));

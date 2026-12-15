@@ -22,12 +22,14 @@ import PanneauTresor from '../components/PanneauTresor';
 import PanneauRapport12 from '../components/PanneauRapport12';
 import PanneauReglages from '../components/PanneauReglages';
 import PanneauSauvegarde from '../components/PanneauSauvegarde';
+import EcranMinistres from './Ministres';
 import { boutonsPourZone } from '../ui/disposition';
 import { iconeBouton } from '../ui/icones';
 import { BRIEFING_ALERTES_TRESOR_MOIS } from '../engine/constants';
 import { recupererEvenement } from '../engine/events';
 import { calculerMoisMandat } from '../engine/elections';
 import type { RapportMensuel } from '../engine/types';
+import { indicateurAffiché } from '../engine/ministres';
 import { useJeuStore } from '../store/gameStore';
 
 interface ProprietesEcranPrincipal {
@@ -97,6 +99,8 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
   }, [rapport, changementPour]);
 
   // Événement en attente de choix (étape 07) : la carte s'ouvre en pause (§8).
+  // Étape 08, points 3–4 : si l'événement est forcé (scandale / chiffres
+  // truqués), `nomMinistre` permet de personnaliser titre et texte.
   const evenementEnAttente = useMemo(() => {
     const enCours = partie?.evenements?.enCours ?? [];
     for (const e of enCours) {
@@ -104,13 +108,42 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
       if (!ev) continue;
       if (ev.phases && ev.phases.length > 0) {
         const phase = ev.phases[e.phaseIndex];
-        if (phase?.choix && e.choix === null) return { ev, phase, enCoursId: e.id };
+        if (phase?.choix && e.choix === null) return { ev, phase, enCoursId: e.id, nomMinistre: e.nomMinistre };
       } else if ((ev.choix?.length ?? 0) > 0 && e.choix === null) {
-        return { ev, phase: undefined, enCoursId: e.id };
+        return { ev, phase: undefined, enCoursId: e.id, nomMinistre: e.nomMinistre };
       }
     }
     return null;
   }, [partie]);
+
+  // Événement étendu pour la carte : le titre et le texte intègrent le nom
+  // du ministre pour les événements forcés (point 4 : scandale avec nom).
+  const evenementAffichage = useMemo(() => {
+    if (!evenementEnAttente?.nomMinistre) return evenementEnAttente?.ev;
+    const ev = evenementEnAttente.ev;
+    const nom = evenementEnAttente.nomMinistre;
+    if (evenementEnAttente.enCoursId === 'scandale_ministre') {
+      return {
+        ...ev,
+        titre: { fr: t('evenements_forces.scandale_titre', { nom }), en: t('evenements_forces.scandale_titre', { nom }) },
+        texte: {
+          fr: t('evenements_forces.scandale_texte', { nom }),
+          en: t('evenements_forces.scandale_texte', { nom }),
+        },
+      };
+    }
+    if (evenementEnAttente.enCoursId === 'chiffres_truques_ministre') {
+      return {
+        ...ev,
+        titre: { fr: t('evenements_forces.chiffres_titre', { nom }), en: t('evenements_forces.chiffres_titre', { nom }) },
+        texte: {
+          fr: t('evenements_forces.chiffres_texte', { nom }),
+          en: t('evenements_forces.chiffres_texte', { nom }),
+        },
+      };
+    }
+    return ev;
+  }, [evenementEnAttente, langue]);
 
   // Pause automatique + briefing ouvert en cas d'alerte ; réinitialisation du
   // marqueur « briefing lu » à chaque nouveau rapport.
@@ -256,7 +289,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
                   key={b.id}
                   icone={iconeBouton(b.iconeCle)}
                   libelle={b.libelle}
-                  valeur={stats.sante}
+                  valeur={indicateurAffiché(partie.ministres, 'sante', stats.sante, partie.niveauDeJeu)}
                   unite="indice"
                   verrouille
                   langue={langue}
@@ -460,9 +493,14 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
               <PanneauSociete
                 stats={stats}
                 changements={rapport.changements}
+                ministres={partie.ministres}
+                niveauDeJeu={partie.niveauDeJeu}
                 langue={langue}
                 onFermer={() => setPanneau(null)}
               />
+            )}
+            {panneau === 'ministres' && (
+              <EcranMinistres langue={langue} onFermer={() => setPanneau(null)} />
             )}
             {panneau === 'budget' && (
               <BudgetPanneau
@@ -528,7 +566,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
             {panneau === 'parlement' && <Parlement onFermer={() => setPanneau(null)} />}
             {panneau === 'evenement' && evenementEnAttente && (
               <CarteEvenement
-                evenement={evenementEnAttente.ev}
+                evenement={evenementAffichage ?? evenementEnAttente.ev}
                 etat={partie}
                 phase={evenementEnAttente.phase}
                 langue={langue}

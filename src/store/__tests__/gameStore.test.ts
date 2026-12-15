@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { waitFor } from "@testing-library/react";
 import type { President } from "../../engine/types";
 import { paysParId } from "../../data/countries";
+import { VERSION_ETAT } from "../../engine/constants";
 import { useJeuStore } from "../gameStore";
 
 const PRESIDENT_TEST: President = {
@@ -32,7 +33,8 @@ describe("Store du jeu (GameState, étape 02)", () => {
     expect(partie!.pays.id).toBe("MDG");
     expect(partie!.president).toEqual(PRESIDENT_TEST);
     expect(partie!.date).toEqual({ mois: 1, annee: 2026 });
-    expect(partie!.version).toBe(13); // version 13 : écrans et activation des règles de l’étape 13
+    expect(partie!.version).toBe(VERSION_ETAT); // VERSION_ETAT reste 13 après l'étape 13.
+
   });
 
   it("initialise le système social depuis le moteur sans duplications du store", () => {

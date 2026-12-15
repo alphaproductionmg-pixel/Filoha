@@ -410,6 +410,28 @@
     "risque": "Risque",
     "dans_mois": "Dans {{mois}} mois"
   },
+  "ministres": {
+    "titre": "Ministres",
+    "competence": "Compétence",
+    "loyaute": "Loyauté",
+    "corruption": "Corruption",
+    "remplacer": "Remplacer",
+    "entretien": "Entretien",
+    "renvoyer": "Renvoyer",
+    "candidats": "Candidats",
+    "nommer": "Nommer",
+    "role": {
+      "fidèle": "Fidèle",
+      "technocrate": "Technocrate",
+      "allié": "Allié politique",
+      "neutre": "Neutre"
+    },
+    "remaniement": "Remaniement",
+    "valider_remaniement": "Valider le remaniement",
+    "chance_approbation": "Chance d'approbation",
+    "sans_approbation": "Pas d'approbation",
+    "choix_palais": "Choix du Palais"
+  },
   "lois": {
     "titre": "Lois",
     "a_proposer": "Proposer une loi et consulter la prévision du vote",
@@ -536,6 +558,16 @@
     "ratification_refusee": "Ratification refusée : la mesure devient caduque.",
     "ratifier": "Ratifier",
     "ratification_deposee": "Le texte sera examiné par la chambre au prochain tour."
+  },
+  "ministeres": {
+    "crise_coalition": "Crise de coalition : la stabilité et la popularité baissent.",
+    "indis_depart_technocrate": "Le technocrate {nom} a quitté le poste (art. 75(5))."
+  },
+  "evenements_forces": {
+    "scandale_titre": "Scandale : {nom}",
+    "scandale_texte": "Le ministre {nom} est impliqué dans un scandale de détournement. La presse s'en empare.",
+    "chiffres_titre": "Chiffres truqués : {nom}",
+    "chiffres_texte": "Les chiffres du ministre {nom} ont été embellis. La vérité finit par sortir."
   },
   "societe": {
     "groupes": {

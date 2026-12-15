@@ -24,6 +24,7 @@ Code de sortie 1 s'il y a un probleme.
 """
 import asyncio
 import os
+import re
 import subprocess
 import sys
 import time
@@ -147,6 +148,44 @@ def port_occupe():
         return s.connect_ex(("127.0.0.1", PORT)) == 0
 
 
+def liberer_port():
+    """Tue tout processus encore écouteur sur le port (vite preview enfant
+    peut survivre à `terminate()` du lanceur npx). Ne lance pas d'exception."""
+    import shutil
+    import signal
+    # fuser -k libère le port en envoyant SIGKILL aux processus l'occupant.
+    if shutil.which("fuser"):
+        subprocess.run(["fuser", "-k", str(PORT), "/tcp"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
+    # Repli : lsof -ti renvoie les pid sur le port.
+    if shutil.which("lsof"):
+        try:
+            sortie = subprocess.run(["lsof", "-ti", f":{PORT}"],
+                                    capture_output=True, text=True, check=False)
+            for pid in sortie.stdout.split():
+                try:
+                    os.kill(int(pid), signal.SIGKILL)
+                except (ProcessLookupError, ValueError):
+                    pass
+            return
+        except Exception:
+            return
+    # Repli final : `ss -tlnp` liste le pid (sans fuser/lsof sur l'image).
+    try:
+        sortie = subprocess.run(["ss", "-tlnp"], capture_output=True, text=True, check=False)
+        for ligne in sortie.stdout.splitlines():
+            if f":{PORT}" in ligne and "pid=" in ligne:
+                for pid in re.findall(r"pid=(\d+)", ligne):
+                    try:
+                        os.kill(int(pid), signal.SIGKILL)
+                    except (ProcessLookupError, ValueError):
+                        pass
+    except Exception:
+        pass
+    time.sleep(0.5)
+
+
 # Chromium de secours (scripts/installer_navigateur.sh) : binaire + bibliotheques.
 CHROMIUM_SECOURS = os.environ.get("FILOHA_CHROMIUM", "/tmp/chromium")
 LIBS_SECOURS = os.environ.get("FILOHA_CHROMIUM_LIBS", "/tmp/al2023/lib")
@@ -195,6 +234,7 @@ async def principal():
             await navigateur.close()
     finally:
         serveur.terminate()
+        liberer_port()
     print("\n=== RESUME ECRAN (a coller dans JOURNAL.md et dans la PR) ===")
     if problemes:
         for p in problemes:

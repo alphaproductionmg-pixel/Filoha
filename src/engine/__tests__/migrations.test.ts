@@ -92,6 +92,34 @@ describe("Migrations de sauvegardes (étape 06)", () => {
     expect(resultat.etat.moisJoues).toBe(0);
   });
 
+  it("migration v12 sans ministres vers v13 : crée 16 ministres et conserve les résultats électoraux", () => {
+    const resultats = [
+      {
+        date: "2027-09",
+        mode: "direct_2_tours" as const,
+        scoreCamp: 58,
+        scoreAffiche: 58,
+        partSieges: 58,
+        gagne: true,
+        secondTour: false,
+        type: "dirigeant",
+      },
+    ];
+    const ancien = etatPour("FRA", {
+      version: 12,
+      resultatsElections: resultats,
+    });
+    delete (ancien as Partial<typeof ancien>).ministres;
+    delete (ancien as Partial<typeof ancien>).candidatsEnCours;
+
+    const migration = migrerEtat(ancien);
+    expect(migration.ok).toBe(true);
+    if (!migration.ok) return;
+    expect(migration.etat.version).toBe(VERSION_ETAT);
+    expect(Object.values(migration.etat.ministres ?? {})).toHaveLength(16);
+    expect(migration.etat.resultatsElections).toEqual(resultats);
+  });
+
   it("migration v9 → v11 : initialise le Parlement et recalcule le soutien présidentiel", () => {
     const ancien = etatPour("FRA");
     ancien.version = 9;
@@ -112,9 +140,12 @@ describe("Migrations de sauvegardes (étape 06)", () => {
     expect(migration.etat.evenementsActifs).toBe(false);
   });
 
-  it("migration version 10 → 12 : ajoute les données sociales sans perdre le budget", () => {
+  it("migration v10 sans ministres : crée les 16 ministres neutres et conserve le budget", () => {
+    // La version cible de la migration est VERSION_ETAT (13).
     const ancien = etatPour("FRA");
     ancien.version = 10;
+    delete (ancien as Partial<typeof ancien>).ministres;
+    delete (ancien as Partial<typeof ancien>).candidatsEnCours;
     ancien.budget.variationsImpots.ir = 15;
     const parlement = { ...ancien.parlement! } as Partial<
       NonNullable<typeof ancien.parlement>
@@ -128,13 +159,18 @@ describe("Migrations de sauvegardes (étape 06)", () => {
     const migration = migrerEtat(ancien);
     expect(migration.ok).toBe(true);
     if (!migration.ok) return;
-    expect(migration.etat.version).toBe(13);
+    expect(migration.etat.version).toBe(VERSION_ETAT);
     expect(migration.etat.budget.variationsImpots.ir).toBe(15);
     expect(migration.etat.parlement?.budgetReference.variationsImpots.ir).toBe(
       15,
     );
     expect(migration.etat.parlement?.budgetCause).toBeNull();
     expect(migration.etat.parlement?.vetosEnAttente).toEqual([]);
+    // v10 sans ministres → 16 ministres neutres (rôle 'neutre', tourNomination = tour)
+    const ministres = Object.values(migration.etat.ministres ?? {});
+    expect(ministres.length).toBe(16);
+    expect(ministres.every((m) => m.role === 'neutre')).toBe(true);
+    expect(migration.etat.candidatsEnCours).toEqual({});
   });
 
   it("migration v8 → v10 : conserve l’état événements et initialise les sièges", () => {
@@ -153,6 +189,7 @@ describe("Migrations de sauvegardes (étape 06)", () => {
       historique: [],
       derniereApparition: {},
       drapeaux: [],
+      forcesEnAttente: [],
     });
     expect(migration.etat.evenementsActifs).toBe(true);
     expect(
