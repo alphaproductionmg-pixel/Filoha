@@ -1674,3 +1674,35 @@ Audit de non-régression `npm run verifier` : sans action, les résultats resten
 - Séquence de validation finale prescrite : `npm run verifier` réussi (TypeScript sans erreur, **419 tests verts ×3**, build réussi, audit 15 pays × 10 ans identique à la référence, aucune nouvelle alerte de réalisme, fichiers protégés intacts, règles du code et 482 clés FR/EN identiques). Seul avertissement non bloquant : les nouveaux changements restent non commités à ce stade.
 - `npm run build && python3 scripts/verifier_ecran.py` réussi : tailles 320×568, 360×640 et 412×915, 23/23 icônes chargées, 23 boutons testés, zéro erreur JS. Avertissement de bundle conservé : 675,19 kB minifiés (>500 kB), gzip 207,89 kB.
 - `python3 scripts/test_evenement_mdg.py` réussi : parcours MDG atteint 24 mois, carte ouverte, choix fait, carte fermée et temps repris.
+
+## Étape 13 — partie 2 (écrans, version jouable) — 2026-12-11
+
+- Partie 2 ajoutée sur la branche de la partie 1 : écrans dédiés `Campagne`, `Resultats`, `FinMandat` et `FinDePartie`, bandeau électoral cliquable dans l’écran principal, navigation vers les vues et messages du moteur affichés dans le briefing. `EcranPrincipal.tsx` ne porte que les éléments de bandeau et l’ouverture de campagne (plus la transmission des messages au briefing); les nouveaux écrans restent séparés. Aucune refonte générale de l’écran principal.
+- Création du président : âge et contraintes selon le pays, avec les exceptions prévues; les nouvelles parties activent élections et âge. Les sauvegardes antérieures sont migrées de la version 12 à 13, activent ces systèmes, reconstituent les champs d’héritage et avancent les dates électorales passées. Les calendriers portent leur `periodiciteAns`, y compris MAR (législatives 2026-09, puis tous les cinq ans).
+- Corrections moteur A1–A7 : sondage limité à ±5 selon le score de campagne; sondage et campagne cohérents; mortalité sans mutation de l’état source; renversement parlementaire limité au mois de motion; effets des choix de fin de mandat consignés dans le rapport avec causes nommées; risque de refus de départ calculé depuis le risque de coup et la liberté; héritage alimenté par les statistiques de départ, croissance cumulée et durée jouée. Épilogues intégrés en trois paragraphes et messages FR/EN.
+- Tests ciblés migrations + parcours `App` après corrections : 12/12 verts. Suite complète Vitest : 35 fichiers, 430 tests verts. `npx tsc --noEmit` passe; `npm run build` passe (avertissement préexistant/de taille du bundle : JS 708,17 kB minifié, supérieur au seuil de 500 kB; gzip 218,30 kB). Fichiers protégés `budget_pays.ts`, `budget.ts`, `budget.test.ts` intacts.
+- Audit actif exécuté avec `scripts/audit_etape13.ts` : 15 pays × 10 graines × 120 mois, élections activées, événements désactivés; le dirigeant perd uniquement aux élections listées ci-dessous. Les états « choix_fin_mandat_requis » interrompent le parcours pour attendre la décision du joueur, conformément au flux interactif.
+
+| Pays | Victoires | Défaites | Fins observées (code : nombre, date) |
+|---|---:|---:|---|
+| MDG | 8 | 2 | `choix_fin_mandat_requis` ×8 (2032-09); `defaite_electorale` ×2 (2027-09) |
+| FRA | 8 | 2 | `choix_fin_mandat_requis` ×8 (2032-04); `defaite_electorale` ×2 (2027-04) |
+| USA | 7 | 3 | `choix_fin_mandat_requis` ×7 (2032-11); `defaite_electorale` ×3 (2028-11) |
+| CHN | 20 | 0 | aucune fin sur 10 ans |
+| RUS | 10 | 0 | aucune fin sur 10 ans |
+| BRA | 9 | 1 | `choix_fin_mandat_requis` ×9 (2030-10); `defaite_electorale` ×1 (2026-10) |
+| NGA | 10 | 0 | `choix_fin_mandat_requis` ×10 (2031-01) |
+| IND | 15 | 4 | `defaite_electorale` : 1 en 2029-04, 3 en 2034-04; autres parties sans fin en 10 ans |
+| DEU | 9 | 9 | `defaite_electorale` ×2 (2029-02), ×7 (2033-02); 1 partie sans fin |
+| JPN | 1 | 10 | `defaite_electorale` ×9 (2030-02), ×1 (2034-02) |
+| ZAF | 1 | 9 | `defaite_electorale` ×9 (2029-05); `choix_fin_mandat_requis` ×1 (2034-05) |
+| MAR | 0 | 0 | aucune élection du roi; aucune fin en 10 ans |
+| EGY | 10 | 0 | `choix_fin_mandat_requis` ×10 (2035-12) |
+| SAU | 0 | 0 | aucune élection du roi; aucune fin en 10 ans |
+| ARG | 10 | 0 | `choix_fin_mandat_requis` ×10 (2031-10) |
+
+- Scénarios de contrôle du même audit : FRA réélu puis départ volontaire en 2032-04; RUS, seed 17, changement constitutionnel réussi (chance 0,95); MDG, président de 70 ans, décès `mort_au_pouvoir` sur 7/10 graines (les trois autres sans décès à 10 ans).
+- Baseline : `npm run verifier` confirme que l’audit 15 pays × 10 ans avec élections et âge désactivés est identique à sa référence. Le contrôle rapporte également zéro nouvelle alerte de réalisme, trois fichiers protégés intacts et 544 clés FR/EN identiques.
+- Vérification navigateur `python scripts/verifier_ecran.py` (Playwright, Chromium de secours) : 320×568, 360×640 et 412×915 réussis; 23/23 icônes et 23 boutons vérifiés à chaque taille, zéro erreur JavaScript, pas de débordement. Captures générées dans `verification_ecrans/` (dossier de contrôle non versionné; captures principales : `320x568_ecran_principal.png`, `360x640_ecran_principal.png`, `412x915_ecran_principal.png`). Le téléchargement Chromium Playwright standard a échoué à cause du réseau; l’installateur de secours prescrit par le dépôt a réussi.
+- Résumés de vérification avant push à recoller après le dernier passage obligatoire : `npm run verifier` et `npm run build && python scripts/verifier_ecran.py`. La date que le binaire `verifier` imprime doit être vérifiée contre la date de session (2026-12-11).
+- `README.md` actualisé : partie 1 marquée terminée, partie 2 affichée en cours jusqu’à la PR. Pas de fusion de la PR partie 2 sans validation explicite du propriétaire.

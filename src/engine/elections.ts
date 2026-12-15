@@ -15,6 +15,7 @@ export interface Campagne {
   depensePctPib: number;
   meetings: number;
   debat: number;
+  debatUtilise?: boolean;
   promesses: number;
 }
 const borner = (n: number, min: number, max: number) =>
@@ -22,6 +23,21 @@ const borner = (n: number, min: number, max: number) =>
 function bruitNormal(gen: GenerateurNombre): number {
   const u = Math.max(gen.nombre(), 1e-12);
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * gen.nombre()) * 2;
+}
+/** Calcul déterministe de base partagé par le vote et le sondage. */
+export function scoreCampSansBruit(
+  popularite: number,
+  campagne: number,
+  mandatsConsecutifs: number,
+): number {
+  return borner(
+    50 +
+      0.8 * (popularite - 50) +
+      borner(campagne, -5, 5) -
+      2 * Math.max(0, mandatsConsecutifs - 1),
+    5,
+    95,
+  );
 }
 /** Score de l'électorat du camp selon §5a, score borné 5–95. */
 export function scoreCamp(
@@ -31,10 +47,7 @@ export function scoreCamp(
   gen: GenerateurNombre,
 ): number {
   return borner(
-    50 +
-      0.8 * (popularite - 50) +
-      borner(campagne, -5, 5) -
-      2 * Math.max(0, mandatsConsecutifs - 1) +
+    scoreCampSansBruit(popularite, campagne, mandatsConsecutifs) +
       bruitNormal(gen),
     5,
     95,
@@ -148,9 +161,14 @@ export function sondageElection(
   score: number,
   marge: number,
   gen: GenerateurNombre,
+  plafond?: number,
 ): { valeur: number; marge: number } {
   return {
-    valeur: borner(score + (gen.nombre() * 2 - 1) * marge, 0, 100),
+    valeur: borner(
+      Math.min(score + (gen.nombre() * 2 - 1) * marge, plafond ?? 100),
+      0,
+      100,
+    ),
     marge,
   };
 }

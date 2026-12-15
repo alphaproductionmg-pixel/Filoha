@@ -86,7 +86,7 @@ describe('Sauvegardes (étape 06)', () => {
     expect(charge.rapports).toEqual([depart]);
     expect(charge.resume.dateJeu).toEqual({ mois: 1, annee: 2026 });
     expect(charge.resume.emplacement).toBe('slot2');
-    expect(charge.etat.version).toBe(12);
+    expect(charge.etat.version).toBe(13);
   });
 
   it('sauve et recharge les sièges parlementaires et les lois en vigueur', async () => {

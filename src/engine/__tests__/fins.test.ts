@@ -10,6 +10,8 @@ import { nextTurn, initialiserPartie } from "../simulation";
 import { PAYS } from "../../data/countries";
 import { budgetVide } from "../budget";
 import { choisirFinMandat, chanceChangementConstitution } from "../fin_mandat";
+import { calculerHeritage } from "../heritage";
+import { etatPour as etatCompletPour } from "./helpers";
 import type { GameState, RapportMensuel } from "../types";
 const etatBase = (plus: Record<string, unknown> = {}) =>
   ({
@@ -221,5 +223,40 @@ describe("Étape 13 — fins de partie et choix de mandat", () => {
       detecterFin(etatBase({ niveauDeJeu: "decouverte", failliteMois: 20 }), {})
         ?.code,
     ).not.toBe("faillite");
+  });
+  it("refuser de partir en France présente un risque réel malgré proba coup nulle", () => {
+    let fins = 0;
+    for (let seed = 1; seed <= 100; seed += 1) {
+      const resultat = choisirFinMandat(
+        etatBase({
+          seed,
+          pays: { id: "FRA" },
+          statistiques: { ...etatBase().statistiques, liberte: 50 },
+          probaCoupDetat: 0,
+          finMandatEnAttente: true,
+        }),
+        "refuser_de_partir",
+      );
+      if (resultat.etat.fin?.raison === "refus_de_partir") fins += 1;
+    }
+    expect(fins).toBeGreaterThanOrEqual(15);
+  });
+  it("applique −20 en Stabilité aux fins de coup, révolution et refus", () => {
+    const depart = etatCompletPour("FRA");
+    for (const code of ["coup_etat", "revolution"] as const) {
+      const fin = etatCompletPour("FRA", {
+        fin: { code, date: { mois: 1, annee: 2026 }, raison: code },
+      });
+      const axes = calculerHeritage(fin, depart, 1, [2026]);
+      expect(axes.stabilite).toBe(30);
+    }
+    const refus = etatCompletPour("FRA", {
+      fin: {
+        code: "revolution",
+        date: { mois: 1, annee: 2026 },
+        raison: "refus_de_partir",
+      },
+    });
+    expect(calculerHeritage(refus, depart, 1, [2026]).stabilite).toBe(30);
   });
 });

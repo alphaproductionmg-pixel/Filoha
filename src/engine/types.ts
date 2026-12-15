@@ -10,12 +10,7 @@ export type Langue = "fr" | "en";
 
 /** Continents (clés traduites dans src/i18n). */
 export type Continent =
-  | "afrique"
-  | "europe"
-  | "asie"
-  | "amerique_nord"
-  | "amerique_sud"
-  | "oceanie";
+  "afrique" | "europe" | "asie" | "amerique_nord" | "amerique_sud" | "oceanie";
 
 /** Régimes politiques (clés traduites dans src/i18n). */
 export type Regime =
@@ -63,10 +58,7 @@ export type ModeScrutin =
 
 /** Limite de mandats du dirigeant (feuille de route §2.3). */
 export type LimiteMandats =
-  | "2_consecutifs"
-  | "2_a_vie"
-  | "1_unique"
-  | "illimite";
+  "2_consecutifs" | "2_a_vie" | "1_unique" | "illimite";
 
 /** Niveaux de jeu (choix du joueur) : aide et sévérité du hasard (feuille de route §2.2). */
 export type NiveauDeJeu = "decouverte" | "réaliste" | "impitoyable";
@@ -809,10 +801,7 @@ export interface EffetDiffere {
  * la date du jeu et toutes les statistiques calculées par le moteur.
  */
 export type CampParlementaire =
-  | "gouvernement"
-  | "allie"
-  | "opposition"
-  | "opposition_radicale";
+  "gouvernement" | "allie" | "opposition" | "opposition_radicale";
 export type FamillePolitique =
   | "gauche_radicale"
   | "gauche"
@@ -1049,6 +1038,19 @@ export interface GameState {
   mandatsConsecutifs?: number;
   /** Popularité du premier mois, référence des scrutins contrôlés. */
   populariteDepart?: number;
+  /** Snapshot des statistiques à la création de la partie, référence de l'héritage. */
+  statsDepart?: Statistiques;
+  /** Somme des taux de croissance observés, pour la moyenne de carrière. */
+  croissanceCumulee?: number;
+  /** Nombre de mois joués ayant alimenté la moyenne de croissance. */
+  moisJoues?: number;
+  /** Effets d'un choix de fin de mandat à afficher dans le rapport du tour suivant. */
+  causesFinMandatPending?: Array<{
+    cle: string;
+    ancien: number;
+    nouveau: number;
+    cause: string;
+  }>;
   campagne?: import("./elections").Campagne;
   age?: number;
   dateNaissance?: DateJeu;
@@ -1140,13 +1142,7 @@ export interface RapportMensuel {
 
 /** Impots modifiables par le joueur. */
 export type CleImpot =
-  | "ir"
-  | "is"
-  | "cotisations"
-  | "tva"
-  | "accises"
-  | "douane"
-  | "autresImpots";
+  "ir" | "is" | "cotisations" | "tva" | "accises" | "douane" | "autresImpots";
 /** Recettes non modifiables (dependent du petrole et des entreprises publiques). */
 export type CleRecetteFixe = "petrole" | "nonFiscal";
 /** Toutes les lignes de recettes (tableau R). */

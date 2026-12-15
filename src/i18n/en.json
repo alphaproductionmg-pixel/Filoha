@@ -576,5 +576,79 @@
       "repression_hors_mouvement": "Repression is only available during a protest or strike.",
       "capital_insuffisant": "Insufficient political capital (20 required)."
     }
+  },
+  "etape13": {
+    "creation_age": "Age at the start of the term",
+    "age_hasard": "Random",
+    "age_force": "Age fixed by the monarchic office",
+    "fin_naturelle": "Estimated natural end of life: {{age}} years",
+    "election_dans": "Election in {{mois}} months — poll: {{valeur}}% (±{{marge}})",
+    "campagne": {
+      "titre": "Election campaign",
+      "poll": "Poll of the month",
+      "aucun_sondage": "Poll available soon",
+      "depense": "Spend 0.05% of GDP",
+      "depense_effet": "Cost: {{cout}} · Effect: +1 point (maximum +2)",
+      "meeting": "Hold a rally",
+      "meeting_effet": "Cost: 5 political capital · Effect: +0.5 point (maximum 4)",
+      "debat": "Televised debate",
+      "debat_bilan": "Defend my record",
+      "debat_unite": "Talk about the future and unity",
+      "debat_attaque": "Attack the opponent",
+      "debat_effet": "Cost: free · Effect: {{effet}} points · once per election",
+      "deja_utilise": "This action has already been used or its limit has been reached.",
+      "retour": "Back to the game",
+      "campagne_restante": "Spent: {{pct}}% of GDP · rallies: {{meetings}}/4"
+    },
+    "resultats": {
+      "titre": "Election results",
+      "scrutin": "Election of {{date}}",
+      "compte": "Counting in progress…",
+      "voix": "Vote share",
+      "sieges": "Seats for your camp",
+      "elu": "Elected",
+      "battu": "Defeated",
+      "tour2": "A second round is required",
+      "continuer": "Continue"
+    },
+    "finMandat": {
+      "titre": "End of term",
+      "sousTitre": "Your final authorized term is ending. Choose what happens next.",
+      "implications": "What this means",
+      "partir": "Step down with dignity",
+      "partir_effet": "Cost: none · Voluntary departure · Stability +10",
+      "dauphin": "Support a successor",
+      "dauphin_effet": "Cost: none · Competence {{competence}}/10 · game continues if they win",
+      "changer": "Change the Constitution",
+      "changer_effet": "Cost: {{cout}} political capital · {{chance}}% chance · Freedom −10, tension +15",
+      "refuser": "Refuse to leave",
+      "refuser_effet": "Cost: none · {{risque}}% risk · Freedom −10, tension +30",
+      "choisir": "Choose",
+      "erreur": "Action unavailable: {{raison}}"
+    },
+    "finPartie": {
+      "titre": "Game over",
+      "date": "Ended: {{date}}",
+      "duree": "Time in power: {{duree}}",
+      "score": "Legacy score",
+      "meilleur": "Greatest improvement",
+      "pire": "Largest decline",
+      "fmi": "You versus IMF forecast",
+      "vous": "You: {{valeur}}%",
+      "prevision": "IMF forecast: {{valeur}}%",
+      "rejouer": "Play again",
+      "ans_mois": "{{ans}} years and {{mois}} months",
+      "an_mois": "{{ans}} year and {{mois}} months",
+      "aucun": "No notable change"
+    },
+    "axes": {
+      "prosperite": "Prosperity",
+      "developpementHumain": "Human development",
+      "stabilite": "Stability",
+      "libertes": "Freedoms",
+      "puissance": "Influence"
+    },
+    "briefing_messages": "Election and succession updates",
+    "fin": "Game over"
   }
 }

@@ -576,5 +576,79 @@
       "repression_hors_mouvement": "La répression est possible uniquement pendant une manifestation ou une grève.",
       "capital_insuffisant": "Capital politique insuffisant (20 requis)."
     }
+  },
+  "etape13": {
+    "creation_age": "Âge au début du mandat",
+    "age_hasard": "Hasard",
+    "age_force": "Âge fixé par la fonction monarchique",
+    "fin_naturelle": "Fin naturelle estimée : {{age}} ans",
+    "election_dans": "Élection dans {{mois}} mois — sondage : {{valeur}} % (±{{marge}})",
+    "campagne": {
+      "titre": "Campagne électorale",
+      "poll": "Sondage du mois",
+      "aucun_sondage": "Sondage bientôt disponible",
+      "depense": "Dépenser 0,05 % du PIB",
+      "depense_effet": "Coût : {{cout}} · Effet : +1 point (maximum +2)",
+      "meeting": "Organiser un meeting",
+      "meeting_effet": "Coût : 5 de capital politique · Effet : +0,5 point (maximum 4)",
+      "debat": "Débat télévisé",
+      "debat_bilan": "Défendre mon bilan",
+      "debat_unite": "Parler d’avenir et d’unité",
+      "debat_attaque": "Attaquer l’adversaire",
+      "debat_effet": "Coût : gratuit · Effet : {{effet}} points · une fois par élection",
+      "deja_utilise": "Cette action a déjà été utilisée ou sa limite est atteinte.",
+      "retour": "Retour au jeu",
+      "campagne_restante": "Dépensé : {{pct}} % du PIB · meetings : {{meetings}}/4"
+    },
+    "resultats": {
+      "titre": "Résultats électoraux",
+      "scrutin": "Scrutin du {{date}}",
+      "compte": "Dépouillement en cours…",
+      "voix": "Voix",
+      "sieges": "Sièges du camp",
+      "elu": "Élu",
+      "battu": "Battu",
+      "tour2": "Un second tour est nécessaire",
+      "continuer": "Continuer"
+    },
+    "finMandat": {
+      "titre": "Fin de mandat",
+      "sousTitre": "Votre dernier mandat autorisé arrive à son terme. Choisissez la suite.",
+      "implications": "Ce que ça implique",
+      "partir": "Partir dignement",
+      "partir_effet": "Coût : aucun · Départ volontaire · Stabilité +10",
+      "dauphin": "Soutenir un dauphin",
+      "dauphin_effet": "Coût : aucun · Compétence {{competence}}/10 · la partie continue s’il gagne",
+      "changer": "Changer la Constitution",
+      "changer_effet": "Coût : {{cout}} de capital · chance {{chance}} % · Liberté −10, tensions +15",
+      "refuser": "Refuser de partir",
+      "refuser_effet": "Coût : aucun · risque {{risque}} % · Liberté −10, tensions +30",
+      "choisir": "Choisir",
+      "erreur": "Action impossible : {{raison}}"
+    },
+    "finPartie": {
+      "titre": "Fin de partie",
+      "date": "Fin : {{date}}",
+      "duree": "Durée au pouvoir : {{duree}}",
+      "score": "Score d’héritage",
+      "meilleur": "Meilleure progression",
+      "pire": "Plus forte baisse",
+      "fmi": "Vous contre la prévision du FMI",
+      "vous": "Vous : {{valeur}} %",
+      "prevision": "Prévision FMI : {{valeur}} %",
+      "rejouer": "Rejouer",
+      "ans_mois": "{{ans}} ans et {{mois}} mois",
+      "an_mois": "{{ans}} an et {{mois}} mois",
+      "aucun": "Aucune variation notable"
+    },
+    "axes": {
+      "prosperite": "Prospérité",
+      "developpementHumain": "Développement humain",
+      "stabilite": "Stabilité",
+      "libertes": "Libertés",
+      "puissance": "Puissance"
+    },
+    "briefing_messages": "Messages de l’élection et de la succession",
+    "fin": "Fin de partie"
   }
 }

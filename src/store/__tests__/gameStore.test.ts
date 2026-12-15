@@ -32,7 +32,7 @@ describe("Store du jeu (GameState, étape 02)", () => {
     expect(partie!.pays.id).toBe("MDG");
     expect(partie!.president).toEqual(PRESIDENT_TEST);
     expect(partie!.date).toEqual({ mois: 1, annee: 2026 });
-    expect(partie!.version).toBe(12); // version 12 : ajout des données de l’étape 13
+    expect(partie!.version).toBe(13); // version 13 : écrans et activation des règles de l’étape 13
   });
 
   it("initialise le système social depuis le moteur sans duplications du store", () => {
@@ -93,6 +93,57 @@ describe("Action de répression de l’étape 10", () => {
         ?.causes,
     ).toContainEqual(
       expect.objectContaining({ cause: "repression:credibilite", valeur: -5 }),
+    );
+  });
+});
+
+describe("Interface des choix de fin de mandat (étape 13)", () => {
+  it("inscrit les effets du choix au registre du rapport suivant avec une cause nommée", () => {
+    useJeuStore.getState().demarrerPartie(paysParId("CHN")!, PRESIDENT_TEST);
+    useJeuStore.setState((state) => ({
+      partie: {
+        ...state.partie!,
+        finMandatEnAttente: true,
+        electionsActives: false,
+        ageActif: false,
+        capitalPolitique: 100,
+        statistiques: { ...state.partie!.statistiques, soutienParlement: 100 },
+      },
+    }));
+    let choix;
+    for (let seed = 1; seed < 20; seed += 1) {
+      useJeuStore.setState((state) => ({ partie: { ...state.partie!, seed } }));
+      choix = useJeuStore.getState().choisirFinMandat("changer_constitution");
+      if (choix.gagne) break;
+    }
+    expect(choix?.gagne).toBe(true);
+    expect(
+      useJeuStore
+        .getState()
+        .rapport?.changements.every(
+          (change) =>
+            !change.causes.some((cause) =>
+              cause.cause.startsWith("fin_mandat:"),
+            ),
+        ),
+    ).toBe(true);
+    useJeuStore.getState().avancerTour();
+    const rapport = useJeuStore.getState().rapport!;
+    expect(
+      rapport.changements.find((change) => change.cle === "liberte")?.causes,
+    ).toContainEqual(
+      expect.objectContaining({
+        cause: "fin_mandat:changer_constitution",
+        valeur: -10,
+      }),
+    );
+    expect(
+      rapport.changements.find((change) => change.cle === "tensions")?.causes,
+    ).toContainEqual(
+      expect.objectContaining({
+        cause: "fin_mandat:changer_constitution",
+        valeur: 15,
+      }),
     );
   });
 });
