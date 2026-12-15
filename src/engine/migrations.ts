@@ -2,6 +2,8 @@
 import { budgetVide } from "./budget";
 import { VERSION_ETAT } from "./constants";
 import { initialiserPartie } from "./simulation";
+import { genererGouvernementNeutre } from "./ministres";
+import { NOMS } from "../data/noms";
 import { paysParId } from "../data/countries";
 import { creerParlementPays, soutienParlementDepart } from "./parlement";
 import { initialiserSociete } from "./societe";
@@ -66,6 +68,13 @@ export function migrerEtat(objet: unknown): ResultatMigration {
       ...valeursInitiales.statistiques,
       ...source.statistiques,
     } as GameState["statistiques"];
+
+    // Correction étape 08 : refuse les statistiques non finies (NaN/Infini).
+    // Une sauvegarde abîmée peut contenir des valeurs NaN qui passeraient
+    // le test « est un objet » ; on refuse pour ne pas propager NaN.
+    const valeursStats = Object.values(statistiques);
+    const statsNonFinies = valeursStats.some((v) => typeof v === 'number' && !Number.isFinite(v));
+    if (statsNonFinies) return { ok: false, raison: 'abimee' };
     const reperes = {
       ...valeursInitiales.reperes,
       ...(estObjet(source.reperes) ? source.reperes : {}),
@@ -172,7 +181,7 @@ export function migrerEtat(objet: unknown): ResultatMigration {
       // sauvegarde ancienne n'a pas d'événements : on crée un état vide.
       evenements: estObjet(source.evenements)
         ? source.evenements
-        : { enCours: [], historique: [], derniereApparition: {}, drapeaux: [] },
+        : { enCours: [], historique: [], derniereApparition: {}, drapeaux: [], forcesEnAttente: [] },
       evenementsActifs: source.evenementsActifs ?? true,
       electionsActives:
         typeof source.electionsActives === "boolean"
@@ -220,6 +229,16 @@ export function migrerEtat(objet: unknown): ResultatMigration {
       etat.loyautePolice = Number.isFinite(source.loyautePolice)
         ? Number(source.loyautePolice)
         : social.loyautePolice;
+    }
+
+    // Étape 08 : migration 10 → 11 — une sauvegarde v10 sans ministres
+    // (créée avant l'étape 08) reçoit 16 ministres NEUTRES (plan §1, §9.3).
+    // Avec eux, l'audit est identique à la fin de l'étape 07 (non-régression).
+    if (!estObjet(etat.ministres)) {
+      etat.ministres = genererGouvernementNeutre(NOMS, etat.pays.id, etat.statistiques, etat.seed, etat.tour);
+    }
+    if (!estObjet(etat.candidatsEnCours)) {
+      etat.candidatsEnCours = {};
     }
 
     if (

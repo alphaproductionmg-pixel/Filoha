@@ -100,7 +100,8 @@ export const BOUTONS: BoutonDisposition[] = [
   { id: 'gros_diplomatie', zone: 'basGrosBoutons', ordre: 3, iconeCle: 'gros_diplomatie', libelle: 'gros.diplomatie', panneau: null, statut: 'verrouille' },
 
   // 7. Bas — petits boutons.
-  { id: 'petits_ministres', zone: 'basPetitsBoutons', ordre: 0, iconeCle: 'petits_ministres', libelle: 'petits.ministres', panneau: null, statut: 'verrouille' },
+  // Étape 08 : panneau « ministres » actif.
+  { id: 'petits_ministres', zone: 'basPetitsBoutons', ordre: 0, iconeCle: 'petits_ministres', libelle: 'petits.ministres', panneau: 'ministres', statut: 'actif' },
   { id: 'petits_armee', zone: 'basPetitsBoutons', ordre: 1, iconeCle: 'petits_armee', libelle: 'petits.armee', panneau: null, statut: 'verrouille' },
   { id: 'petits_economie', zone: 'basPetitsBoutons', ordre: 2, iconeCle: 'petits_economie', libelle: 'petits.economie', panneau: 'economie', statut: 'actif' },
   { id: 'petits_societe', zone: 'basPetitsBoutons', ordre: 3, iconeCle: 'petits_societe', libelle: 'petits.societe', panneau: 'societe', statut: 'actif' },

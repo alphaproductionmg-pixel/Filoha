@@ -33,7 +33,7 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 |---|---|---|
 | 🌍 | **15 pays jouables** | Des profils complets et réalistes : Madagascar, France, États-Unis, Chine, Russie, Brésil, Nigéria, Inde, Allemagne, Japon, Afrique du Sud, Maroc, Égypte, Arabie saoudite, Argentine |
 | 💰 | **Économie** | PIB, croissance, inflation, chômage, dette, budget, impôts, TVA, douanes |
-| 🏛️ | **Ministres** | Nommez et renvoyez 16 ministres selon leur compétence, leur loyauté et leur corruption |
+| 🏛️ | **Ministres** | Nommez et renvoyez 16 ministres selon leur compétence, leur loyauté et leur corruption — compétence influence l'efficacité du poste, loyauté embelli les chiffres (et la vérité finit par sortir), corruption déclenche des scandales |
 | 📜 | **Lois et Parlement** | Proposer, faire voter, ratifier ou abroger des lois; sièges ordonnés par familles, coalitions, procédures constitutionnelles, vote budgétaire automatique et shutdown limité avec reconduction |
 | 👥 | **Groupes sociaux** | Peuple, armée, entrepreneurs, jeunes, religieux, syndicats… chacun réagit à vos choix |
 | 🤝 | **Diplomatie** | Alliances, accords commerciaux, sanctions, aide internationale, FMI, ONU, Union africaine |

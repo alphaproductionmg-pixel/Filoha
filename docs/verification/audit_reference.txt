@@ -292,64 +292,97 @@ ARG: inflation 32.5 → 7.6 sans action
 --- FRA (sans action à 2 ans : dette 119, trésor 4.7, pop 51.2) ---
   impôts +5    dette -5.0 pts, trésor 4.8%, pop à 3 mois -0.2 | popula -1.4, stabil -0.3, tensio +0.1, croiss +0.2, inflat -0.3, chomag +0.3, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -0.5
   impôts -5    dette 6.0 pts, trésor 4.7%, pop à 3 mois 0.2 | popula +1.5, stabil +0.3, tensio -0.2, croiss -0.2, inflat +0.4, chomag -0.3, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +0.5
-  dépenses +5  dette 4.4 pts, trésor 4.5%, pop à 3 mois 0.1 | popula +2.1, stabil +0.3, tensio -0.5, croiss -0.8, inflat +0.5, chomag -1.3, sante +3.4, educat +3.3, infras +3.6, soutie +0.0, soutie +0.7
-  dépenses -5  dette -4.4 pts, trésor 4.9%, pop à 3 mois -0.1 | popula -3.0, stabil -0.5, tensio +0.4, croiss +0.9, inflat -0.4, chomag +1.3, sante -3.4, educat -3.4, infras -3.6, soutie +0.0, soutie -0.9
+  dépenses +5  dette 4.4 pts, trésor 4.5%, pop à 3 mois 0.1 | popula +2.1, stabil +0.3, tensio -0.5, croiss -0.8, inflat +0.5, chomag -1.3, sante +3.6, educat +3.6, infras +3.9, soutie +0.0, soutie +0.7
+  dépenses -5  dette -4.4 pts, trésor 4.9%, pop à 3 mois -0.1 | popula -3.0, stabil -0.5, tensio +0.4, croiss +0.9, inflat -0.4, chomag +1.3, sante -3.6, educat -3.7, infras -3.9, soutie +0.0, soutie -0.9
   impôts +20   dette -12.5 pts, trésor 5.0%, pop à 3 mois -0.8 | popula -4.6, stabil -0.9, tensio +0.4, croiss +0.5, inflat -0.4, chomag +0.7, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.7
   impôts 0     dette 42.5 pts, trésor 0.0%, pop à 3 mois 0.9 | popula +6.2, stabil +1.1, tensio -0.9, croiss -1.7, inflat +2.6, chomag -2.6, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +2.2
   dépenses x2  dette 54.0 pts, trésor 0.0%, pop à 3 mois 0.2 | popula +6.5, stabil +1.0, tensio -1.7, croiss -5.9, inflat +2.6, chomag -6.2, sante +7.2, educat +7.2, infras +7.1, soutie +0.0, soutie +1.9
 --- USA (sans action à 2 ans : dette 126, trésor 4.5, pop 52.8) ---
   impôts +5    dette -4.7 pts, trésor 4.5%, pop à 3 mois -0.5 | popula -3.0, stabil -0.5, tensio +0.2, croiss +0.2, inflat -0.3, chomag +0.4, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.0
   impôts -5    dette 5.7 pts, trésor 4.4%, pop à 3 mois 0.7 | popula +3.0, stabil +0.6, tensio -0.3, croiss -0.2, inflat +0.3, chomag -0.5, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.1
-  dépenses +5  dette 4.0 pts, trésor 4.3%, pop à 3 mois 0.1 | popula +2.3, stabil +0.4, tensio -0.7, croiss -0.8, inflat +0.4, chomag -2.1, sante +3.3, educat +3.3, infras +3.5, soutie +0.0, soutie +0.7
-  dépenses -5  dette -3.9 pts, trésor 4.7%, pop à 3 mois -0.1 | popula -3.9, stabil -0.6, tensio +0.7, croiss +0.9, inflat -0.4, chomag +2.0, sante -3.3, educat -3.3, infras -3.5, soutie +0.0, soutie -1.2
+  dépenses +5  dette 4.0 pts, trésor 4.3%, pop à 3 mois 0.1 | popula +2.3, stabil +0.4, tensio -0.7, croiss -0.8, inflat +0.4, chomag -2.1, sante +3.7, educat +3.6, infras +3.9, soutie +0.0, soutie +0.7
+  dépenses -5  dette -3.9 pts, trésor 4.7%, pop à 3 mois -0.1 | popula -3.9, stabil -0.6, tensio +0.7, croiss +0.9, inflat -0.4, chomag +2.0, sante -3.6, educat -3.7, infras -3.9, soutie +0.0, soutie -1.2
   impôts +20   dette -11.3 pts, trésor 4.9%, pop à 3 mois -2.0 | popula -11.4, stabil -1.9, tensio +0.8, croiss +0.5, inflat -0.7, chomag +1.0, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -4.1
   impôts 0     dette 42.8 pts, trésor 4.0%, pop à 3 mois 3.0 | popula +14.4, stabil +2.8, tensio -1.6, croiss -1.6, inflat +2.6, chomag -3.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +5.4
   dépenses x2  dette 30.7 pts, trésor 3.3%, pop à 3 mois 0.2 | popula +3.9, stabil +0.6, tensio -1.1, croiss -4.4, inflat +2.6, chomag -3.3, sante +7.2, educat +7.1, infras +7.1, soutie +0.0, soutie +1.3
 --- MDG (sans action à 2 ans : dette 48.2, trésor 3.9, pop 51.5) ---
   impôts +5    dette -2.7 pts, trésor 3.9%, pop à 3 mois -0.7 | popula -2.6, stabil -0.5, tensio +0.2, croiss +0.1, inflat -0.2, chomag +0.1, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.0
   impôts -5    dette 2.9 pts, trésor 3.9%, pop à 3 mois 0.6 | popula +2.6, stabil +0.5, tensio -0.1, croiss -0.1, inflat +0.2, chomag -0.1, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.0
-  dépenses +5  dette 8.3 pts, trésor 3.8%, pop à 3 mois 0.0 | popula +0.4, stabil +0.1, tensio -0.0, croiss -0.2, inflat +0.4, chomag -0.2, sante +2.3, educat +2.3, infras +2.4, soutie +0.0, soutie +0.1
-  dépenses -5  dette -7.5 pts, trésor 4.9%, pop à 3 mois -0.0 | popula -0.4, stabil -0.1, tensio +0.1, croiss +0.2, inflat -0.3, chomag +0.3, sante -2.3, educat -2.3, infras -2.4, soutie +0.0, soutie -0.1
+  dépenses +5  dette 8.3 pts, trésor 3.8%, pop à 3 mois 0.0 | popula +0.6, stabil +0.1, tensio -0.0, croiss -0.2, inflat +0.4, chomag -0.2, sante +3.6, educat +3.6, infras +3.9, soutie +0.0, soutie +0.2
+  dépenses -5  dette -7.5 pts, trésor 4.9%, pop à 3 mois -0.0 | popula -0.6, stabil -0.1, tensio +0.1, croiss +0.1, inflat -0.3, chomag +0.3, sante -3.6, educat -3.7, infras -3.9, soutie +0.0, soutie -0.2
   impôts +20   dette -7.5 pts, trésor 4.9%, pop à 3 mois -2.7 | popula -10.2, stabil -2.1, tensio +0.6, croiss +0.4, inflat -0.3, chomag +0.4, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -4.0
   impôts 0     dette 5.5 pts, trésor 3.9%, pop à 3 mois 1.0 | popula +4.7, stabil +0.9, tensio -0.3, croiss -0.3, inflat +0.3, chomag -0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.8
-  dépenses x2  dette 21.1 pts, trésor 3.7%, pop à 3 mois 0.0 | popula +1.1, stabil +0.2, tensio -0.1, croiss -0.5, inflat +1.1, chomag -0.6, sante +5.8, educat +5.8, infras +6.1, soutie +0.0, soutie +0.3
+  dépenses x2  dette 21.1 pts, trésor 3.7%, pop à 3 mois 0.0 | popula +1.2, stabil +0.2, tensio -0.1, croiss -0.5, inflat +1.1, chomag -0.6, sante +7.2, educat +7.2, infras +7.1, soutie +0.0, soutie +0.4
 --- NGA (sans action à 2 ans : dette 32.9, trésor 3.4, pop 50.2) ---
   impôts +5    dette -3.1 pts, trésor 3.4%, pop à 3 mois -1.0 | popula -3.7, stabil -0.8, tensio +0.2, croiss +0.1, inflat -0.2, chomag +0.1, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.4
   impôts -5    dette 3.4 pts, trésor 3.4%, pop à 3 mois 0.9 | popula +3.7, stabil +0.7, tensio -0.2, croiss -0.1, inflat +0.2, chomag -0.1, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.4
-  dépenses +5  dette 8.2 pts, trésor 3.3%, pop à 3 mois 0.0 | popula +0.7, stabil +0.1, tensio -0.1, croiss -0.2, inflat +0.4, chomag -0.3, sante +2.5, educat +2.4, infras +2.6, soutie +0.0, soutie +0.2
-  dépenses -5  dette -6.9 pts, trésor 4.9%, pop à 3 mois -0.0 | popula -0.6, stabil -0.1, tensio +0.1, croiss +0.2, inflat -0.2, chomag +0.3, sante -2.4, educat -2.5, infras -2.6, soutie +0.0, soutie -0.2
+  dépenses +5  dette 8.2 pts, trésor 3.3%, pop à 3 mois 0.0 | popula +0.8, stabil +0.1, tensio -0.1, croiss -0.1, inflat +0.4, chomag -0.3, sante +3.6, educat +3.6, infras +3.9, soutie +0.0, soutie +0.2
+  dépenses -5  dette -6.9 pts, trésor 4.9%, pop à 3 mois -0.0 | popula -0.8, stabil -0.2, tensio +0.1, croiss +0.2, inflat -0.2, chomag +0.3, sante -3.6, educat -3.7, infras -3.9, soutie +0.0, soutie -0.3
   impôts +20   dette -8.1 pts, trésor 4.9%, pop à 3 mois -3.9 | popula -14.8, stabil -3.0, tensio +0.9, croiss +0.4, inflat -0.2, chomag +0.4, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -5.7
   impôts 0     dette 9.8 pts, trésor 3.3%, pop à 3 mois 2.2 | popula +10.2, stabil +1.9, tensio -0.6, croiss -0.4, inflat +0.5, chomag -0.4, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +3.8
-  dépenses x2  dette 15.4 pts, trésor 3.3%, pop à 3 mois 0.0 | popula +1.1, stabil +0.2, tensio -0.1, croiss -0.4, inflat +0.8, chomag -0.4, sante +4.6, educat +4.6, infras +4.9, soutie +0.0, soutie +0.3
+  dépenses x2  dette 15.4 pts, trésor 3.3%, pop à 3 mois 0.0 | popula +1.4, stabil +0.2, tensio -0.1, croiss -0.3, inflat +0.8, chomag -0.4, sante +6.5, educat +6.5, infras +6.8, soutie +0.0, soutie +0.4
 --- CHN (sans action à 2 ans : dette 104, trésor 4.5, pop 53.2) ---
   impôts +5    dette -4.1 pts, trésor 4.5%, pop à 3 mois -0.3 | popula -1.3, stabil -0.2, tensio +0.1, croiss +0.2, inflat -0.2, chomag +0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -0.5
   impôts -5    dette 4.7 pts, trésor 4.4%, pop à 3 mois 0.2 | popula +1.3, stabil +0.2, tensio -0.1, croiss -0.2, inflat +0.3, chomag -0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +0.5
-  dépenses +5  dette 7.9 pts, trésor 4.4%, pop à 3 mois 0.0 | popula +0.7, stabil +0.1, tensio -0.0, croiss -0.2, inflat +0.4, chomag -0.2, sante +3.3, educat +3.3, infras +3.5, soutie +0.0, soutie +0.2
-  dépenses -5  dette -8.0 pts, trésor 4.6%, pop à 3 mois -0.0 | popula -0.7, stabil -0.1, tensio +0.1, croiss +0.2, inflat -0.4, chomag +0.3, sante -3.3, educat -3.3, infras -3.5, soutie +0.0, soutie -0.2
+  dépenses +5  dette 7.9 pts, trésor 4.4%, pop à 3 mois 0.0 | popula +0.7, stabil +0.1, tensio -0.0, croiss -0.1, inflat +0.4, chomag -0.2, sante +3.6, educat +3.6, infras +3.9, soutie +0.0, soutie +0.2
+  dépenses -5  dette -8.0 pts, trésor 4.6%, pop à 3 mois -0.0 | popula -0.8, stabil -0.1, tensio +0.1, croiss +0.2, inflat -0.4, chomag +0.3, sante -3.6, educat -3.7, infras -3.9, soutie +0.0, soutie -0.3
   impôts +20   dette -10.8 pts, trésor 4.6%, pop à 3 mois -1.0 | popula -4.6, stabil -0.9, tensio +0.4, croiss +0.5, inflat -0.6, chomag +0.5, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.7
   impôts 0     dette 28.8 pts, trésor 4.1%, pop à 3 mois 1.0 | popula +5.8, stabil +1.0, tensio -0.5, croiss -1.3, inflat +1.7, chomag -1.3, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +2.1
   dépenses x2  dette 45.4 pts, trésor 0.0%, pop à 3 mois 0.1 | popula +2.8, stabil +0.4, tensio -0.4, croiss -1.2, inflat +2.6, chomag -1.5, sante +7.2, educat +7.1, infras +7.1, soutie +0.0, soutie +0.9
 --- SAU (sans action à 2 ans : dette 42.1, trésor 4.9, pop 53.9) ---
   impôts +5    dette -5.6 pts, trésor 4.9%, pop à 3 mois -1.0 | popula -4.6, stabil -0.8, tensio +0.3, croiss +0.2, inflat -0.2, chomag +0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.7
   impôts -5    dette 6.5 pts, trésor 4.9%, pop à 3 mois 1.3 | popula +4.9, stabil +1.0, tensio -0.3, croiss -0.2, inflat +0.3, chomag -0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.9
-  dépenses +5  dette 9.4 pts, trésor 4.9%, pop à 3 mois 0.0 | popula +0.6, stabil +0.1, tensio -0.1, croiss -0.2, inflat +0.4, chomag -0.2, sante +3.3, educat +3.2, infras +3.5, soutie +0.0, soutie +0.2
-  dépenses -5  dette -9.5 pts, trésor 5.0%, pop à 3 mois -0.0 | popula -0.6, stabil -0.1, tensio +0.0, croiss +0.2, inflat -0.4, chomag +0.2, sante -3.3, educat -3.3, infras -3.5, soutie +0.0, soutie -0.2
+  dépenses +5  dette 9.4 pts, trésor 4.9%, pop à 3 mois 0.0 | popula +0.6, stabil +0.1, tensio -0.1, croiss -0.2, inflat +0.4, chomag -0.2, sante +3.6, educat +3.6, infras +3.9, soutie +0.0, soutie +0.2
+  dépenses -5  dette -9.5 pts, trésor 5.0%, pop à 3 mois -0.0 | popula -0.6, stabil -0.1, tensio +0.0, croiss +0.2, inflat -0.4, chomag +0.2, sante -3.6, educat -3.7, infras -3.9, soutie +0.0, soutie -0.2
   impôts +20   dette -14.3 pts, trésor 5.0%, pop à 3 mois -3.7 | popula -18.0, stabil -3.0, tensio +1.0, croiss +0.5, inflat -0.4, chomag +0.5, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -6.6
   impôts 0     dette 40.3 pts, trésor 4.5%, pop à 3 mois 5.4 | popula +22.0, stabil +4.4, tensio -1.5, croiss -1.0, inflat +2.0, chomag -1.5, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +8.4
   dépenses x2  dette 52.5 pts, trésor 4.5%, pop à 3 mois 0.1 | popula +2.0, stabil +0.3, tensio -0.3, croiss -1.0, inflat +2.5, chomag -1.3, sante +7.2, educat +7.1, infras +7.1, soutie +0.0, soutie +0.6
 --- ARG (sans action à 2 ans : dette 59.1, trésor 3.6, pop 45.4) ---
   impôts +5    dette -2.0 pts, trésor 4.9%, pop à 3 mois -0.6 | popula -2.5, stabil -0.5, tensio +0.2, croiss +0.1, inflat +0.0, chomag +0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.0
   impôts -5    dette 2.4 pts, trésor 2.6%, pop à 3 mois 0.6 | popula +2.6, stabil +0.5, tensio -0.2, croiss -0.2, inflat +0.2, chomag -0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.0
-  dépenses +5  dette 5.7 pts, trésor 2.6%, pop à 3 mois 0.0 | popula +1.0, stabil +0.2, tensio -0.1, croiss -0.2, inflat +0.4, chomag -0.3, sante +2.9, educat +2.9, infras +3.1, soutie +0.0, soutie +0.3
-  dépenses -5  dette -6.4 pts, trésor 4.9%, pop à 3 mois -0.0 | popula -1.0, stabil -0.2, tensio +0.1, croiss +0.2, inflat +0.0, chomag +0.3, sante -2.9, educat -2.9, infras -3.1, soutie +0.0, soutie -0.3
+  dépenses +5  dette 5.7 pts, trésor 2.6%, pop à 3 mois 0.0 | popula +1.1, stabil +0.2, tensio -0.1, croiss -0.1, inflat +0.4, chomag -0.3, sante +3.6, educat +3.6, infras +3.9, soutie +0.0, soutie +0.3
+  dépenses -5  dette -6.4 pts, trésor 4.9%, pop à 3 mois -0.0 | popula -1.1, stabil -0.2, tensio +0.1, croiss +0.1, inflat +0.0, chomag +0.3, sante -3.6, educat -3.7, infras -3.9, soutie +0.0, soutie -0.4
   impôts +20   dette -8.4 pts, trésor 4.9%, pop à 3 mois -2.3 | popula -9.6, stabil -2.0, tensio +0.6, croiss +0.5, inflat +0.0, chomag +0.5, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -3.7
   impôts 0     dette 19.6 pts, trésor 2.4%, pop à 3 mois 2.3 | popula +10.2, stabil +2.0, tensio -0.8, croiss -1.1, inflat +1.4, chomag -1.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +3.9
   dépenses x2  dette 34.9 pts, trésor 0.0%, pop à 3 mois 0.1 | popula +2.9, stabil +0.5, tensio -0.4, croiss -1.2, inflat +2.6, chomag -1.5, sante +7.2, educat +7.1, infras +7.1, soutie +0.0, soutie +0.9
 --- EGY (sans action à 2 ans : dette 79.9, trésor 3.5, pop 49.3) ---
   impôts +5    dette -3.3 pts, trésor 3.5%, pop à 3 mois -0.7 | popula -2.7, stabil -0.6, tensio +0.2, croiss +0.1, inflat -0.2, chomag +0.1, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -1.1
   impôts -5    dette 3.7 pts, trésor 3.4%, pop à 3 mois 0.7 | popula +2.7, stabil +0.5, tensio -0.2, croiss -0.2, inflat +0.2, chomag -0.2, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +1.0
-  dépenses +5  dette 8.2 pts, trésor 3.4%, pop à 3 mois 0.0 | popula +0.7, stabil +0.1, tensio -0.1, croiss -0.2, inflat +0.4, chomag -0.3, sante +2.8, educat +2.8, infras +3.0, soutie +0.0, soutie +0.2
-  dépenses -5  dette -8.3 pts, trésor 3.5%, pop à 3 mois -0.0 | popula -0.9, stabil -0.2, tensio +0.1, croiss +0.2, inflat -0.4, chomag +0.3, sante -2.8, educat -2.8, infras -3.0, soutie +0.0, soutie -0.3
+  dépenses +5  dette 8.2 pts, trésor 3.4%, pop à 3 mois 0.0 | popula +0.8, stabil +0.1, tensio -0.1, croiss -0.1, inflat +0.4, chomag -0.3, sante +3.6, educat +3.6, infras +3.9, soutie +0.0, soutie +0.3
+  dépenses -5  dette -8.3 pts, trésor 3.5%, pop à 3 mois -0.0 | popula -1.0, stabil -0.2, tensio +0.1, croiss +0.1, inflat -0.4, chomag +0.3, sante -3.6, educat -3.7, infras -3.9, soutie +0.0, soutie -0.3
   impôts +20   dette -9.6 pts, trésor 3.6%, pop à 3 mois -2.7 | popula -11.0, stabil -2.3, tensio +0.7, croiss +0.4, inflat -0.5, chomag +0.5, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie -4.2
   impôts 0     dette 15.6 pts, trésor 3.3%, pop à 3 mois 2.3 | popula +10.4, stabil +1.9, tensio -0.7, croiss -0.7, inflat +0.9, chomag -0.7, sante +0.0, educat +0.0, infras +0.0, soutie +0.0, soutie +4.0
-  dépenses x2  dette 20.8 pts, trésor 3.3%, pop à 3 mois 0.1 | popula +1.6, stabil +0.3, tensio -0.2, croiss -0.4, inflat +1.1, chomag -0.6, sante +6.8, educat +6.7, infras +6.9, soutie +0.0, soutie +0.5
+  dépenses x2  dette 20.8 pts, trésor 3.3%, pop à 3 mois 0.1 | popula +1.6, stabil +0.3, tensio -0.2, croiss -0.4, inflat +1.1, chomag -0.6, sante +7.2, educat +7.1, infras +7.1, soutie +0.0, soutie +0.5
+
+=== C. MINISTRES (étape 08) — 10 ans × 15 pays ===
+  (a) neutres = baseline | (b) compétence 9 | (c) corruption 9 | (d) compétence 9 + Santé/Éducation +20%
+--- MDG ---
+  pop 49.6/49.6/49.6 | santé 21.9/21.9/21.9/25.6 | éducation 26.9/26.9/26.9/30.6 | corrupt 75.0/75.0/75.0 | corrupt 75.0/75.0/75.0 | dette%PIB 43.8/42.7/43.8/46.9
+--- FRA ---
+  pop 46.8/46.9/46.8 | santé 61.5/61.5/61.5/76.1 | éducation 66.4/66.4/66.4/81.0 | corrupt 34.0/34.0/34.0 | corrupt 34.0/34.0/34.0 | dette%PIB 123/115/123/142
+--- USA ---
+  pop 47.8/47.9/47.8 | santé 67.0/67.0/67.0/77.0 | éducation 71.9/71.9/71.9/82.0 | corrupt 36.0/36.0/36.0 | corrupt 36.0/36.0/36.0 | dette%PIB 150/146/150/176
+--- CHN ---
+  pop 49.9/50.0/49.9 | santé 50.2/50.2/50.2/59.5 | éducation 55.1/55.1/55.1/64.4 | corrupt 57.0/57.0/57.0 | corrupt 57.0/57.0/57.0 | dette%PIB 118/115/118/126
+--- RUS ---
+  pop 47.1/47.2/47.1 | santé 52.4/52.4/52.4/63.7 | éducation 57.3/57.3/57.3/68.7 | corrupt 78.0/78.0/78.0 | corrupt 78.0/78.0/78.0 | dette%PIB 35.9/31.2/35.9/40.0
+--- BRA ---
+  pop 48.6/48.7/48.6 | santé 47.8/47.8/47.8/59.3 | éducation 52.7/52.7/52.7/64.3 | corrupt 65.0/65.0/65.0 | corrupt 65.0/65.0/65.0 | dette%PIB 101/94.3/101/114
+--- NGA ---
+  pop 48.3/48.3/48.3 | santé 28.2/28.2/28.2/31.0 | éducation 33.2/33.2/33.2/35.9 | corrupt 74.0/74.0/74.0 | corrupt 74.0/74.0/74.0 | dette%PIB 25.0/24.1/25.0/26.4
+--- IND ---
+  pop 53.8/53.8/53.8 | santé 35.3/35.3/35.3/42.1 | éducation 40.2/40.2/40.2/47.0 | corrupt 61.0/61.0/61.0 | corrupt 61.0/61.0/61.0 | dette%PIB 66.9/64.6/66.9/72.0
+--- DEU ---
+  pop 47.6/47.6/47.6 | santé 63.5/63.5/63.5/77.8 | éducation 68.4/68.4/68.4/82.8 | corrupt 23.0/23.0/23.0 | corrupt 23.0/23.0/23.0 | dette%PIB 82.3/75.9/82.3/99.3
+--- JPN ---
+  pop 46.6/46.6/46.6 | santé 58.7/58.7/58.7/69.5 | éducation 63.7/63.7/63.7/74.4 | corrupt 29.0/29.0/29.0 | corrupt 29.0/29.0/29.0 | dette%PIB 186/182/186/196
+--- ZAF ---
+  pop 44.0/44.0/44.0 | santé 43.6/43.6/43.6/52.1 | éducation 48.6/48.6/48.6/57.0 | corrupt 59.0/59.0/59.0 | corrupt 59.0/59.0/59.0 | dette%PIB 75.4/71.0/75.4/91.7
+--- MAR ---
+  pop 49.7/49.7/49.7 | santé 40.7/40.7/40.7/49.1 | éducation 45.7/45.7/45.7/54.0 | corrupt 61.0/61.0/61.0 | corrupt 61.0/61.0/61.0 | dette%PIB 61.3/58.1/61.3/73.6
+--- EGY ---
+  pop 50.0/50.0/50.0 | santé 37.4/37.4/37.4/41.1 | éducation 42.4/42.4/42.4/46.1 | corrupt 70.0/70.0/70.0 | corrupt 70.0/70.0/70.0 | dette%PIB 43.0/41.2/43.0/45.9
+--- SAU ---
+  pop 50.0/50.0/50.0 | santé 58.5/58.5/58.5/67.0 | éducation 63.5/63.5/63.5/71.9 | corrupt 43.0/43.0/43.0 | corrupt 43.0/43.0/43.0 | dette%PIB 58.2/55.5/58.2/70.2
+--- ARG ---
+  pop 48.1/48.1/48.1 | santé 50.5/50.5/50.5/59.1 | éducation 55.4/55.4/55.4/64.0 | corrupt 64.0/64.0/64.0 | corrupt 64.0/64.0/64.0 | dette%PIB 26.0/22.7/26.0/33.6

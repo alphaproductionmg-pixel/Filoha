@@ -46,3 +46,6 @@ google_drive/
 # Verification (npm run verifier) : resultats temporaires, non source
 docs/verification/audit_actuel.txt
 verification_ecrans/
+
+# Outils de test locaux (playwright python installe dans le workspace)
+.tools/

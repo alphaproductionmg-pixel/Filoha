@@ -7,6 +7,9 @@ import { it } from 'vitest';
 import { PAYS } from '../../src/data/countries';
 import { nextTurn } from '../../src/engine/simulation';
 import { etatPour } from '../../src/engine/__tests__/helpers';
+import { corruptionNeutre, type Ministre } from '../../src/engine/ministres';
+import { budgetVide } from '../../src/engine/budget';
+import { validerBudget } from '../../src/engine/simulation';
 import type { GameState } from '../../src/engine/types';
 
 const CLES = ['popularite','stabilite','tensions','croissance','inflation','chomage','tresor','corruption','criminalite','sante','education','infrastructures','environnement','puissanceMilitaire','liberte','soutienArmee','soutienParlement'];
@@ -18,6 +21,13 @@ function run(e: GameState, mois: number, chaqueMois?: (e: GameState) => GameStat
 }
 const dettePct = (e: GameState) => (100 * e.statistiques.dette) / e.statistiques.pibNominal;
 const tresorPct = (e: GameState) => (100 * e.statistiques.tresor) / e.statistiques.pibNominal;
+
+/** Modifie tous les ministres selon une règle (étape 08, audit §11). */
+function avecMinistres(e: GameState, fn: (m: Ministre) => Ministre): GameState {
+  const ministres = { ...(e.ministres ?? {}) };
+  for (const id of Object.keys(ministres)) ministres[id] = fn(ministres[id]);
+  return { ...e, ministres };
+}
 
 it('audit complet', { timeout: 600000 }, () => {
   const out: string[] = [];
@@ -65,5 +75,29 @@ it('audit complet', { timeout: 600000 }, () => {
       out.push(`  ${nom.padEnd(12)} dette ${f(dettePct(fin) - dettePct(base))} pts, trésor ${f(tresorPct(fin))}%, pop à 3 mois ${f(m3.statistiques.popularite - run(etatPour(id),3)[3].statistiques.popularite)} | ${d}`);
     }
   }
+  // Étape 08 : audit des ministres (plan §11). Placé APRÈS la section B
+  // pour ne pas être capturé comme « alertes » par le verificateur (qui
+  // extrait les lignes entre ALERTES A et « === B. »). (a) neutres =
+  // baseline, (b) 16 ministres compétence 9, (c) 16 ministres corruption 9.
+  out.push('', '=== C. MINISTRES (étape 08) — 10 ans × 15 pays ===');
+  out.push('  (a) neutres = baseline | (b) compétence 9 | (c) corruption 9 | (d) compétence 9 + Santé/Éducation +20%');
+  for (const p of PAYS) {
+    const corrNeutre = corruptionNeutre(etatPour(p.id).statistiques);
+    const base = run(etatPour(p.id), 120)[120];
+    const comp9 = run(avecMinistres(etatPour(p.id), (m) => ({ ...m, competence: 9, corruption: corrNeutre })), 120)[120];
+    const corp9 = run(avecMinistres(etatPour(p.id), (m) => ({ ...m, corruption: 9, competence: 5.5 })), 120)[120];
+      // (d) : ministres compétence 9 + budget Santé/Éducation +20% (validé au départ).
+      const budgetSanté = { ...budgetVide(), variationsPostes: { ...budgetVide().variationsPostes, sante: 20, education: 20 } };
+      const resD = validerBudget(avecMinistres(etatPour(p.id), (m) => ({ ...m, competence: 9, corruption: corrNeutre })), budgetSanté);
+      const d9 = run(resD.etat!, 120)[120];
+    out.push(`--- ${p.id} ---`);
+    out.push(`  pop ${f(base.statistiques.popularite)}/${f(comp9.statistiques.popularite)}/${f(corp9.statistiques.popularite)} | ` +
+      `santé ${f(base.statistiques.sante)}/${f(comp9.statistiques.sante)}/${f(corp9.statistiques.sante)}/${f(d9.statistiques.sante)} | ` +
+      `éducation ${f(base.statistiques.education)}/${f(comp9.statistiques.education)}/${f(corp9.statistiques.education)}/${f(d9.statistiques.education)} | ` +
+      `corrupt ${f(base.statistiques.corruption)}/${f(comp9.statistiques.corruption)}/${f(corp9.statistiques.corruption)} | ` +
+      `corrupt ${f(base.statistiques.corruption)}/${f(comp9.statistiques.corruption)}/${f(corp9.statistiques.corruption)} | ` +
+      `dette%PIB ${f(dettePct(base))}/${f(dettePct(comp9))}/${f(dettePct(corp9))}/${f(dettePct(d9))}`);
+  }
+
   console.log(['DEBUT_AUDIT', ...out, 'FIN_AUDIT'].join('\n'));
 });

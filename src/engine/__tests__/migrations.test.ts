@@ -75,8 +75,11 @@ describe('Migrations de sauvegardes (étape 06)', () => {
     expect(migration.etat.evenementsActifs).toBe(false);
   });
 
-  it('migration version 10 → 12 : ajoute les données sociales sans perdre le budget', () => {
+  it('migration v10 → v11 : complète les champs parlementaires, génère les ministres neutres, ajoute les données sociales, ne perd pas le budget', () => {
+    // (fusion avec l'étape 13 : la version cible reste VERSION_ETAT, soit 12.)
     const ancien = etatPour('FRA'); ancien.version = 10;
+    delete (ancien as Partial<typeof ancien>).ministres;
+    delete (ancien as Partial<typeof ancien>).candidatsEnCours;
     ancien.budget.variationsImpots.ir = 15;
     const parlement = { ...ancien.parlement! } as Partial<NonNullable<typeof ancien.parlement>>;
     delete parlement.budgetReference; delete parlement.budgetCause; delete parlement.budgetMoisBloquesConsecutifs;
@@ -84,11 +87,16 @@ describe('Migrations de sauvegardes (étape 06)', () => {
     ancien.parlement = parlement as NonNullable<typeof ancien.parlement>;
     const migration = migrerEtat(ancien);
     expect(migration.ok).toBe(true); if (!migration.ok) return;
-    expect(migration.etat.version).toBe(12);
+    expect(migration.etat.version).toBe(VERSION_ETAT);
     expect(migration.etat.budget.variationsImpots.ir).toBe(15);
     expect(migration.etat.parlement?.budgetReference.variationsImpots.ir).toBe(15);
     expect(migration.etat.parlement?.budgetCause).toBeNull();
     expect(migration.etat.parlement?.vetosEnAttente).toEqual([]);
+    // v10 sans ministres → 16 ministres neutres (rôle 'neutre', tourNomination = tour)
+    const ministres = Object.values(migration.etat.ministres ?? {});
+    expect(ministres.length).toBe(16);
+    expect(ministres.every((m) => m.role === 'neutre')).toBe(true);
+    expect(migration.etat.candidatsEnCours).toEqual({});
   });
 
   it('migration v8 → v10 : conserve l’état événements et initialise les sièges', () => {
@@ -102,7 +110,7 @@ describe('Migrations de sauvegardes (étape 06)', () => {
     expect(migration.ok).toBe(true);
     if (!migration.ok) return;
     expect(migration.etat.version).toBe(VERSION_ETAT);
-    expect(migration.etat.evenements).toEqual({enCours:[],historique:[],derniereApparition:{},drapeaux:[]});
+    expect(migration.etat.evenements).toEqual({enCours:[],historique:[],derniereApparition:{},drapeaux:[],forcesEnAttente:[]});
     expect(migration.etat.evenementsActifs).toBe(true);
     expect(migration.etat.parlement?.chambres[0].partis.reduce((sum,parti)=>sum+parti.sieges,0)).toBe(163);
     expect(migration.etat.statistiques.soutienParlement).toBe(soutienAvant);
