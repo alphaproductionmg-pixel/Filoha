@@ -320,11 +320,12 @@ describe('Étape 08 série 2 — comportements réels', () => {
   /* ---------------------------------------------------------------- */
   /* 10. Vérité sort → chiffresReveles + indicateur réel             */
   /* ---------------------------------------------------------------- */
-  it('10. Vérité sort : chiffresReveles = true et indicateur réel', () => {
+  it('10. Vérité sort : chiffresTruques collectés, état d’avant non muté, indicateur réel', () => {
     // Un ministre loyauté ≤ 5 (fidèle) qui embellit : après vérité sort,
-    // chiffresReveles = true, et l'indicateur réel (découverte) = valeur réelle.
+    // le nom est collecté dans `chiffresTruques` (série 3, point 4 :
+    // appliquerEffetsMinistres ne touche PAS à l'état d'avant).
     // Trouver une graine où la vérité sort se produit (veriteSort a une
-    // probabilité faible). On boucle jusqu'à ce que chiffresReveles passe.
+    // probabilité faible). On boucle jusqu'à ce que chiffresTruques passe.
     let m: Ministre = {
       idMinistere: 'sante',
       nomComplet: 'Test S', prenom: 'T', nomFamille: 'S',
@@ -333,22 +334,51 @@ describe('Étape 08 série 2 — comportements réels', () => {
       chiffresReveles: false,
     };
     let res: { scandales: string[]; chiffresTruques: string[] } | undefined;
-    for (let seed = 1; seed <= 200 && !m.chiffresReveles; seed++) {
+    for (let seed = 1; seed <= 200 && !(res && res.chiffresTruques.length > 0); seed++) {
       const gen = creerGenerateur(melangerSeed(seed, 'ministres') + 0);
       m = { ...m, chiffresReveles: false };
       const stats: Statistiques = { ...etatPour('FRA').statistiques };
       const registre = { ajouter: () => {} } as never;
       res = appliquerEffetsMinistres(stats, { sante: m }, gen, 50, registre, true);
     }
-    // Vérité sort : chiffresReveles = true (le ministre ne truque plus).
-    expect(m.chiffresReveles).toBe(true);
-    // Le nom est dans les chiffres truqués révélés.
+    // Vérité sort : le nom est collecté dans chiffresTruques.
     expect(res!.chiffresTruques).toContain(m.nomComplet);
-    // L'indicateur réel (découverte) = valeur réelle, pas embellli.
+    // Série 3, point 4 : appliquerEffetsMinistres ne mute PAS l'état d'avant.
+    expect(m.chiffresReveles).toBe(false);
+    // L'indicateur réel (découverte) avec chiffresReveles = réel, pas embellli.
+    const mRevele = { ...m, chiffresReveles: true };
     const reel = 42;
-    expect(indicateurAffiché({ sante: m }, 'sante', reel, 'decouverte')).toBe(reel);
+    expect(indicateurAffiché({ sante: mRevele }, 'sante', reel, 'decouverte')).toBe(reel);
     // Réaliste avec chiffresReveles : indicateur = réel aussi (pas d'embellissement).
-    expect(indicateurAffiché({ sante: m }, 'sante', reel, 'réaliste')).toBe(reel);
+    expect(indicateurAffiché({ sante: mRevele }, 'sante', reel, 'réaliste')).toBe(reel);
+  });
+
+  it('10b. Vérité sort via nextTurn : état d’avant intact, nouvel état révélé', () => {
+    // Série 3, point 4 : après nextTurn, le ministre de l'état d'AVANT garde
+    // chiffresReveles absent/false, celui du nouvel état vaut true.
+    const m: Ministre = {
+      idMinistere: 'sante',
+      nomComplet: 'Test S', prenom: 'T', nomFamille: 'S',
+      genre: 'masculin', competence: 9, loyaute: 4, corruption: 5,
+      parti: 'Test', groupe: 'Test', role: 'fidèle', tourNomination: 0,
+      chiffresReveles: false,
+    };
+    // Boucler sur les graines jusqu'à ce que nextTurn révèle le ministre.
+    let res: { etat: GameState } | undefined;
+    let etatAvant: GameState | undefined;
+    for (let seed = 1; seed <= 400 && !res; seed++) {
+      const etat = setup('FRA', { seed, capitalPolitique: 30 });
+      // La vérité sort ne se déclenche que si les événements sont activés.
+      etatAvant = { ...etat, evenementsActifs: true, ministres: { ...etat.ministres, sante: m } };
+      res = nextTurn(etatAvant);
+      if (res.etat.ministres?.['sante']?.chiffresReveles !== true) res = undefined;
+    }
+    expect(res).toBeDefined();
+    if (!res || !etatAvant) return;
+    // Le ministre de l'état d'avant : chiffresReveles absent/false.
+    expect(etatAvant.ministres!['sante'].chiffresReveles ?? false).toBe(false);
+    // Le ministre du nouvel état : chiffresReveles = true.
+    expect(res.etat.ministres!['sante'].chiffresReveles).toBe(true);
   });
 
   /* ---------------------------------------------------------------- */

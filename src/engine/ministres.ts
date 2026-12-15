@@ -960,9 +960,10 @@ export function appliquerEffetsMinistres(
     // Vérité sort (§7) : seulement pour un ministre embellisseur
     // (loyauté ≤ 5). Un ministre neutre (loyauté 5,5) ne déclenche rien.
     if (ministre.loyaute <= 5 && veriteSort(gen, libertePresse)) {
-      // Étape 08, point 6 : le vrai chiffre est révélé (`chiffresReveles`),
-      // le ministre ne peut plus truquer les chiffres affichés (§7).
-      (ministre as Ministre).chiffresReveles = true;
+      // Étape 08, point 6 : le vrai chiffre est révélé (`chiffresReveles`).
+      // On ne modifie PAS l'objet ministre de l'état d'avant (règle « ne pas
+      // modifier l'état d'avant ») : on collecte le nom, et le moteur applique
+      // `ministresApres[id] = { ...m, chiffresReveles: true }` sur la copie.
       chiffresTruques.push(ministre.nomComplet);
     }
   }

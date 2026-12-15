@@ -734,6 +734,18 @@ export function nextTurn(
   // (passage pas de crise → crise), via le drapeau `criseCoalitionEnCours`.
   // Les mois suivants où la crise persiste : PAS de nouveau choc.
   const ministresApres = reglesConstitutionnelles.ministres;
+  // Étape 08, point 4 (série 3) : révélation des chiffres sur une COPY.
+  // `appliquerEffetsMinistres` ne touche pas à l'état d'avant ; on applique
+  // `chiffresReveles: true` sur `ministresApres` (copie), sans mutation de
+  // l'état d'avant : `etat.ministres` garde `chiffresReveles` absent/false.
+  for (const nom of effetsMinistres.chiffresTruques) {
+    for (const [id, m] of Object.entries(ministresApres)) {
+      if (m.nomComplet === nom) {
+        ministresApres[id] = { ...m, chiffresReveles: true };
+        break;
+      }
+    }
+  }
   const criseAvant =
     etat.criseCoalitionEnCours ?? criseCoalition(ministres, etat.pays.id);
   const criseApres = criseCoalition(ministresApres, etat.pays.id);

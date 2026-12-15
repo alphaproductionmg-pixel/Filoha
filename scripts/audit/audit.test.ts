@@ -77,26 +77,31 @@ it('audit complet', { timeout: 600000 }, () => {
   }
   // Étape 08 : audit des ministres (plan §11). Placé APRÈS la section B
   // pour ne pas être capturé comme « alertes » par le verificateur (qui
-  // extrait les lignes entre ALERTES A et « === B. »). (a) neutres =
-  // baseline, (b) 16 ministres compétence 9, (c) 16 ministres corruption 9.
+  // extrait les lignes entre ALERTES A et « === B. »).
+  // (a) neutres = baseline, (b) 16 ministres compétence 9, (c) 16 ministres
+  // corruption 9, (d) neutres + budget Santé/Éducation +20 %,
+  // (e) compétence 9 + budget Santé/Éducation +20 %.
   out.push('', '=== C. MINISTRES (étape 08) — 10 ans × 15 pays ===');
-  out.push('  (a) neutres = baseline | (b) compétence 9 | (c) corruption 9 | (d) compétence 9 + Santé/Éducation +20%');
+  out.push('  (a) neutres | (b) compétence 9 | (c) corruption 9 | (d) neutres + Santé/Éducation +20% | (e) compétence 9 + Santé/Éducation +20%');
   for (const p of PAYS) {
     const corrNeutre = corruptionNeutre(etatPour(p.id).statistiques);
     const base = run(etatPour(p.id), 120)[120];
     const comp9 = run(avecMinistres(etatPour(p.id), (m) => ({ ...m, competence: 9, corruption: corrNeutre })), 120)[120];
     const corp9 = run(avecMinistres(etatPour(p.id), (m) => ({ ...m, corruption: 9, competence: 5.5 })), 120)[120];
-      // (d) : ministres compétence 9 + budget Santé/Éducation +20% (validé au départ).
-      const budgetSanté = { ...budgetVide(), variationsPostes: { ...budgetVide().variationsPostes, sante: 20, education: 20 } };
-      const resD = validerBudget(avecMinistres(etatPour(p.id), (m) => ({ ...m, competence: 9, corruption: corrNeutre })), budgetSanté);
-      const d9 = run(resD.etat!, 120)[120];
+    // Budget Santé/Éducation +20 % (validé au départ).
+    const budgetSanté = { ...budgetVide(), variationsPostes: { ...budgetVide().variationsPostes, sante: 20, education: 20 } };
+    // (d) : ministres NEUTRES + budget Santé/Éducation +20 %.
+    const resD = validerBudget(etatPour(p.id), budgetSanté);
+    const dN = run(resD.etat!, 120)[120];
+    // (e) : ministres compétence 9 + budget Santé/Éducation +20 %.
+    const resE = validerBudget(avecMinistres(etatPour(p.id), (m) => ({ ...m, competence: 9, corruption: corrNeutre })), budgetSanté);
+    const e9 = run(resE.etat!, 120)[120];
     out.push(`--- ${p.id} ---`);
-    out.push(`  pop ${f(base.statistiques.popularite)}/${f(comp9.statistiques.popularite)}/${f(corp9.statistiques.popularite)} | ` +
-      `santé ${f(base.statistiques.sante)}/${f(comp9.statistiques.sante)}/${f(corp9.statistiques.sante)}/${f(d9.statistiques.sante)} | ` +
-      `éducation ${f(base.statistiques.education)}/${f(comp9.statistiques.education)}/${f(corp9.statistiques.education)}/${f(d9.statistiques.education)} | ` +
+    out.push(`  pop ${f(base.statistiques.popularite)}/${f(comp9.statistiques.popularite)}/${f(corp9.statistiques.popularite)}/${f(dN.statistiques.popularite)}/${f(e9.statistiques.popularite)} | ` +
+      `santé ${f(base.statistiques.sante)}/${f(comp9.statistiques.sante)}/${f(corp9.statistiques.sante)}/${f(dN.statistiques.sante)}/${f(e9.statistiques.sante)} | ` +
+      `éducation ${f(base.statistiques.education)}/${f(comp9.statistiques.education)}/${f(corp9.statistiques.education)}/${f(dN.statistiques.education)}/${f(e9.statistiques.education)} | ` +
       `corrupt ${f(base.statistiques.corruption)}/${f(comp9.statistiques.corruption)}/${f(corp9.statistiques.corruption)} | ` +
-      `corrupt ${f(base.statistiques.corruption)}/${f(comp9.statistiques.corruption)}/${f(corp9.statistiques.corruption)} | ` +
-      `dette%PIB ${f(dettePct(base))}/${f(dettePct(comp9))}/${f(dettePct(corp9))}/${f(dettePct(d9))}`);
+      `dette%PIB ${f(dettePct(base))}/${f(dettePct(comp9))}/${f(dettePct(corp9))}/${f(dettePct(dN))}/${f(dettePct(e9))}`);
   }
 
   console.log(['DEBUT_AUDIT', ...out, 'FIN_AUDIT'].join('\n'));

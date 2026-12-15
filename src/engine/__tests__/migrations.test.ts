@@ -75,7 +75,7 @@ describe('Migrations de sauvegardes (étape 06)', () => {
     expect(migration.etat.evenementsActifs).toBe(false);
   });
 
-  it('migration v10 → v11 : complète les champs parlementaires, génère les ministres neutres, ajoute les données sociales, ne perd pas le budget', () => {
+  it('sauvegarde sans ministres → 16 neutres (complète parlement, génère ministres, ajoute données sociales, ne perd pas le budget)', () => {
     // (fusion avec l'étape 13 : la version cible reste VERSION_ETAT, soit 12.)
     const ancien = etatPour('FRA'); ancien.version = 10;
     delete (ancien as Partial<typeof ancien>).ministres;

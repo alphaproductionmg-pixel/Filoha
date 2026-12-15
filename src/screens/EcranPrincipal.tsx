@@ -459,6 +459,8 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
               <PanneauSociete
                 stats={stats}
                 changements={rapport.changements}
+                ministres={partie.ministres}
+                niveauDeJeu={partie.niveauDeJeu}
                 langue={langue}
                 onFermer={() => setPanneau(null)}
               />

@@ -15,6 +15,7 @@ import {
   CIBLE_CRIMINALITE_EFFET_EDUCATION,
   CIBLE_CRIMINALITE_EFFET_SECURITE,
   CIBLE_CRIMINALITE_SEUIL_CHOMAGE,
+  CAPACITE_ETAT_EFFET_MAX,
   CIBLE_ENVIRONNEMENT_BONUS_BUDGET_FAIBLE,
   CIBLE_ENVIRONNEMENT_EFFET_CORRUPTION,
   CIBLE_ENVIRONNEMENT_EFFET_CROISSANCE,
@@ -82,15 +83,17 @@ export function majSociete(
   // Capacité de l'État (« annoncer ≠ réaliser ») : une capacité faible réduit
   // l'efficacité des dépenses publiques sur les indices sociaux (étape 03C,
   // feuille de route §2.5). Effet maximal à capacité 0, nul à capacité 100.
-  // Étape 08 : l'efficacité du poste remplace la capacité de l'État (plan §5).
+  // Étape 08 : l'efficacité du poste module la capacité de l'État (plan §5).
   // Avec un ministre neutre ou absent, l'efficacité = capaciteEtat : le
   // facteur est identique (non-régression).
   // Étape 08, point 2 : le facteur est RELATIF — `efficacitePoste /
-  // capaciteEtat`. Un ministre NEUTRE (efficacité = capaciteEtat) ou l'absence
-  // de ministre donne exactement 1 (non-régression règle d'or 1).
+  // capaciteEtat` — MULTIPLIÉ par l'ancien facteur de capacité de l'État
+  // (règle d'or 1 : un ministre neutre ou absent redonne exactement l'ancien
+  // facteur). La capacité de l'État ne disparaît donc plus de ces 4 postes.
   const facteurCapacitéPour = (poste: ClePoste): number => {
     const efficacite = efficacitesParPoste?.[poste] ?? capaciteEtat;
-    return efficacite / capaciteEtat;
+    const facteurCapacité = 1 - (CAPACITE_ETAT_EFFET_MAX * (1 - capaciteEtat / 100));
+    return facteurCapacité * (efficacite / capaciteEtat);
   };
   // Étape 08 : un facteur de capacité PAR POSTE (l'efficacité du ministre
   // remplace la capacité de l'État pour son poste). Avec des ministres neutres

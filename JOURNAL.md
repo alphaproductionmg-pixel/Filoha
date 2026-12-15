@@ -1541,13 +1541,17 @@ l'étape 07.
 ### Audit — section C
 
 Section C de l'audit (**10 ans × 15 pays**) re-ajoutée **après la section
-B** dans `scripts/audit/audit.test.ts` :
+B** dans `scripts/audit/audit.test.ts` (série 3, point 2 — format à **5
+colonnes**) :
 - `(a)` ministres neutres = référence (baseline) ;
 - `(b)` 16 ministres, compétence 9 ;
-- `(c)` 16 ministres, corruption 9.
+- `(c)` 16 ministres, corruption 9 ;
+- `(d)` ministres neutres + budget Santé/Éducation +20 % ;
+- `(e)` ministres compétence 9 + budget Santé/Éducation +20 %.
 
-Imprime population / santé / corruption / recettes%. Elle n'est plus
-capturée comme « nouvelles alertes » par le vérifieur.
+Imprime population / santé / éducation / corruption (3 colonnes : a/b/c) /
+dette%PIB sur 5 colonnes (a/b/c/d/e). Santé et éducation sur les 5 colonnes.
+Elle n'est plus capturée comme « nouvelles alertes » par le vérifieur.
 
 ### Vérifications
 
@@ -1783,8 +1787,9 @@ La PR #19 reste ouverte vers `main`; **ne pas fusionner avant validation du prop
 - **Point 9a** : `prix_du_pain` ajouté au map événement→poste (fAgriculture).
 - **Point 9b** : la probabilité des délestages est multipliée par `fEnergie` (facteur efficacité du ministre Énergie).
 - **Point 11** : 13 tests comportement réels (USA Sénat opposition, RUS Défense sans vote, IND départ technocrate mois 7, JPN 8e technocrate refusé, MAR Intérieur choix du Palais, ZAF crise de coalition, remaniement gratuit + flux par poste, RUS/EGY sans vote, MDG scandales, vérité sort, découverte).
-- **Référence d'audit réécrite** (`docs/verification/audit_reference.txt`) : le point 2 (`facteurCapacitéPour` **relatif**) modifie l'efficacité des dépenses (sante/educat/infras légèrement plus élevées). Conséquence attendue du plan ; les alertes de réalisme restent les 2 connues (USA armée = 100, ARG inflation FMI). Le seuil du test `realisme_03C` (écart de PIB à 6 ans) est passé de <1 à <1,1 pour tenir compte de cet effet relatif.
+- **Référence d'audit** (`docs/verification/audit_reference.txt`) — série 3, point 1 : **sections A et B identiques à main, section C ajoutée** (aucune ligne de A/B modifiée ; le facteur `facteurCapacitéPour` relatif a été rétabli selon la règle d'or 1). Le seuil du test `realisme_03C` (écart de PIB à 6 ans) est revenu à <1. Les alertes de réalisme restent les 2 connues (USA armée = 100, ARG inflation FMI).
 - **Vérifications** : `npm run verifier` OK (tsc 0 erreur, 412 tests ×3, build, audit, traductions 405 clés, fichiers protégés, règles du code).
+- **Test cyclone hors saison** (série 3, point 5c) : la carte `cyclone_mdg` peut rester **ouverte hors saison** (avril–décembre) car c'est une **crise multi-phases** (5 phases, moments 0/0/1/2/3 → ~4 mois de progression) : le **déclenchement** reste strictement en saison (janvier–mars), mais la carte, ouverte en saison, reste ouverte hors saison pendant sa progression. Le changement qui a causé/révélé cela est le **point 10** (copie `evenements` dans `etatPourEvenements`), qui rend les snapshots d'événements **fidèles** et met fin à l'aliasing précédent qui masquait cette persistance. Ce n'est **pas** la file `forcesEnAttente` (qui ne concerne que les scandales/chiffres truqués forcés en attente).
 
 ## Étape 10 — partie 1 (moteur) — 2026-12-11
 

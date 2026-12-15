@@ -466,6 +466,16 @@ describe('Étape 08 — Ministres : corrections IA2', () => {
     expect(indicateurAffiché({ interieur: mInt }, 'criminalite', 30)).toBeCloseTo(28, 5);
   });
 
+  it('embellissement-affichage : education (loyaute 3) ≠ reel en reeliste, = reel en decouverte', () => {
+    const m = { idMinistere: 'education', nomComplet: 'M E', prenom: 'M', nomFamille: 'E', genre: 'masculin' as const, competence: 5.5, loyaute: 3, corruption: 5, parti: 'P', role: 'neutre' as const, tourNomination: 0 };
+    // Loyauté 3 → +1,5 sur l'éducation en « réaliste » : affiché ≠ réel.
+    const afficheRealiste = indicateurAffiché({ education: m }, 'education', 50, 'réaliste');
+    expect(afficheRealiste).not.toBe(50);
+    expect(afficheRealiste).toBeCloseTo(51.5, 5);
+    // En « découverte » : la valeur réelle est affichée (pas d'embellissement).
+    expect(indicateurAffiché({ education: m }, 'education', 50, 'decouverte')).toBe(50);
+  });
+
   it('scandale : appliquerEffetsMinistres collecte le nom du ministre (carte)', () => {
     // Point 3a : avec les événements ACTIVES, TOUS les ministres (y compris
     // NEUTRES) peuvent déclencher un scandale. La règle d'or 1 ne concerne que
