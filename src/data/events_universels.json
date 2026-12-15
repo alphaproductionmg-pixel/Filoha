@@ -387,7 +387,7 @@
         "corruption": 40
       }
     },
-    "probabiliteMensuelle": 0.013,
+    "probabiliteMensuelle": 0,
     "delaiReapparitionMois": 6,
     "choix": [
       {
@@ -1325,5 +1325,61 @@
       }
     ],
     "choixParDefaut": 0
+  },
+  {
+    "id": "chiffres_truques_ministre",
+    "categorie": "politique",
+    "titre": {
+      "fr": "Chiffres truqués",
+      "en": "Fudged figures"
+    },
+    "texte": {
+      "fr": "Les chiffres produits par un ministre ont été embellis. La vérité finit par sortir.",
+      "en": "Figures produced by a minister were fudged. The truth finally comes out."
+    },
+    "conditions": {},
+    "probabiliteMensuelle": 0,
+    "choix": [
+      {
+        "texte": {
+          "fr": "Révéler la vérité",
+          "en": "Reveal the truth"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -2,
+          "stabilite": 2,
+          "corruption": -1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Minimiser",
+          "en": "Downplay it"
+        },
+        "coutCapital": 0,
+        "effets": {
+          "popularite": -2,
+          "stabilite": -1,
+          "corruption": 1
+        },
+        "coutTresorPctPib": 0
+      },
+      {
+        "texte": {
+          "fr": "Défendre le ministre",
+          "en": "Defend the minister"
+        },
+        "coutCapital": 2,
+        "effets": {
+          "popularite": -2,
+          "corruption": 2,
+          "stabilite": -1
+        },
+        "coutTresorPctPib": 0
+      }
+    ],
+    "choixParDefaut": 1
   }
 ]

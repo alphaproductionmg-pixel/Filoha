@@ -78,6 +78,7 @@ import { budgetVide, ecartEquivalentPoste } from "./budget";
 import type { GenerateurNombre } from "./random";
 import type {
   BudgetDetaille,
+  ClePoste,
   Difficulte,
   Mentalite,
   NiveauDeJeu,
@@ -165,12 +166,26 @@ export function majPolitique(
   // social → tensions). Par défaut : budget vide (aucun effet nouveau).
   budget: BudgetDetaille = budgetVide(),
   paysId: string = "",
+  // Étape 08 : efficacité PAR POSTE du ministre (plan §5). Par défaut,
+  // capacité de l'État : non-régression parfaite (règle d'or 1).
+  capaciteEtat = 100,
+  efficacitesParPoste?: Partial<Record<ClePoste, number>>,
 ): void {
   // Écarts équivalents PAR POSTE (points de PIB) pour les effets nouveaux
   // (défense, social). Si toutes les lignes bougent du même %, ils valent
-  // l'ancien écart total (règle d'or).
-  const eqDefense = ecartEquivalentPoste(paysId, reperes, budget, "defense");
-  const eqSocial = ecartEquivalentPoste(paysId, reperes, budget, "social");
+  // l'ancien écart total (règle d'or). Étape 08 : modulés par l'efficacité
+  // du ministre (défense / social).
+  // Étape 08, point 2 : le facteur est RELATIF — `efficacitePoste /
+  // capaciteEtat`. Un ministre NEUTRE (efficacité = capaciteEtat) ou l'absence
+  // de ministre donne exactement 1 : l'effet défense/social est identique à
+  // l'étape 07 (non-régression règle d'or 1). Un ministre compétent le
+  // augmente, un ministre incompétent le diminue.
+  const facteurCapacitéPour = (poste: ClePoste): number => {
+    const efficacite = efficacitesParPoste?.[poste] ?? capaciteEtat;
+    return efficacite / capaciteEtat;
+  };
+  const eqDefense = ecartEquivalentPoste(paysId, reperes, budget, "defense") * facteurCapacitéPour('defense');
+  const eqSocial = ecartEquivalentPoste(paysId, reperes, budget, "social") * facteurCapacitéPour('social');
   // 1. Popularité : chômage (−), inflation (−), impôts élevés (−), santé/éducation (+),
   //    sécurité (+). Les SENSIBILITÉS du pays (mentalité, docs/profils_pays.md)
   //    multiplient chaque effet : une même décision n'a pas le même effet partout.

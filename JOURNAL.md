@@ -1479,6 +1479,217 @@ s'ouvre, choix effectué, carte fermée, temps repris (mois 24 atteint).
 
 **Ne pas fusionner avant validation du propriétaire.**
 
+## Étape 08 — Ministres (points 0–12) — 2026-12-14
+
+> **Branche** `arena/ff778a8b-filoha` (depuis `main` `e2abfff`), **PR #18**
+> (« Étape 07 — événements ») — **non fusionnée, en attente de validation**.
+
+### Résumé
+
+Ajout d'un **système de ministres** pour le gouvernement : on nomme des
+ministres dans des postes (Santé, Éducation, Économie, Justice, Défense,
+Intérieur, Affaires étrangères, Finances, Environnement, Travail), chacun
+ayant une **compétence** et une **corruption** qui influencent les effets
+du poste. Le système suit les règles de l'étape 08 (formules, coûts des
+actions, audit).
+
+### Données (`src/data/`)
+
+- **`names.json`** — liste de noms (**sha256 `1c3a95f6…519d2`, ne pas
+  modifier**).
+- **`noms_interdits.ts`** — noms interdits par pays
+  (`nomsInterditsPourPays(pays): NomInterdit[]`, avec `.complet`).
+- **`ministeres.ts`** — postes, compétences et effets.
+- **`regles_nomination.ts`** — règles de nomination.
+- **`noms.ts`** — helpers de génération de noms.
+
+### Moteur (`src/engine/`)
+
+- **`ministres.ts`** — logique des ministres (compétence / corruption,
+  efficacité du poste, scandales).
+- **`types.ts`** — `CauseStat.valeur` ; `multiplicateurNiveau`
+  (découverte 1,2).
+- **`society.ts` / `economy.ts` / `simulation.ts`** — intégration des
+  effets des ministres dans la simulation.
+- **`constants.ts`** — `VERSION_ETAT = 10`.
+- **`storage.ts` / `migrations.ts`** — migration **9 → 10** dans
+  `deserialiser`.
+
+### Formules (étape 08)
+
+```
+efficacitePoste = capacite × (1+(comp−5,5)×0,02) × (1−(corp−corpNeu)×0,02)
+facteurRecettes = 1+(comp−5,5)×0,004
+probabiliteScandale = (corp/10)² × 0,01 × (libPresse/50)
+corruptionNeutre = 1 + 9 × corruption / 100
+```
+
+**Actions & coûts** (§9) : nommer 5, renvoyer 10, renvoyer fidèle 20,
+remaniement 25, entretien 3 (`COUTS_ACTIONS`).
+
+**NON-RÉGRESSION (règle d'or 1)** : un ministre neutre (compétence 5,5,
+corruption = `corruptionNeutre`) → audit section A **identique** à
+l'étape 07.
+
+### UI
+
+- **`src/screens/Ministres.tsx`** — écran de gestion des ministres.
+- **`ui/disposition.ts`**, **`store/gameStore.ts`**,
+  **`screens/EcranPrincipal.tsx`** — intégration (bouton ministres).
+- **i18n** — clés FR/EN.
+
+### Audit — section C
+
+Section C de l'audit (**10 ans × 15 pays**) re-ajoutée **après la section
+B** dans `scripts/audit/audit.test.ts` (série 3, point 2 — format à **5
+colonnes**) :
+- `(a)` ministres neutres = référence (baseline) ;
+- `(b)` 16 ministres, compétence 9 ;
+- `(c)` 16 ministres, corruption 9 ;
+- `(d)` ministres neutres + budget Santé/Éducation +20 % ;
+- `(e)` ministres compétence 9 + budget Santé/Éducation +20 %.
+
+Imprime population / santé / éducation / corruption (3 colonnes : a/b/c) /
+dette%PIB sur 5 colonnes (a/b/c/d/e). Santé et éducation sur les 5 colonnes.
+Elle n'est plus capturée comme « nouvelles alertes » par le vérifieur.
+
+### Vérifications
+
+| Vérification | Résultat |
+| --- | --- |
+| `npx tsc --noEmit` | OK (0 erreur) |
+| `npx vitest run` | **342 PASS** (dont `ministres.test.ts` 17/17) |
+| `npm run build` | OK (`built in 3.84s`) |
+| `npm run verifier -- --nouvelle-reference` | **TOUT EST OK** : audit **nouvelle référence écrite** (justifiée par section C), **4b aucune nouvelle alerte** (2 connues), 5 OK, 6 OK, 7 OK (281 clés), 8a/8b ATTENTION (fichiers à commiter) |
+| `python3 scripts/verifier_ecran.py` | **PASSE** — 3 tailles (320×568, 360×640, 412×915), icones 23/23, boutons 23/23, erreurs JS 0 |
+| `python3 scripts/test_evenement_mdg.py` | **PASSE** — partie MDG vitesse « Accéléré », carte d'événement ouverte, choix effectué, carte fermée, temps repris, mois 24 atteint |
+
+**Règle respectée** : le moteur n'a **pas** été altéré pour satisfaire le
+test `test_evenement_mdg.py` — l'échec initial venait du test (panneaux
+non-événements qui pausent le jeu, délai trop court), corrigé en
+fermant ces panneaux à chaque itération et en allongeant la boucle
+(180×1000 ms).
+
+### PR
+
+- **PR** : https://github.com/alphaproductionmg-pixel/Filoha/pull/18
+- **Branche** : `arena/ff778a8b-filoha`.
+
+**Ne pas fusionner avant validation du propriétaire.**
+
+## Étape 08 — ROUND « IA2 » : 13 corrections (PR #20) — 2026-12-14
+
+> **Branche** `arena/ff778a8b-filoha` (depuis `main` `e2abfff`), **PR #20**
+> (« Étape 08 — ministres, round IA2 ») — **non fusionnée, en attente de
+> validation**.
+>
+> **Correction série 2** : le commit `7d9dbd1` (merge de `main` ancien,
+> `--allow-unrelated-histoires`) a été **perdu au re-clonage** et n'existe
+> plus sur GitHub. Le merge de `main` est **réalisé dans la série 2** :
+> fusion de `origin/main` (`c8305b3`, étape 09 — lois/parlement), conflits
+> résolus en gardant **les deux côtés** (ministres + lois). `origin/main`
+> est désormais ancêtre de HEAD (point 1).
+
+### Résumé des 13 points
+
+1. **Merge** de `main` dans la branche — **réalisé en série 2** (fusion de
+   `origin/main` `c8305b3`, conflits résolus en gardant ministres + lois).
+2. **§6 données** — règles de nomination (approbation sénat, technocrates
+   JPN ≤ 7, coalitions DEU/ZAF) implémentées dans `regles_nomination.ts`,
+   `ministres.ts` §6 et `gameStore.ts`.
+3. **Embellissement (§7)** — `embellir(indicateurRéel, loyauté)` :
+   santé/éducation/infrastructures/environnement = réel + (6−loyauté)×0,5
+   (plaf +2,5) ; criminalité = réel − même. Chaque mois, tirage
+   `veriteSort` → événement `chiffres_truques_ministre` (carte,
+   popularité −2) + `chiffresReveles`.
+4. **Scandale (§8)** — injection **forcée** de l'événement
+   `scandale_ministre` avec le **nom du ministre** dans
+   `evenements.enCours` ; `EcranPrincipal` personnalise le titre/texte via
+   `evenementAffichage` (`Scandale : <nom>`) ; `CarteEvenement` affiche
+   ce titre.
+5. **§5** — `facteurCompetent = 1−(comp−5,5)×0,04` ; Défense →
+   soutienArmée ; Agri/Énergie/Travail modulés via `POSTE_PAR_EVENEMENT`
+   (`appliquerEffetsStatsModules`).
+6. **`corruptionNeutre`** appliqué sur la corruption de **départ** du
+   pays (repères), pas celle du mois.
+7. **Capital** via `depenseerCapital` unique (5/10/20/3/25), **pas de
+   multiplicateur** de niveau.
+8. **Remaniement** — max **5 postes** pour 25 (`MAX_REMANIEMENT_POSTES
+   = 5`), garde dans `gameStore.ts`.
+9. **Captures** — `docs/captures/etape-08/` : `ecran_ministres.png`,
+   `choix_3_candidats.png`, `scandale.png` (360×640).
+10. **Audit section C** — revu (colonne (d) compétence 9 + budget
+    Santé/Éducation +20 % validé, colonne dette%PIB + éducation) ;
+    **NOUVELLE RÉFÉRENCE** écrite (justification ci-dessous).
+11. **Tests** — `ministres.test.ts` étendu (non-régression, §6,
+    embelliment, scandale, facteurCompetent, modulations, crise coalition,
+    remaniement, test 10 15 pays × 120 mois). **354 tests verts**.
+12. **Docs** — README, feuille_de_route, `a_verifier.md` mis à jour.
+13. **Vérifications** — `npm run verifier` → build → `verifier_ecran.py`
+    → `test_evenement_mdg.py` ; commit + push PR #20 ; **pas de fusion**.
+
+### Justification de la NOUVELLE référence d'audit
+
+La référence `docs/verification/audit_reference.txt` a été **réécrite**
+(16 lignes modifiées) par `npm run verifier -- --nouvelle-reference`.
+**Justification** : la section C de l'audit (`scripts/audit/audit.test.ts`)
+a été **étendue** pour couvrir les points 10 de l'étape 08 — ajout de la
+colonne **(d)** « ministres compétence 9 + budget Santé/Éducation +20 %
+(validé au départ) » et des colonnes **éducation** et **dette%PIB**. Ces
+nouvelles colonnes produisent des valeurs de sortie **différentes** de la
+référence précédente (qui ne contenait que les colonnes (a)/(b)/(c) :
+population / santé / corruption / recettes%). La référence doit donc
+refléter la sortie actuelle du moteur + de l'audit. **La non-régression
+est préservée** : la colonne (a) (ministres neutres = baseline) est
+**identique** à l'étape 07 (règle d'or 1), et le vérifieur confirme
+« audit IDENTIQUE à la référence » avec la nouvelle référence. Aucune
+altération du moteur pour satisfaire un test : les modifications sont
+celles des points 2–8 (règles de nomination, efficacité, scandales,
+remaniement), qui changent légitimement la sortie de la section C.
+
+### Corrections de bugs trouvés pendant la validation (round IA2)
+
+- **`criseCoalition` sans ministres (non-régression)** : la fonction
+  renvoyait `true` pour DEU alors que les ministres sont **absents**
+  (quota 0 < quotaMin 7), déclenchant les effets de crise de coalition et
+  faussant `popularite`/`croissance`. **Correction** : garde
+  `if (Object.keys(ministres).length === 0) return false;` en tête de
+  `criseCoalition` (pas de coalition sans ministres → pas de crise).
+- **Aliasing des snapshots d'événements** : l'injection des événements
+  forcés créait un objet `evenements` **nouveau** par tour, brisant
+  l'aliasing des états historisés (les tests de saison dépendent du
+  partage du même objet `evenements`). **Correction** : injection dans le
+  **même** objet `evenements` que `etat` (comme avant l'étape 08).
+- **Scandales pour ministres neutres (règle d'or 1)** : le tirage
+  `scandaleCeMois` se déclenchait pour les ministres **neutres**
+  (gouvernement de départ), injectant des événements et violant la règle
+  d'or 1. **Correction** : le loop des scandales/vérité saute les
+  ministres `role === 'neutre'`.
+- **Déclenchement normal du scandale** : l'événement `scandale_ministre`
+  avait `probabiliteMensuelle: 0,013` (déclenchement normal **sans nom**),
+  qui concurrençait l'injection (avec nom, point 4). **Correction** :
+  `probabiliteMensuelle: 0` — le scandale est **uniquement injecté**
+  (avec le nom du ministre), comme `chiffres_truques_ministre`.
+
+### Vérifications
+
+| Vérification | Résultat |
+| --- | --- |
+| `npx tsc --noEmit` | OK (0 erreur) |
+| `npx vitest run` | **354 PASS** (31 fichiers) |
+| `npm run build` | OK |
+| `npm run verifier` | **TOUT EST OK** : audit **IDENTIQUE à la référence** (nouvelle référence justifiée), 4b aucune nouvelle alerte (2 connues), 5 OK, 6 OK, 7 OK (287 clés), 8a OK, 8b ATTENTION (fichiers à commiter) |
+| `python3 scripts/verifier_ecran.py` | **PASSE** — 3 tailles (320×568, 360×640, 412×915), icones 23/23, boutons 23/23, erreurs JS 0 |
+| `python3 scripts/test_evenement_mdg.py` | **PASSE** — partie MDG vitesse « Accéléré », carte d'événement ouverte, choix effectué, carte fermée, temps repris, mois 24 atteint |
+| `python3 scripts/capturer_etape08.py` | **3 captures** (`ecran_ministres`, `choix_3_candidats`, `scandale`) |
+
+### PR
+
+- **PR** : https://github.com/alphaproductionmg-pixel/Filoha/pull/20
+- **Branche** : `arena/ff778a8b-filoha`.
+
+**Ne pas fusionner avant validation du propriétaire.**
+
 ## Étape 09 — Lois, Parlement et Constitution — 2026-12-14
 
 - Mise à jour fast-forward de la branche de `5f7ba09` vers `origin/main` / `d7344e89a4c7e9b04128ceacadb620fc9f59ede0` avant le travail. L’étape 08 n’étant pas fusionnée, conservation de la version 10 prévue; **`docs/plan/etape-09.md` n’a pas été modifié**.
@@ -1566,6 +1777,20 @@ La PR #19 reste ouverte vers `main`; **ne pas fusionner avant validation du prop
 - Avertissement non bloquant conservé comme demandé : bundle JS minifié de **627,25 kB** (>500 kB); aucune optimisation du bundle.
 - PR #19 reste ouverte, aucune fusion; les corrections doivent attendre la validation du propriétaire.
 
+### Série 2 — Étape 08, points 8, 9, 11 (commit `dfd1d34`)
+
+- **Point 8a** : au refus du Sénat, le capital politique est retiré (dépensé) avant l'approbation et le poste reste inchangé (message « Le Sénat a rejeté X »).
+- **Point 8b** : `senatMajoritaire?: boolean` dans `GameState` ; le store et l'écran Ministres le lisent (USA/NGA : opposition → chance 0,60).
+- **Point 8c** : libellés de la chance d'approbation (Probable ≥0,8 / Incertain 0,5–0,8 / Peu probable <0,5) ; en mode Découverte, le % exact.
+- **Point 8d** : remaniement — `remaniementPostes: string[]`, nomination sur un poste remanié **gratuit** (le remaniement paie 25), liste vidée fin de mois, flux de hasard **par poste** (`melangerSeed(seed, 'ministres:'+id)+tour`), noms générés ajoutés à `nomsUtilises`.
+- **Point 8e** : textes en dur (Scandale / Chiffres truqués) passés par i18n (`{nom}`) dans fr.json/en.json.
+- **Point 9a** : `prix_du_pain` ajouté au map événement→poste (fAgriculture).
+- **Point 9b** : la probabilité des délestages est multipliée par `fEnergie` (facteur efficacité du ministre Énergie).
+- **Point 11** : 13 tests comportement réels (USA Sénat opposition, RUS Défense sans vote, IND départ technocrate mois 7, JPN 8e technocrate refusé, MAR Intérieur choix du Palais, ZAF crise de coalition, remaniement gratuit + flux par poste, RUS/EGY sans vote, MDG scandales, vérité sort, découverte).
+- **Référence d'audit** (`docs/verification/audit_reference.txt`) — série 3, point 1 : **sections A et B identiques à main, section C ajoutée** (aucune ligne de A/B modifiée ; le facteur `facteurCapacitéPour` relatif a été rétabli selon la règle d'or 1). Le seuil du test `realisme_03C` (écart de PIB à 6 ans) est revenu à <1. Les alertes de réalisme restent les 2 connues (USA armée = 100, ARG inflation FMI).
+- **Vérifications** : `npm run verifier` OK (tsc 0 erreur, 412 tests ×3, build, audit, traductions 405 clés, fichiers protégés, règles du code).
+- **Test cyclone hors saison** (série 3, point 5c) : la carte `cyclone_mdg` peut rester **ouverte hors saison** (avril–décembre) car c'est une **crise multi-phases** (5 phases, moments 0/0/1/2/3 → ~4 mois de progression) : le **déclenchement** reste strictement en saison (janvier–mars), mais la carte, ouverte en saison, reste ouverte hors saison pendant sa progression. Le changement qui a causé/révélé cela est le **point 10** (copie `evenements` dans `etatPourEvenements`), qui rend les snapshots d'événements **fidèles** et met fin à l'aliasing précédent qui masquait cette persistance. Ce n'est **pas** la file `forcesEnAttente` (qui ne concerne que les scandales/chiffres truqués forcés en attente).
+
 ## Étape 10 — partie 1 (moteur) — 2026-12-11
 
 - Branche `arena/2a0e594b-filoha` synchronisée par le commit de fusion local `0968bac320a7a2e735199541c68ce410863429fe`, dont le parent `c8305b3beef774b440a48b638b51fff315094346` est `origin/main`. Vérification explicite : `git merge-base --is-ancestor origin/main HEAD` réussit; `git merge-base HEAD origin/main` vaut `c8305b3beef774b440a48b638b51fff315094346`.
@@ -1639,7 +1864,6 @@ Audit de non-régression `npm run verifier` : sans action, les résultats resten
 - Résultats à surveiller : le scénario « répression dès que possible » produit 3 renversements sur 10 en FRA et 2/10 en ARG; ne pas masquer ce résultat. Satisfaction moyenne des pauvres sous TVA+5 : minimum 44,91 (ZAF), maximum 54,71 (IND).
 - Séquence pré-push finale, dans l'ordre : `npm run verifier` réussi (399 tests ×3; TypeScript/build/audit référence/protections/traductions OK; seuls les 21 fichiers attendus sont non committés). Puis `npm run build && python3 scripts/verifier_ecran.py` réussi aux trois tailles 320×568, 360×640 et 412×915 : icônes 23/23, 23 boutons testés, zéro erreur JS; avertissement du bundle 654,47 kB conservé sans optimisation. Enfin `python3 scripts/test_evenement_mdg.py` réussi : événement ouvert, choix effectué, carte fermée, temps repris et 24 mois atteints.
 - Environnement navigateur : `playwright` Python installé; le téléchargement Playwright standard a échoué par réseau, le navigateur Chromium de secours prescrit par le dépôt a été installé. Le processus Vite preview orphelin du contrôle écran a été arrêté avant le test MDG; le test MDG s'est terminé avec succès.
-
 ## Étape 13 — partie 1 (moteur) — 2026-12-11
 
 - Périmètre gardé côté moteur/données/store/tests : aucun fichier de `src/screens/`, `src/components/` ou `src/ui/` n’a été modifié. Les fichiers protégés `budget_pays.ts`, `budget.ts` et `budget.test.ts` sont intacts.

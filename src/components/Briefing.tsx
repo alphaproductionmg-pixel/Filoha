@@ -80,10 +80,20 @@ export default function Briefing({ rapport, paysId, langue, sondagePrecedent, on
           </button>
         )}
       </div>
-      {lignes.length === 0 ? (
+      {lignes.length === 0 && !rapport.messages?.length ? (
         <p className="text-sm text-slate-400">{t('briefing.rien')}</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
+          {/* Étape 08, points 4/5 : messages événementiels (crise de coalition,
+              départ du technocrate IND) — causes nommées, avant les notes. */}
+          {(rapport.messages ?? []).map((msg, i) => (
+            <li
+              key={`msg-${i}`}
+              className="flex items-center gap-2 rounded-lg bg-gold/10 px-2 py-1.5 text-sm text-gold"
+            >
+              <span className="flex-1">{t(msg.cle, msg.nom ? { nom: msg.nom } : undefined)}</span>
+            </li>
+          ))}
           {lignes.map((ligne) => {
             const positif = ligne.delta > 0;
             const estSondage = ligne.type === 'sondage';

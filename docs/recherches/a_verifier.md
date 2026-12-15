@@ -352,6 +352,46 @@ traçabilité, conformément au protocole de ce fichier.
   section « Étape 07 — mémoires historiques » ci-dessus. *Statut : réglage de
   jeu (convention de seuil).*
 
+## Étape 08 — ministres : réglages de jeu
+
+Tous les points suivants sont des **[réglage de jeu]** (valeurs de jeu, pas
+de source unique externe) pris lors du round « IA2 » de l'étape 08
+(branche `arena/ff778a8b-filoha`, PR #20). Ils sont listés ici pour
+traçabilité, conformément au protocole de ce fichier.
+
+- **`probabiliteMensuelle: 0` pour `scandale_ministre`** : le scandale d'un
+  ministre est **uniquement injecté** par le moteur (point 4, §8) — avec
+  le **nom du ministre** dans la carte (`Scandale : <nom>`). Le déclenchement
+  normal (probabilité mensuelle 0,013, carte sans nom) a été **retiré** pour
+  éviter deux mécanismes concurrents. *Statut : réglage de jeu.*
+- **`facteurCompetent = 1−(comp−5,5)×0,04`** (§5) : facteur qui multiplie
+  l'efficacité d'un ministre ; au-dessus de 5,5 de compétence il
+  **augmente** l'efficacité, en dessous il la **diminue**. Limite choisie :
+  compensation maximale de ±2,2 pour comp = 0 ou 10 (avant : 0,02, limite
+  ±1,1). *Statut : réglage de jeu (compensation de compétence).*
+- **`embellir(indicateurRéel, loyauté) = réel + (6−loyauté)×0,5`, plafonné
+  à +2,5** (§7) : chaque mois, les chiffres (santé, éducation,
+  infrastructures, environnement) sont **embellis** selon la loyauté ; la
+  criminalité est **abaissée** (réel − même correction). Une fois par
+  mois, un tirage `veriteSort` **révèle la vérité** via l'événement
+  `chiffres_truques_ministre` (carte, popularité −2) et dépose les vraies
+  valeurs dans `chiffresReveles`. *Statut : réglage de jeu (information
+  imparfaite + révélation).*
+- **`MAX_REMANIEMENT_POSTES = 5`** (§9) : le remaniement (25 de capital
+  politique) renomme **au plus 5 postes** à la fois. *Statut : réglage de
+  jeu (limite d'action).*
+- **`corruptionNeutre` sur la corruption de départ du pays** : le repère
+  de corruption de départ d'un pays est calculé via
+  `corruptionNeutre = 1 + 9 × corruption / 100`, ce qui garantit qu'un
+  ministre **neutre** (corruption = corruptionNeutre) ne déclenche
+  **aucun** scandale ni chiffre truqué (non-régression, règle d'or 1).
+  *Statut : réglage de jeu (référence neutre).*
+- **Injection dans le même objet `etat.evenements`** : les événements
+  forcés (scandales, chiffres truqués) sont injectés **dans le même**
+  objet `etat.evenements` que l'état actuel (pas de copie fraîche), pour
+  préserver l'aliasing des snapshots historiques. *Statut : choix
+  technique (non-régression).*
+
 ## Étape 09 — éléments à vérifier
 
 - Japon : détail de la catégorie « autres » (63 sièges) à documenter.

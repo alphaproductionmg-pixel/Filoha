@@ -240,7 +240,7 @@ describe("Étape 10 — moteur Société", () => {
     );
   });
   it("réactions de loi relatives: retraites_age produit les réactions brutes attendues puis une moyenne nulle", () => {
-    const e = etatPour("FRA"),
+    const e = etatPour("FRA", { evenementsActifs: true }),
       g = initialiserGroupes("FRA", e.statistiques),
       law = LOIS.find((x) => x.id === "retraites_age")!;
     expect(law.reactionsGroupes.peuple! * 5).toBe(-10);
@@ -400,7 +400,7 @@ describe("Étape 10 — moteur Société", () => {
     expect(a.groupes).toEqual(b.groupes);
   });
   it("ajoute et efface les réactions par cause, et l’écriture des tensions reste enregistrée", () => {
-    const e = etatPour("FRA"),
+    const e = etatPour("FRA", { evenementsActifs: true }),
       g = initialiserGroupes("FRA", e.statistiques),
       withGroups = { ...e, groupes: g };
     const once = appliquerReactions(withGroups, [

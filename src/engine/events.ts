@@ -96,10 +96,10 @@ export function recupererEvenement(id: string): Evenement | undefined {
 
 /** État d'événements tolérant si absent : listes vides (§9). */
 export function etatEvenementsVide(): EtatEvenements {
-  return { enCours: [], historique: [], derniereApparition: {}, drapeaux: [] };
+  return { enCours: [], historique: [], derniereApparition: {}, drapeaux: [], forcesEnAttente: [] };
 }
 
-function etatEvenementsDe(etat: GameState): EtatEvenements {
+export function etatEvenementsDe(etat: GameState): EtatEvenements {
   return etat.evenements ?? etatEvenementsVide();
 }
 
@@ -271,6 +271,69 @@ function appliquerEffetsStats(
   }
 }
 
+/**
+ * Étape 08, point 5 : facteurs d'efficacité des ministres sans poste de
+ * dépenses. Les événements dont l'id correspond à un poste (agriculture,
+ * énergie, travail) ont leurs effets modulés par le facteur du ministre :
+ * - un ministre compétent (compétence > 5,5) → f < 1 → atténue les effets
+ *   (bons et mauvais) ;
+ * - un ministre incompétent (compétence < 5,5) → f > 1 → amplifie.
+ * Neutre → f = 1 : aucun effet (non-régression règle d'or 1).
+ */
+export interface FacteurEffetsMinistres {
+  fAgriculture?: number;
+  fEnergie?: number;
+  fTravail?: number;
+}
+
+/** Map événement → poste (étape 08, point 5). */
+const POSTE_PAR_EVENEMENT: Record<string, 'fAgriculture' | 'fEnergie' | 'fTravail'> = {
+  secheresse: 'fAgriculture',
+  mousson_inondations_ou_secheresse_ind: 'fAgriculture',
+  secheresse_mar: 'fAgriculture',
+  secheresses_recolte_soja_arg: 'fAgriculture',
+  prix_oignons: 'fAgriculture',
+  prix_du_pain: 'fAgriculture',
+  delestages_eskom: 'fEnergie',
+  delestages_jirama: 'fEnergie',
+  greve_generale: 'fTravail',
+  greve_longue: 'fTravail',
+  greve_enseignants: 'fTravail',
+  greve_medecins: 'fTravail',
+  greve_generale_fra: 'fTravail',
+  greves_generales_arg: 'fTravail',
+  greves_manifestations_fra: 'fTravail',
+  greves_mines_zaf: 'fTravail',
+  greves_transports_deu: 'fTravail',
+};
+
+/** Multiplie les effets d'un événement par le facteur de son poste. */
+function appliquerEffetsStatsModules(
+  stats: Statistiques,
+  effets: EffetsStats,
+  registre: RegistreCauses,
+  cause: string,
+  facteurs: FacteurEffetsMinistres | undefined,
+  evId: string,
+): void {
+  const clé = POSTE_PAR_EVENEMENT[evId];
+  const f = clé ? facteurs?.[clé] ?? 1 : 1;
+  if (f === 1) {
+    appliquerEffetsStats(stats, effets, registre, cause);
+    return;
+  }
+  // Effets modulés : le delta est multiplié (attenuation ou amplification).
+  for (const [cle, delta] of Object.entries(effets)) {
+    if (typeof delta !== 'number' || delta === 0) continue;
+    const cleStat = cle as keyof Statistiques;
+    if (cleStat in stats) {
+      const modulé = delta * f;
+      stats[cleStat] = (stats[cleStat] as number) + modulé;
+      registre.ajouter(cle, cause, modulé);
+    }
+  }
+}
+
 /** Coût en capital appliqué (multiplié par le niveau de jeu). */
 function coutCapitalChoix(choix: ChoixEvenement, niveauDeJeu: GameState['niveauDeJeu']): number {
   const facteur = niveauDeJeu === 'impitoyable' ? 1.5 : niveauDeJeu === 'decouverte' ? 0.5 : 1;
@@ -349,6 +412,7 @@ export function appliquerChoix(
   registre: RegistreCauses,
   gen: GenerateurNombre,
   capitalDisponible?: number,
+  facteurs?: FacteurEffetsMinistres,
 ): ResultatChoix {
   // En mode auto : si le choix coûte plus que le capital, prends le moins cher.
   let indexAppalique = choixIndex;
@@ -367,8 +431,9 @@ export function appliquerChoix(
   const choix = ev.choix[indexAppalique];
   const stats: Statistiques = { ...etat.statistiques };
   const causeBase = `evenement.${ev.id}`;
-  // Effets immédiats + causes nommées.
-  appliquerEffetsStats(stats, choix.effets, registre, causeBase);
+  // Effets immédiats + causes nommées (modulés par le facteur du ministre
+  // si l'événement correspond à un poste sans dépenses, étape 08 point 5).
+  appliquerEffetsStatsModules(stats, choix.effets, registre, causeBase, facteurs, ev.id);
   // Coût en trésor (dépense ponctuelle en % du PIB) + cause.
   const coutTresor = coutTresorChiffre(choix, stats);
   if (coutTresor !== 0) {
@@ -503,6 +568,7 @@ function tirerEvenements(
   etat: GameState,
   profil: ProfilPays,
   gen: GenerateurNombre,
+  facteurs?: FacteurEffetsMinistres,
 ): Evenement[] {
   const candidats: { ev: Evenement; p: number; estRecurrent: boolean }[] = [];
   const evs = evenementsPourPays(etat.pays.id);
@@ -557,7 +623,12 @@ function tirerEvenements(
       if (ev.remplacePar.some((id) => recurrentsDuPays.includes(id))) continue;
     }
     // Universel : probabilité mensuelle × multiplicateurs.
-    const p = probabiliteTirage(etat, ev, profil);
+    // Étape 08, point 9b : les délestages (énergie) ont leur probabilité
+    // multipliée par le facteur efficacité du ministre Énergie (fEnergie).
+    let p = probabiliteTirage(etat, ev, profil);
+    if (POSTE_PAR_EVENEMENT[ev.id] === 'fEnergie' && ev.id.startsWith('delestages')) {
+      p = p * (facteurs?.fEnergie ?? 1);
+    }
     if (p <= 0) continue;
     candidats.push({ ev, p, estRecurrent: false });
   }
@@ -605,6 +676,7 @@ export function calculerEvenements(
   etat: GameState,
   registre: RegistreCauses,
   modeAuto = false,
+  facteurs?: FacteurEffetsMinistres,
 ): ResultatEvenements {
   // Non-régression : événements désactivés (ou absents = état par défaut
   // de l'étape 06) → rien ne change. Seul `evenementsActifs === true` active
@@ -740,7 +812,7 @@ export function calculerEvenements(
     if (!ev.phases || ev.phases.length === 0) {
       if (encours.choix !== null && encours.choix !== undefined) {
         const ci = Math.max(0, Math.min(ev.choix.length - 1, encours.choix));
-        const res = appliquerChoix(nouvelEtat, ev, ci, registre, gen);
+        const res = appliquerChoix(nouvelEtat, ev, ci, registre, gen, etat.capitalPolitique, facteurs);
         stats = res.stats;
         capitalCout += res.capitalCout;
         nouvelEtat = res.etat;
@@ -770,7 +842,7 @@ export function calculerEvenements(
       // reste en attente (break — ne pas avancer le curseur).
       if (!modeAuto && encours.choix === null) break;
       const ci = Math.max(0, Math.min(phase.choix.length - 1, encours.choix ?? ev.choixParDefaut));
-      const res = appliquerChoix(nouvelEtat, { ...ev, choix: phase.choix } as Evenement, ci, registre, gen, etat.capitalPolitique);
+      const res = appliquerChoix(nouvelEtat, { ...ev, choix: phase.choix } as Evenement, ci, registre, gen, etat.capitalPolitique, facteurs);
       stats = res.stats;
       capitalCout += res.capitalCout;
       nouvelEtat = res.etat;
@@ -787,7 +859,7 @@ export function calculerEvenements(
   evenements.enCours = enCoursApres;
 
   // 3. Tirage des nouveaux événements (récurrents + universels + mémoires).
-  const tirés = tirerEvenements(etat, profil, gen);
+  const tirés = tirerEvenements(etat, profil, gen, facteurs);
   // Plafond : 2 nouveaux événements / mois (§4.4). Si des suites ont déjà
   // déclenché ce mois-ci, on ne tire que ce qui reste dans la jauge.
   const budgetRestant = Math.max(0, 2 - nouveauxCeMois());
@@ -808,7 +880,7 @@ export function calculerEvenements(
             phaseIndex++;
             continue;
           }
-          const res = appliquerChoix(nouvelEtat, { ...ev, choix: phase.choix } as Evenement, ev.choixParDefaut, registre, gen, etat.capitalPolitique);
+          const res = appliquerChoix(nouvelEtat, { ...ev, choix: phase.choix } as Evenement, ev.choixParDefaut, registre, gen, etat.capitalPolitique, facteurs);
           stats = res.stats;
           capitalCout += res.capitalCout;
           nouvelEtat = res.etat;
@@ -827,7 +899,7 @@ export function calculerEvenements(
       // `enCours` avec choix = null ; la carte s'ouvre, le joueur choisit, et
       // le choix est appliqué au tour suivant (étape 2).
       if (modeAuto) {
-        const res = appliquerChoix(nouvelEtat, ev, ev.choixParDefaut, registre, gen, etat.capitalPolitique);
+        const res = appliquerChoix(nouvelEtat, ev, ev.choixParDefaut, registre, gen, etat.capitalPolitique, facteurs);
         stats = res.stats;
         capitalCout += res.capitalCout;
         nouvelEtat = res.etat;

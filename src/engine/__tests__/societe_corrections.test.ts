@@ -215,7 +215,7 @@ describe("Corrections de l’étape 10 P1", () => {
   });
 
   it("applique les effets du scandale à la perte fournie, multipliée par les médias (§8)", () => {
-    let etat = etatPour("FRA");
+    let etat = etatPour("FRA", { evenementsActifs: true });
     etat = {
       ...etat,
       statistiques: { ...etat.statistiques, popularite: 50 },

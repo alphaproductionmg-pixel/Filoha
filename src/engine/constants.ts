@@ -558,6 +558,16 @@ export const COUTS_ACTIONS: Record<string, number> = {
   revision_constitutionnelle: 50,
   /** Etape 05 : valider un budget (cout fixe, sans multiplicateur de niveau). */
   budget: 10,
+  /** Étape 08 : nommer un ministre (poste vide). */
+  ministre_nommer: 5,
+  /** Étape 08 : renvoyer un ministre. */
+  ministre_renvoyer: 10,
+  /** Étape 08 : renvoyer un ministre fidèle (loyauté ≥ 8) ou partenaire. */
+  ministre_renvoyer_fidele: 20,
+  /** Étape 08 : remaniement (jusqu'à 5 postes). */
+  remaniement: 25,
+  /** Étape 08 : entretien avec un ministre (loyauté +1, max 1 par mois). */
+  ministre_entretien: 3,
   /** Réprimer une manifestation ou une grève (étape 10 §7). */
   reprimer: 20,
 };

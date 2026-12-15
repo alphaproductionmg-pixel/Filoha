@@ -2,6 +2,8 @@ import { paysParId } from "../../data/countries";
 import { initialiserPartie } from "../simulation";
 import { CAPITAL_DEPART } from "../constants";
 import { budgetVide } from "../budget";
+import { genererGouvernementNeutre } from "../ministres";
+import { NOMS } from "../../data/noms";
 import { initialiserSociete } from "../societe";
 import { soutienParlementDepart } from "../parlement";
 import { calendrierInitial } from "../../data/elections";
@@ -26,6 +28,9 @@ export function etatPour(
   const pays = paysParId(idPays);
   if (!pays) throw new Error(`Pays inconnu : ${idPays}`);
   const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays);
+  // Étape 08 : 16 ministres neutres au départ (règle d'or 1). L'audit
+  // non-régression se compare à une partie avec ces ministres neutres.
+  const ministres = genererGouvernementNeutre(NOMS, pays.id, statistiques, 42);
   const etat: GameState = {
     version: 1,
     pays,
@@ -63,13 +68,11 @@ export function etatPour(
     // Étape 07 : bloc événements (vide) et moteur activé.
     // Étape 07 : bloc événements (vide). Le moteur est INACTIF par défaut :
     // la non-régression (test 1) compare une partie sans événements.
-    evenements: {
-      enCours: [],
-      historique: [],
-      derniereApparition: {},
-      drapeaux: [],
-    },
+    evenements: { enCours: [], historique: [], derniereApparition: {}, drapeaux: [], forcesEnAttente: [] },
     evenementsActifs: false,
+    // Étape 08 : ministres neutres + aucune sélection en cours.
+    ministres,
+    candidatsEnCours: {},
     ...modifications,
   };
   if (

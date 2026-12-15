@@ -47,15 +47,17 @@ import {
 } from "../data/recherche_economique";
 import { arrondi, borne } from "./helpers";
 import { RegistreCauses } from "./causes";
-import { calculerEvenements } from "./events";
+import { calculerEvenements, etatEvenementsDe, etatEvenementsVide } from "./events";
 import { appliquerGainCapital, depenserCapital } from "./capital";
 import { sondageMensuel, generateurSondage } from "./sondage";
+import { majPolitique, risquesRenversement, ajusterRisqueCoupDetat } from "./politics";
+import { creerGenerateur, melangerSeed, type GenerateurNombre } from "./random";
 import {
-  majPolitique,
-  risquesRenversement,
-  ajusterRisqueCoupDetat,
-} from "./politics";
-import { creerGenerateur, type GenerateurNombre } from "./random";
+  facteursMinistres,
+  appliquerEffetsMinistres,
+  appliquerReglesConstitutionnelles,
+  criseCoalition,
+} from "./ministres";
 import { majSociete } from "./society";
 import { chargerScenario } from "./scenarios";
 import { appliquerEtape13 } from "./etape13";
@@ -632,9 +634,25 @@ export function nextTurn(
   const chocPrixAvant = etat.chocPrixApplique ?? 0;
   const chocPrixApres = chocsPrix.reduce((somme, c) => somme + c.valeur, 0);
 
+  // Étape 08 : la capacité de l'État est calculée AVANT l'économie et la
+  // société : elle est remplacée, PAR POSTE, par l'efficacité du ministre
+  // (plan §5). Avec des ministres neutres ou absents, l'efficacité = capacité
+  // de l'État : non-régression parfaite (règle d'or 1).
+  const capaciteEtat = profilPaysParId(etat.pays.id)?.indicateurs_realisme.capacite_etat.valeur as number ?? 100;
+  // Étape 08 : ministres en poste (absent = neutres implicites). Les facteurs
+  // sont calculés à partir des statistiques de départ du mois. Étape 08,
+  // point 6 : `corruptionNeutre` utilise la corruption de DÉPART du pays
+  // (repères), pas celle du mois.
+  const ministres = etat.ministres ?? {};
+  const facteursMinistresMois = facteursMinistres(ministres, capaciteEtat, stats, etat.reperes.corruption);
+  const libertePresse =
+    profilPaysParId(etat.pays.id)?.indicateurs_realisme.liberte_presse.valeur as number ?? 50;
+
   // 1. Économie : finances (informel + capacité fiscale, tolérance dette du
   //    pays), croissance (potentielle du pays), PIB, inflation (ancre du pays),
   //    chômage (ancré sur le structurel du pays).
+  // Étape 08 : le ministre de l'Économie module le rendement des impôts
+  // (plan §5) : facteur multiplicatif sur les recettes. 1 = ministre neutre.
   const finances = majEconomie(
     stats,
     fiscale,
@@ -647,15 +665,16 @@ export function nextTurn(
     registre,
     chocPrixAvant,
     chocPrixApres,
+    facteursMinistresMois.facteurRecettes,
   );
   // 2. Société : santé, éducation, infrastructures, environnement, criminalité,
   //    population (démographie propre au pays). L'efficacité des dépenses est
   //    modulée par la capacité de l'État (étape 03C, « annoncer ≠ réaliser »).
   //    Étape 05 : les effets sur les indices sociaux utilisent des écarts
   //    PAR POSTE du budget (plan §4a).
-  const capaciteEtat =
-    (profilPaysParId(etat.pays.id)?.indicateurs_realisme.capacite_etat
-      .valeur as number) ?? 100;
+  // Étape 08 : l'efficacité PAR POSTE du ministre remplace la capacité de
+  // l'État (plan §5). Avec des ministres neutres : efficacité = capacité →
+  // non-régression parfaite (règle d'or 1).
   majSociete(
     stats,
     fiscale,
@@ -666,6 +685,7 @@ export function nextTurn(
     registre,
     budget,
     etat.pays.id,
+    facteursMinistresMois.efficacitesParPoste,
   );
   // 3. Politique : popularité (sensibilités du pays, lune de miel et usure du
   //    pouvoir), stabilité, soutiens, tensions sociales. Le type de système
@@ -686,7 +706,99 @@ export function nextTurn(
     registre,
     budget,
     etat.pays.id,
+    capaciteEtat,
+    facteursMinistresMois.efficacitesParPoste,
   );
+  // Étape 08 : effets mensuels des ministres (Justice §5, environnement §5,
+  // scandales §8, vérité §7). Flux de hasard SÉPARÉ (plan §1.2).
+  // Avec des ministres neutres : aucun effet (non-régression règle d'or 1).
+  // Les scandales / vérité ne se déclenchent que si les événements sont activés.
+  const ministresGen = creerGenerateur(melangerSeed(etat.seed, 'ministres') + etat.tour);
+  const effetsMinistres = appliquerEffetsMinistres(
+    stats,
+    ministres,
+    ministresGen,
+    libertePresse,
+    registre,
+    etat.evenementsActifs ?? true,
+  );
+  // Étape 08, point 2 : règles constitutionnelles mensuelles (IND départ
+  // technocrate, crise de coalition DEU/ZAF).
+  const reglesConstitutionnelles = appliquerReglesConstitutionnelles(
+    ministres,
+    etat.pays.id,
+    etat.tour,
+  );
+  // Étape 08, point 4 : crise de coalition — le choc (stabilité −5,
+  // popularité −2) s'applique une seule fois, au mois où la crise COMMUNE
+  // (passage pas de crise → crise), via le drapeau `criseCoalitionEnCours`.
+  // Les mois suivants où la crise persiste : PAS de nouveau choc.
+  const ministresApres = reglesConstitutionnelles.ministres;
+  // Étape 08, point 4 (série 3) : révélation des chiffres sur une COPY.
+  // `appliquerEffetsMinistres` ne touche pas à l'état d'avant ; on applique
+  // `chiffresReveles: true` sur `ministresApres` (copie), sans mutation de
+  // l'état d'avant : `etat.ministres` garde `chiffresReveles` absent/false.
+  for (const nom of effetsMinistres.chiffresTruques) {
+    for (const [id, m] of Object.entries(ministresApres)) {
+      if (m.nomComplet === nom) {
+        ministresApres[id] = { ...m, chiffresReveles: true };
+        break;
+      }
+    }
+  }
+  const criseAvant =
+    etat.criseCoalitionEnCours ?? criseCoalition(ministres, etat.pays.id);
+  const criseApres = criseCoalition(ministresApres, etat.pays.id);
+  // Messages du rapport (étape 08, points 4 et 5) : causes nommées pour le
+  // briefing (crise de coalition, départ du technocrate IND).
+  const messagesRapport: { cle: string; nom?: string }[] = [];
+  for (const msg of reglesConstitutionnelles.messages) {
+    if (msg === 'crise_coalition') {
+      // Afficher la crise chaque mois où elle est active (le CHOC n'est qu'une fois).
+      if (criseApres) messagesRapport.push({ cle: 'ministeres.crise_coalition' });
+    } else if (msg.startsWith('indis_depart_technocrate:')) {
+      messagesRapport.push({ cle: 'ministeres.indis_depart_technocrate', nom: msg.split(':')[1] });
+    }
+  }
+  if (!criseAvant && criseApres) {
+    stats.stabilite = borne(stats.stabilite - 5, 0, 100);
+    stats.popularite = borne(stats.popularite - 2, 0, 100);
+    registre.ajouter('stabilite', 'crise_coalition', -5);
+    registre.ajouter('popularite', 'crise_coalition', -2);
+  }
+  // Étape 08, point 4 : scandales → événement `scandale_ministre` forcé
+  // (avec le nom du ministre). Étape 08, point 3 : vérité sort → événement
+  // « Chiffres truqués ». Si une carte est déjà ouverte, le mois suivant.
+  const evenementsAvant = etatEvenementsDe(etat);
+  const enCoursAvant = evenementsAvant.enCours ?? [];
+  const forcesEnAttenteAvant = evenementsAvant.forcesEnAttente ?? [];
+  // Étape 08, point 3b : si une carte est déjà ouverte, les scandales /
+  // chiffres truqués ne sont PAS perdus — ils vont dans `forcesEnAttente` et
+  // sont injectés le premier mois sans carte ouverte (une seule carte forcée
+  // par mois). Point 10 : quand une carte est forcée, on passe une COPIE de
+  // `evenements` dans etatPourEvenements (pas de mutation de l'objet du mois
+  // précédent).
+  const nouvelles: { id: string; nomMinistre: string }[] = [];
+  for (const nom of effetsMinistres.scandales) {
+    nouvelles.push({ id: 'scandale_ministre', nomMinistre: nom });
+  }
+  for (const nom of effetsMinistres.chiffresTruques) {
+    nouvelles.push({ id: 'chiffres_truques_ministre', nomMinistre: nom });
+  }
+  const forces: { id: string; nomMinistre: string }[] = [];
+  const forcesEnAttente = [...forcesEnAttenteAvant];
+  if (etat.evenementsActifs !== false) {
+    if (enCoursAvant.length === 0) {
+      // Pas de carte ouverte : injecter une seule carte forcée (en attente
+      // d'abord, puis les nouvelles). Le reste va en attente.
+      const prise = forcesEnAttente.shift() ?? nouvelles.shift();
+      if (prise) forces.push(prise);
+      forcesEnAttente.push(...nouvelles);
+    } else {
+      // Une carte est ouverte : les nouvelles vont en attente (non perdues).
+      forcesEnAttente.push(...nouvelles);
+    }
+  }
   // Étape 07 : événements (flux de hasard SÉPARÉ, plan §1.2). Appliqués après
   // la politique, avant les effets différés. Collecte passive des causes.
   // `etatApresEvenements` porte les effets différés des choix et l'état
@@ -695,11 +807,57 @@ export function nextTurn(
   // s'appliquent sur le résultat de la convergence, pas sur les stats initiales
   // (sinon les causes de la politique seraient perdues et ne correspondraient
   // plus au delta du rapport).
-  const eve = calculerEvenements(
-    { ...etatSociete, statistiques: stats },
-    registre,
-    modeAuto,
-  );
+  // Étape 08 : les événements forcés (scandale / chiffres truqués) sont
+  // injectés dans `enCours` AVANT le calcul, pour qu'ils s'affichent en
+  // priorité (la carte s'ouvre sur le 1er en attente).
+  // NON-RÉGRESSION : l'objet `evenements` est injecté MÊME REFÉRENCE que
+  // celui de `etat` (comme avant l'étape 08) — `calculerEvenements` le
+  // mute en place et le rend au nouvel état. Créer un objet nouveau briserait
+  // l'aliasing des états historisés (les tests de saison dépendent de ce
+  // comportement : les snapshots partagent l'objet `evenements` final).
+  const enCoursInjectes =
+    forces.length > 0
+      ? [
+          ...enCoursAvant,
+          ...forces.map((f) => ({
+            id: f.id,
+            date: etat.date,
+            phaseIndex: 0,
+            choix: modeAuto ? (f.id === 'scandale_ministre' ? 2 : 1) : null,
+            titre: { fr: 'Événement ministériel', en: 'Ministerial event' },
+            nomMinistre: f.nomMinistre,
+          })),
+        ]
+      : enCoursAvant;
+  // `etat.evenements` est garanti présent (etatEvenementsDe crée un vide
+  // temporaire si absent). Point 10 : si des cartes sont forcées (ou qu'il y
+  // a des forces en attente à persister), on ne mute PAS l'objet `etat.evenements`
+  // du mois précédent — on passe une COPIE dans etatPourEvenements. Sans
+  // carte forcée et sans attente, rien ne change.
+  if (!etat.evenements) etat.evenements = etatEvenementsVide();
+  const evenementsModifie = forces.length > 0 || forcesEnAttente.length !== forcesEnAttenteAvant.length;
+  let etatPourEvenements: GameState = {
+    ...etatSociete,
+    statistiques: stats,
+    ministres: ministresApres,
+  };
+  if (evenementsModifie) {
+    etatPourEvenements = {
+      ...etatSociete,
+      statistiques: stats,
+      ministres: ministresApres,
+      evenements: {
+        ...evenementsAvant,
+        enCours: forces.length > 0 ? enCoursInjectes : enCoursAvant,
+        forcesEnAttente,
+      },
+    };
+  }
+  const eve = calculerEvenements(etatPourEvenements, registre, modeAuto, {
+    fAgriculture: facteursMinistresMois.fAgriculture,
+    fEnergie: facteursMinistresMois.fEnergie,
+    fTravail: facteursMinistresMois.fTravail,
+  });
   stats = eve.stats;
   let etatApresEvenements = eve.etat;
   const capitalCoutEvenements = eve.capitalCout;
@@ -937,6 +1095,17 @@ export function nextTurn(
     // Étape 07 : état des événements (en cours, historique, délais, drapeaux).
     evenements: etatApresEvenements.evenements,
     evenementsActifs: etat.evenementsActifs,
+    // Étape 08 : ministres en poste (règles constitutionnelles appliquées :
+    // départ du technocrate IND au point 5) et candidats en cours (copiés
+    // par la simulation comme les autres champs — prêts pour la sauvegarde, §9).
+    ministres: ministresApres,
+    candidatsEnCours: etat.candidatsEnCours,
+    // Étape 08, point 8d : la liste des postes remaniés est vidée à la fin
+    // du mois (le bénéfice « nomination gratuite » ne dure qu'un mois).
+    remaniementPostes: [],
+    // Étape 08, point 4 : drapeau de crise de coalition (rémémoré pour que
+    // le choc ne se répète pas les mois suivants).
+    criseCoalitionEnCours: criseApres,
     ...(etatSocial.groupes ? { groupes: etatSocial.groupes } : {}),
     ...(etatSocial.piliers ? { piliers: etatSocial.piliers } : {}),
     ...(etatSocial.loyautePolice !== undefined
@@ -966,6 +1135,7 @@ export function nextTurn(
       risques,
       sondage,
       budgetEnVigueur: etat.budgetValideAuTour === etat.tour,
+      messages: messagesRapport,
     },
   };
   return appliquerEtape13(etat, resultatBase.etat, resultatBase.rapport);
