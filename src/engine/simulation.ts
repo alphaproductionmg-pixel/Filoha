@@ -9,7 +9,7 @@
  * Module pur TypeScript : aucun import React, testé avec Vitest.
  */
 
-import { profilPaysParId } from '../data/profils';
+import { profilPaysParId } from "../data/profils";
 import {
   AJUSTEMENTS_MODE_REEL,
   BORNES,
@@ -37,29 +37,41 @@ import {
   TAUX_IMPOTS_MAX,
   TAUX_IMPOTS_MIN,
   TRESOR_PART_PIB_INITIALE,
-} from './constants';
-import { budgetSansAction, majEconomie, tauxInteretBase } from './economy';
-import { agregerBudget, budgetVide, chocPrixTvaAccises } from './budget';
+} from "./constants";
+import { budgetSansAction, majEconomie, tauxInteretBase } from "./economy";
+import { agregerBudget, budgetVide, chocPrixTvaAccises } from "./budget";
 import {
   DONNEE_FISCALES,
   SCORES_STABILITE_WGI,
   TRAJECTOIRES_FMI,
-} from '../data/recherche_economique';
-import { arrondi, borne } from './helpers';
-import { RegistreCauses } from './causes';
-import { calculerEvenements } from './events';
-import { appliquerGainCapital, depenserCapital } from './capital';
-import { sondageMensuel, generateurSondage } from './sondage';
-import { majPolitique, risquesRenversement, ajusterRisqueCoupDetat } from './politics';
-import { creerGenerateur, type GenerateurNombre } from './random';
-import { majSociete } from './society';
-import { chargerScenario } from './scenarios';
-import { avancerParlement, soutienParlementEtat } from './parlement';
-import { appliquerReactions, actualiserGroupes, reactionsBudget, reactionsLoi, decroitreReactions, type EtatGroupes } from './groupes';
-import { actualiserRue, rueInitiale } from './rue';
-import { evaluerPromesses, noterElectionsTenues } from './promesses';
-import { synchroniserPiliers, initialiserPiliers } from './piliers';
-import { LOIS } from '../data/lois';
+} from "../data/recherche_economique";
+import { arrondi, borne } from "./helpers";
+import { RegistreCauses } from "./causes";
+import { calculerEvenements } from "./events";
+import { appliquerGainCapital, depenserCapital } from "./capital";
+import { sondageMensuel, generateurSondage } from "./sondage";
+import {
+  majPolitique,
+  risquesRenversement,
+  ajusterRisqueCoupDetat,
+} from "./politics";
+import { creerGenerateur, type GenerateurNombre } from "./random";
+import { majSociete } from "./society";
+import { chargerScenario } from "./scenarios";
+import { avancerParlement, soutienParlementEtat } from "./parlement";
+import {
+  appliquerReactions,
+  actualiserGroupes,
+  reactionsBudget,
+  reactionsLoi,
+  decroitreReactions,
+} from "./groupes";
+import { actualiserRue, rueInitiale } from "./rue";
+import { evaluerPromesses } from "./promesses";
+import { synchroniserPiliers, initialiserPiliers } from "./piliers";
+import { initialiserSociete } from "./societe";
+import type { EtatSocialInitial } from "./societe";
+import { LOIS } from "../data/lois";
 import type {
   BudgetDetaille,
   ChangementStat,
@@ -73,20 +85,27 @@ import type {
   RapportMensuel,
   ReperesPays,
   Statistiques,
-} from './types';
+} from "./types";
 
 /** Clés monétaires arrondies à 4 décimales pour garder la précision de la dette. */
-const CLES_MONETAIRES = ['pib', 'pibNominal', 'tresor', 'dette', 'detteLocale', 'detteDevises'];
+const CLES_MONETAIRES = [
+  "pib",
+  "pibNominal",
+  "tresor",
+  "dette",
+  "detteLocale",
+  "detteDevises",
+];
 /**
  * États internes du moteur arrondis à 6 décimales : un arrondi à 0,01 bloquait
  * les petites variations mensuelles (taux effectif, effet budgétaire).
  */
 const CLES_PRECISES = [
-  'tauxInteretEfficace',
-  'impulsionBudgetMontee',
-  'impulsionBudget',
-  'ajustementBudget',
-  'ecartPibBudget',
+  "tauxInteretEfficace",
+  "impulsionBudgetMontee",
+  "impulsionBudget",
+  "ajustementBudget",
+  "ecartPibBudget",
 ];
 
 /** PIB par habitant du pays, en dollars. */
@@ -96,7 +115,9 @@ function pibParHab(pays: Country): number {
 
 /** Richesse relative du pays : 0 pour un pays à 500 $/habitant, grand pour les pays riches. */
 function richesseRelative(pays: Country): number {
-  return Math.log(Math.max(pibParHab(pays), PIB_HAB_REFERENCE) / PIB_HAB_REFERENCE);
+  return Math.log(
+    Math.max(pibParHab(pays), PIB_HAB_REFERENCE) / PIB_HAB_REFERENCE,
+  );
 }
 
 /**
@@ -105,19 +126,30 @@ function richesseRelative(pays: Country): number {
  * `croissance_potentielle` de countries.json ; sinon calculée avec un effet de
  * rattrapage fort pour les pays pauvres et émergents (étape 15).
  */
-export function croissancePotentielle(pays: Country, profil?: ProfilPays): number {
+export function croissancePotentielle(
+  pays: Country,
+  profil?: ProfilPays,
+): number {
   if (profil) return profil.economie_structurelle.croissance_potentielle;
-  if (pays.croissance_potentielle !== undefined) return pays.croissance_potentielle;
+  if (pays.croissance_potentielle !== undefined)
+    return pays.croissance_potentielle;
   const rattrapage =
-    Math.max(0, (CROISSANCE_SEUIL_PPC_RATTRAPAGE - pibParHab(pays)) / CROISSANCE_SEUIL_PPC_RATTRAPAGE) *
-    CROISSANCE_RATTRAPAGE_MAX;
+    Math.max(
+      0,
+      (CROISSANCE_SEUIL_PPC_RATTRAPAGE - pibParHab(pays)) /
+        CROISSANCE_SEUIL_PPC_RATTRAPAGE,
+    ) * CROISSANCE_RATTRAPAGE_MAX;
   return CROISSANCE_POTENTIELLE_DEFAUT + rattrapage;
 }
 
 /** Liberté de départ : selon le régime politique, réduite par la corruption. */
 function liberteInitiale(pays: Country): number {
   const base = REGIME_LIBERTE_BASE[pays.regime];
-  return borne(base - pays.corruption * 0.15, BORNES.liberte.min, BORNES.liberte.max);
+  return borne(
+    base - pays.corruption * 0.15,
+    BORNES.liberte.min,
+    BORNES.liberte.max,
+  );
 }
 
 /** Équilibre du soutien de l'armée pour ce pays (puissance, corruption, régime, rôle politique). */
@@ -125,14 +157,17 @@ function soutienArmeeInitiale(pays: Country, roleArmee: number): number {
   const valeur =
     SOUTIEN_ARMEE_BASE +
     pays.puissance_militaire * SOUTIEN_ARMEE_EFFET_PUISSANCE +
-    Math.max(pays.corruption - SOUTIEN_ARMEE_CORRUPTION_SEUIL, 0) * SOUTIEN_ARMEE_EFFET_CORRUPTION +
+    Math.max(pays.corruption - SOUTIEN_ARMEE_CORRUPTION_SEUIL, 0) *
+      SOUTIEN_ARMEE_EFFET_CORRUPTION +
     (roleArmee - 50) * 0.15 +
     REGIME_BONUS_ARMEE[pays.regime];
   return borne(valeur, BORNES.soutienArmee.min, BORNES.soutienArmee.max);
 }
 
 /** Ajustements du mode « Situation réelle 2026 » selon le régime actuel du pays. */
-function ajustementsModeReel(profil: ProfilPays): Partial<Record<keyof Statistiques, number>> {
+function ajustementsModeReel(
+  profil: ProfilPays,
+): Partial<Record<keyof Statistiques, number>> {
   const scenario = chargerScenario(`${profil.id}_2026`);
   return AJUSTEMENTS_MODE_REEL[scenario.regime_actuel] ?? {};
 }
@@ -149,9 +184,9 @@ const ECONOMIE_REPLI = {
   duree_moyenne_dette_ans: 7,
   part_dette_devises: 10,
   solde_budget_pourcent_pib: -3,
-  monnaie: { nom: '', reserve_mondiale: false, arrimee: false, volatilite: 30 },
+  monnaie: { nom: "", reserve_mondiale: false, arrimee: false, volatilite: 30 },
   dependances: [],
-} satisfies ProfilPays['economie_structurelle'];
+} satisfies ProfilPays["economie_structurelle"];
 
 const MENTALITE_NEUTRE = {
   sensibilite_inflation: 50,
@@ -168,16 +203,16 @@ const MENTALITE_NEUTRE = {
   confiance_institutions: 50,
   role_politique_armee: 50,
   poids_jeunesse_connectee: 50,
-} satisfies ProfilPays['mentalite'];
+} satisfies ProfilPays["mentalite"];
 
 /** Retrouve l'économie structurelle du pays, avec un repli prudent si le profil manque. */
-function economieDe(pays: Country): ProfilPays['economie_structurelle'] {
+function economieDe(pays: Country): ProfilPays["economie_structurelle"] {
   const profil = profilPaysParId(pays.id);
   return profil ? profil.economie_structurelle : ECONOMIE_REPLI;
 }
 
 /** Retrouve la mentalité du pays, avec un repli neutre (50 = moyenne mondiale) si le profil manque. */
-function mentaliteDe(pays: Country): ProfilPays['mentalite'] {
+function mentaliteDe(pays: Country): ProfilPays["mentalite"] {
   const profil = profilPaysParId(pays.id);
   return profil ? profil.mentalite : MENTALITE_NEUTRE;
 }
@@ -193,7 +228,10 @@ const ANNEE_DONNEES_DEPART = 2025;
  * Taux d'intérêt de départ : taux implicite NET du FMI 2025 (tableau C) ; à
  * défaut, intérêts de départ du profil ÷ dette.
  */
-function tauxDepart(pays: Country, economie: ProfilPays['economie_structurelle']): number {
+function tauxDepart(
+  pays: Country,
+  economie: ProfilPays["economie_structurelle"],
+): number {
   return (
     tauxInteretBase(pays.id, ANNEE_DONNEES_DEPART) ??
     (economie.interets_pourcent_pib_depart / pays.dette_pourcent_pib) * 100
@@ -207,7 +245,7 @@ function tauxDepart(pays: Country, economie: ProfilPays['economie_structurelle']
  */
 export function statistiquesInitiales(
   pays: Country,
-  modeDepart: ModeDepart = 'classique',
+  modeDepart: ModeDepart = "classique",
 ): Statistiques {
   const profil = profilPaysParId(pays.id);
   const mentalite = mentaliteDe(pays);
@@ -216,7 +254,10 @@ export function statistiquesInitiales(
   // Indice de développement (santé, éducation, infrastructures) selon la richesse.
   const developpement = 20 + 9 * richesse;
 
-  const soutienArmee = soutienArmeeInitiale(pays, mentalite.role_politique_armee);
+  const soutienArmee = soutienArmeeInitiale(
+    pays,
+    mentalite.role_politique_armee,
+  );
   const liberte = liberteInitiale(pays);
   const criminalite = borne(
     15 + pays.corruption * 0.3 + Math.max(pays.chomage - 8, 0) * 0.5,
@@ -228,12 +269,17 @@ export function statistiquesInitiales(
   // score 2024 date d'avant la prise de pouvoir militaire d'octobre 2025,
   // applique une baisse de départ estimée (statut « estimation »).
   const stabiliteScoreWgi = SCORES_STABILITE_WGI[pays.id] ?? 50;
-  const abatStabiliteMDG = pays.id === 'MDG' ? 8 : 0;
-  const stabilite = borne(stabiliteScoreWgi - abatStabiliteMDG, BORNES.stabilite.min, BORNES.stabilite.max);
+  const abatStabiliteMDG = pays.id === "MDG" ? 8 : 0;
+  const stabilite = borne(
+    stabiliteScoreWgi - abatStabiliteMDG,
+    BORNES.stabilite.min,
+    BORNES.stabilite.max,
+  );
   // Niveau de départ des tensions sociales : culture de contestation du pays
   // (grèves, manifestations) — séparé de la stabilité (étape 03C).
   const tensions = borne(
-    TENSIONS_BASE_MIN + mentalite.culture_contestation * TENSIONS_EFFET_CONTESTATION,
+    TENSIONS_BASE_MIN +
+      mentalite.culture_contestation * TENSIONS_EFFET_CONTESTATION,
     BORNES.tensions.min,
     BORNES.tensions.max,
   );
@@ -249,11 +295,16 @@ export function statistiquesInitiales(
     tensions,
     pib: pays.pib_milliards,
     pibNominal: pays.pib_milliards,
-    croissance: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
+    croissance:
+      TRAJECTOIRES_FMI[pays.id]?.croissance["2026"] ?? pays.croissance,
     tresor: arrondi(pays.pib_milliards * TRESOR_PART_PIB_INITIALE, 4),
     // Dette totale = dette locale + dette en devises (audit défaut 2).
     // Arrondis séparés puis somme exacte : l'égalité est vraie dès le départ.
-    dette: arrondi(arrondi(detteDepart - detteDevisesDepart, 4) + arrondi(detteDevisesDepart, 4), 4),
+    dette: arrondi(
+      arrondi(detteDepart - detteDevisesDepart, 4) +
+        arrondi(detteDevisesDepart, 4),
+      4,
+    ),
     detteLocale: arrondi(detteDepart - detteDevisesDepart, 4),
     // Dette en devises : part de la dette en devises étrangères, en milliards
     // de dollars (valeur en monnaie locale). Départ = dette × part_dette_devises %.
@@ -262,20 +313,30 @@ export function statistiquesInitiales(
     // (audit 03C, correction 2). Ensuite : taux de base FMI de l'année + prime
     // (majEconomie).
     tauxInteretEfficace: tauxDepart(pays, economie),
-    inflation: TRAJECTOIRES_FMI[pays.id]?.inflation['2026'] ?? pays.inflation,
+    inflation: TRAJECTOIRES_FMI[pays.id]?.inflation["2026"] ?? pays.inflation,
     chomage: pays.chomage,
     // Effet budgétaire sur le niveau du PIB : nul au départ (audit défaut 1).
     impulsionBudgetMontee: 0,
     impulsionBudget: 0,
     ajustementBudget: 0,
     ecartPibBudget: 0,
-    croissanceHorsBudget: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
-    croissanceReference: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
+    croissanceHorsBudget:
+      TRAJECTOIRES_FMI[pays.id]?.croissance["2026"] ?? pays.croissance,
+    croissanceReference:
+      TRAJECTOIRES_FMI[pays.id]?.croissance["2026"] ?? pays.croissance,
     corruption: pays.corruption,
     criminalite,
     sante: borne(developpement, BORNES.sante.min, BORNES.sante.max),
-    education: borne(developpement + 5, BORNES.education.min, BORNES.education.max),
-    infrastructures: borne(developpement, BORNES.infrastructures.min, BORNES.infrastructures.max),
+    education: borne(
+      developpement + 5,
+      BORNES.education.min,
+      BORNES.education.max,
+    ),
+    infrastructures: borne(
+      developpement,
+      BORNES.infrastructures.min,
+      BORNES.infrastructures.max,
+    ),
     environnement: borne(
       45 +
         (55 - pays.corruption) * 0.25 +
@@ -299,7 +360,7 @@ export function statistiquesInitiales(
 
   // Mode « Situation réelle 2026 » : petits ajustements neutres selon la
   // situation politique réelle du pays (transition, coalition, ajustement…).
-  if (profil && modeDepart === 'reel_2026') {
+  if (profil && modeDepart === "reel_2026") {
     const ajustements = ajustementsModeReel(profil);
     for (const cle of Object.keys(ajustements) as (keyof Statistiques)[]) {
       const delta = ajustements[cle] ?? 0;
@@ -350,12 +411,14 @@ export interface InitialisationPartie {
   politiqueFiscale: PolitiqueFiscale;
   /** Repères du pays : l'identité économique et politique de départ. */
   reperes: ReperesPays;
+  /** Blocs sociaux initiaux créés par le moteur, jamais par le store. */
+  societe: EtatSocialInitial;
 }
 
 /** Prépare toutes les valeurs de départ d'une partie avec le pays choisi. */
 export function initialiserPartie(
   pays: Country,
-  modeDepart: ModeDepart = 'classique',
+  modeDepart: ModeDepart = "classique",
 ): InitialisationPartie {
   const statistiques = statistiquesInitiales(pays, modeDepart);
   const politiqueFiscale = politiqueFiscaleInitiale(pays);
@@ -365,13 +428,17 @@ export function initialiserPartie(
     // Recettes de départ RÉELLES (FMI 2025).
     // Ensuite, la base suit la trajectoire FMI mois par mois (majEconomie).
     recettesPourcent:
-      budgetSansAction(pays.id, ANNEE_DONNEES_DEPART)?.recettes ?? DONNEE_FISCALES[pays.id]?.recettes ?? 20,
+      budgetSansAction(pays.id, ANNEE_DONNEES_DEPART)?.recettes ??
+      DONNEE_FISCALES[pays.id]?.recettes ??
+      20,
     tauxImpots: politiqueFiscale.tauxImpots,
     depensesPubliques: politiqueFiscale.depensesPubliquesPourcentPib,
     // Croissance potentielle = valeur 2030 de la trajectoire FMI (ancre de
     // long terme ; la trajectoire annuelle est dans recherche_economique).
-    croissancePotentielle: TRAJECTOIRES_FMI[pays.id]?.croissance['2030'] ?? pays.croissance,
-    croissanceInitiale: TRAJECTOIRES_FMI[pays.id]?.croissance['2026'] ?? pays.croissance,
+    croissancePotentielle:
+      TRAJECTOIRES_FMI[pays.id]?.croissance["2030"] ?? pays.croissance,
+    croissanceInitiale:
+      TRAJECTOIRES_FMI[pays.id]?.croissance["2026"] ?? pays.croissance,
     dettePourcent: pays.dette_pourcent_pib,
     // Intérêts de départ du profil (2024, recherche 03C) et taux de départ
     // (taux NET du FMI, audit 03C correction 2).
@@ -395,7 +462,8 @@ export function initialiserPartie(
     liberte: statistiques.liberte,
   };
 
-  return { statistiques, politiqueFiscale, reperes };
+  const societe = initialiserSociete({ pays, statistiques, tour: 0 });
+  return { statistiques, politiqueFiscale, reperes, societe };
 }
 
 /** Avance la date d'un mois (1 tour = 1 mois). */
@@ -464,10 +532,14 @@ function arrondirStatistiques(stats: Statistiques): void {
   const cles = Object.keys(stats) as (keyof Statistiques)[];
   for (const cle of cles) {
     const valeur = stats[cle];
-    if (cle === 'population') {
+    if (cle === "population") {
       stats[cle] = Math.round(valeur);
     } else {
-      const decimales = CLES_PRECISES.includes(cle) ? 6 : CLES_MONETAIRES.includes(cle) ? 4 : 2;
+      const decimales = CLES_PRECISES.includes(cle)
+        ? 6
+        : CLES_MONETAIRES.includes(cle)
+          ? 4
+          : 2;
       stats[cle] = arrondi(valeur, decimales);
     }
   }
@@ -490,15 +562,24 @@ export function nextTurn(
   const economie = economieDe(pays);
   const mentalite = mentaliteDe(pays);
   const profilSociete = profilPaysParId(pays.id);
-  const groupesAvantAction = etat.groupes ? (etat.groupes as unknown as EtatGroupes) : undefined;
-  const groupesAvantMois = groupesAvantAction ? decroitreReactions(groupesAvantAction) : undefined;
-  const etatSociete: GameState = groupesAvantMois ? {
-    ...etat,
-    groupes: groupesAvantMois,
-    loyautePolice: etat.loyautePolice ?? Number(profilSociete?.indicateurs_realisme.loyaute_police.valeur ?? 50),
-    rue: etat.rue ?? rueInitiale(),
-  } : etat;
-  if (!etatSociete.piliers && etatSociete.groupes) etatSociete.piliers = initialiserPiliers(etatSociete, etatSociete.groupes as unknown as EtatGroupes);
+  const groupesAvantAction = etat.groupes;
+  const groupesAvantMois = groupesAvantAction
+    ? decroitreReactions(groupesAvantAction)
+    : undefined;
+  const etatSociete: GameState = groupesAvantMois
+    ? {
+        ...etat,
+        groupes: groupesAvantMois,
+        loyautePolice:
+          etat.loyautePolice ??
+          Number(
+            profilSociete?.indicateurs_realisme.loyaute_police.valeur ?? 50,
+          ),
+        rue: etat.rue ?? rueInitiale(),
+      }
+    : etat;
+  if (!etatSociete.piliers && etatSociete.groupes)
+    etatSociete.piliers = initialiserPiliers(etatSociete, etatSociete.groupes);
 
   // Copie de travail : l'état fourni n'est jamais modifié.
   let stats: Statistiques = { ...etat.statistiques };
@@ -557,7 +638,9 @@ export function nextTurn(
   //    modulée par la capacité de l'État (étape 03C, « annoncer ≠ réaliser »).
   //    Étape 05 : les effets sur les indices sociaux utilisent des écarts
   //    PAR POSTE du budget (plan §4a).
-  const capaciteEtat = profilPaysParId(etat.pays.id)?.indicateurs_realisme.capacite_etat.valeur as number ?? 100;
+  const capaciteEtat =
+    (profilPaysParId(etat.pays.id)?.indicateurs_realisme.capacite_etat
+      .valeur as number) ?? 100;
   majSociete(
     stats,
     fiscale,
@@ -597,9 +680,13 @@ export function nextTurn(
   // s'appliquent sur le résultat de la convergence, pas sur les stats initiales
   // (sinon les causes de la politique seraient perdues et ne correspondraient
   // plus au delta du rapport).
-  const eve = calculerEvenements({ ...etatSociete, statistiques: stats }, registre, modeAuto);
+  const eve = calculerEvenements(
+    { ...etatSociete, statistiques: stats },
+    registre,
+    modeAuto,
+  );
   stats = eve.stats;
-  const etatApresEvenements = eve.etat;
+  let etatApresEvenements = eve.etat;
   const capitalCoutEvenements = eve.capitalCout;
 
   // Les risques de renversement sont calculés après l'ensemble des effets sociaux du mois.
@@ -608,13 +695,22 @@ export function nextTurn(
   //    aujourd'hui (système d'effets différés, feuille de route §2.5). La liste
   //    est mise à jour : les effets appliqués ne restent pas en attente. Les
   //    effets différés des choix d'événements (étape 07) sont inclus.
-  const { stats: statsApresEffets, restants: effetsRestants } = appliquerEffetsDifferes(
+  const {
+    stats: statsApresEffets,
+    restants: effetsRestants,
+    promesses: promessesApresEffets,
+  } = appliquerEffetsDifferes(
     stats,
     etatApresEvenements.effetsDifferes,
     etat.tour,
     registre,
+    etatApresEvenements.promesses,
   );
   stats = statsApresEffets;
+  etatApresEvenements = {
+    ...etatApresEvenements,
+    promesses: promessesApresEffets,
+  };
 
   // Étape 09 : flux de hasard institutionnel séparé du moteur économique.
   // Sans loi/action, les seules statistiques potentiellement différentes sont
@@ -622,62 +718,133 @@ export function nextTurn(
   const resultatParlement = avancerParlement(etatSociete, stats, registre);
   if (resultatParlement.parlement) {
     const soutienAvantAjustement = stats.soutienParlement;
-    const soutienSieges = soutienParlementEtat(etat.pays.id, resultatParlement.parlement);
+    const soutienSieges = soutienParlementEtat(
+      etat.pays.id,
+      resultatParlement.parlement,
+    );
     if (soutienSieges !== undefined) {
       stats.soutienParlement = soutienSieges;
-      registre.ajouter('soutienParlement', 'parlement', soutienSieges - soutienAvantAjustement);
+      registre.ajouter(
+        "soutienParlement",
+        "parlement",
+        soutienSieges - soutienAvantAjustement,
+      );
     }
   }
 
   let etatSocial = etatApresEvenements;
   if (etatSocial.groupes) {
-    let groupesCourants = etatSocial.groupes as unknown as EtatGroupes;
-    const loisPassees = resultatParlement.loisPassees.map((id) => LOIS.find((loi) => loi.id === id)).filter((loi): loi is NonNullable<typeof loi> => !!loi);
-    for (const loi of loisPassees) if (loi.reactionsGroupes) {
-      etatSocial = appliquerReactions(etatSocial, reactionsLoi(loi.reactionsGroupes, groupesCourants).map((r) => ({ ...r, cause: `loi:${loi.id}` })));
-      groupesCourants = etatSocial.groupes as unknown as EtatGroupes;
-    }
-    if (loisPassees.some((loi) => loi.id === 'censure_internet')) {
+    let groupesCourants = etatSocial.groupes!;
+    const loisPassees = resultatParlement.loisPassees
+      .map((id) => LOIS.find((loi) => loi.id === id))
+      .filter((loi): loi is NonNullable<typeof loi> => !!loi);
+    for (const loi of loisPassees)
+      if (loi.reactionsGroupes) {
+        etatSocial = appliquerReactions(
+          etatSocial,
+          reactionsLoi(loi.reactionsGroupes, groupesCourants).map((r) => ({
+            ...r,
+            cause: `loi:${loi.id}`,
+          })),
+        );
+        groupesCourants = etatSocial.groupes!;
+      }
+    if (loisPassees.some((loi) => loi.id === "censure_internet")) {
       const media = groupesCourants.groupes.medias;
-      groupesCourants = { ...groupesCourants, groupes: {
-        ...groupesCourants.groupes, medias: { ...media, influence: borne(media.influence - 30, 0, 100) },
-      } };
+      groupesCourants = {
+        ...groupesCourants,
+        groupes: {
+          ...groupesCourants.groupes,
+          medias: { ...media, influence: borne(media.influence - 30, 0, 100) },
+        },
+      };
       etatSocial = { ...etatSocial, groupes: groupesCourants };
-      etatSocial = appliquerReactions(etatSocial, [{ groupe: 'jeunes', valeur: -8, cause: 'loi:censure_internet' }]);
-      groupesCourants = etatSocial.groupes as unknown as EtatGroupes;
+      etatSocial = appliquerReactions(etatSocial, [
+        { groupe: "jeunes", valeur: -8, cause: "loi:censure_internet" },
+      ]);
+      groupesCourants = etatSocial.groupes!;
     }
     const refAvant = etatSociete.parlement?.budgetReference;
     const refApres = resultatParlement.parlement?.budgetReference;
-    const budgetAdopte = !!refApres && (!!resultatParlement.parlement?.budgetCause || JSON.stringify(refAvant) !== JSON.stringify(refApres));
+    const budgetAdopte =
+      !!refApres &&
+      (!!resultatParlement.parlement?.budgetCause ||
+        JSON.stringify(refAvant) !== JSON.stringify(refApres));
     if (budgetAdopte && resultatParlement.budget) {
-      const ancienBudget = refAvant ? { ...resultatParlement.budget, variationsImpots: refAvant.variationsImpots as typeof resultatParlement.budget.variationsImpots, variationsPostes: refAvant.variationsPostes as typeof resultatParlement.budget.variationsPostes } : (etat.budget ?? budgetVide());
+      const ancienBudget = refAvant
+        ? {
+            ...resultatParlement.budget,
+            variationsImpots:
+              refAvant.variationsImpots as typeof resultatParlement.budget.variationsImpots,
+            variationsPostes:
+              refAvant.variationsPostes as typeof resultatParlement.budget.variationsPostes,
+          }
+        : (etat.budget ?? budgetVide());
       let reactions = reactionsBudget(ancienBudget, resultatParlement.budget);
-      if (loisPassees.some((loi) => loi.id === 'ir_hausse' || loi.id === 'ir_baisse')) reactions = reactions.filter((r) => r.cause !== 'budget:ir');
-      if (loisPassees.some((loi) => loi.id === 'hausse_tva')) reactions = reactions.filter((r) => r.cause !== 'budget:tva');
+      if (
+        loisPassees.some(
+          (loi) => loi.id === "ir_hausse" || loi.id === "ir_baisse",
+        )
+      )
+        reactions = reactions.filter((r) => r.cause !== "budget:ir");
+      if (loisPassees.some((loi) => loi.id === "hausse_tva"))
+        reactions = reactions.filter((r) => r.cause !== "budget:tva");
       etatSocial = appliquerReactions(etatSocial, reactions);
-      groupesCourants = etatSocial.groupes as unknown as EtatGroupes;
+      groupesCourants = etatSocial.groupes!;
     }
-    const groupeResultat = actualiserGroupes(stats, groupesCourants, registre, groupesAvantAction);
+    const groupeResultat = actualiserGroupes(
+      stats,
+      groupesCourants,
+      registre,
+      groupesAvantAction,
+    );
     stats = groupeResultat.stats;
     etatSocial = { ...etatSocial, groupes: groupeResultat.groupes };
     const rueResultat = actualiserRue(etatSocial, stats, registre);
     stats = rueResultat.stats;
     etatSocial = { ...etatSocial, rue: rueResultat.rue };
     if (etatSocial.piliers) {
-      const piliers = synchroniserPiliers(etatSocial.piliers as unknown as import('../data/piliers').EtatPiliers, stats, groupesCourants, etatSocial.loyautePolice ?? 50);
+      const piliers = synchroniserPiliers(
+        etatSocial.piliers,
+        stats,
+        groupeResultat.groupes,
+        etatSocial.loyautePolice ?? 50,
+      );
       const criseAvant = etatSocial.piliers.criseRegime;
-      etatSocial = { ...etatSocial, piliers: { ...piliers, criseRegime: piliers.criseRegime || criseAvant }, rue: { ...(etatSocial.rue ?? rueInitiale()), crisesRegime: (etatSocial.rue?.crisesRegime ?? 0) + (!criseAvant && piliers.criseRegime ? 1 : 0) } };
+      etatSocial = {
+        ...etatSocial,
+        piliers: { ...piliers, criseRegime: piliers.criseRegime || criseAvant },
+        rue: {
+          ...(etatSocial.rue ?? rueInitiale()),
+          crisesRegime:
+            (etatSocial.rue?.crisesRegime ?? 0) +
+            (!criseAvant && piliers.criseRegime ? 1 : 0),
+        },
+      };
     }
   }
-  if (resultatParlement.parlement && JSON.stringify(resultatParlement.parlement.dateDernieresElections) !== JSON.stringify(etatSociete.parlement?.dateDernieresElections)) etatSocial = noterElectionsTenues(etatSocial);
   if (etatSocial.promesses) {
-    const promesses = evaluerPromesses({ ...etatSocial, statistiques: stats }, registre);
+    const promesses = evaluerPromesses(
+      { ...etatSocial, statistiques: stats },
+      registre,
+    );
     stats = promesses.stats;
     etatSocial = { ...promesses.etat, statistiques: stats };
   }
-  const risquesBruts = risquesRenversement(stats, etat.difficulte, mentalite.role_politique_armee);
-  const poidsArmeePilier = etatSocial.piliers?.piliers.find((p) => p.id === 'armee')?.poids ?? mentalite.role_politique_armee;
-  const risques = ajusterRisqueCoupDetat(risquesBruts, etat.pays.id, stats.soutienArmee, poidsArmeePilier);
+  const risquesBruts = risquesRenversement(
+    stats,
+    etat.difficulte,
+    mentalite.role_politique_armee,
+  );
+  const poidsPilierArmee =
+    etatSocial.piliers?.piliers.find((pilier) => pilier.id === "armee")
+      ?.poids ?? mentalite.role_politique_armee;
+  const risques = ajusterRisqueCoupDetat(
+    risquesBruts,
+    stats.soutienArmee,
+    poidsPilierArmee,
+    mentalite.role_politique_armee,
+  );
 
   arrondirStatistiques(stats);
 
@@ -719,6 +886,21 @@ export function nextTurn(
       causes: registre.causesPour(cle),
     };
   });
+  const credibiliteAvant = etat.promesses?.credibilite;
+  const credibiliteApres = etatSocial.promesses?.credibilite;
+  if (
+    credibiliteAvant !== undefined &&
+    credibiliteApres !== undefined &&
+    credibiliteAvant !== credibiliteApres
+  ) {
+    changements.push({
+      cle: "credibilite",
+      ancien: arrondi(credibiliteAvant, 2),
+      nouveau: arrondi(credibiliteApres, 2),
+      delta: arrondi(credibiliteApres - credibiliteAvant, 2),
+      causes: registre.causesPour("credibilite"),
+    });
+  }
 
   const date = moisSuivant(etat.date);
   // Étape 05, plan §7 : le budget fait partie de l'état — il est copié par
@@ -742,10 +924,14 @@ export function nextTurn(
     evenementsActifs: etat.evenementsActifs,
     ...(etatSocial.groupes ? { groupes: etatSocial.groupes } : {}),
     ...(etatSocial.piliers ? { piliers: etatSocial.piliers } : {}),
-    ...(etatSocial.loyautePolice !== undefined ? { loyautePolice: etatSocial.loyautePolice } : {}),
+    ...(etatSocial.loyautePolice !== undefined
+      ? { loyautePolice: etatSocial.loyautePolice }
+      : {}),
     ...(etatSocial.promesses ? { promesses: etatSocial.promesses } : {}),
     ...(etatSocial.rue ? { rue: etatSocial.rue } : {}),
-    ...(resultatParlement.parlement ? { parlement: resultatParlement.parlement } : {}),
+    ...(resultatParlement.parlement
+      ? { parlement: resultatParlement.parlement }
+      : {}),
   };
 
   return {
@@ -778,11 +964,18 @@ export function appliquerEffetsDifferes(
   effetsDifferes: EffetDiffere[],
   tour: number,
   registre?: RegistreCauses,
-): { stats: Statistiques; appliques: EffetDiffere[]; restants: EffetDiffere[] } {
+  promessesInitiales?: GameState["promesses"],
+): {
+  stats: Statistiques;
+  appliques: EffetDiffere[];
+  restants: EffetDiffere[];
+  promesses?: GameState["promesses"];
+} {
   // Nouvelle copie des statistiques : l'état fourni n'est jamais modifié.
   const nouvellesStats: Statistiques = { ...stats };
   const appliques: EffetDiffere[] = [];
   const restants: EffetDiffere[] = [];
+  let promesses = promessesInitiales;
   for (const effet of effetsDifferes) {
     // Règle d'échéance (étape 03C, point 3b) : « délai 12 = visible dans le
     // rapport 12 mois plus tard ». L'échéance est absolue (tour de programmation
@@ -795,9 +988,30 @@ export function appliquerEffetsDifferes(
       continue;
     }
     const { cle, delta } = effet.effet;
-    if (cle in nouvellesStats && typeof nouvellesStats[cle as keyof Statistiques] === 'number') {
+    if (cle === "credibilitePromesses" && promesses) {
+      promesses = {
+        ...promesses,
+        credibilite: borne(
+          promesses.credibilite + (effet.deltaCredibilite ?? delta),
+          0,
+          100,
+        ),
+      };
+      registre?.ajouter(
+        "credibilite",
+        effet.cause ?? "effet_differe",
+        effet.deltaCredibilite ?? delta,
+      );
+      appliques.push({ ...effet, applique: true });
+      continue;
+    }
+    if (
+      cle in nouvellesStats &&
+      typeof nouvellesStats[cle as keyof Statistiques] === "number"
+    ) {
       const avantEffet = nouvellesStats[cle as keyof Statistiques] as number;
-      const cible = (nouvellesStats[cle as keyof Statistiques] as number) + delta;
+      const cible =
+        (nouvellesStats[cle as keyof Statistiques] as number) + delta;
       // Bornes (étape 03C, point 3a) : on ne borne que les statistiques qui
       // ont des bornes (popularite, sante, etc.). Les statistiques sans bornes
       // (tresor, dette, pib…) ne sont pas bornées en max, seulement à 0 (l'argent
@@ -812,22 +1026,28 @@ export function appliquerEffetsDifferes(
       // Dette totale = dette locale + dette en devises (audit défaut 2) : un
       // effet sur une partie de la dette met à jour la dette totale (et un
       // effet sur la dette totale porte sur la dette locale).
-      if (cle === 'dette') {
-        nouvellesStats.detteLocale = nouvellesStats.dette - nouvellesStats.detteDevises;
-      } else if (cle === 'detteLocale' || cle === 'detteDevises') {
-        nouvellesStats.dette = nouvellesStats.detteLocale + nouvellesStats.detteDevises;
+      if (cle === "dette") {
+        nouvellesStats.detteLocale =
+          nouvellesStats.dette - nouvellesStats.detteDevises;
+      } else if (cle === "detteLocale" || cle === "detteDevises") {
+        nouvellesStats.dette =
+          nouvellesStats.detteLocale + nouvellesStats.detteDevises;
       }
       // Cause : effet différé (décision prise plus tôt, effet ce mois-ci).
       // La cause porte le nom de l'action (ex. « discours_nation »), pas un
       // nom générique (point 6 : « Discours à la nation » dans le rapport).
-      registre?.ajouter(cle, effet.cause ?? 'effet_differe', nouvellesStats[cle as keyof Statistiques] as number - avantEffet);
+      registre?.ajouter(
+        cle,
+        effet.cause ?? "effet_differe",
+        (nouvellesStats[cle as keyof Statistiques] as number) - avantEffet,
+      );
       // Nouveau objet (l'état fourni n'est jamais modifié).
       appliques.push({ ...effet, applique: true });
     } else {
       restants.push(effet);
     }
   }
-  return { stats: nouvellesStats, appliques, restants };
+  return { stats: nouvellesStats, appliques, restants, promesses };
 }
 
 /**
@@ -844,12 +1064,13 @@ export function validerBudget(
   budget: BudgetDetaille,
 ): { accepte: boolean; raison: string; etat?: GameState } {
   // Sans aucun changement en attente : aucun coût (bouton grisé dans l'UI).
-  const identique = JSON.stringify(budget) === JSON.stringify(etat.budget ?? budgetVide());
+  const identique =
+    JSON.stringify(budget) === JSON.stringify(etat.budget ?? budgetVide());
   if (identique) {
-    return { accepte: true, raison: '', etat: { ...etat } };
+    return { accepte: true, raison: "", etat: { ...etat } };
   }
   // La validation coûte 10 de capital politique (coût fixe, COUTS_ACTIONS).
-  const res = depenserCapital(etat, 'budget');
+  const res = depenserCapital(etat, "budget");
   if (!res.accepte) return res;
   // Choc de prix de la TVA/accises (plan §4c) : seulement la DIFFÉRENCE
   // avec le budget précédent (changer la Santé ne relance pas la TVA ;
@@ -857,15 +1078,21 @@ export function validerBudget(
   // l'efficacité des impôts du moteur (informel + corruption).
   const economie = economieDe(etat.pays);
   const efficaciteImpots =
-    (1 - economie.part_informel / INFORMEL_DIVISEUR) * (1 - etat.statistiques.corruption / 200);
+    (1 - economie.part_informel / INFORMEL_DIVISEUR) *
+    (1 - etat.statistiques.corruption / 200);
   const choc =
     chocPrixTvaAccises(etat.pays.id, etat.reperes, budget, efficaciteImpots) -
-    chocPrixTvaAccises(etat.pays.id, etat.reperes, etat.budget ?? budgetVide(), efficaciteImpots);
+    chocPrixTvaAccises(
+      etat.pays.id,
+      etat.reperes,
+      etat.budget ?? budgetVide(),
+      efficaciteImpots,
+    );
   const chocsPrix = [...(etat.chocsPrix ?? [])];
   if (Math.abs(choc) > 1e-9) chocsPrix.push({ valeur: choc, moisRestants: 12 });
   return {
     accepte: true,
-    raison: '',
+    raison: "",
     etat: {
       ...etat,
       capitalPolitique: res.capital,

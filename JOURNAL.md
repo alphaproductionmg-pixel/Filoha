@@ -1568,7 +1568,7 @@ La PR #19 reste ouverte vers `main`; **ne pas fusionner avant validation du prop
 
 ## Étape 10 — partie 1 (moteur) — 2026-12-11
 
-- Branche `arena/2a0e594b-filoha` fast-forwardée depuis `c8305b3beef774b440a48b638b51fff315094346`; `git merge-base HEAD origin/main` vaut ce commit avant les modifications.
+- Branche `arena/2a0e594b-filoha` synchronisée par le commit de fusion local `0968bac320a7a2e735199541c68ce410863429fe`, dont le parent `c8305b3beef774b440a48b638b51fff315094346` est `origin/main`. Vérification explicite : `git merge-base --is-ancestor origin/main HEAD` réussit; `git merge-base HEAD origin/main` vaut `c8305b3beef774b440a48b638b51fff315094346`.
 - Périmètre respecté : moteur, données, store, tests et documentation. Aucun fichier de `src/screens/`, `src/components/` ou `src/ui/` n’a été touché. L’écran Société reste pour la partie 2 après Apparence.
 - Données par pays avec sources/années : poids électoraux reproduits pour les 15 pays à ±0,05; écarts d’arrivée comparés pour MDG/FRA/ZAF/SAU; influences MDG/FRA/CHN/EGY/SAU/DEU; piliers normalisés MDG/FRA/CHN/MAR/SAU/EGY.
 - Fonctionnalités moteur : réactions sociales avec causes; réactions budgétaires appliquées une fois à l’adoption; réactions de lois recentrées sur les 7 groupes de population; réactions d’événements optionnelles; piliers, rue, grèves, répression, crédibilité et promesses; sauvegarde v10→v11; promesse électorale MDG échéance 2027-09.
@@ -1607,3 +1607,35 @@ Audit de non-régression `npm run verifier` : sans action, les résultats resten
 - Avertissement Vite non bloquant conservé sans optimisation : bundle JavaScript minifié de **652,07 kB** (>500 kB), conformément à la consigne.
 - Le contrôle écran a utilisé le navigateur Chromium de secours du dépôt après échec de téléchargement réseau du navigateur Playwright standard; les vérifications se sont toutes terminées avec succès.
 - `VERSION_ETAT = 11`; sauvegarde v10→v11 testée. Pas de fusion avant validation du propriétaire.
+
+### Corrections étape 10 P1 — audit rerun après correctifs, 2026-12-11
+
+- Rectification de la ligne d'ascendance : `0968bac` est le commit de fusion local, avec parent `c8305b3` (`origin/main`), et non un fast-forward. Contrôle exécuté : `git merge-base --is-ancestor origin/main HEAD` réussi; merge-base exact `c8305b3beef774b440a48b638b51fff315094346`.
+- Vérification intérimaire après correctifs et formatage : TypeScript OK; 399 tests ×3; build OK; audit de référence 15 pays × 10 ans identique; 3 fichiers protégés intacts; règles du dépôt OK; 482 clés FR/EN concordantes. 20 fichiers restent non committés. La séquence pré-push finale reste à refaire dans l'ordre prescrit.
+- Audit social rerun sur 10 graines × 120 mois × 15 pays, événements inactifs. Le scénario TVA est désormais créé par `validerBudget`, puis adopté par le vote budgétaire réel (`budgetReference.variationsImpots.tva = 5` vérifié au premier tour); il ne s'agit plus d'une hausse préchargée. La colonne pauvres donne leur satisfaction finale moyenne.
+- Le tableau social antérieur ci-dessus est supersédé par ces résultats recalculés après les corrections :
+
+| Pays | Répression : popularité / tensions / crédibilité; manifestations / grèves / crises; chute /10 | 3 promesses rompues : popularité / tensions / crédibilité; manifestations / grèves / crises; chute /10 | TVA +5 votée : popularité / tensions / crédibilité; satisfaction pauvres; manifestations / grèves / crises; chute /10 |
+|---|---|---|---|
+| MDG | 49,89 / 51,19 / 20; 0 / 0 / 0; 0/10 | 49,88 / 51,19 / 0; 0 / 0 / 0; 0/10 | 49,80 / 51,18 / 20; 46,86; 0 / 0 / 0; 0/10 |
+| FRA | 29,26 / 89,81 / 0; 58,30 / 2,60 / 1; 3/10 | 47,37 / 64,52 / 0; 12,40 / 0 / 0; 0/10 | 47,46 / 64,46 / 35; 48,44; 12,20 / 0 / 0; 0/10 |
+| USA | 48,52 / 43,07 / 45; 0 / 0 / 0; 0/10 | 48,46 / 43,09 / 0; 0 / 0 / 0; 0/10 | 48,42 / 43,08 / 45; 48,54; 0 / 0 / 0; 0/10 |
+| CHN | 50,36 / 21,75 / 60; 0 / 0 / 0; 0/10 | 50,34 / 21,80 / 15; 0 / 0 / 0; 0/10 | 50,26 / 21,79 / 60; 50,56; 0 / 0 / 0; 0/10 |
+| RUS | 47,69 / 19,22 / 45; 0 / 0 / 0; 0/10 | 47,68 / 19,23 / 0; 0 / 0 / 0; 0/10 | 47,67 / 19,21 / 45; 48,40; 0 / 0 / 0; 0/10 |
+| BRA | 49,24 / 48,92 / 35; 0 / 0 / 0; 0/10 | 49,22 / 48,96 / 0; 0 / 0 / 0; 0/10 | 49,07 / 48,92 / 35; 48,72; 0 / 0 / 0; 0/10 |
+| NGA | 48,77 / 45,28 / 20; 0 / 0 / 0; 0/10 | 48,75 / 45,29 / 0; 0 / 0 / 0; 0/10 | 48,75 / 45,27 / 20; 47,16; 0 / 0 / 0; 0/10 |
+| IND | 54,22 / 47,26 / 45; 0 / 0 / 0; 0/10 | 54,20 / 47,29 / 0; 0 / 0 / 0; 0/10 | 54,09 / 47,27 / 45; 54,71; 0 / 0 / 0; 0/10 |
+| DEU | 48,27 / 28,26 / 60; 0 / 0 / 0; 0/10 | 48,24 / 28,30 / 15; 0 / 0 / 0; 0/10 | 48,15 / 28,28 / 60; 48,85; 0 / 0 / 0; 0/10 |
+| JPN | 47,25 / 16,59 / 45; 0 / 0 / 0; 0/10 | 47,23 / 16,61 / 0; 0 / 0 / 0; 0/10 | 47,17 / 16,60 / 45; 47,64; 0 / 0 / 0; 0/10 |
+| ZAF | 19,51 / 90,51 / 1,50; 47,30 / 11,90 / 0,80; 0/10 | 45,14 / 61,50 / 0; 4,30 / 0 / 0; 0/10 | 45,11 / 61,48 / 25; 44,91; 3,80 / 0 / 0; 0/10 |
+| MAR | 50,24 / 36,86 / 45; 0 / 0 / 0; 0/10 | 50,22 / 36,88 / 0; 0 / 0 / 0; 0/10 | 50,09 / 36,88 / 45; 50,08; 0 / 0 / 0; 0/10 |
+| EGY | 50,39 / 23,79 / 35; 0 / 0 / 0; 0/10 | 50,37 / 23,80 / 0; 0 / 0 / 0; 0/10 | 50,30 / 23,79 / 35; 51,02; 0 / 0 / 0; 0/10 |
+| SAU | 50,41 / 12,63 / 55; 0 / 0 / 0; 0/10 | 50,38 / 12,68 / 10; 0 / 0 / 0; 0/10 | 50,34 / 12,59 / 55; 51,99; 0 / 0 / 0; 0/10 |
+| ARG | 41,14 / 70,63 / 12; 27,40 / 5,90 / 0,30; 2/10 | 48,49 / 58,66 / 0; 1,20 / 0 / 0; 0/10 | 48,35 / 58,59 / 20; 48,38; 0,80 / 0 / 0; 0/10 |
+
+- Départs des 11 pays hors MDG/FRA/USA/CHN, seed 4100 : RUS 56,00 / tensions 19,00 / armée 61,05 / satisfaction pauvres 56,73 / police 80; BRA 56,00 / 49,00 / 51,25 / 55,66 / 45; NGA 56,00 / 46,00 / 53,15 / 54,41 / 40; IND 56,00 / 49,00 / 55,05 / 56,62 / 55; DEU 56,00 / 28,00 / 44,80 / 56,70 / 85; JPN 56,00 / 16,00 / 47,65 / 56,48 / 85; ZAF 56,00 / 61,00 / 44,25 / 55,80 / 50; MAR 56,00 / 37,00 / 48,10 / 55,98 / 75; EGY 56,00 / 25,00 / 63,75 / 56,72 / 70; SAU 56,00 / 13,00 / 57,75 / 57,65 / 85; ARG 56,00 / 61,00 / 43,35 / 56,03 / 55. Ordre des champs après pays : popularité / tensions / soutien armée / satisfaction des pauvres / loyauté policière.
+- Rue sans action, 30 graines × 120 mois : MDG 0 manifestation/0 grève; FRA 300/0; USA 0/0; CHN 0/0; RUS 0/0; BRA 0/0; NGA 0/0; IND 0/0; DEU 0/0; JPN 0/0; ZAF 86/0; MAR 0/0; EGY 0/0; SAU 0/0; ARG 19/0. DEU/JPN n'ont pas plus de manifestations que FRA/ARG.
+- Audit P9 en partie entière : aucun risque brut de coup positif détecté pour FRA/DEU/JPN/USA avec soutien de l'armée ≥30. Test de seuil forcé (risque brut positif) : FRA rôle 3, brut 0,159 → 0; DEU rôle 2, 0,117 → 0; JPN rôle 1, 0,153 → 0; USA rôle 2, 0,117 → 0; toutes avec soutien artificiellement fixé à 40. Le code n'a plus de liste de pays.
+- Résultats à surveiller : le scénario « répression dès que possible » produit 3 renversements sur 10 en FRA et 2/10 en ARG; ne pas masquer ce résultat. Satisfaction moyenne des pauvres sous TVA+5 : minimum 44,91 (ZAF), maximum 54,71 (IND).
+- Séquence pré-push finale, dans l'ordre : `npm run verifier` réussi (399 tests ×3; TypeScript/build/audit référence/protections/traductions OK; seuls les 21 fichiers attendus sont non committés). Puis `npm run build && python3 scripts/verifier_ecran.py` réussi aux trois tailles 320×568, 360×640 et 412×915 : icônes 23/23, 23 boutons testés, zéro erreur JS; avertissement du bundle 654,47 kB conservé sans optimisation. Enfin `python3 scripts/test_evenement_mdg.py` réussi : événement ouvert, choix effectué, carte fermée, temps repris et 24 mois atteints.
+- Environnement navigateur : `playwright` Python installé; le téléchargement Playwright standard a échoué par réseau, le navigateur Chromium de secours prescrit par le dépôt a été installé. Le processus Vite preview orphelin du contrôle écran a été arrêté avant le test MDG; le test MDG s'est terminé avec succès.

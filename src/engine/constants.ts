@@ -558,6 +558,8 @@ export const COUTS_ACTIONS: Record<string, number> = {
   revision_constitutionnelle: 50,
   /** Etape 05 : valider un budget (cout fixe, sans multiplicateur de niveau). */
   budget: 10,
+  /** Réprimer une manifestation ou une grève (étape 10 §7). */
+  reprimer: 20,
 };
 
 /** Retrouve le coût d'une action en capital politique. */

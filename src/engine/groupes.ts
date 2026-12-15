@@ -1,94 +1,312 @@
-import { DONNEES_GROUPES, GROUPES_INFLUENCE, GROUPES_POPULATION, calculerPoidsGroupes, type IdGroupe } from '../data/groupes';
-import { profilPaysParId } from '../data/profils';
-import type { GameState } from './types';
-import type { Statistiques } from './types';
-import type { RegistreCauses } from './causes';
-import { borne } from './helpers';
+import {
+  DONNEES_GROUPES,
+  GROUPES_INFLUENCE,
+  GROUPES_POPULATION,
+  calculerPoidsGroupes,
+} from "../data/groupes";
+import { profilPaysParId } from "../data/profils";
+import type {
+  EtatGroupe,
+  EtatGroupes,
+  GameState,
+  IdGroupe,
+  Statistiques,
+} from "./types";
+import type { RegistreCauses } from "./causes";
+import { borne } from "./helpers";
 
-export interface GroupeEtat { satisfaction:number; poidsElectoral:number; influence:number; ecartDepart:number; reactions:Record<string,number>; }
-export interface EtatGroupes { groupes:Record<string,GroupeEtat>; }
-const bornes=(v:number)=>borne(v,0,100);
-export function initialiserGroupes(paysId:string,stats:Pick<Statistiques,'chomage'|'popularite'|'soutienParlement'>,profil=profilPaysParId(paysId)) : EtatGroupes {
- if(!profil||!DONNEES_GROUPES[paysId])throw new Error(`profil_groupes_absent:${paysId}`);
- const poid=calculerPoidsGroupes(paysId,profil,stats);
- const groupes={} as Record<string,GroupeEtat>;
- for(const id of [...GROUPES_POPULATION,...GROUPES_INFLUENCE]){
-  const ecart=poid.ecartDepart[id]??0, influence=poid.influence[id]??0;
-  groupes[id]={satisfaction:bornes(stats.popularite+ecart),poidsElectoral:poid.poidsElectoral[id]??0,influence,ecartDepart:ecart,reactions:{}};
- }
- return {groupes};
+export type { EtatGroupe, EtatGroupes, IdGroupe } from "./types";
+const bornerSatisfaction = (valeur: number): number => borne(valeur, 0, 100);
+
+/**
+ * Initialise les groupes : satisfaction = popularité + écart de départ, bornée 0–100;
+ * les poids/influences viennent des données nationales. Plan étape 10, §3 : établir
+ * les sept groupes électoraux et quatre groupes d'influence propres au pays.
+ */
+export function initialiserGroupes(
+  paysId: string,
+  statistiques: Pick<
+    Statistiques,
+    "chomage" | "popularite" | "soutienParlement"
+  >,
+  profil = profilPaysParId(paysId),
+): EtatGroupes {
+  if (!profil || !DONNEES_GROUPES[paysId])
+    throw new Error(`profil_groupes_absent:${paysId}`);
+  const poids = calculerPoidsGroupes(paysId, profil, statistiques);
+  const groupes = {} as Record<IdGroupe, EtatGroupe>;
+
+  for (const id of [...GROUPES_POPULATION, ...GROUPES_INFLUENCE]) {
+    const ecartDepart = poids.ecartDepart[id] ?? 0;
+    groupes[id] = {
+      satisfaction: bornerSatisfaction(statistiques.popularite + ecartDepart),
+      poidsElectoral: poids.poidsElectoral[id] ?? 0,
+      influence: poids.influence[id] ?? 0,
+      ecartDepart,
+      reactions: {},
+    };
+  }
+  return { groupes };
 }
-/** Ajoute une réaction nommée et bornée par source à une jauge sociale. */
-export function ajouterReaction(etat:GameState,groupe:IdGroupe,valeur:number,cause:string):GameState {
- const source=etat.groupes;if(!source||!source.groupes[groupe]||!Number.isFinite(valeur))return etat;
- const g=source.groupes[groupe], ancien=g.reactions[cause]??0;
-  const reaction= cause.startsWith('loi:') ? valeur : borne(valeur,-10,10);
-  return {...etat,groupes:{...source,groupes:{...source.groupes,[groupe]:{...g,reactions:{...g.reactions,[cause]:borne(ancien+reaction,-100,100)}}}}};
+
+/**
+ * Ajoute/remplace une réaction nommée : nouvelles valeurs bornées ±10, cumulées
+ * par cause dans ±100 (les réactions de loi gardent leur amplitude calculée).
+ * Plan étape 10, §4 : rendre chaque décision sociale traçable dans le temps.
+ */
+export function ajouterReaction(
+  etat: GameState,
+  groupe: IdGroupe,
+  valeur: number,
+  cause: string,
+): GameState {
+  const etatGroupes = etat.groupes;
+  const groupeEtat = etatGroupes?.groupes[groupe];
+  if (!etatGroupes || !groupeEtat || !Number.isFinite(valeur)) return etat;
+
+  const ancienneReaction = groupeEtat.reactions[cause] ?? 0;
+  const nouvelleReaction = cause.startsWith("loi:")
+    ? valeur
+    : borne(valeur, -10, 10);
+  return {
+    ...etat,
+    groupes: {
+      ...etatGroupes,
+      groupes: {
+        ...etatGroupes.groupes,
+        [groupe]: {
+          ...groupeEtat,
+          reactions: {
+            ...groupeEtat.reactions,
+            [cause]: borne(ancienneReaction + nouvelleReaction, -100, 100),
+          },
+        },
+      },
+    },
+  };
 }
-export function appliquerReactions(etat:GameState,entries:{groupe:IdGroupe;valeur:number;cause:string}[]):GameState{
- return entries.reduce((e,x)=>ajouterReaction(e,x.groupe,x.valeur,x.cause),etat);
+
+/** Applique une série de réactions sociales avec leur cause (§4). */
+export function appliquerReactions(
+  etat: GameState,
+  entrees: Array<{ groupe: IdGroupe; valeur: number; cause: string }>,
+): GameState {
+  return entrees.reduce(
+    (courant, entree) =>
+      ajouterReaction(courant, entree.groupe, entree.valeur, entree.cause),
+    etat,
+  );
 }
-function moyenneReaction(groups:EtatGroupes):number {
- return GROUPES_POPULATION.reduce((sum,id)=>{
-  const g=groups.groupes[id];return sum+g.poidsElectoral*Object.values(g.reactions).reduce((a,b)=>a+b,0)/100;
- },0);
+
+function moyenneReaction(etat: EtatGroupes): number {
+  return GROUPES_POPULATION.reduce((somme, id) => {
+    const groupe = etat.groupes[id];
+    const totalReactions = Object.values(groupe.reactions).reduce(
+      (total, valeur) => total + valeur,
+      0,
+    );
+    return somme + (groupe.poidsElectoral * totalReactions) / 100;
+  }, 0);
 }
-/** Décroissance mensuelle, satisfaction, moyenne électorale et registre de causes. */
-export function decroitreReactions(ancien:EtatGroupes):EtatGroupes{
- const groupes={} as Record<string,GroupeEtat>;
- for(const id of [...GROUPES_POPULATION,...GROUPES_INFLUENCE]){
-  const old=ancien.groupes[id], reactions=Object.fromEntries(Object.entries(old.reactions).map(([k,v])=>[k,v*.95]));
-  groupes[id]={...old,reactions};
- }
- return {groupes};
+
+/**
+ * Applique réaction(t+1) = réaction(t) × 0,95, cause par cause.
+ * Plan étape 10, §4 : les effets politiques des groupes s'estompent de 5 % par mois.
+ */
+export function decroitreReactions(ancien: EtatGroupes): EtatGroupes {
+  const groupes = {} as Record<IdGroupe, EtatGroupe>;
+  for (const id of [...GROUPES_POPULATION, ...GROUPES_INFLUENCE]) {
+    const groupe = ancien.groupes[id];
+    const reactions = Object.fromEntries(
+      Object.entries(groupe.reactions).map(([cause, valeur]) => [
+        cause,
+        valeur * 0.95,
+      ]),
+    );
+    groupes[id] = { ...groupe, reactions };
+  }
+  return { groupes };
 }
-export function actualiserGroupes(stats:Statistiques,courant:EtatGroupes,registre:RegistreCauses,avant:EtatGroupes=courant):{groupes:EtatGroupes;stats:Statistiques}{
- const groupes={groupes:{} as Record<string,GroupeEtat>};
- for(const id of [...GROUPES_POPULATION,...GROUPES_INFLUENCE]){
-  const current=courant.groupes[id];
-  groupes.groupes[id]={...current,reactions:{...current.reactions},satisfaction:current.satisfaction};
- }
- const avantMoyenne=moyenneReaction(avant),apresMoyenne=moyenneReaction(groupes);
- const deltaPop=apresMoyenne-avantMoyenne;
- const oldPop=stats.popularite;stats.popularite=bornes(oldPop+deltaPop);
- // Chaque réaction/effacement garde sa cause d'origine dans le registre.
- const causeIds=new Set<string>();
- for(const id of GROUPES_POPULATION){for(const c of Object.keys(avant.groupes[id].reactions))causeIds.add(c);for(const c of Object.keys(groupes.groupes[id].reactions))causeIds.add(c);}
- for(const cause of causeIds){
-  const poids=GROUPES_POPULATION.reduce((sum,id)=>sum+avant.groupes[id].poidsElectoral*((groupes.groupes[id].reactions[cause]??0)-(avant.groupes[id].reactions[cause]??0))/100,0);
-  if(poids)registre.ajouter('popularite',cause,poids);
- }
- if(stats.popularite!==oldPop+deltaPop)registre.ajouter('popularite','groupe:limite',stats.popularite-oldPop-deltaPop);
- for(const id of [...GROUPES_POPULATION,...GROUPES_INFLUENCE]){
-  const g=groupes.groupes[id];
-  g.satisfaction=bornes(stats.popularite+g.ecartDepart+Object.values(g.reactions).reduce((a,b)=>a+b,0));
- }
- return {groupes,stats};
+
+/**
+ * Actualise la popularité par Σ(poids électoral × variation de réaction / 100),
+ * puis satisfaction = popularité + écart de départ + réactions (bornes 0–100).
+ * Plan étape 10, §4 : synchroniser les groupes et expliquer la variation mensuelle.
+ */
+export function actualiserGroupes(
+  statistiques: Statistiques,
+  courant: EtatGroupes,
+  registre: RegistreCauses,
+  avant: EtatGroupes = courant,
+): { groupes: EtatGroupes; stats: Statistiques } {
+  const groupes: EtatGroupes = { groupes: {} as Record<IdGroupe, EtatGroupe> };
+  for (const id of [...GROUPES_POPULATION, ...GROUPES_INFLUENCE]) {
+    const groupe = courant.groupes[id];
+    groupes.groupes[id] = { ...groupe, reactions: { ...groupe.reactions } };
+  }
+
+  const moyenneAvant = moyenneReaction(avant);
+  const moyenneApres = moyenneReaction(groupes);
+  const deltaPopularite = moyenneApres - moyenneAvant;
+  const populariteAvant = statistiques.popularite;
+  statistiques.popularite = bornerSatisfaction(
+    populariteAvant + deltaPopularite,
+  );
+
+  const causes = new Set<string>();
+  for (const id of GROUPES_POPULATION) {
+    for (const cause of Object.keys(avant.groupes[id].reactions))
+      causes.add(cause);
+    for (const cause of Object.keys(groupes.groupes[id].reactions))
+      causes.add(cause);
+  }
+  for (const cause of causes) {
+    const contribution = GROUPES_POPULATION.reduce((somme, id) => {
+      const ancienne = avant.groupes[id].reactions[cause] ?? 0;
+      const nouvelle = groupes.groupes[id].reactions[cause] ?? 0;
+      return (
+        somme + (avant.groupes[id].poidsElectoral * (nouvelle - ancienne)) / 100
+      );
+    }, 0);
+    registre.ajouter("popularite", cause, contribution);
+  }
+  if (statistiques.popularite !== populariteAvant + deltaPopularite) {
+    registre.ajouter(
+      "popularite",
+      "groupe:limite",
+      statistiques.popularite - populariteAvant - deltaPopularite,
+    );
+  }
+
+  for (const id of [...GROUPES_POPULATION, ...GROUPES_INFLUENCE]) {
+    const groupe = groupes.groupes[id];
+    const sommeReactions = Object.values(groupe.reactions).reduce(
+      (somme, valeur) => somme + valeur,
+      0,
+    );
+    groupe.satisfaction = bornerSatisfaction(
+      statistiques.popularite + groupe.ecartDepart + sommeReactions,
+    );
+  }
+  return { groupes, stats: statistiques };
 }
-export function reactionsPonderees(etat:EtatGroupes):number{return moyenneReaction(etat);}
-/** Effet médiatique d’un scandale; réutilisable par les événements et les ministres. */
-export function appliquerScandale(etat:GameState,registre:RegistreCauses,cause='scandale'):GameState{
- const influence=etat.groupes?.groupes.medias.influence??50,avant=etat.statistiques.popularite;
- const popularite=borne(avant-avant*(.5+influence/100),0,100);
- registre.ajouter('popularite',cause,popularite-avant);
- return {...etat,statistiques:{...etat.statistiques,popularite}};
+
+/**
+ * Renvoie Σ(poids électoral × somme des réactions du groupe / 100).
+ * Plan étape 10, §4 : exposer le delta total produit par le système social.
+ */
+export function reactionsPonderees(etat: EtatGroupes): number {
+  return moyenneReaction(etat);
 }
-export function reactionsBudget(ancien:GameState['budget'],nouveau:GameState['budget']):Array<{groupe:IdGroupe;valeur:number;cause:string}>{
- const out:Array<{groupe:IdGroupe;valeur:number;cause:string}>=[];
- const delta=(section:'variationsPostes'|'variationsImpots',key:string)=>(nouveau[section] as Record<string,number>)[key]-(ancien[section] as Record<string,number>)[key];
- const add=(groupe:IdGroupe,value:number,cause:string)=>{if(value)out.push({groupe,valeur:borne(value,-10,10),cause});};
- add('pauvres',delta('variationsPostes','sante')/5,'budget:sante');add('jeunes',delta('variationsPostes','education')/5,'budget:education');
- add('armee',delta('variationsPostes','defense')/5,'budget:defense');const social=delta('variationsPostes','social')/5;
- add('pauvres',social,'budget:social');add('agriculteurs',social,'budget:social');
- add('riches',-delta('variationsImpots','ir')/5,'budget:ir');add('pauvres',-delta('variationsImpots','tva')/5,'budget:tva');
- return out;
+
+/**
+ * Applique Δpopularité = perte × (0,5 + influence médias / 100), avec bornes
+ * de popularité et inscription de la cause au registre. Plan étape 10, §8 :
+ * préparer l'effet de scandale sans le brancher aux événements avant l'étape 08.
+ */
+export function appliquerScandale(
+  etat: GameState,
+  registre: RegistreCauses,
+  perte: number,
+  cause: string,
+): GameState {
+  const influenceMedias = etat.groupes?.groupes.medias.influence ?? 50;
+  const variation = perte * (0.5 + influenceMedias / 100);
+  const anciennePopularite = etat.statistiques.popularite;
+  const popularite = bornerSatisfaction(anciennePopularite + variation);
+  registre.ajouter("popularite", cause, popularite - anciennePopularite);
+  return { ...etat, statistiques: { ...etat.statistiques, popularite } };
 }
-export function reactionsLoi(reactions:Record<string,number>,groups:EtatGroupes):Array<{groupe:IdGroupe;valeur:number;cause:string}>{
- const raw=Object.entries(reactions).map(([g,v])=>[g as IdGroupe,v*5] as const);
- const mean=raw.filter(([g])=>GROUPES_POPULATION.includes(g as never)).reduce((s,[g,v])=>s+(groups.groupes[g]?.poidsElectoral??0)*v/100,0);
- return raw.map(([g,v])=>({groupe:g,valeur:GROUPES_POPULATION.includes(g as never)?v-mean:v,cause:'loi'}));
+
+/**
+ * Calcule les réactions du delta budgétaire ÷ 5 (TVA et IR inversés), bornées
+ * ±10, et ne produit rien si le budget n'a pas changé. Plan étape 10, §4/P7 :
+ * appliquer les réactions seulement à l'adoption, une fois, sans doublonner les lois.
+ */
+export function reactionsBudget(
+  ancien: GameState["budget"],
+  nouveau: GameState["budget"],
+): Array<{ groupe: IdGroupe; valeur: number; cause: string }> {
+  const reactions: Array<{ groupe: IdGroupe; valeur: number; cause: string }> =
+    [];
+  const deltaPoste = (
+    cle: keyof GameState["budget"]["variationsPostes"],
+  ): number => nouveau.variationsPostes[cle] - ancien.variationsPostes[cle];
+  const deltaImpot = (
+    cle: keyof GameState["budget"]["variationsImpots"],
+  ): number => nouveau.variationsImpots[cle] - ancien.variationsImpots[cle];
+  const ajouter = (groupe: IdGroupe, valeur: number, cause: string): void => {
+    if (valeur !== 0)
+      reactions.push({ groupe, valeur: borne(valeur, -10, 10), cause });
+  };
+
+  ajouter("pauvres", deltaPoste("sante") / 5, "budget:sante");
+  ajouter("jeunes", deltaPoste("education") / 5, "budget:education");
+  ajouter("armee", deltaPoste("defense") / 5, "budget:defense");
+  const variationSociale = deltaPoste("social") / 5;
+  ajouter("pauvres", variationSociale, "budget:social");
+  ajouter("agriculteurs", variationSociale, "budget:social");
+  ajouter("riches", -deltaImpot("ir") / 5, "budget:ir");
+  ajouter("pauvres", -deltaImpot("tva") / 5, "budget:tva");
+  return reactions;
 }
-export function registreEvenementGroupes(effets?:Record<string,number>):Array<{groupe:IdGroupe;valeur:number;cause:string}>{
- if(!effets)return [];
- return Object.entries(effets).filter(([k])=>GROUPES_POPULATION.includes(k as never)||GROUPES_INFLUENCE.includes(k as never)).map(([groupe,valeur])=>({groupe:groupe as IdGroupe,valeur:borne(valeur,-10,10),cause:'evenement'}));
+
+/**
+ * Convertit la réaction de loi × 5 puis soustrait sa moyenne pondérée électorale
+ * aux groupes de population; les groupes d'influence gardent leur réaction brute.
+ * Plan étape 10, §4 : une loi redistribue le soutien sans bonus global artificiel.
+ */
+export function reactionsLoi(
+  reactions: Record<string, number>,
+  groupes: EtatGroupes,
+): Array<{ groupe: IdGroupe; valeur: number; cause: string }> {
+  const brutes = Object.entries(reactions).map(
+    ([groupe, valeur]) => [groupe as IdGroupe, valeur * 5] as const,
+  );
+  const moyenne = brutes
+    .filter(([groupe]) =>
+      GROUPES_POPULATION.includes(
+        groupe as (typeof GROUPES_POPULATION)[number],
+      ),
+    )
+    .reduce(
+      (somme, [groupe, valeur]) =>
+        somme + ((groupes.groupes[groupe]?.poidsElectoral ?? 0) * valeur) / 100,
+      0,
+    );
+  return brutes.map(([groupe, valeur]) => ({
+    groupe,
+    valeur: GROUPES_POPULATION.includes(
+      groupe as (typeof GROUPES_POPULATION)[number],
+    )
+      ? valeur - moyenne
+      : valeur,
+    cause: "loi",
+  }));
+}
+
+/**
+ * Filtre les impacts d'événement aux groupes connus et borne chaque valeur à ±10.
+ * Plan étape 10, §4 : accepter des effets sociaux optionnels, sans imposer de
+ * schéma obligatoire aux événements déjà existants.
+ */
+export function registreEvenementGroupes(
+  effets?: Record<string, number>,
+): Array<{ groupe: IdGroupe; valeur: number; cause: string }> {
+  if (!effets) return [];
+  return Object.entries(effets)
+    .filter(
+      ([groupe]) =>
+        GROUPES_POPULATION.includes(
+          groupe as (typeof GROUPES_POPULATION)[number],
+        ) ||
+        GROUPES_INFLUENCE.includes(
+          groupe as (typeof GROUPES_INFLUENCE)[number],
+        ),
+    )
+    .map(([groupe, valeur]) => ({
+      groupe: groupe as IdGroupe,
+      valeur: borne(valeur, -10, 10),
+      cause: "evenement",
+    }));
 }
