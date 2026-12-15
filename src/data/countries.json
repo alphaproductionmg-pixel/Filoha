@@ -1,0 +1,434 @@
+[
+  {
+    "id": "MDG",
+    "nom": {
+      "fr": "Madagascar",
+      "en": "Madagascar"
+    },
+    "drapeau": "flags/mdg.svg",
+    "continent": "afrique",
+    "population": 31400000,
+    "pib_milliards": 19,
+    "croissance": 4.0,
+    "dette_pourcent_pib": 47.7,
+    "inflation": 7,
+    "chomage": 2,
+    "corruption": 75,
+    "regime": "republique_semi_presidentielle",
+    "duree_mandat": 5,
+    "puissance_militaire": 15,
+    "ressources": [
+      "vanille",
+      "nickel",
+      "graphite",
+      "tourisme"
+    ],
+    "allies": [
+      "FRA"
+    ],
+    "difficulte": "difficile",
+    "croissance_potentielle": 4.0
+  },
+  {
+    "id": "FRA",
+    "nom": {
+      "fr": "France",
+      "en": "France"
+    },
+    "drapeau": "flags/fra.svg",
+    "continent": "europe",
+    "population": 68900000,
+    "pib_milliards": 3383,
+    "croissance": 1.1,
+    "dette_pourcent_pib": 115.5,
+    "inflation": 2.4,
+    "chomage": 7.7,
+    "corruption": 34,
+    "regime": "republique_semi_presidentielle",
+    "duree_mandat": 5,
+    "puissance_militaire": 45,
+    "ressources": [
+      "tourisme",
+      "aeronautique",
+      "agriculture",
+      "nucleaire"
+    ],
+    "allies": [
+      "DEU",
+      "USA"
+    ],
+    "difficulte": "normal",
+    "croissance_potentielle": 1.3
+  },
+  {
+    "id": "USA",
+    "nom": {
+      "fr": "États-Unis",
+      "en": "United States"
+    },
+    "drapeau": "flags/usa.svg",
+    "continent": "amerique_nord",
+    "population": 341900000,
+    "pib_milliards": 30861,
+    "croissance": 2.0,
+    "dette_pourcent_pib": 124.4,
+    "inflation": 3.0,
+    "chomage": 4.3,
+    "corruption": 36,
+    "regime": "republique_presidentielle",
+    "duree_mandat": 4,
+    "puissance_militaire": 100,
+    "ressources": [
+      "technologies",
+      "petrole",
+      "agriculture",
+      "finance"
+    ],
+    "allies": [
+      "FRA",
+      "DEU",
+      "JPN"
+    ],
+    "difficulte": "facile",
+    "croissance_potentielle": 2.0
+  },
+  {
+    "id": "CHN",
+    "nom": {
+      "fr": "Chine",
+      "en": "China"
+    },
+    "drapeau": "flags/chn.svg",
+    "continent": "asie",
+    "population": 1404900000,
+    "pib_milliards": 19626,
+    "croissance": 4.8,
+    "dette_pourcent_pib": 98.6,
+    "inflation": 0.5,
+    "chomage": 5.1,
+    "corruption": 57,
+    "regime": "parti_unique",
+    "duree_mandat": 0,
+    "puissance_militaire": 95,
+    "ressources": [
+      "industrie",
+      "terres_rares",
+      "technologies",
+      "agriculture"
+    ],
+    "allies": [],
+    "difficulte": "normal",
+    "croissance_potentielle": 4.2
+  },
+  {
+    "id": "RUS",
+    "nom": {
+      "fr": "Russie",
+      "en": "Russia"
+    },
+    "drapeau": "flags/rus.svg",
+    "continent": "europe",
+    "population": 144000000,
+    "pib_milliards": 2572,
+    "croissance": 1.2,
+    "dette_pourcent_pib": 16.6,
+    "inflation": 8.5,
+    "chomage": 2.2,
+    "corruption": 78,
+    "regime": "republique_presidentielle",
+    "duree_mandat": 6,
+    "puissance_militaire": 90,
+    "ressources": [
+      "petrole",
+      "gaz",
+      "armement",
+      "cereales"
+    ],
+    "allies": [],
+    "difficulte": "difficile",
+    "croissance_potentielle": 1.5
+  },
+  {
+    "id": "BRA",
+    "nom": {
+      "fr": "Brésil",
+      "en": "Brazil"
+    },
+    "drapeau": "flags/bra.svg",
+    "continent": "amerique_sud",
+    "population": 213400000,
+    "pib_milliards": 2280,
+    "croissance": 3.0,
+    "dette_pourcent_pib": 93.3,
+    "inflation": 4.5,
+    "chomage": 6.0,
+    "corruption": 65,
+    "regime": "republique_presidentielle",
+    "duree_mandat": 4,
+    "puissance_militaire": 40,
+    "ressources": [
+      "agriculture",
+      "petrole",
+      "minerai_de_fer",
+      "ethanol"
+    ],
+    "allies": [],
+    "difficulte": "normal",
+    "croissance_potentielle": 2.0
+  },
+  {
+    "id": "NGA",
+    "nom": {
+      "fr": "Nigéria",
+      "en": "Nigeria"
+    },
+    "drapeau": "flags/nga.svg",
+    "continent": "afrique",
+    "population": 237600000,
+    "pib_milliards": 290,
+    "croissance": 3.0,
+    "dette_pourcent_pib": 36.1,
+    "inflation": 20,
+    "chomage": 4.3,
+    "corruption": 74,
+    "regime": "republique_presidentielle",
+    "duree_mandat": 4,
+    "puissance_militaire": 30,
+    "ressources": [
+      "petrole",
+      "gaz_naturel",
+      "agriculture"
+    ],
+    "allies": [],
+    "difficulte": "difficile",
+    "croissance_potentielle": 3.2
+  },
+  {
+    "id": "IND",
+    "nom": {
+      "fr": "Inde",
+      "en": "India"
+    },
+    "drapeau": "flags/ind.svg",
+    "continent": "asie",
+    "population": 1463900000,
+    "pib_milliards": 3909,
+    "croissance": 6.6,
+    "dette_pourcent_pib": 84.3,
+    "inflation": 4.5,
+    "chomage": 5.0,
+    "corruption": 61,
+    "regime": "republique_parlementaire",
+    "duree_mandat": 5,
+    "puissance_militaire": 85,
+    "ressources": [
+      "technologies",
+      "agriculture",
+      "charbon",
+      "textile"
+    ],
+    "allies": [],
+    "difficulte": "normal",
+    "croissance_potentielle": 5.8
+  },
+  {
+    "id": "DEU",
+    "nom": {
+      "fr": "Allemagne",
+      "en": "Germany"
+    },
+    "drapeau": "flags/deu.svg",
+    "continent": "europe",
+    "population": 83500000,
+    "pib_milliards": 5116,
+    "croissance": 0.5,
+    "dette_pourcent_pib": 62.7,
+    "inflation": 2.4,
+    "chomage": 3.8,
+    "corruption": 23,
+    "regime": "republique_parlementaire",
+    "duree_mandat": 4,
+    "puissance_militaire": 35,
+    "ressources": [
+      "automobile",
+      "industrie",
+      "chimie",
+      "energies_renouvelables"
+    ],
+    "allies": [
+      "FRA",
+      "USA"
+    ],
+    "difficulte": "facile",
+    "croissance_potentielle": 1.1
+  },
+  {
+    "id": "JPN",
+    "nom": {
+      "fr": "Japon",
+      "en": "Japan"
+    },
+    "drapeau": "flags/jpn.svg",
+    "continent": "asie",
+    "population": 123300000,
+    "pib_milliards": 4453,
+    "croissance": 1.2,
+    "dette_pourcent_pib": 204.8,
+    "inflation": 2.5,
+    "chomage": 2.5,
+    "corruption": 29,
+    "regime": "monarchie_parlementaire",
+    "duree_mandat": 0,
+    "puissance_militaire": 50,
+    "ressources": [
+      "technologies",
+      "robotique",
+      "automobile"
+    ],
+    "allies": [
+      "USA"
+    ],
+    "difficulte": "normal",
+    "croissance_potentielle": 0.7
+  },
+  {
+    "id": "ZAF",
+    "nom": {
+      "fr": "Afrique du Sud",
+      "en": "South Africa"
+    },
+    "drapeau": "flags/zaf.svg",
+    "continent": "afrique",
+    "population": 63100000,
+    "pib_milliards": 427,
+    "croissance": 1.0,
+    "dette_pourcent_pib": 78.4,
+    "inflation": 4.5,
+    "chomage": 32.4,
+    "corruption": 59,
+    "regime": "republique_parlementaire",
+    "duree_mandat": 5,
+    "puissance_militaire": 30,
+    "ressources": [
+      "or",
+      "platine",
+      "charbon",
+      "minerai_de_fer"
+    ],
+    "allies": [],
+    "difficulte": "difficile",
+    "croissance_potentielle": 1.5
+  },
+  {
+    "id": "MAR",
+    "nom": {
+      "fr": "Maroc",
+      "en": "Morocco"
+    },
+    "drapeau": "flags/mar.svg",
+    "continent": "afrique",
+    "population": 37700000,
+    "pib_milliards": 184,
+    "croissance": 3.5,
+    "dette_pourcent_pib": 66.6,
+    "inflation": 2.0,
+    "chomage": 13.0,
+    "corruption": 61,
+    "regime": "monarchie_constitutionnelle",
+    "duree_mandat": 0,
+    "puissance_militaire": 30,
+    "ressources": [
+      "phosphates",
+      "tourisme",
+      "textile",
+      "agriculture"
+    ],
+    "allies": [],
+    "difficulte": "normal",
+    "croissance_potentielle": 3.5
+  },
+  {
+    "id": "EGY",
+    "nom": {
+      "fr": "Égypte",
+      "en": "Egypt"
+    },
+    "drapeau": "flags/egy.svg",
+    "continent": "afrique",
+    "population": 107900000,
+    "pib_milliards": 365,
+    "croissance": 4.0,
+    "dette_pourcent_pib": 86.8,
+    "inflation": 13,
+    "chomage": 7.3,
+    "corruption": 70,
+    "regime": "republique_presidentielle",
+    "duree_mandat": 6,
+    "puissance_militaire": 55,
+    "ressources": [
+      "tourisme",
+      "canal_de_suez",
+      "petrole",
+      "gaz"
+    ],
+    "allies": [],
+    "difficulte": "difficile",
+    "croissance_potentielle": 4.0
+  },
+  {
+    "id": "SAU",
+    "nom": {
+      "fr": "Arabie Saoudite",
+      "en": "Saudi Arabia"
+    },
+    "drapeau": "flags/sau.svg",
+    "continent": "asie",
+    "population": 36000000,
+    "pib_milliards": 1274,
+    "croissance": 4.0,
+    "dette_pourcent_pib": 31.8,
+    "inflation": 1.7,
+    "chomage": 3.2,
+    "corruption": 43,
+    "regime": "monarchie_absolue",
+    "duree_mandat": 0,
+    "puissance_militaire": 65,
+    "ressources": [
+      "petrole",
+      "gaz",
+      "investissements",
+      "tourisme_religieux"
+    ],
+    "allies": [],
+    "difficulte": "facile",
+    "croissance_potentielle": 2.7
+  },
+  {
+    "id": "ARG",
+    "nom": {
+      "fr": "Argentine",
+      "en": "Argentina"
+    },
+    "drapeau": "flags/arg.svg",
+    "continent": "amerique_sud",
+    "population": 47500000,
+    "pib_milliards": 684,
+    "croissance": 2.5,
+    "dette_pourcent_pib": 80.1,
+    "inflation": 25,
+    "chomage": 7.4,
+    "corruption": 64,
+    "regime": "republique_presidentielle",
+    "duree_mandat": 4,
+    "puissance_militaire": 25,
+    "ressources": [
+      "soja",
+      "petrole",
+      "lithium",
+      "agriculture"
+    ],
+    "allies": [],
+    "difficulte": "difficile",
+    "croissance_potentielle": 1.8
+  }
+]

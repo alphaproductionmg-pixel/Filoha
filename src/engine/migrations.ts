@@ -1,0 +1,261 @@
+/** Migration pure et défensive des sauvegardes (étape 06). */
+import { budgetVide } from "./budget";
+import { VERSION_ETAT } from "./constants";
+import { initialiserPartie } from "./simulation";
+import { genererGouvernementNeutre } from "./ministres";
+import { NOMS } from "../data/noms";
+import { paysParId } from "../data/countries";
+import { creerParlementPays, soutienParlementDepart } from "./parlement";
+import { initialiserSociete } from "./societe";
+import {
+  calendrierInitial,
+  ELECTIONS_PAR_DEFAUT,
+  AGE_PAR_DEFAUT,
+} from "../data/elections";
+import { ageInitial } from "./vie";
+import type { GameState, ModeDepart, RapportMensuel } from "./types";
+
+export type RaisonMigration = "abimee" | "trop_recente";
+export type ResultatMigration =
+  | { ok: true; etat: GameState; rapports: RapportMensuel[] }
+  | { ok: false; raison: RaisonMigration };
+
+const estObjet = (valeur: unknown): valeur is Record<string, unknown> =>
+  typeof valeur === "object" && valeur !== null && !Array.isArray(valeur);
+
+function dateValide(valeur: unknown): boolean {
+  if (!estObjet(valeur)) return false;
+  return (
+    Number.isInteger(valeur.mois) &&
+    Number(valeur.mois) >= 1 &&
+    Number(valeur.mois) <= 12 &&
+    Number.isInteger(valeur.annee) &&
+    Number(valeur.annee) >= 1
+  );
+}
+
+/** Convertit une sauvegarde vers la version courante. Ne lève jamais d'exception. */
+export function migrerEtat(objet: unknown): ResultatMigration {
+  try {
+    if (!estObjet(objet)) return { ok: false, raison: "abimee" };
+    const source = objet;
+    const version = Number(source.version);
+    if (!Number.isInteger(version) || version < 1)
+      return { ok: false, raison: "abimee" };
+    if (version > VERSION_ETAT) return { ok: false, raison: "trop_recente" };
+
+    if (
+      !estObjet(source.pays) ||
+      typeof source.pays.id !== "string" ||
+      !source.pays.id ||
+      !estObjet(source.statistiques) ||
+      !Number.isFinite(source.seed) ||
+      !Number.isInteger(source.tour) ||
+      !dateValide(source.date) ||
+      !estObjet(source.president) ||
+      typeof source.president.nom !== "string"
+    )
+      return { ok: false, raison: "abimee" };
+
+    const pays = paysParId(source.pays.id) ?? source.pays;
+    const modeDepart: ModeDepart =
+      source.modeDepart === "reel_2026" ? "reel_2026" : "classique";
+    const valeursInitiales = initialiserPartie(
+      pays as unknown as GameState["pays"],
+      modeDepart,
+    );
+    const statistiques = {
+      ...valeursInitiales.statistiques,
+      ...source.statistiques,
+    } as GameState["statistiques"];
+
+    // Correction étape 08 : refuse les statistiques non finies (NaN/Infini).
+    // Une sauvegarde abîmée peut contenir des valeurs NaN qui passeraient
+    // le test « est un objet » ; on refuse pour ne pas propager NaN.
+    const valeursStats = Object.values(statistiques);
+    const statsNonFinies = valeursStats.some((v) => typeof v === 'number' && !Number.isFinite(v));
+    if (statsNonFinies) return { ok: false, raison: 'abimee' };
+    const reperes = {
+      ...valeursInitiales.reperes,
+      ...(estObjet(source.reperes) ? source.reperes : {}),
+    } as GameState["reperes"];
+    const politiqueFiscale = {
+      ...valeursInitiales.politiqueFiscale,
+      ...(estObjet(source.politiqueFiscale) ? source.politiqueFiscale : {}),
+    } as GameState["politiqueFiscale"];
+    const paysId = (pays as unknown as { id: string }).id;
+    const parlementInitial = creerParlementPays(paysId);
+    const budgetSource = estObjet(source.budget) ? source.budget : undefined;
+    const budgetReferenceHistorique =
+      budgetSource &&
+      estObjet(budgetSource.variationsImpots) &&
+      estObjet(budgetSource.variationsPostes)
+        ? {
+            variationsImpots: budgetSource.variationsImpots,
+            variationsPostes: budgetSource.variationsPostes,
+          }
+        : parlementInitial?.budgetReference;
+    const budgetReferenceBase =
+      budgetReferenceHistorique ?? parlementInitial?.budgetReference;
+    const budgetReferenceSource =
+      estObjet(source.parlement) && estObjet(source.parlement.budgetReference)
+        ? source.parlement.budgetReference
+        : undefined;
+    const budgetReferenceMigree = budgetReferenceBase
+      ? {
+          variationsImpots: {
+            ...budgetReferenceBase.variationsImpots,
+            ...(budgetReferenceSource &&
+            estObjet(budgetReferenceSource.variationsImpots)
+              ? budgetReferenceSource.variationsImpots
+              : {}),
+          },
+          variationsPostes: {
+            ...budgetReferenceBase.variationsPostes,
+            ...(budgetReferenceSource &&
+            estObjet(budgetReferenceSource.variationsPostes)
+              ? budgetReferenceSource.variationsPostes
+              : {}),
+          },
+        }
+      : undefined;
+    const parlement =
+      estObjet(source.parlement) && parlementInitial
+        ? {
+            ...parlementInitial,
+            ...source.parlement,
+            budgetReference: budgetReferenceMigree,
+            budgetMoisBloquesConsecutifs:
+              source.parlement.budgetMoisBloquesConsecutifs ?? 0,
+            budgetCause: source.parlement.budgetCause ?? null,
+            effetsFiscauxLois: source.parlement.effetsFiscauxLois ?? {},
+            vetosEnAttente: source.parlement.vetosEnAttente ?? [],
+          }
+        : version < VERSION_ETAT && parlementInitial
+          ? {
+              ...parlementInitial,
+              budgetReference:
+                budgetReferenceMigree ?? parlementInitial.budgetReference,
+            }
+          : undefined;
+    const soutienInitial =
+      version < VERSION_ETAT && !estObjet(source.parlement)
+        ? soutienParlementDepart(paysId)
+        : undefined;
+    if (soutienInitial !== undefined)
+      statistiques.soutienParlement = soutienInitial;
+    const ageMigre = Number.isFinite(source.age)
+      ? Number(source.age)
+      : ageInitial(
+          paysId,
+          Number(
+            source.president &&
+              (source.president as Record<string, unknown>).age,
+          ) || 50,
+        );
+    const dateNaissanceSource = source.date as Record<string, unknown>;
+    const dateNaissance = dateValide(source.dateNaissance)
+      ? source.dateNaissance
+      : {
+          mois: Number(dateNaissanceSource.mois),
+          annee: Number(dateNaissanceSource.annee) - ageMigre,
+        };
+
+    const etatBase = {
+      ...source,
+      version: VERSION_ETAT,
+      pays,
+      president: source.president,
+      date: source.date,
+      modeDepart,
+      statistiques,
+      reperes,
+      politiqueFiscale,
+      capitalPolitique: source.capitalPolitique ?? 30,
+      dernierDiscoursMois: source.dernierDiscoursMois ?? -1,
+      budget: source.budget ?? budgetVide(),
+      chocsPrix: source.chocsPrix ?? [],
+      chocPrixApplique: source.chocPrixApplique ?? 0,
+      effetsDifferes: source.effetsDifferes ?? [],
+      // Étape 07 : ajout du bloc événements (vide) + moteur activé. Une
+      // sauvegarde ancienne n'a pas d'événements : on crée un état vide.
+      evenements: estObjet(source.evenements)
+        ? source.evenements
+        : { enCours: [], historique: [], derniereApparition: {}, drapeaux: [], forcesEnAttente: [] },
+      evenementsActifs: source.evenementsActifs ?? true,
+      electionsActives:
+        typeof source.electionsActives === "boolean"
+          ? source.electionsActives
+          : ELECTIONS_PAR_DEFAUT,
+      ageActif:
+        typeof source.ageActif === "boolean" ? source.ageActif : AGE_PAR_DEFAUT,
+      calendrierElections: Array.isArray(source.calendrierElections)
+        ? source.calendrierElections
+        : calendrierInitial(paysId),
+      resultatsElections: Array.isArray(source.resultatsElections)
+        ? source.resultatsElections
+        : [],
+      mandatsEffectues: Number.isInteger(source.mandatsEffectues)
+        ? Number(source.mandatsEffectues)
+        : 1,
+      mandatsConsecutifs: Number.isInteger(source.mandatsConsecutifs)
+        ? Number(source.mandatsConsecutifs)
+        : 1,
+      populariteDepart: Number.isFinite(source.populariteDepart)
+        ? Number(source.populariteDepart)
+        : valeursInitiales.statistiques.popularite,
+      age: ageMigre,
+      dateNaissance,
+      failliteMois: Number.isInteger(source.failliteMois)
+        ? Number(source.failliteMois)
+        : 0,
+      ...(parlement ? { parlement } : {}),
+    };
+    const etat = etatBase as unknown as GameState;
+    if (version < VERSION_ETAT) {
+      const social = initialiserSociete(etat);
+      etat.groupes = estObjet(source.groupes)
+        ? (source.groupes as unknown as GameState["groupes"])
+        : social.groupes;
+      etat.piliers = estObjet(source.piliers)
+        ? (source.piliers as unknown as GameState["piliers"])
+        : social.piliers;
+      etat.promesses = estObjet(source.promesses)
+        ? (source.promesses as unknown as GameState["promesses"])
+        : social.promesses;
+      etat.rue = estObjet(source.rue)
+        ? (source.rue as unknown as GameState["rue"])
+        : social.rue;
+      etat.loyautePolice = Number.isFinite(source.loyautePolice)
+        ? Number(source.loyautePolice)
+        : social.loyautePolice;
+    }
+
+    // Étape 08 : migration 10 → 11 — une sauvegarde v10 sans ministres
+    // (créée avant l'étape 08) reçoit 16 ministres NEUTRES (plan §1, §9.3).
+    // Avec eux, l'audit est identique à la fin de l'étape 07 (non-régression).
+    if (!estObjet(etat.ministres)) {
+      etat.ministres = genererGouvernementNeutre(NOMS, etat.pays.id, etat.statistiques, etat.seed, etat.tour);
+    }
+    if (!estObjet(etat.candidatsEnCours)) {
+      etat.candidatsEnCours = {};
+    }
+
+    if (
+      !Number.isFinite(etat.capitalPolitique) ||
+      !Number.isFinite(etat.dernierDiscoursMois) ||
+      !Array.isArray(etat.effetsDifferes) ||
+      !Array.isArray(etat.chocsPrix)
+    )
+      return { ok: false, raison: "abimee" };
+
+    const rapports = Array.isArray(source.rapports)
+      ? (source.rapports
+          .filter(estObjet)
+          .slice(0, 12) as unknown as RapportMensuel[])
+      : [];
+    return { ok: true, etat, rapports };
+  } catch {
+    return { ok: false, raison: "abimee" };
+  }
+}

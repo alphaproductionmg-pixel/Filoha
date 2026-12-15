@@ -1,0 +1,23 @@
+{
+  "id": "NGA_2026",
+  "pays": "NGA",
+  "annee": 2026,
+  "regime_actuel": "reformes_et_insecurite",
+  "description": {
+    "fr": "Réformes économiques douloureuses (fin de la subvention au carburant, libéralisation du naira) et insécurité persistante dans le Nord-Est et le Nord-Ouest ; désinflation progressive.",
+    "en": "Painful economic reforms (end of the fuel subsidy, liberalisation of the naira) and persistent insecurity in the North-East and North-West; inflation is slowly declining."
+  },
+  "evenements_programmes": [
+    {
+      "date": "2027-02",
+      "type": "election_presidentielle"
+    }
+  ],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "NBS Nigeria 2025",
+    "Banque mondiale 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}

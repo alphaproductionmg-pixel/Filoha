@@ -1,0 +1,4431 @@
+[
+  {
+    "id": "MDG",
+    "systeme_politique": {
+      "type": "semi_presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la République",
+        "en": "President of the Republic"
+      },
+      "duree_mandat": 5,
+      "limite_mandats": "2_a_vie",
+      "mode_perte_pouvoir": [
+        "election",
+        "revolution",
+        "coup_etat",
+        "destitution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false,
+      "mode_scrutin": "direct_2_tours",
+      "pouvoirs_dirigeant": [
+        "décrets",
+        "budget",
+        "nominations ministérielles",
+        "commandement des armées",
+        "référendum",
+        "dissolution"
+      ],
+      "delais_institutionnels": [
+        "révision constitutionnelle + référendum avant élection 2027",
+        "calendrier SADC de 24 mois",
+        "délai de formation du gouvernement"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "justice",
+        "armée (rôle politique élevé)",
+        "médias",
+        "rue"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 4.0,
+      "chomage_structurel": 3,
+      "inflation_habituelle": 8,
+      "croissance_population": 2.3,
+      "part_informel": 85,
+      "tolerance_dette_marches": 25,
+      "monnaie": {
+        "nom": "ariary",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 60
+      },
+      "dependances": [
+        "vanille",
+        "nickel_cobalt",
+        "graphite",
+        "textile",
+        "tourisme",
+        "aide_internationale"
+      ],
+      "solde_budget_pourcent_pib": -2.1,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "Banque mondiale 2025",
+        "INSTAT Madagascar 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 86,
+      "part_dette_concessionnelle": 82.6,
+      "interets_pourcent_pib_depart": 0.9,
+      "duree_moyenne_dette_ans": 11.2
+    },
+    "mentalite": {
+      "sensibilite_inflation": 75,
+      "sensibilite_chomage": 40,
+      "sensibilite_prix_alimentaires": 95,
+      "sensibilite_energie_services": 95,
+      "tolerance_impots": 30,
+      "tolerance_corruption": 25,
+      "attente_libertes": 60,
+      "tolerance_autoritarisme": 45,
+      "culture_contestation": 70,
+      "poids_religion": 75,
+      "nationalisme": 55,
+      "confiance_institutions": 20,
+      "role_politique_armee": 80,
+      "poids_jeunesse_connectee": 75
+    },
+    "clivages": [
+      "cotiers_hautes_terres",
+      "urbain_rural",
+      "inegalites"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "crises_place_13_mai",
+        "declencheur": {
+          "variable": "infrastructures",
+          "seuil_max": 35
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2.5,
+          "role_armee_x": 1.5
+        },
+        "texte": {
+          "fr": "Les foules se rassemblent comme en 1972, 1991, 2002, 2009 et 2025 : l'accès à l'eau et à l'électricité déclenche les grandes crises malgaches.",
+          "en": "Crowds gather as in 1972, 1991, 2002, 2009 and 2025: access to water and electricity has triggered Madagascar's great crises."
+        },
+        "frequenceMensuelle": 0.009
+      },
+      {
+        "id": "insurrection_1947",
+        "declencheur": {
+          "variable": "liberte",
+          "seuil_max": 30
+        },
+        "effet": {
+          "nationalisme_x": 1.5,
+          "probabilite_manifestation_x": 1.5
+        },
+        "texte": {
+          "fr": "Le souvenir de 1947 et de la colonisation rend toute perte de libertés particulièrement sensible.",
+          "en": "The memory of 1947 and colonisation makes any loss of freedoms especially sensitive."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "FRA"
+      ],
+      "partenaires": [
+        "CHN",
+        "USA",
+        "MUS",
+        "ZAF"
+      ],
+      "rivaux": [],
+      "contentieux": [
+        {
+          "pays": "FRA",
+          "sujet": "Îles Éparses"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "UA",
+        "SADC",
+        "COI",
+        "OIF"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "cyclone",
+        "mois": [
+          1,
+          2,
+          3
+        ],
+        "probabilite_mensuelle": 0.25
+      },
+      {
+        "id": "kere_grand_sud",
+        "mois": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "delestages",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "dahalo_vols_zebus",
+        "mois": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "probabilite_mensuelle": 0.05
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "Banque mondiale 2025",
+      "INSTAT Madagascar 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 42.5,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 50,
+        "source": "estimation régionale",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "sensibilité élevée (importations)",
+        "source": "prix mondial riz/blé 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.19,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 75.2,
+        "source": "Banque mondiale 2021",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "vanille",
+          "part_pib": 8
+        },
+        {
+          "nom": "nickel_cobalt",
+          "part_pib": 5
+        },
+        {
+          "nom": "textile",
+          "part_pib": 12
+        },
+        {
+          "nom": "tourisme",
+          "part_pib": 7
+        },
+        {
+          "nom": "agriculture",
+          "part_pib": 25
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 43.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 35,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 50.95,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale",
+        "UE",
+        "BAD"
+      ],
+      "capacite_etat": {
+        "valeur": 25,
+        "source": "synthèse accès/corruption",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 69.2,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 32.9,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 18.7,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "FRA",
+    "systeme_politique": {
+      "type": "semi_presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la République",
+        "en": "President of the Republic"
+      },
+      "duree_mandat": 5,
+      "limite_mandats": "2_consecutifs",
+      "mode_perte_pouvoir": [
+        "election",
+        "motion_censure",
+        "destitution",
+        "revolution"
+      ],
+      "elections_intermediaires": true,
+      "parlement_peut_renverser": true,
+      "coalitions_necessaires": true,
+      "mode_scrutin": "direct_2_tours",
+      "pouvoirs_dirigeant": [
+        "décrets",
+        "budget",
+        "nominations",
+        "commandement des armées",
+        "dissolution",
+        "référendum",
+        "art. 16"
+      ],
+      "delais_institutionnels": [
+        "présidentielle 18 avr 2027 (tour 2 14 j après)",
+        "législatives juin 2027",
+        "délai de formation du gouvernement"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "Conseil constitutionnel",
+        "justice",
+        "médias",
+        "rue"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 1.3,
+      "chomage_structurel": 7.5,
+      "inflation_habituelle": 2,
+      "croissance_population": 0.3,
+      "part_informel": 12,
+      "tolerance_dette_marches": 100,
+      "monnaie": {
+        "nom": "euro",
+        "reserve_mondiale": true,
+        "arrimee": false,
+        "volatilite": 15
+      },
+      "dependances": [
+        "nucleaire_civil",
+        "aeronautique",
+        "luxe",
+        "agriculture",
+        "tourisme"
+      ],
+      "solde_budget_pourcent_pib": -5.1,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "INSEE 2025",
+        "Banque mondiale 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 2.1,
+      "duree_moyenne_dette_ans": 8.1
+    },
+    "mentalite": {
+      "sensibilite_inflation": 65,
+      "sensibilite_chomage": 50,
+      "sensibilite_prix_alimentaires": 60,
+      "sensibilite_energie_services": 80,
+      "tolerance_impots": 60,
+      "tolerance_corruption": 35,
+      "attente_libertes": 85,
+      "tolerance_autoritarisme": 20,
+      "culture_contestation": 90,
+      "poids_religion": 20,
+      "nationalisme": 45,
+      "confiance_institutions": 35,
+      "role_politique_armee": 3,
+      "poids_jeunesse_connectee": 55
+    },
+    "clivages": [
+      "grandes_villes_peripheries",
+      "banlieues",
+      "polarisation_trois_blocs"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "gilets_jaunes_2018",
+        "declencheur": {
+          "variable": "prix_energie",
+          "seuil_max": 40
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2.5,
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "Une taxe sur le carburant a déclenché les gilets jaunes en 2018 : le prix à la pompe est un sujet explosif.",
+          "en": "A fuel tax triggered the yellow vests in 2018: pump prices are an explosive issue."
+        },
+        "frequenceMensuelle": 0.003
+      },
+      {
+        "id": "culture_contestation_1789",
+        "declencheur": {
+          "variable": "liberte",
+          "seuil_max": 45
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2
+        },
+        "texte": {
+          "fr": "Depuis 1789, la rue est un acteur politique à part entière : toute atteinte aux libertés ou aux services publics mobilise massivement.",
+          "en": "Since 1789, the street has been a political actor in its own right: any blow to freedoms or public services triggers mass mobilisation."
+        },
+        "frequenceMensuelle": 0.019
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "DEU",
+        "USA"
+      ],
+      "partenaires": [
+        "ITA",
+        "ESP",
+        "GBR"
+      ],
+      "rivaux": [],
+      "contentieux": [],
+      "organisations": [
+        "UE",
+        "OTAN",
+        "ONU",
+        "G7",
+        "OIF"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "greves_manifestations",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.1
+      },
+      {
+        "id": "canicule",
+        "mois": [
+          6,
+          7,
+          8
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "colere_agricole",
+        "mois": [
+          1,
+          2,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.06
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "INSEE 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "modéré",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 2.4,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 15.6,
+        "source": "Banque mondiale 2021",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "aeronautique",
+          "part_pib": 2
+        },
+        {
+          "nom": "luxe",
+          "part_pib": 2
+        },
+        {
+          "nom": "nucleaire_civil",
+          "part_pib": 4
+        },
+        {
+          "nom": "tourisme",
+          "part_pib": 7
+        },
+        {
+          "nom": "agriculture",
+          "part_pib": 2
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 72.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 75,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 76.68,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "UE",
+        "FMI ( historique)"
+      ],
+      "capacite_etat": {
+        "valeur": 85,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 2.3,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 78.8,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 88.7,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "USA",
+    "systeme_politique": {
+      "type": "presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président des États-Unis",
+        "en": "President of the United States"
+      },
+      "duree_mandat": 4,
+      "limite_mandats": "2_a_vie",
+      "mode_perte_pouvoir": [
+        "election",
+        "destitution"
+      ],
+      "elections_intermediaires": true,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false,
+      "mode_scrutin": "grands_electeurs",
+      "pouvoirs_dirigeant": [
+        "veto",
+        "budget",
+        "nominations",
+        "commandement des armées",
+        "décrets"
+      ],
+      "delais_institutionnels": [
+        "midterms 4 nov 2026",
+        "présidentielle nov 2028",
+        "délai de ratification"
+      ],
+      "contre_pouvoirs": [
+        "Congrès",
+        "Cour suprême",
+        "justice",
+        "médias",
+        "États"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 2.0,
+      "chomage_structurel": 4.5,
+      "inflation_habituelle": 3,
+      "croissance_population": 0.5,
+      "part_informel": 12,
+      "tolerance_dette_marches": 130,
+      "monnaie": {
+        "nom": "dollar americain",
+        "reserve_mondiale": true,
+        "arrimee": false,
+        "volatilite": 10
+      },
+      "dependances": [
+        "technologies",
+        "petrole_gaz",
+        "finance",
+        "defense"
+      ],
+      "solde_budget_pourcent_pib": -7.1,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "BLS 2025",
+        "Banque mondiale 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 4.0,
+      "duree_moyenne_dette_ans": 5.8
+    },
+    "mentalite": {
+      "sensibilite_inflation": 70,
+      "sensibilite_chomage": 55,
+      "sensibilite_prix_alimentaires": 70,
+      "sensibilite_energie_services": 80,
+      "tolerance_impots": 25,
+      "tolerance_corruption": 45,
+      "attente_libertes": 90,
+      "tolerance_autoritarisme": 15,
+      "culture_contestation": 55,
+      "poids_religion": 55,
+      "nationalisme": 80,
+      "confiance_institutions": 45,
+      "role_politique_armee": 2,
+      "poids_jeunesse_connectee": 60
+    },
+    "clivages": [
+      "polarisation_partisane",
+      "villes_campagnes"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "essence_chere_midterms",
+        "declencheur": {
+          "variable": "prix_energie",
+          "seuil_max": 45
+        },
+        "effet": {
+          "elections_intermediaire_x": 2
+        },
+        "texte": {
+          "fr": "L'essence chère coûte traditionnellement des sièges au parti au pouvoir aux élections de mi-mandat.",
+          "en": "Expensive petrol traditionally costs the ruling party seats in mid-term elections."
+        }
+      },
+      {
+        "id": "souvenir_inflation_2022",
+        "declencheur": {
+          "variable": "inflation",
+          "seuil_min": 6
+        },
+        "effet": {
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "Le souvenir de l'inflation de 2022 reste très sensible auprès des électeurs.",
+          "en": "The memory of 2022 inflation remains highly sensitive among voters."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "JPN",
+        "FRA",
+        "DEU"
+      ],
+      "partenaires": [
+        "IND",
+        "SAU",
+        "GBR"
+      ],
+      "rivaux": [
+        "CHN",
+        "RUS"
+      ],
+      "contentieux": [],
+      "organisations": [
+        "OTAN",
+        "ONU",
+        "G7",
+        "USMCA",
+        "QUAD"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "ouragans",
+        "mois": [
+          8,
+          9,
+          10
+        ],
+        "probabilite_mensuelle": 0.15
+      },
+      {
+        "id": "tornades",
+        "mois": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilite_mensuelle": 0.1
+      },
+      {
+        "id": "incendies_californie",
+        "mois": [
+          7,
+          8,
+          9
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "fusillades_de_masse",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.05
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "BLS 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "bas (producteur)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.11,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 12,
+        "source": "estimation Banque mondiale",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "technologies",
+          "part_pib": 10
+        },
+        {
+          "nom": "finance",
+          "part_pib": 7
+        },
+        {
+          "nom": "defense",
+          "part_pib": 3
+        },
+        {
+          "nom": "petrole_gaz",
+          "part_pib": 8
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 68.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 65,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 62.61,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale"
+      ],
+      "capacite_etat": {
+        "valeur": 80,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 1.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 80.2,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 94.7,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "CHN",
+    "systeme_politique": {
+      "type": "parti_unique",
+      "titre_dirigeant": {
+        "fr": "Secrétaire général du Parti",
+        "en": "General Secretary of the Party"
+      },
+      "duree_mandat": 5,
+      "limite_mandats": "illimite",
+      "mode_perte_pouvoir": [
+        "congres_parti",
+        "instabilite_sociale",
+        "coup_etat"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false,
+      "mode_scrutin": "aucune_election",
+      "pouvoirs_dirigeant": [
+        "pouvoir réel du Secrétaire général",
+        "décrets",
+        "budget",
+        "commandement des armées",
+        "nominations"
+      ],
+      "delais_institutionnels": [
+        "congrès du Parti 2027",
+        "délais du Parti"
+      ],
+      "contre_pouvoirs": [
+        "Commission centrale de discipline",
+        "parlement (cérémonial)",
+        "médias contrôlés"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 4.2,
+      "chomage_structurel": 5.5,
+      "inflation_habituelle": 1,
+      "croissance_population": -0.2,
+      "part_informel": 25,
+      "tolerance_dette_marches": 90,
+      "monnaie": {
+        "nom": "yuan",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 25
+      },
+      "dependances": [
+        "industrie",
+        "terres_rares",
+        "technologies_vertes",
+        "exportations"
+      ],
+      "solde_budget_pourcent_pib": -7.9,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "NBS Chine 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 1.0,
+      "duree_moyenne_dette_ans": 6.2
+    },
+    "mentalite": {
+      "sensibilite_inflation": 45,
+      "sensibilite_chomage": 70,
+      "sensibilite_prix_alimentaires": 55,
+      "sensibilite_energie_services": 50,
+      "tolerance_impots": 55,
+      "tolerance_corruption": 40,
+      "attente_libertes": 30,
+      "tolerance_autoritarisme": 70,
+      "culture_contestation": 20,
+      "poids_religion": 10,
+      "nationalisme": 90,
+      "confiance_institutions": 60,
+      "role_politique_armee": 10,
+      "poids_jeunesse_connectee": 55
+    },
+    "clivages": [
+      "cote_interieur",
+      "inegalites",
+      "hongkong_xinjiang_tibet"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "siecle_humiliation",
+        "declencheur": {
+          "variable": "pression_etrangere",
+          "seuil_min": 60
+        },
+        "effet": {
+          "nationalisme_x": 2
+        },
+        "texte": {
+          "fr": "Le « siècle d'humiliation » (1839-1949) rend toute pression étrangère très sensible pour l'opinion.",
+          "en": "The \"century of humiliation\" (1839-1949) makes any foreign pressure highly sensitive for public opinion."
+        }
+      },
+      {
+        "id": "contrat_social_prosperite",
+        "declencheur": {
+          "variable": "chomage",
+          "seuil_min": 8
+        },
+        "effet": {
+          "stabilite_x": 1.5,
+          "probabilite_manifestation_x": 1.5
+        },
+        "texte": {
+          "fr": "La légitimité du Parti repose sur la prospérité et l'emploi : un chômage élevé fragilise le contrat social.",
+          "en": "The Party's legitimacy rests on prosperity and jobs: high unemployment weakens the social contract."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "RUS",
+        "SAU",
+        "BRA"
+      ],
+      "rivaux": [
+        "USA"
+      ],
+      "contentieux": [
+        {
+          "pays": "USA",
+          "sujet": "Taïwan et commerce"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "BRICS",
+        "OCS"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "inondations",
+        "mois": [
+          6,
+          7,
+          8
+        ],
+        "probabilite_mensuelle": 0.15
+      },
+      {
+        "id": "typhons",
+        "mois": [
+          7,
+          8,
+          9
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "faillites_promoteurs",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.05
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "NBS Chine 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "bas (producteur)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.14,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 0.0,
+        "source": "Banque mondiale 2020",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "industrie",
+          "part_pib": 35
+        },
+        {
+          "nom": "technologies_vertes",
+          "part_pib": 8
+        },
+        {
+          "nom": "terres_rares",
+          "part_pib": 60
+        },
+        {
+          "nom": "exportations",
+          "part_pib": 20
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 48.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 85,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 13.85,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale"
+      ],
+      "capacite_etat": {
+        "valeur": 80,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 21.7,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 66.3,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 91.6,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "RUS",
+    "systeme_politique": {
+      "type": "presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la Fédération de Russie",
+        "en": "President of the Russian Federation"
+      },
+      "duree_mandat": 6,
+      "limite_mandats": "2_a_vie",
+      "mode_perte_pouvoir": [
+        "election",
+        "coup_etat",
+        "destabilisation_elites",
+        "revolution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false,
+      "mode_scrutin": "direct_2_tours",
+      "pouvoirs_dirigeant": [
+        "décrets",
+        "budget",
+        "nominations",
+        "commandement des armées",
+        "référendum"
+      ],
+      "delais_institutionnels": [
+        "prochaine présidentielle 2030",
+        "délais de formation"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "justice",
+        "médias contrôlés",
+        "administration"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 1.5,
+      "chomage_structurel": 3,
+      "inflation_habituelle": 8,
+      "croissance_population": -0.3,
+      "part_informel": 35,
+      "tolerance_dette_marches": 60,
+      "monnaie": {
+        "nom": "rouble",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 55
+      },
+      "dependances": [
+        "petrole",
+        "gaz",
+        "armement",
+        "cereales"
+      ],
+      "solde_budget_pourcent_pib": -3.9,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "Rosstat 2025",
+        "SIPRI 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 18,
+      "interets_pourcent_pib_depart": 1.2,
+      "duree_moyenne_dette_ans": 7.2
+    },
+    "mentalite": {
+      "sensibilite_inflation": 75,
+      "sensibilite_chomage": 50,
+      "sensibilite_prix_alimentaires": 70,
+      "sensibilite_energie_services": 50,
+      "tolerance_impots": 50,
+      "tolerance_corruption": 45,
+      "attente_libertes": 30,
+      "tolerance_autoritarisme": 75,
+      "culture_contestation": 15,
+      "poids_religion": 40,
+      "nationalisme": 90,
+      "confiance_institutions": 45,
+      "role_politique_armee": 25,
+      "poids_jeunesse_connectee": 45
+    },
+    "clivages": [
+      "elites_siloviki_oligarques",
+      "moscou_provinces"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "effondrement_urss_1991",
+        "declencheur": {
+          "variable": "inflation",
+          "seuil_min": 30
+        },
+        "effet": {
+          "popularite_x": 1.5,
+          "stabilite_x": 1.5
+        },
+        "texte": {
+          "fr": "Les années 1990 (hyperinflation, chaos) rendent la population très attachée à la stabilité des prix.",
+          "en": "The 1990s (hyperinflation, chaos) left the population deeply attached to price stability."
+        }
+      },
+      {
+        "id": "mobilisation_militaire",
+        "declencheur": {
+          "variable": "mobilisation_militaire",
+          "seuil_min": 50
+        },
+        "effet": {
+          "stabilite_x": 2,
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "Une mobilisation militaire massive est historiquement très impopulaire et fragilise le pouvoir.",
+          "en": "Mass military mobilisation has historically been deeply unpopular and destabilising."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "CHN",
+        "IND",
+        "IRN"
+      ],
+      "rivaux": [
+        "USA",
+        "FRA",
+        "DEU"
+      ],
+      "contentieux": [
+        {
+          "pays": "USA",
+          "sujet": "OTAN et sanctions"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "BRICS",
+        "OCS",
+        "UEE"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "nouvelles_sanctions",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "choc_prix_petrole",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.1
+      },
+      {
+        "id": "incendies_siberie",
+        "mois": [
+          6,
+          7,
+          8
+        ],
+        "probabilite_mensuelle": 0.08
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "Rosstat 2025",
+      "SIPRI 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "modéré (producteur céréales)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.0,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "pauvreté": {
+        "valeur": 15,
+        "source": "estimation Banque mondiale",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "petrole",
+          "part_pib": 20
+        },
+        {
+          "nom": "gaz",
+          "part_pib": 15
+        },
+        {
+          "nom": "armement",
+          "part_pib": 5
+        },
+        {
+          "nom": "cereales",
+          "part_pib": 4
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 41.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 80,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 23.15,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI"
+      ],
+      "capacite_etat": {
+        "valeur": 65,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 5.1,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 75.3,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 94.4,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "BRA",
+    "systeme_politique": {
+      "type": "presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la République fédérative du Brésil",
+        "en": "President of the Federative Republic of Brazil"
+      },
+      "duree_mandat": 4,
+      "limite_mandats": "2_consecutifs",
+      "mode_perte_pouvoir": [
+        "election",
+        "destitution",
+        "revolution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": true,
+      "mode_scrutin": "direct_2_tours",
+      "pouvoirs_dirigeant": [
+        "veto",
+        "budget",
+        "nominations",
+        "commandement des armées",
+        "décrets"
+      ],
+      "delais_institutionnels": [
+        "élections 4 oct 2026 (tour 2 25 oct)",
+        "prochain cycle 2030",
+        "délai de formation"
+      ],
+      "contre_pouvoirs": [
+        "Congrès fédéral",
+        "Suprême",
+        "justice",
+        "médias",
+        "rue"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 2.0,
+      "chomage_structurel": 6,
+      "inflation_habituelle": 4.5,
+      "croissance_population": 0.6,
+      "part_informel": 35,
+      "tolerance_dette_marches": 70,
+      "monnaie": {
+        "nom": "real",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 35
+      },
+      "dependances": [
+        "agroindustrie",
+        "petrole_offshore",
+        "minerais"
+      ],
+      "solde_budget_pourcent_pib": -7.4,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "IBGE 2025",
+        "SIPRI 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 5,
+      "interets_pourcent_pib_depart": 8.3,
+      "duree_moyenne_dette_ans": 5.5
+    },
+    "mentalite": {
+      "sensibilite_inflation": 75,
+      "sensibilite_chomage": 60,
+      "sensibilite_prix_alimentaires": 65,
+      "sensibilite_energie_services": 55,
+      "tolerance_impots": 40,
+      "tolerance_corruption": 30,
+      "attente_libertes": 70,
+      "tolerance_autoritarisme": 30,
+      "culture_contestation": 65,
+      "poids_religion": 70,
+      "nationalisme": 55,
+      "confiance_institutions": 35,
+      "role_politique_armee": 35,
+      "poids_jeunesse_connectee": 60
+    },
+    "clivages": [
+      "nord_nordeste_sud_sudeste",
+      "inegalites_raciales_et_sociales"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "hyperinflation_plan_real",
+        "declencheur": {
+          "variable": "inflation",
+          "seuil_min": 15
+        },
+        "effet": {
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "L'hyperinflation d'avant 1994 reste un traumatisme : la population sanctionne vite la hausse des prix.",
+          "en": "Pre-1994 hyperinflation remains a trauma: voters punish price rises quickly."
+        }
+      },
+      {
+        "id": "destitutions_1992_2016",
+        "declencheur": {
+          "variable": "scandale_corruption",
+          "seuil_min": 60
+        },
+        "effet": {
+          "risque_destitution_x": 2
+        },
+        "texte": {
+          "fr": "Deux présidents ont été destitués (1992, 2016) : un grand scandale de corruption peut faire tomber le pouvoir.",
+          "en": "Two presidents were impeached (1992, 2016): a major corruption scandal can bring down a presidency."
+        }
+      },
+      {
+        "id": "dictature_1964_1985",
+        "declencheur": {
+          "variable": "role_armee_politique",
+          "seuil_min": 60
+        },
+        "effet": {
+          "probabilite_manifestation_x": 1.5
+        },
+        "texte": {
+          "fr": "La dictature militaire (1964-1985) rend la société brésilienne très vigilante face à l'armée en politique.",
+          "en": "The 1964-1985 military dictatorship makes Brazilian society very watchful of the army in politics."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "ARG",
+        "CHN",
+        "USA"
+      ],
+      "rivaux": [],
+      "contentieux": [],
+      "organisations": [
+        "ONU",
+        "BRICS",
+        "Mercosur"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "incendies_amazonie",
+        "mois": [
+          7,
+          8,
+          9
+        ],
+        "probabilite_mensuelle": 0.15
+      },
+      {
+        "id": "inondations",
+        "mois": [
+          12,
+          1,
+          2,
+          3
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "violence_gangs",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "IBGE 2025",
+      "SIPRI 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 99.8,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 92,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "modéré (producteur)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.29,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 18,
+        "source": "estimation Banque mondiale",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "agroindustrie",
+          "part_pib": 25
+        },
+        {
+          "nom": "petrole_offshore",
+          "part_pib": 10
+        },
+        {
+          "nom": "minerais",
+          "part_pib": 8
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 50.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 45,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 66.37,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale"
+      ],
+      "capacite_etat": {
+        "valeur": 55,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 7.6,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 88.2,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 84.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "NGA",
+    "systeme_politique": {
+      "type": "presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la République fédérale du Nigéria",
+        "en": "President of the Federal Republic of Nigeria"
+      },
+      "duree_mandat": 4,
+      "limite_mandats": "2_a_vie",
+      "mode_perte_pouvoir": [
+        "election",
+        "coup_etat",
+        "revolution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false,
+      "mode_scrutin": "direct_1_tour",
+      "pouvoirs_dirigeant": [
+        "décrets",
+        "budget",
+        "nominations",
+        "commandement des armées"
+      ],
+      "delais_institutionnels": [
+        "présidentielle + législatives 16 janv 2027",
+        "délai de formation"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "justice",
+        "armée",
+        "médias",
+        "rue"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 3.2,
+      "chomage_structurel": 5,
+      "inflation_habituelle": 20.0,
+      "croissance_population": 2.4,
+      "part_informel": 65,
+      "tolerance_dette_marches": 45,
+      "monnaie": {
+        "nom": "naira",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 45
+      },
+      "dependances": [
+        "petrole",
+        "gaz_naturel",
+        "agriculture",
+        "transferts_diaspora"
+      ],
+      "solde_budget_pourcent_pib": -1.8,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "NBS Nigeria 2025",
+        "Banque mondiale 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 49,
+      "interets_pourcent_pib_depart": 2.5,
+      "duree_moyenne_dette_ans": 8.7
+    },
+    "mentalite": {
+      "sensibilite_inflation": 85,
+      "sensibilite_chomage": 70,
+      "sensibilite_prix_alimentaires": 85,
+      "sensibilite_energie_services": 95,
+      "tolerance_impots": 20,
+      "tolerance_corruption": 25,
+      "attente_libertes": 65,
+      "tolerance_autoritarisme": 35,
+      "culture_contestation": 60,
+      "poids_religion": 90,
+      "nationalisme": 60,
+      "confiance_institutions": 20,
+      "role_politique_armee": 55,
+      "poids_jeunesse_connectee": 75
+    },
+    "clivages": [
+      "haoussa_peul_yoruba_igbo",
+      "nord_musulman_sud_chretien",
+      "delta_du_niger"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "subvention_carburant_2023",
+        "declencheur": {
+          "variable": "prix_energie",
+          "seuil_max": 40
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2,
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "La fin de la subvention au carburant en 2023 a fait exploser les prix : toute hausse à la pompe provoque des grèves générales.",
+          "en": "The end of the fuel subsidy in 2023 sent prices soaring: any pump-price rise triggers general strikes."
+        },
+        "frequenceMensuelle": 0.012
+      },
+      {
+        "id": "biafra_et_coups",
+        "declencheur": {
+          "variable": "tensions_ethniques",
+          "seuil_min": 60
+        },
+        "effet": {
+          "stabilite_x": 1.5
+        },
+        "texte": {
+          "fr": "La guerre du Biafra (1967-1970) et les coups d'État de 1966-1993 restent des mémoires vives des divisions du pays.",
+          "en": "The Biafra war (1967-1970) and the 1966-1993 coups remain living memories of the country's divisions."
+        }
+      },
+      {
+        "id": "endsars_2020",
+        "declencheur": {
+          "variable": "criminalite",
+          "seuil_min": 60
+        },
+        "effet": {
+          "poids_jeunesse_connectee_x": 2
+        },
+        "texte": {
+          "fr": "Le mouvement #EndSARS de 2020 a montré la puissance de la jeunesse urbaine organisée en ligne.",
+          "en": "The 2020 #EndSARS movement showed the power of urban youth organised online."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "CHN",
+        "USA",
+        "GBR"
+      ],
+      "rivaux": [],
+      "contentieux": [],
+      "organisations": [
+        "ONU",
+        "UA",
+        "CEDEAO",
+        "OPEP"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "attaques_djihadistes_nord",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "enlevements_de_masse",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.1
+      },
+      {
+        "id": "inondations",
+        "mois": [
+          8,
+          9,
+          10
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "penuries_carburant",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.06
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "NBS Nigeria 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 62.5,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 70,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "sensible (importateur)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 0.78,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 56.2,
+        "source": "Banque mondiale 2022",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "petrole",
+          "part_pib": 20
+        },
+        {
+          "nom": "agriculture",
+          "part_pib": 25
+        },
+        {
+          "nom": "transferts_diaspora",
+          "part_pib": 6
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 41.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 40,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 48.11,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale",
+        "BAD"
+      ],
+      "capacite_etat": {
+        "valeur": 35,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 33.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 63.8,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 41.2,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "IND",
+    "systeme_politique": {
+      "type": "parlementaire",
+      "titre_dirigeant": {
+        "fr": "Premier ministre de l'Inde",
+        "en": "Prime Minister of India"
+      },
+      "duree_mandat": 5,
+      "limite_mandats": "illimite",
+      "mode_perte_pouvoir": [
+        "election",
+        "motion_censure",
+        "coalition_perdue"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": true,
+      "coalitions_necessaires": true,
+      "mode_scrutin": "elu_par_parlement",
+      "pouvoirs_dirigeant": [
+        "pouvoir réel du Premier ministre",
+        "budget",
+        "nominations",
+        "commandement des armées"
+      ],
+      "delais_institutionnels": [
+        "législatives mai 2029",
+        "délai de formation"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "Cour suprême",
+        "justice",
+        "médias",
+        "États"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 5.8,
+      "chomage_structurel": 8,
+      "inflation_habituelle": 4.5,
+      "croissance_population": 0.9,
+      "part_informel": 60,
+      "tolerance_dette_marches": 75,
+      "monnaie": {
+        "nom": "roupie",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 30
+      },
+      "dependances": [
+        "services_informatiques",
+        "agriculture",
+        "charbon",
+        "textile"
+      ],
+      "solde_budget_pourcent_pib": -7.4,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "MOSPI 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 5,
+      "interets_pourcent_pib_depart": 5.1,
+      "duree_moyenne_dette_ans": 11.9
+    },
+    "mentalite": {
+      "sensibilite_inflation": 60,
+      "sensibilite_chomage": 70,
+      "sensibilite_prix_alimentaires": 90,
+      "sensibilite_energie_services": 60,
+      "tolerance_impots": 40,
+      "tolerance_corruption": 40,
+      "attente_libertes": 60,
+      "tolerance_autoritarisme": 45,
+      "culture_contestation": 65,
+      "poids_religion": 85,
+      "nationalisme": 75,
+      "confiance_institutions": 45,
+      "role_politique_armee": 3,
+      "poids_jeunesse_connectee": 65
+    },
+    "clivages": [
+      "hindous_musulmans_castes",
+      "nord_sud",
+      "langues"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "politique_des_oignons",
+        "declencheur": {
+          "variable": "inflation_alimentaire",
+          "seuil_max": 10
+        },
+        "effet": {
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "Le prix des oignons est un indicateur politique : les gouvernements tombent sur les prix alimentaires.",
+          "en": "Onion prices are a political indicator: governments fall over food prices."
+        },
+        "frequenceMensuelle": 0.031
+      },
+      {
+        "id": "manifestations_agriculteurs_2020",
+        "declencheur": {
+          "variable": "subventions_agricoles",
+          "seuil_max": 40
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2
+        },
+        "texte": {
+          "fr": "Les grandes manifestations d'agriculteurs de 2020-2021 ont contraint le gouvernement à reculer.",
+          "en": "The great farmers' protests of 2020-2021 forced the government to back down."
+        }
+      },
+      {
+        "id": "partition_1947",
+        "declencheur": {
+          "variable": "tensions_religieuses",
+          "seuil_min": 60
+        },
+        "effet": {
+          "stabilite_x": 1.5
+        },
+        "texte": {
+          "fr": "La Partition de 1947 a laissé des mémoires profondes : les tensions religieuses fragilisent la cohésion nationale.",
+          "en": "The 1947 Partition left deep memories: religious tensions weaken national cohesion."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "USA",
+        "RUS",
+        "FRA"
+      ],
+      "rivaux": [
+        "CHN"
+      ],
+      "contentieux": [
+        {
+          "pays": "CHN",
+          "sujet": "frontière himalayenne"
+        },
+        {
+          "pays": "PAK",
+          "sujet": "Cachemire"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "BRICS",
+        "OCS",
+        "G20",
+        "QUAD"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "mousson_inondations_ou_secheresse",
+        "mois": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "probabilite_mensuelle": 0.2
+      },
+      {
+        "id": "canicules",
+        "mois": [
+          4,
+          5,
+          6
+        ],
+        "probabilite_mensuelle": 0.15
+      },
+      {
+        "id": "cyclones_golfe_bengale",
+        "mois": [
+          5,
+          10,
+          11
+        ],
+        "probabilite_mensuelle": 0.1
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "MOSPI 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 99.9,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 90,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "sensible (beaucoup de pauvres)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.14,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 21.9,
+        "source": "Banque mondiale 2011",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "services_informatiques",
+          "part_pib": 8
+        },
+        {
+          "nom": "agriculture",
+          "part_pib": 18
+        },
+        {
+          "nom": "charbon",
+          "part_pib": 5
+        },
+        {
+          "nom": "textile",
+          "part_pib": 5
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 49.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 55,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 31.96,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale",
+        "ADB"
+      ],
+      "capacite_etat": {
+        "valeur": 60,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 41.6,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 35.7,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 70.0,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "DEU",
+    "systeme_politique": {
+      "type": "parlementaire",
+      "titre_dirigeant": {
+        "fr": "Chancelier fédéral",
+        "en": "Federal Chancellor"
+      },
+      "duree_mandat": 4,
+      "limite_mandats": "illimite",
+      "mode_perte_pouvoir": [
+        "election",
+        "motion_censure",
+        "coalition_perdue"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": true,
+      "coalitions_necessaires": true,
+      "mode_scrutin": "elu_par_parlement",
+      "pouvoirs_dirigeant": [
+        "pouvoir réel du Chancelier",
+        "budget",
+        "nominations",
+        "commandement des armées"
+      ],
+      "delais_institutionnels": [
+        "élections fédérales mars 2029",
+        "délai de formation de coalition"
+      ],
+      "contre_pouvoirs": [
+        "Bundestag",
+        "Cour constitutionnelle",
+        "justice",
+        "médias",
+        "Länder"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 1.1,
+      "chomage_structurel": 5.7,
+      "inflation_habituelle": 2,
+      "croissance_population": -0.2,
+      "part_informel": 15,
+      "tolerance_dette_marches": 70,
+      "monnaie": {
+        "nom": "euro",
+        "reserve_mondiale": true,
+        "arrimee": false,
+        "volatilite": 15
+      },
+      "dependances": [
+        "automobile",
+        "chimie",
+        "machines",
+        "exportations",
+        "energie_importee"
+      ],
+      "solde_budget_pourcent_pib": -2.9,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "Destatis 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 1.1,
+      "duree_moyenne_dette_ans": 6.9
+    },
+    "mentalite": {
+      "sensibilite_inflation": 95,
+      "sensibilite_chomage": 55,
+      "sensibilite_prix_alimentaires": 65,
+      "sensibilite_energie_services": 85,
+      "tolerance_impots": 45,
+      "tolerance_corruption": 30,
+      "attente_libertes": 85,
+      "tolerance_autoritarisme": 15,
+      "culture_contestation": 30,
+      "poids_religion": 25,
+      "nationalisme": 25,
+      "confiance_institutions": 60,
+      "role_politique_armee": 2,
+      "poids_jeunesse_connectee": 50
+    },
+    "clivages": [
+      "est_ouest",
+      "villes_campagnes"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "hyperinflation_1923",
+        "declencheur": {
+          "variable": "inflation",
+          "seuil_min": 6
+        },
+        "effet": {
+          "popularite_x": 2
+        },
+        "texte": {
+          "fr": "L'hyperinflation de 1923 a laissé une obsession de la stabilité des prix : toute inflation devient une crise politique.",
+          "en": "The 1923 hyperinflation left an obsession with price stability: any inflation becomes a political crisis."
+        }
+      },
+      {
+        "id": "mefiance_militarisme",
+        "declencheur": {
+          "variable": "puissanceMilitaire",
+          "seuil_min": 70
+        },
+        "effet": {
+          "probabilite_manifestation_x": 1.5
+        },
+        "texte": {
+          "fr": "Le passé nazi rend la société allemande très méfiante envers le militarisme et le pouvoir personnel.",
+          "en": "The Nazi past makes German society deeply wary of militarism and personal power."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "FRA",
+        "USA"
+      ],
+      "partenaires": [
+        "CHN",
+        "ITA"
+      ],
+      "rivaux": [],
+      "contentieux": [],
+      "organisations": [
+        "UE",
+        "OTAN",
+        "ONU",
+        "G7"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "greves_transports",
+        "mois": [
+          1,
+          2,
+          3,
+          9,
+          10,
+          11
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "inondations",
+        "mois": [
+          5,
+          6,
+          7
+        ],
+        "probabilite_mensuelle": 0.06
+      },
+      {
+        "id": "crise_automobile",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.06
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "Destatis 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "modéré",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 2.4,
+        "source": "Global Petrol Prices 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 14.8,
+        "source": "Banque mondiale 2021",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "automobile",
+          "part_pib": 5
+        },
+        {
+          "nom": "chimie",
+          "part_pib": 3
+        },
+        {
+          "nom": "machines",
+          "part_pib": 4
+        },
+        {
+          "nom": "exportations",
+          "part_pib": 45
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 83.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 85,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 82.17,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "UE",
+        "FMI"
+      ],
+      "capacite_etat": {
+        "valeur": 90,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 1.1,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 82.1,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 93.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "JPN",
+    "systeme_politique": {
+      "type": "parlementaire",
+      "titre_dirigeant": {
+        "fr": "Premier ministre du Japon",
+        "en": "Prime Minister of Japan"
+      },
+      "duree_mandat": 4,
+      "limite_mandats": "illimite",
+      "mode_perte_pouvoir": [
+        "election",
+        "motion_censure",
+        "demission_interne_parti"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": true,
+      "coalitions_necessaires": true,
+      "mode_scrutin": "elu_par_parlement",
+      "pouvoirs_dirigeant": [
+        "pouvoir réel du Premier ministre",
+        "budget",
+        "nominations",
+        "commandement des armées"
+      ],
+      "delais_institutionnels": [
+        "chambre des conseillers jul 2028",
+        "chambre des représentants oct 2028",
+        "délai de formation"
+      ],
+      "contre_pouvoirs": [
+        "Diète",
+        "justice",
+        "médias",
+        "empereur (cérémonial)"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 0.7,
+      "chomage_structurel": 2.5,
+      "inflation_habituelle": 2.5,
+      "croissance_population": -0.5,
+      "part_informel": 10,
+      "tolerance_dette_marches": 260,
+      "monnaie": {
+        "nom": "yen",
+        "reserve_mondiale": true,
+        "arrimee": false,
+        "volatilite": 25
+      },
+      "dependances": [
+        "automobile",
+        "electronique",
+        "robotique",
+        "energie_importee"
+      ],
+      "solde_budget_pourcent_pib": -0.7,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "Statistique Japon 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 0,
+      "interets_pourcent_pib_depart": 1.5,
+      "duree_moyenne_dette_ans": 8.6
+    },
+    "mentalite": {
+      "sensibilite_inflation": 70,
+      "sensibilite_chomage": 55,
+      "sensibilite_prix_alimentaires": 65,
+      "sensibilite_energie_services": 60,
+      "tolerance_impots": 45,
+      "tolerance_corruption": 55,
+      "attente_libertes": 75,
+      "tolerance_autoritarisme": 40,
+      "culture_contestation": 10,
+      "poids_religion": 10,
+      "nationalisme": 45,
+      "confiance_institutions": 45,
+      "role_politique_armee": 1,
+      "poids_jeunesse_connectee": 45
+    },
+    "clivages": [
+      "vieillissement_retraites",
+      "rural_depopulation"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "decennies_perdues_deflation",
+        "declencheur": {
+          "variable": "inflation",
+          "seuil_min": 4
+        },
+        "effet": {
+          "popularite_x": 1.5
+        },
+        "texte": {
+          "fr": "Habitués à des prix stables depuis 1990, les Japonais sont très choqués par l'inflation.",
+          "en": "Accustomed to stable prices since 1990, the Japanese are strongly shocked by inflation."
+        }
+      },
+      {
+        "id": "pacifisme_article_9",
+        "declencheur": {
+          "variable": "puissanceMilitaire",
+          "seuil_min": 60
+        },
+        "effet": {
+          "probabilite_manifestation_x": 1.5
+        },
+        "texte": {
+          "fr": "Hiroshima, Nagasaki et l'article 9 ancrent un pacifisme profond : le réarmement reste sensible.",
+          "en": "Hiroshima, Nagasaki and Article 9 anchor deep pacifism: rearmament remains sensitive."
+        }
+      },
+      {
+        "id": "fukushima_2011",
+        "declencheur": {
+          "variable": "accident_nucleaire",
+          "seuil_min": 50
+        },
+        "effet": {
+          "confiance_institutions_x": 1.5
+        },
+        "texte": {
+          "fr": "La catastrophe de Fukushima en 2011 a durablement marqué la méfiance envers le nucléaire et la gestion des catastrophes.",
+          "en": "The 2011 Fukushima disaster durably shaped distrust of nuclear power and disaster management."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "USA"
+      ],
+      "partenaires": [
+        "FRA",
+        "DEU",
+        "IND"
+      ],
+      "rivaux": [
+        "CHN"
+      ],
+      "contentieux": [
+        {
+          "pays": "CHN",
+          "sujet": "mer de Chine orientale"
+        },
+        {
+          "pays": "RUS",
+          "sujet": "îles Kouriles"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "G7",
+        "QUAD"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "seismes",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.1
+      },
+      {
+        "id": "typhons",
+        "mois": [
+          8,
+          9,
+          10
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "missiles_nord_coreens",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.05
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "Statistique Japon 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "sensible (haute inflation après 1990)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.4,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "pauvreté": {
+        "valeur": 12,
+        "source": "estimation Banque mondiale",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "automobile",
+          "part_pib": 5
+        },
+        {
+          "nom": "electronique",
+          "part_pib": 8
+        },
+        {
+          "nom": "robotique",
+          "part_pib": 4
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 78.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 85,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 62.9,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale"
+      ],
+      "capacite_etat": {
+        "valeur": 85,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 2.8,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 92.3,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 85.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "ZAF",
+    "systeme_politique": {
+      "type": "parlementaire",
+      "titre_dirigeant": {
+        "fr": "Président d'Afrique du Sud (élu par le Parlement)",
+        "en": "President of South Africa (elected by Parliament)"
+      },
+      "duree_mandat": 5,
+      "limite_mandats": "2_a_vie",
+      "mode_perte_pouvoir": [
+        "election",
+        "motion_censure",
+        "coalition_perdue",
+        "revolution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": true,
+      "coalitions_necessaires": true,
+      "mode_scrutin": "elu_par_parlement",
+      "pouvoirs_dirigeant": [
+        "président élu par le parlement",
+        "budget",
+        "nominations",
+        "commandement des armées"
+      ],
+      "delais_institutionnels": [
+        "législatives 29 mai 2029",
+        "délai de formation de coalition"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "Constitutionnelle",
+        "justice",
+        "médias",
+        "rue"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 1.5,
+      "chomage_structurel": 32.5,
+      "inflation_habituelle": 4.5,
+      "croissance_population": 1.4,
+      "part_informel": 30,
+      "tolerance_dette_marches": 60,
+      "monnaie": {
+        "nom": "rand",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 40
+      },
+      "dependances": [
+        "mines_platine_or_charbon",
+        "finance",
+        "tourisme"
+      ],
+      "solde_budget_pourcent_pib": -5.6,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "Stats SA 2025",
+        "Banque mondiale 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 9,
+      "interets_pourcent_pib_depart": 5.3,
+      "duree_moyenne_dette_ans": 10.7
+    },
+    "mentalite": {
+      "sensibilite_inflation": 55,
+      "sensibilite_chomage": 95,
+      "sensibilite_prix_alimentaires": 70,
+      "sensibilite_energie_services": 90,
+      "tolerance_impots": 45,
+      "tolerance_corruption": 15,
+      "attente_libertes": 75,
+      "tolerance_autoritarisme": 25,
+      "culture_contestation": 85,
+      "poids_religion": 60,
+      "nationalisme": 50,
+      "confiance_institutions": 25,
+      "role_politique_armee": 5,
+      "poids_jeunesse_connectee": 70
+    },
+    "clivages": [
+      "inegalites_raciales_et_economiques",
+      "xenophobie"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "apartheid_reconciliation",
+        "declencheur": {
+          "variable": "tensions_ethniques",
+          "seuil_min": 60
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2
+        },
+        "texte": {
+          "fr": "L'histoire de l'apartheid et de la réconciliation de Mandela rend très sensibles les questions d'inégalités et de discrimination.",
+          "en": "The history of apartheid and of Mandela's reconciliation makes inequality and discrimination deeply sensitive issues."
+        }
+      },
+      {
+        "id": "delestages_2021_emeutes",
+        "declencheur": {
+          "variable": "infrastructures",
+          "seuil_max": 35
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2
+        },
+        "texte": {
+          "fr": "Les délestages prolongés et les émeutes de 2021 ont montré le lien entre coupures d'électricité et explosion sociale.",
+          "en": "Extended load-shedding and the 2021 riots showed the link between power cuts and social explosion."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "CHN",
+        "USA",
+        "RUS"
+      ],
+      "rivaux": [],
+      "contentieux": [],
+      "organisations": [
+        "ONU",
+        "UA",
+        "SADC",
+        "BRICS"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "delestages",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.15
+      },
+      {
+        "id": "greves_mines",
+        "mois": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "manifestations_services_publics",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.1
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "Stats SA 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 90.2,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 85,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "sensible",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.2,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "pauvreté": {
+        "valeur": 37.9,
+        "source": "Banque mondiale 2022",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "mines_platine_or_charbon",
+          "part_pib": 8
+        },
+        {
+          "nom": "finance",
+          "part_pib": 20
+        },
+        {
+          "nom": "tourisme",
+          "part_pib": 8
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 56.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 50,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 77.95,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale"
+      ],
+      "capacite_etat": {
+        "valeur": 55,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 5.4,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 63.8,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 78.4,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "MAR",
+    "systeme_politique": {
+      "type": "monarchie_constitutionnelle_forte",
+      "titre_dirigeant": {
+        "fr": "Roi du Maroc",
+        "en": "King of Morocco"
+      },
+      "duree_mandat": 5,
+      "limite_mandats": "illimite",
+      "mode_perte_pouvoir": [
+        "election_legislative",
+        "revolution",
+        "coup_etat"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": true,
+      "mode_scrutin": "elu_par_parlement",
+      "pouvoirs_dirigeant": [
+        "pouvoirs réels du Roi",
+        "gouvernement",
+        "armées",
+        " religion (contre-garde)"
+      ],
+      "delais_institutionnels": [
+        "législatives sept 2026",
+        "Coupe du monde 2030"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "justice",
+        "médias",
+        "consensus national Sahara"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 3.5,
+      "chomage_structurel": 11,
+      "inflation_habituelle": 2,
+      "croissance_population": 0.9,
+      "part_informel": 30,
+      "tolerance_dette_marches": 70,
+      "monnaie": {
+        "nom": "dirham",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 20
+      },
+      "dependances": [
+        "phosphates",
+        "tourisme",
+        "automobile",
+        "agriculture_dependante_pluie",
+        "transferts_diaspora"
+      ],
+      "solde_budget_pourcent_pib": -3.5,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "HCP Maroc 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 25,
+      "interets_pourcent_pib_depart": 2.1,
+      "duree_moyenne_dette_ans": 8.7
+    },
+    "mentalite": {
+      "sensibilite_inflation": 55,
+      "sensibilite_chomage": 75,
+      "sensibilite_prix_alimentaires": 70,
+      "sensibilite_energie_services": 65,
+      "tolerance_impots": 45,
+      "tolerance_corruption": 30,
+      "attente_libertes": 55,
+      "tolerance_autoritarisme": 55,
+      "culture_contestation": 45,
+      "poids_religion": 90,
+      "nationalisme": 80,
+      "confiance_institutions": 45,
+      "role_politique_armee": 10,
+      "poids_jeunesse_connectee": 70
+    },
+    "clivages": [
+      "sahara_consensus",
+      "jeunes_urbains",
+      "rural_urbain"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "consensus_sahara",
+        "declencheur": {
+          "variable": "concession_territoriale",
+          "seuil_min": 50
+        },
+        "effet": {
+          "nationalisme_x": 2,
+          "probabilite_manifestation_x": 2
+        },
+        "texte": {
+          "fr": "Le Sahara est un consensus national : toute concession territoriale provoque une crise politique majeure.",
+          "en": "The Sahara is a national consensus: any territorial concession triggers a major political crisis."
+        }
+      },
+      {
+        "id": "genz_212_2025",
+        "declencheur": {
+          "variable": "infrastructures",
+          "seuil_max": 45
+        },
+        "effet": {
+          "probabilite_manifestation_x": 1.5,
+          "poids_jeunesse_connectee_x": 1.5
+        },
+        "texte": {
+          "fr": "La dégradation des services publics (santé, éducation) a alimenté le mouvement de jeunes GenZ 212 en 2025.",
+          "en": "Degraded public services (health, education) fuelled the GenZ 212 youth movement in 2025."
+        },
+        "frequenceMensuelle": 0.017
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "SAU"
+      ],
+      "partenaires": [
+        "FRA",
+        "ESP",
+        "USA"
+      ],
+      "rivaux": [],
+      "contentieux": [
+        {
+          "pays": "ALG",
+          "sujet": "frontière fermée et Sahara"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "UA",
+        "Ligue arabe"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "secheresse",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "seismes",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.03
+      },
+      {
+        "id": "crises_algerie",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.04
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "HCP Maroc 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 85,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "sensible (dépendance pluie)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.2,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "pauvreté": {
+        "valeur": 3.9,
+        "source": "Banque mondiale 2022",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "phosphates",
+          "part_pib": 10
+        },
+        {
+          "nom": "tourisme",
+          "part_pib": 12
+        },
+        {
+          "nom": "automobile",
+          "part_pib": 10
+        },
+        {
+          "nom": "agriculture",
+          "part_pib": 12
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 48.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 75,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 50.55,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale",
+        "UE"
+      ],
+      "capacite_etat": {
+        "valeur": 70,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 27.9,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 63.1,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 91.2,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "EGY",
+    "systeme_politique": {
+      "type": "presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la République arabe d'Égypte",
+        "en": "President of the Arab Republic of Egypt"
+      },
+      "duree_mandat": 6,
+      "limite_mandats": "2_a_vie",
+      "mode_perte_pouvoir": [
+        "election",
+        "coup_etat",
+        "revolution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false,
+      "mode_scrutin": "direct_2_tours",
+      "pouvoirs_dirigeant": [
+        "président fort",
+        "décrets",
+        "budget",
+        "commandement des armées"
+      ],
+      "delais_institutionnels": [
+        "présidentielle mars 2030",
+        "délais de candidature"
+      ],
+      "contre_pouvoirs": [
+        "parlement",
+        "justice",
+        "armée (arbitre)",
+        "médias"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 4.0,
+      "chomage_structurel": 6.8,
+      "inflation_habituelle": 13,
+      "croissance_population": 1.7,
+      "part_informel": 55,
+      "tolerance_dette_marches": 35,
+      "monnaie": {
+        "nom": "livre egyptienne",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 55
+      },
+      "dependances": [
+        "canal_suez",
+        "tourisme",
+        "gaz",
+        "transferts_expatries",
+        "aide_golfe"
+      ],
+      "solde_budget_pourcent_pib": -6.6,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "CAPMAS 2025",
+        "Banque mondiale 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 25,
+      "interets_pourcent_pib_depart": 9.8,
+      "duree_moyenne_dette_ans": 4.7
+    },
+    "mentalite": {
+      "sensibilite_inflation": 90,
+      "sensibilite_chomage": 65,
+      "sensibilite_prix_alimentaires": 98,
+      "sensibilite_energie_services": 75,
+      "tolerance_impots": 30,
+      "tolerance_corruption": 35,
+      "attente_libertes": 35,
+      "tolerance_autoritarisme": 60,
+      "culture_contestation": 25,
+      "poids_religion": 90,
+      "nationalisme": 70,
+      "confiance_institutions": 35,
+      "role_politique_armee": 95,
+      "poids_jeunesse_connectee": 60
+    },
+    "clivages": [
+      "armee_societe",
+      "islamistes_laics"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "emeutes_pain_1977",
+        "declencheur": {
+          "variable": "inflation_alimentaire",
+          "seuil_max": 15
+        },
+        "effet": {
+          "probabilite_manifestation_x": 3
+        },
+        "texte": {
+          "fr": "Les émeutes du pain de 1977 et de 2011 : la hausse du prix du pain est le déclencheur historique des révoltes égyptiennes.",
+          "en": "The bread riots of 1977 and 2011: rising bread prices are the historic trigger of Egyptian revolts."
+        },
+        "frequenceMensuelle": 0.005
+      },
+      {
+        "id": "armee_arbitre_2011_2013",
+        "declencheur": {
+          "variable": "stabilite",
+          "seuil_max": 25
+        },
+        "effet": {
+          "role_armee_x": 2
+        },
+        "texte": {
+          "fr": "En 2011 et 2013, l'armée a « arbitré » la crise politique : elle reste l'arbitre final du pouvoir.",
+          "en": "In 2011 and 2013 the army 'arbitrated' the political crisis: it remains the final arbiter of power."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [
+        "SAU"
+      ],
+      "partenaires": [
+        "USA",
+        "RUS",
+        "CHN"
+      ],
+      "rivaux": [],
+      "contentieux": [
+        {
+          "pays": "ETH",
+          "sujet": "barrage sur le Nil"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "Ligue arabe",
+        "UA"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "penuries_devises",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "crise_mer_rouge",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "crise_eau_nil",
+        "mois": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "probabilite_mensuelle": 0.05
+      },
+      {
+        "id": "canicules",
+        "mois": [
+          6,
+          7,
+          8
+        ],
+        "probabilite_mensuelle": 0.1
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "CAPMAS 2025",
+      "Banque mondiale 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 98.7,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 90,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "très sensible (blé subventionné)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 0.47,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 33.5,
+        "source": "Banque mondiale 2021",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "canal_suez",
+          "part_pib": 12
+        },
+        {
+          "nom": "tourisme",
+          "part_pib": 12
+        },
+        {
+          "nom": "gaz",
+          "part_pib": 5
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 35.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 70,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 24.92,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale",
+        "Banque arabe"
+      ],
+      "capacite_etat": {
+        "valeur": 55,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 17.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 42.9,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 74.6,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "SAU",
+    "systeme_politique": {
+      "type": "monarchie_absolue",
+      "titre_dirigeant": {
+        "fr": "Roi d'Arabie Saoudite",
+        "en": "King of Saudi Arabia"
+      },
+      "duree_mandat": 0,
+      "limite_mandats": "illimite",
+      "mode_perte_pouvoir": [
+        "succession_familiale",
+        "coup_etat_palais",
+        "revolution"
+      ],
+      "elections_intermediaires": false,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false,
+      "mode_scrutin": "aucune_election",
+      "pouvoirs_dirigeant": [
+        "pouvoirs absolus du Roi",
+        "gouvernement",
+        "armées",
+        "succession familiale"
+      ],
+      "delais_institutionnels": [
+        "succession au sein de la famille royale",
+        "consultation de la famille"
+      ],
+      "contre_pouvoirs": [
+        "Conseil des ministres",
+        "médias contrôlés",
+        "conseils religieux"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 2.7,
+      "chomage_structurel": 4.8,
+      "inflation_habituelle": 2,
+      "croissance_population": 1.6,
+      "part_informel": 20,
+      "tolerance_dette_marches": 80,
+      "monnaie": {
+        "nom": "riyal",
+        "reserve_mondiale": false,
+        "arrimee": true,
+        "volatilite": 10
+      },
+      "dependances": [
+        "petrole",
+        "gaz",
+        "investissements_souverains",
+        "pelerinage"
+      ],
+      "solde_budget_pourcent_pib": -5.8,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "GASTAT 2025",
+        "OPEP 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 39,
+      "interets_pourcent_pib_depart": 1.0,
+      "duree_moyenne_dette_ans": 9.4
+    },
+    "mentalite": {
+      "sensibilite_inflation": 45,
+      "sensibilite_chomage": 60,
+      "sensibilite_prix_alimentaires": 60,
+      "sensibilite_energie_services": 65,
+      "tolerance_impots": 10,
+      "tolerance_corruption": 55,
+      "attente_libertes": 25,
+      "tolerance_autoritarisme": 80,
+      "culture_contestation": 5,
+      "poids_religion": 95,
+      "nationalisme": 70,
+      "confiance_institutions": 55,
+      "role_politique_armee": 15,
+      "poids_jeunesse_connectee": 55
+    },
+    "clivages": [
+      "familles_royales",
+      "modernistes_conservateurs",
+      "nationaux_etrangers"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "etat_rentier_subventions",
+        "declencheur": {
+          "variable": "depenses_publiques",
+          "seuil_max": 40
+        },
+        "effet": {
+          "popularite_x": 2
+        },
+        "texte": {
+          "fr": "État rentier : la population est habituée aux subventions et à peu d'impôts ; les coupes budgétaires sont très sensibles.",
+          "en": "Rentier state: the population is used to subsidies and low taxes; budget cuts are highly sensitive."
+        }
+      },
+      {
+        "id": "gardien_lieux_saints",
+        "declencheur": {
+          "variable": "gestion_hajj",
+          "seuil_min": 50
+        },
+        "effet": {
+          "nationalisme_x": 1.5,
+          "poids_religion_x": 1.5
+        },
+        "texte": {
+          "fr": "Gardienne des lieux saints de l'islam, la dynastie tient sa légitimité religieuse de la bonne organisation du pèlerinage.",
+          "en": "Custodian of Islam's holiest sites, the dynasty draws religious legitimacy from well-managed pilgrimage."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "USA",
+        "CHN",
+        "EGY"
+      ],
+      "rivaux": [
+        "IRN"
+      ],
+      "contentieux": [
+        {
+          "pays": "IRN",
+          "sujet": "rivalité régionale"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "Ligue arabe",
+        "CCG",
+        "OPEP"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "choc_prix_petrole",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.12
+      },
+      {
+        "id": "decisions_opep",
+        "mois": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "attaques_yemen",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.05
+      },
+      {
+        "id": "canicules_extremes",
+        "mois": [
+          6,
+          7,
+          8
+        ],
+        "probabilite_mensuelle": 0.15
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "GASTAT 2025",
+      "OPEP 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 100,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "subventionné",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 0.62,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "pauvreté": {
+        "valeur": 5,
+        "source": "estimation Banque mondiale",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "petrole",
+          "part_pib": 40
+        },
+        {
+          "nom": "gaz",
+          "part_pib": 10
+        },
+        {
+          "nom": "investissements_souverains",
+          "part_pib": 10
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 50,
+        "source": "estimation WJP",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "loyaute_police": {
+        "valeur": 85,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 19.11,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI"
+      ],
+      "capacite_etat": {
+        "valeur": 80,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 2.5,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 84.6,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 100.0,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  },
+  {
+    "id": "ARG",
+    "systeme_politique": {
+      "type": "presidentiel",
+      "titre_dirigeant": {
+        "fr": "Président de la Nation Argentine",
+        "en": "President of the Argentine Nation"
+      },
+      "duree_mandat": 4,
+      "limite_mandats": "2_consecutifs",
+      "mode_perte_pouvoir": [
+        "election",
+        "destitution",
+        "revolution"
+      ],
+      "elections_intermediaires": true,
+      "parlement_peut_renverser": false,
+      "coalitions_necessaires": false,
+      "mode_scrutin": "direct_2_tours",
+      "pouvoirs_dirigeant": [
+        "veto",
+        "budget",
+        "nominations",
+        "commandement des armées",
+        "décrets"
+      ],
+      "delais_institutionnels": [
+        "intermédiaires 24 oct 2027",
+        "présidentielle 24 oct 2027",
+        "délai de formation"
+      ],
+      "contre_pouvoirs": [
+        "Congrès",
+        "Suprême",
+        "justice",
+        "médias",
+        "rue"
+      ]
+    },
+    "economie_structurelle": {
+      "croissance_potentielle": 1.8,
+      "chomage_structurel": 7.1,
+      "inflation_habituelle": 25.0,
+      "croissance_population": 0.9,
+      "part_informel": 45,
+      "tolerance_dette_marches": 10,
+      "monnaie": {
+        "nom": "peso argentin",
+        "reserve_mondiale": false,
+        "arrimee": false,
+        "volatilite": 75
+      },
+      "dependances": [
+        "agroexportations",
+        "petrole_gaz_schiste",
+        "lithium"
+      ],
+      "solde_budget_pourcent_pib": 0.2,
+      "sources": [
+        "FMI WEO octobre 2025",
+        "INDEC 2025",
+        "ONU DAES 2024"
+      ],
+      "part_dette_devises": 55,
+      "interets_pourcent_pib_depart": 1.7,
+      "duree_moyenne_dette_ans": 5.6
+    },
+    "mentalite": {
+      "sensibilite_inflation": 100,
+      "sensibilite_chomage": 60,
+      "sensibilite_prix_alimentaires": 75,
+      "sensibilite_energie_services": 60,
+      "tolerance_impots": 35,
+      "tolerance_corruption": 40,
+      "attente_libertes": 70,
+      "tolerance_autoritarisme": 30,
+      "culture_contestation": 85,
+      "poids_religion": 55,
+      "nationalisme": 75,
+      "confiance_institutions": 20,
+      "role_politique_armee": 3,
+      "poids_jeunesse_connectee": 60
+    },
+    "clivages": [
+      "peronisme_antiperonisme",
+      "buenos_aires_interieur"
+    ],
+    "memoires_historiques": [
+      {
+        "id": "hyperinflation_1989",
+        "declencheur": {
+          "variable": "inflation",
+          "seuil_min": 30
+        },
+        "effet": {
+          "popularite_x": 2,
+          "fuite_dollars_x": 2
+        },
+        "texte": {
+          "fr": "L'hyperinflation de 1989 reste le traumatisme national : au-delà d'un seuil, la population fuit vers le dollar et sanctionne le pouvoir.",
+          "en": "The 1989 hyperinflation remains the national trauma: past a threshold, the population flees to dollars and punishes the government."
+        }
+      },
+      {
+        "id": "rejet_armee_dictature",
+        "declencheur": {
+          "variable": "role_armee_politique",
+          "seuil_min": 40
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2
+        },
+        "texte": {
+          "fr": "La dictature de 1976-1983 a laissé un rejet très fort de l'armée en politique.",
+          "en": "The 1976-1983 dictatorship left a very strong rejection of the military in politics."
+        }
+      },
+      {
+        "id": "corralito_2001",
+        "declencheur": {
+          "variable": "dette_pourcent_pib",
+          "seuil_min": 120
+        },
+        "effet": {
+          "probabilite_manifestation_x": 2,
+          "tolerance_dette_x": 1.5
+        },
+        "texte": {
+          "fr": "La crise de 2001 (« corralito », défaut) a ancré la méfiance envers la dette et les blocages bancaires.",
+          "en": "The 2001 crisis ('corralito', default) entrenched distrust of debt and banking freezes."
+        }
+      }
+    ],
+    "geopolitique": {
+      "allies": [],
+      "partenaires": [
+        "BRA",
+        "USA",
+        "CHN"
+      ],
+      "rivaux": [
+        "GBR"
+      ],
+      "contentieux": [
+        {
+          "pays": "GBR",
+          "sujet": "îles Malouines"
+        }
+      ],
+      "organisations": [
+        "ONU",
+        "Mercosur",
+        "G20"
+      ]
+    },
+    "evenements_recurrents": [
+      {
+        "id": "crise_de_change",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.1
+      },
+      {
+        "id": "secheresses_recolte_soja",
+        "mois": [
+          11,
+          12,
+          1,
+          2
+        ],
+        "probabilite_mensuelle": 0.08
+      },
+      {
+        "id": "greves_generales",
+        "mois": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "probabilite_mensuelle": 0.08
+      }
+    ],
+    "sources": [
+      "FMI WEO octobre 2026",
+      "INDEC 2025",
+      "ONU DAES 2024"
+    ],
+    "date_donnees": "2026-12",
+    "indicateurs_realisme": {
+      "accès_électricité": {
+        "valeur": 100,
+        "source": "Banque mondiale 2024",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "accès_eau": {
+        "valeur": 95,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "prix_aliments": {
+        "valeur": "très sensible (hyperinflation passée)",
+        "source": "prix mondial 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "prix_carburant": {
+        "valeur": 1.3,
+        "source": "Global Petrol Prices 2025",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "pauvreté": {
+        "valeur": 28.2,
+        "source": "Banque mondiale 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "secteurs_cles": [
+        {
+          "nom": "agroexportations",
+          "part_pib": 15
+        },
+        {
+          "nom": "petrole_gaz_schiste",
+          "part_pib": 5
+        },
+        {
+          "nom": "lithium",
+          "part_pib": 2
+        }
+      ],
+      "confiance_justice": {
+        "valeur": 54.0,
+        "source": "WJP Rule of Law Index 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "loyaute_police": {
+        "valeur": 55,
+        "source": "estimation",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "liberte_presse": {
+        "valeur": 52.44,
+        "source": "RSF Index 2026",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "relations_bailleurs": [
+        "FMI",
+        "Banque mondiale"
+      ],
+      "capacite_etat": {
+        "valeur": 60,
+        "source": "synthèse",
+        "date_verification": "2026-12",
+        "statut": "estimation"
+      },
+      "emploi_agricole": {
+        "valeur": 7.0,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "population_urbaine": {
+        "valeur": 92.4,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      },
+      "internet": {
+        "valeur": 89.7,
+        "source": "Banque mondiale, SL.AGR.EMPL.ZS / SP.URB.TOTL.IN.ZS / IT.NET.USER.ZS, 2025",
+        "date_verification": "2026-12",
+        "statut": "verifie"
+      }
+    }
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "id": "BRA_2026",
+  "pays": "BRA",
+  "annee": 2026,
+  "regime_actuel": "polarisation_pre_election",
+  "description": {
+    "fr": "Campagne présidentielle de 2026 dans un pays polarisé : Congrès fragmenté, coalitions nécessaires, débats sur l'économie, l'Amazonie et la sécurité.",
+    "en": "The 2026 presidential campaign is under way in a polarised country: a fragmented Congress, coalition-building, debates over the economy, the Amazon and security."
+  },
+  "evenements_programmes": [
+    {
+      "date": "2026-10",
+      "type": "election_presidentielle"
+    }
+  ],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "IBGE 2025",
+    "SIPRI 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}

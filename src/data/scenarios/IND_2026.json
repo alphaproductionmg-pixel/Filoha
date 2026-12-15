@@ -1,0 +1,22 @@
+{
+  "id": "IND_2026",
+  "pays": "IND",
+  "annee": 2026,
+  "regime_actuel": "coalition_dominante",
+  "description": {
+    "fr": "Croissance forte malgré les tensions avec la Chine à la frontière ; multi-alignement entre États-Unis, Russie et BRICS ; emploi des jeunes et prix alimentaires au cœur du débat.",
+    "en": "Strong growth despite border tensions with China; multi-alignment between the United States, Russia and the BRICS; youth employment and food prices dominate the debate."
+  },
+  "evenements_programmes": [
+    {
+      "date": "2029-04",
+      "type": "election_legislative"
+    }
+  ],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "MOSPI 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}
