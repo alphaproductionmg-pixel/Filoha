@@ -42,9 +42,64 @@ import {
 } from "../engine/parlement";
 import type { OutilInstitutionnel } from "../data/institutions";
 import type { Emplacement } from "../utils/storage";
+import { calendrierInitial } from "../data/elections";
+import { ageInitial } from "../engine/vie";
+import {
+  choisirFinMandat as moteurChoisirFinMandat,
+  type ChoixFinMandat,
+} from "../engine/fin_mandat";
+import type { Campagne } from "../engine/elections";
 
 /** État de la partie au démarrage : janvier 2026, 1 tour = 1 mois. */
 const DATE_DEBUT = { mois: 1, annee: 2026 } as const;
+
+/** Ajoute les causes nommées des actions hors tour au rapport mensuel courant. */
+function campagneOuverte(partie: GameState): boolean {
+  if (!partie.electionsActives) return false;
+  const courant = partie.date.annee * 12 + partie.date.mois;
+  return (partie.calendrierElections ?? []).some((election) => {
+    if (election.type !== "dirigeant") return false;
+    const [annee, mois] = election.date.split("-").map(Number);
+    const ecart = annee * 12 + mois - courant;
+    return ecart >= 0 && ecart <= 6;
+  });
+}
+
+function rapportAvecCauses(
+  rapport: RapportMensuel | null,
+  variations: Array<{ cle: string; ancien: number; nouveau: number }>,
+  cause: string,
+): RapportMensuel | null {
+  if (!rapport || variations.length === 0) return rapport;
+  const changements = [...rapport.changements];
+  for (const variation of variations) {
+    if (variation.ancien === variation.nouveau) continue;
+    const index = changements.findIndex((item) => item.cle === variation.cle);
+    const causeStat = {
+      statistique: variation.cle,
+      cause,
+      valeur: variation.nouveau - variation.ancien,
+    };
+    if (index >= 0) {
+      const precedent = changements[index];
+      changements[index] = {
+        ...precedent,
+        nouveau: variation.nouveau,
+        delta: variation.nouveau - precedent.ancien,
+        causes: [...precedent.causes, causeStat],
+      };
+    } else {
+      changements.push({
+        cle: variation.cle,
+        ancien: variation.ancien,
+        nouveau: variation.nouveau,
+        delta: variation.nouveau - variation.ancien,
+        causes: [causeStat],
+      });
+    }
+  }
+  return { ...rapport, changements };
+}
 
 /** État global du jeu (Zustand). */
 interface EtatJeu {
@@ -133,6 +188,17 @@ interface EtatJeu {
    * par le moteur (plan §8 : la carte s'ouvre en pause, le joueur choisit).
    */
   faireChoixEvenement: (evenementId: string, choixIndex: number) => void;
+  /** Étape 13 : choisit une option de fin de mandat. */
+  choisirFinMandat: (
+    choix: ChoixFinMandat,
+    options?: { competenceDauphin?: number; nomDauphin?: string },
+  ) => { ok: boolean; raison: string; gagne?: boolean; chance?: number };
+  /** Dépense une part du PIB pour la campagne (maximum 0,10 %). */
+  depenserCampagne: (pctPib: number) => { ok: boolean; raison: string };
+  /** Organise un meeting (coût 5 de capital, maximum 4). */
+  faireMeeting: () => { ok: boolean; raison: string };
+  /** Choisit l'une des trois réponses au débat. */
+  choisirReponseDebat: (index: number) => { ok: boolean; raison: string };
   /** Restaure l'état et l'historique complet des rapports. */
   chargerPartie: (etat: GameState, rapports: RapportMensuel[]) => void;
   /** Enregistre la partie courante dans la sauvegarde automatique. */
@@ -170,7 +236,21 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
     const partie: GameState = {
       version: VERSION_ETAT,
       pays,
-      president,
+      president: { ...president, age: ageInitial(pays.id, president.age) },
+      electionsActives: false,
+      ageActif: false,
+      calendrierElections: calendrierInitial(pays.id),
+      resultatsElections: [],
+      mandatsEffectues: 1,
+      mandatsConsecutifs: 1,
+      populariteDepart: statistiques.popularite,
+      age: ageInitial(pays.id, president.age),
+      dateNaissance: {
+        mois: DATE_DEBUT.mois,
+        annee: DATE_DEBUT.annee - ageInitial(pays.id, president.age),
+      },
+      campagne: { depensePctPib: 0, meetings: 0, debat: 0, promesses: 0 },
+      failliteMois: 0,
       date: { ...DATE_DEBUT },
       difficulte: pays.difficulte,
       niveauDeJeu,
@@ -245,6 +325,132 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
     });
     // L'état et le rapport du mois sont installés ensemble avant sérialisation.
     void get().sauvegarderAuto();
+  },
+  choisirFinMandat: (choix, options) => {
+    const partie = get().partie;
+    if (!partie) return { ok: false, raison: "partie_absente" };
+    if (!partie.finMandatEnAttente)
+      return { ok: false, raison: "limite_non_atteinte" };
+    const resultat = moteurChoisirFinMandat(partie, choix, options);
+    if (resultat.ok) {
+      const rapport = rapportAvecCauses(
+        get().rapport,
+        ["liberte", "tensions", "popularite"].map((cle) => ({
+          cle,
+          ancien:
+            partie.statistiques[cle as "liberte" | "tensions" | "popularite"],
+          nouveau:
+            resultat.etat.statistiques[
+              cle as "liberte" | "tensions" | "popularite"
+            ],
+        })),
+        `fin_mandat_${choix}`,
+      );
+      const historique = get().rapports;
+      set({
+        partie: resultat.etat,
+        ...(rapport
+          ? { rapport, rapports: [rapport, ...historique.slice(1)] }
+          : {}),
+      });
+      void get().sauvegarderAuto();
+    }
+    return {
+      ok: resultat.ok,
+      raison: resultat.raison,
+      gagne: resultat.gagne,
+      chance: resultat.chance,
+    };
+  },
+  depenserCampagne: (pctPib) => {
+    const partie = get().partie;
+    if (!partie) return { ok: false, raison: "partie_absente" };
+    if (!campagneOuverte(partie)) return { ok: false, raison: "hors_campagne" };
+    const campagne: Campagne = partie.campagne ?? {
+      depensePctPib: 0,
+      meetings: 0,
+      debat: 0,
+      promesses: 0,
+    };
+    const pct = Math.max(
+      0,
+      Math.min(Math.max(0, 0.1 - campagne.depensePctPib), pctPib),
+    );
+    const cout = (partie.statistiques.pibNominal * pct) / 100;
+    if (partie.statistiques.tresor < cout)
+      return { ok: false, raison: "fonds_insuffisants" };
+    const nouvelEtat = {
+      ...partie,
+      statistiques: {
+        ...partie.statistiques,
+        tresor: partie.statistiques.tresor - cout,
+      },
+      campagne: { ...campagne, depensePctPib: campagne.depensePctPib + pct },
+    };
+    const rapport = rapportAvecCauses(
+      get().rapport,
+      [
+        {
+          cle: "tresor",
+          ancien: partie.statistiques.tresor,
+          nouveau: nouvelEtat.statistiques.tresor,
+        },
+      ],
+      "depense_campagne",
+    );
+    const historique = get().rapports;
+    set({
+      partie: nouvelEtat,
+      ...(rapport
+        ? { rapport, rapports: [rapport, ...historique.slice(1)] }
+        : {}),
+    });
+    void get().sauvegarderAuto();
+    return { ok: true, raison: "" };
+  },
+  faireMeeting: () => {
+    const partie = get().partie;
+    if (!partie) return { ok: false, raison: "partie_absente" };
+    if (!campagneOuverte(partie)) return { ok: false, raison: "hors_campagne" };
+    const campagne: Campagne = partie.campagne ?? {
+      depensePctPib: 0,
+      meetings: 0,
+      debat: 0,
+      promesses: 0,
+    };
+    if (campagne.meetings >= 4) return { ok: false, raison: "limite_meetings" };
+    const depense = depenserCapital(partie, "negociation", 5);
+    if (!depense.accepte) return { ok: false, raison: depense.raison };
+    set({
+      partie: {
+        ...partie,
+        capitalPolitique: depense.capital,
+        campagne: { ...campagne, meetings: campagne.meetings + 1 },
+      },
+    });
+    return { ok: true, raison: "" };
+  },
+  choisirReponseDebat: (index) => {
+    const partie = get().partie;
+    if (!partie) return { ok: false, raison: "partie_absente" };
+    if (!campagneOuverte(partie)) return { ok: false, raison: "hors_campagne" };
+    if (!["FRA", "USA", "BRA", "ARG"].includes(partie.pays.id))
+      return { ok: false, raison: "debat_non_disponible" };
+    if (![0, 1, 2].includes(index))
+      return { ok: false, raison: "reponse_invalide" };
+    const campagne: Campagne = partie.campagne ?? {
+      depensePctPib: 0,
+      meetings: 0,
+      debat: 0,
+      promesses: 0,
+    };
+    set({
+      partie: {
+        ...partie,
+        campagne: { ...campagne, debat: [2, 0, -2][index] },
+      },
+    });
+    return { ok: true, raison: "" };
   },
   faireDiscours: () => {
     const etat = get();

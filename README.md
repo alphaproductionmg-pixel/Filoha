@@ -84,10 +84,10 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 - [ ] **Étape 08** — Ministres
 - [x] **Étape 09** — Lois et Parlement (sièges, coalitions, lois et procédures institutionnelles, vote budgétaire, écrans FR/EN, migration v9→v10) ✅
 - [ ] **Étape 10 partie 1 (moteur)** — Groupes sociaux, piliers, rue, répression et promesses en cours; l’écran Société viendra en partie 2 après l’étape Apparence.
+- [ ] **Étape 13 — partie 1 (moteur, données, store, tests)** — en cours; sans écrans. La partie 2 ajoutera l’interface après Apparence.
+- [ ] **Étape 13B** — Vie du dirigeant (santé, stress, agenda) et dauphin
 - [ ] **Étape 11** — Diplomatie et intelligence artificielle des pays
 - [ ] **Étape 12** — Armée et guerre
-- [ ] **Étape 13** — Élections et fins de partie
-- [ ] **Étape 13B** — Vie du dirigeant (santé, stress, agenda) et dauphin
 - [ ] **Étape 14** — Graphiques et journal d'actualités
 - [ ] **Étape 15** — Contenu complet des 15 pays : 150 événements, succès
 - [ ] **Étape 15B** — Encyclopédie intégrée

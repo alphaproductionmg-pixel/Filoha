@@ -10,6 +10,7 @@ const PRESIDENT_TEST: President = {
   avatar: "couronne",
   parti: "Parti du Progrès",
   ideologie: "centre",
+  age: 50,
 };
 
 beforeEach(() => {
@@ -31,7 +32,7 @@ describe("Store du jeu (GameState, étape 02)", () => {
     expect(partie!.pays.id).toBe("MDG");
     expect(partie!.president).toEqual(PRESIDENT_TEST);
     expect(partie!.date).toEqual({ mois: 1, annee: 2026 });
-    expect(partie!.version).toBe(11); // version 11 : groupes sociaux, piliers et promesses (étape 10)
+    expect(partie!.version).toBe(12); // version 12 : ajout des données de l’étape 13
   });
 
   it("initialise le système social depuis le moteur sans duplications du store", () => {

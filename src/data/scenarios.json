@@ -11,7 +11,7 @@
     "evenements_programmes": [
       {
         "date": "2027-10",
-        "type": "election_intermediaire"
+        "type": "election_presidentielle"
       }
     ],
     "sources": [
@@ -57,6 +57,10 @@
       {
         "date": "2027-10",
         "type": "congres_parti"
+      },
+      {
+        "date": "2028-03",
+        "type": "assemblee_nationale_populaire"
       }
     ],
     "sources": [
@@ -75,7 +79,12 @@
       "fr": "Industrie exportatrice en difficulté, énergie chère depuis la fin du gaz russe, réarmement financé en assouplissant le frein à l'endettement ; coalitions instables.",
       "en": "Export industry is struggling, energy is costly since the end of Russian gas, rearmament is financed by loosening the constitutional debt brake; coalitions are unstable."
     },
-    "evenements_programmes": [],
+    "evenements_programmes": [
+      {
+        "date": "2029-02",
+        "type": "election_legislative"
+      }
+    ],
     "sources": [
       "FMI WEO octobre 2026",
       "Destatis 2025",
@@ -92,7 +101,12 @@
       "fr": "L'armée est un pilier économique et politique ; désinflation progressive après les dévaluations, programmes du FMI, revenus du canal de Suez touchés par la crise en mer Rouge.",
       "en": "The army is both an economic and political pillar; inflation is slowly declining after devaluations, with IMF programmes and Suez Canal revenues hit by the Red Sea crisis."
     },
-    "evenements_programmes": [],
+    "evenements_programmes": [
+      {
+        "date": "2029-12",
+        "type": "election_presidentielle"
+      }
+    ],
     "sources": [
       "FMI WEO octobre 2026",
       "CAPMAS 2025",
@@ -155,7 +169,16 @@
       "fr": "Parti dominant depuis 1955 mais Premiers ministres remplacés fréquemment ; inflation modérée après des décennies de prix stables, dette colossale détenue en grande partie à l'intérieur du pays.",
       "en": "A dominant party since 1955 but frequently replaced premiers; moderate inflation after decades of stable prices, and colossal debt largely held domestically."
     },
-    "evenements_programmes": [],
+    "evenements_programmes": [
+      {
+        "date": "2028-07",
+        "type": "election_chambre_haute"
+      },
+      {
+        "date": "2030-02",
+        "type": "election_legislative"
+      }
+    ],
     "sources": [
       "FMI WEO octobre 2026",
       "Statistique Japon 2025",
@@ -180,6 +203,10 @@
       {
         "date": "2030-06",
         "type": "coupe_du_monde"
+      },
+      {
+        "date": "2031-09",
+        "type": "election_legislative"
       }
     ],
     "sources": [
@@ -227,7 +254,7 @@
     },
     "evenements_programmes": [
       {
-        "date": "2027-02",
+        "date": "2027-01",
         "type": "election_presidentielle"
       }
     ],
@@ -235,7 +262,8 @@
       "FMI WEO octobre 2026",
       "NBS Nigeria 2025",
       "Banque mondiale 2025",
-      "ONU DAES 2024"
+      "ONU DAES 2024",
+      "INEC, calendrier électoral officiel 2027 : https://www.inecnigeria.org/elections/calendar"
     ],
     "date_verification": "2026-12"
   },
@@ -248,7 +276,16 @@
       "fr": "Conflit en Ukraine en cours depuis 2022, négociations intermittentes, sanctions occidentales étendues et économie tournée vers la guerre ; dépendance au pétrole et au gaz.",
       "en": "The conflict in Ukraine has continued since 2022, with intermittent negotiations, broad Western sanctions and a war-oriented economy; dependence on oil and gas remains high."
     },
-    "evenements_programmes": [],
+    "evenements_programmes": [
+      {
+        "date": "2026-09",
+        "type": "election_legislative"
+      },
+      {
+        "date": "2030-03",
+        "type": "election_presidentielle"
+      }
+    ],
     "sources": [
       "FMI WEO octobre 2026",
       "Rosstat 2025",
@@ -288,6 +325,10 @@
       {
         "date": "2026-11",
         "type": "election_intermediaire"
+      },
+      {
+        "date": "2028-11",
+        "type": "election_presidentielle"
       }
     ],
     "sources": [

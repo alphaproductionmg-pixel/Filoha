@@ -4,6 +4,8 @@ import { CAPITAL_DEPART } from "../constants";
 import { budgetVide } from "../budget";
 import { initialiserSociete } from "../societe";
 import { soutienParlementDepart } from "../parlement";
+import { calendrierInitial } from "../../data/elections";
+import { ageInitial } from "../vie";
 import type { GameState, President } from "../types";
 
 /** Président fictif pour les tests du moteur. */
@@ -27,7 +29,21 @@ export function etatPour(
   const etat: GameState = {
     version: 1,
     pays,
-    president: PRESIDENT_TEST,
+    president: { ...PRESIDENT_TEST, age: ageInitial(idPays) },
+    electionsActives: false,
+    ageActif: false,
+    calendrierElections: calendrierInitial(idPays),
+    resultatsElections: [],
+    mandatsEffectues: 1,
+    mandatsConsecutifs: 1,
+    populariteDepart: statistiques.popularite,
+    age: ageInitial(idPays),
+    dateNaissance: {
+      mois: 1,
+      annee: 2026 - ageInitial(idPays),
+    },
+    campagne: { depensePctPib: 0, meetings: 0, debat: 0, promesses: 0 },
+    failliteMois: 0,
     date: { mois: 1, annee: 2026 },
     difficulte: pays.difficulte,
     niveauDeJeu: "réaliste" as const,

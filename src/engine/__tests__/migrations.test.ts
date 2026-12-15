@@ -75,7 +75,7 @@ describe('Migrations de sauvegardes (étape 06)', () => {
     expect(migration.etat.evenementsActifs).toBe(false);
   });
 
-  it('migration version 10 → 11 : ajoute les données sociales sans perdre le budget', () => {
+  it('migration version 10 → 12 : ajoute les données sociales sans perdre le budget', () => {
     const ancien = etatPour('FRA'); ancien.version = 10;
     ancien.budget.variationsImpots.ir = 15;
     const parlement = { ...ancien.parlement! } as Partial<NonNullable<typeof ancien.parlement>>;
@@ -84,7 +84,7 @@ describe('Migrations de sauvegardes (étape 06)', () => {
     ancien.parlement = parlement as NonNullable<typeof ancien.parlement>;
     const migration = migrerEtat(ancien);
     expect(migration.ok).toBe(true); if (!migration.ok) return;
-    expect(migration.etat.version).toBe(11);
+    expect(migration.etat.version).toBe(12);
     expect(migration.etat.budget.variationsImpots.ir).toBe(15);
     expect(migration.etat.parlement?.budgetReference.variationsImpots.ir).toBe(15);
     expect(migration.etat.parlement?.budgetCause).toBeNull();

@@ -5,6 +5,12 @@ import { initialiserPartie } from "./simulation";
 import { paysParId } from "../data/countries";
 import { creerParlementPays, soutienParlementDepart } from "./parlement";
 import { initialiserSociete } from "./societe";
+import {
+  calendrierInitial,
+  ELECTIONS_PAR_DEFAUT,
+  AGE_PAR_DEFAUT,
+} from "../data/elections";
+import { ageInitial } from "./vie";
 import type { GameState, ModeDepart, RapportMensuel } from "./types";
 
 export type RaisonMigration = "abimee" | "trop_recente";
@@ -129,6 +135,22 @@ export function migrerEtat(objet: unknown): ResultatMigration {
         : undefined;
     if (soutienInitial !== undefined)
       statistiques.soutienParlement = soutienInitial;
+    const ageMigre = Number.isFinite(source.age)
+      ? Number(source.age)
+      : ageInitial(
+          paysId,
+          Number(
+            source.president &&
+              (source.president as Record<string, unknown>).age,
+          ) || 50,
+        );
+    const dateNaissanceSource = source.date as Record<string, unknown>;
+    const dateNaissance = dateValide(source.dateNaissance)
+      ? source.dateNaissance
+      : {
+          mois: Number(dateNaissanceSource.mois),
+          annee: Number(dateNaissanceSource.annee) - ageMigre,
+        };
 
     const etatBase = {
       ...source,
@@ -152,6 +174,32 @@ export function migrerEtat(objet: unknown): ResultatMigration {
         ? source.evenements
         : { enCours: [], historique: [], derniereApparition: {}, drapeaux: [] },
       evenementsActifs: source.evenementsActifs ?? true,
+      electionsActives:
+        typeof source.electionsActives === "boolean"
+          ? source.electionsActives
+          : ELECTIONS_PAR_DEFAUT,
+      ageActif:
+        typeof source.ageActif === "boolean" ? source.ageActif : AGE_PAR_DEFAUT,
+      calendrierElections: Array.isArray(source.calendrierElections)
+        ? source.calendrierElections
+        : calendrierInitial(paysId),
+      resultatsElections: Array.isArray(source.resultatsElections)
+        ? source.resultatsElections
+        : [],
+      mandatsEffectues: Number.isInteger(source.mandatsEffectues)
+        ? Number(source.mandatsEffectues)
+        : 1,
+      mandatsConsecutifs: Number.isInteger(source.mandatsConsecutifs)
+        ? Number(source.mandatsConsecutifs)
+        : 1,
+      populariteDepart: Number.isFinite(source.populariteDepart)
+        ? Number(source.populariteDepart)
+        : valeursInitiales.statistiques.popularite,
+      age: ageMigre,
+      dateNaissance,
+      failliteMois: Number.isInteger(source.failliteMois)
+        ? Number(source.failliteMois)
+        : 0,
       ...(parlement ? { parlement } : {}),
     };
     const etat = etatBase as unknown as GameState;
