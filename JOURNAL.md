@@ -2031,22 +2031,23 @@ Bilan statistique relatif et orienté (population exclue), risque de refus de pa
 | JPN, 45 ans, 5 bonnes habitudes | Âge à dix ans : 55 ans | 91 | 97,9 | 30 |
 | Vie détaillée coupée/absente, 15 pays × 10 ans | 15/15 identiques | — | — | — |
 
-**Vérifications finales (résumé vérificateur : date interne 2026-12-15) :**
+**Vérifications après correction (résumé vérificateur : date interne 2026-12-15; la date de session est 2026-12-11) :**
 
 ```
-| Controle | Resultat |
+| Contrôle | Résultat |
 |---|---|
 | TypeScript | OK (0 erreur) |
-| Tests Vitest x3 | OK (500 tests verts, 3 fois de suite) |
+| Tests Vitest x3 | OK (504 tests verts, 3 fois de suite) |
 | Build | OK |
-| Audit référence 15 pays × 10 ans | IDENTIQUE à la référence |
+| Audit de référence 15 pays × 10 ans | IDENTIQUE à la référence |
 | Alertes de réalisme | aucune nouvelle (2 connues) |
 | Fichiers protégés | 3 intacts |
 | Règles de code | OK |
 | Traductions FR / EN | 576 clés identiques |
 | Branche à jour avec main | OK |
+| Modifications commitées | OK |
 ```
 
-- `npm run build && python3 scripts/verifier_ecran.py` : build OK; navigateur de secours Chromium 147; 320×568, 360×640 et 412×915 : 23/23 icônes chargées, 23 boutons testés, zéro erreur JS et aucun débordement.
-- `python3 scripts/test_evenement_mdg.py` : OK, 24 mois cumulés en vitesse accélérée; événement ouvert, choix effectué, carte fermée, temps repris et fin vérifiée.
-- `npm run verifier` signalait uniquement les changements non commités attendus avant publication. **Pas de fusion effectuée**; une nouvelle PR doit être ouverte et laissée ouverte pour validation du propriétaire.
+- `npm run build && python3 scripts/verifier_ecran.py` : build OK (avertissement non bloquant : bundle JS 787,79 kB minifié, 246,02 kB gzip); navigateur de secours Chromium 147; 320×568, 360×640 et 412×915 : 23/23 icônes chargées, 23 boutons testés, zéro erreur JS et aucun débordement. Python Playwright exécuté depuis `.venv` du workspace.
+- `python3 scripts/test_evenement_mdg.py` : OK, 24 mois cumulés en vitesse accélérée; événement ouvert, choix effectué, carte fermée, temps repris et fin vérifiée. Playwright exécuté depuis `.venv`.
+- Vérificateur final : tous les contrôles OK; audit vie détaillée désactivée identique, trois fichiers protégés intacts. Correction commise sur la branche de la PR #24; **aucune fusion effectuée**, PR laissée ouverte pour validation du propriétaire.
