@@ -5,6 +5,7 @@ import type { ResultatElection } from "./elections";
 import { santeInitiale as santeInitialeDauphin } from "./sante";
 import * as pacteModule from "./pacte";
 import { ageMinimum, ageValide, finNaturelleAffichee } from "./vie";
+import { profilPaysParId } from "../data/profils";
 import { tirerNomComplet, type Ministre } from "./ministres";
 import { depenserCapital } from "./capital";
 import { creerGenerateur, melangerSeed, type GenerateurNombre } from "./random";
@@ -41,13 +42,13 @@ export const REGLAGES_DAUPHIN = {
   annonceTardiveMois: 6,
   annonceTardiveMalus: -5,
   annoncePrecoceMois: 24,
-  annoncePrecoceMaxMois: 36,
   coutCanardBoiteuxParMois: 1,
   bonusMission: 5,
   malusMission: -5,
   bonusPartageMerite: 3,
   malusPopularitePartage: -1,
   bonusMediatisation: 5,
+  malusMediatisationRivalAmbitieux: 2,
   seuilUSA: 50,
   seuilBresil: 40,
   seuilArgentina2027: 40,
@@ -95,7 +96,7 @@ export const REGLAGES_DAUPHIN = {
   bonusPosteAmbition: 5,
   bonusPriseDistance: 3,
   malusLoyautePriseDistance: -10,
-  seuilPopularitePriseDistance: 50,
+  seuilPopularitePriseDistance: 40,
   seuilIntegriteCorrompu: 35,
   scoreReference: 50,
   scandaleExigenceDiviseur: 200,
@@ -136,6 +137,7 @@ export interface CandidatDauphin {
   posteCleActif?: boolean;
   statutRival?: StatutRival;
   bonusScore?: number;
+  malusScore?: number;
   retraite?: boolean;
 }
 export interface AncienDirigeant {
@@ -161,7 +163,7 @@ function originePour(etat: GameState, index: number, ministere: Ministre | undef
   if (etat.parlement?.premierMinistre) possibilites.push("premier_ministre");
   if (["USA", "BRA", "ARG", "NGA", "ZAF"].includes(etat.pays.id)) possibilites.push("vice_president");
   possibilites.push("chef_parti");
-  if ((etat.pays.id && (etat as GameState & { rolePolitiqueArmee?: number }).rolePolitiqueArmee) || etat.statistiques.puissanceMilitaire >= REGLAGES_DAUPHIN.seuilRoleMilitaire) possibilites.push("militaire");
+  if ((profilPaysParId(etat.pays.id)?.mentalite.role_politique_armee ?? 0) >= REGLAGES_DAUPHIN.seuilRoleMilitaire) possibilites.push("militaire");
   if ((etat.famille?.enfants ?? 0) > 0) possibilites.push("famille");
   possibilites.push("figure_nouvelle");
   return possibilites[gen.entier(0, possibilites.length - 1)];
@@ -251,7 +253,7 @@ export function changerDauphin(etat: GameState, id: string): { ok: boolean; rais
     ? { ...c, loyaute: borne(c.loyaute - REGLAGES_DAUPHIN.loyautAncienDauphin, 0, 100) }
     : c);
   const nouveau = vivier.find((c) => c.id === id)!;
-  return { ok: true, raison: "", etat: { ...etat, vivier, dauphin: { ...nouveau }, dauphinPhase: "preparation" } };
+  return { ok: true, raison: "", etat: { ...etat, vivier, dauphinActif: true, dauphin: { ...nouveau }, dauphinPhase: "preparation" } };
 }
 
 export type ActionDauphin = "poste_cle" | "mission" | "partager_merite" | "mediatiser" | "tester";
@@ -276,7 +278,8 @@ export function preparerDauphin(etat: GameState, action: ActionDauphin): { ok: b
     popularite = borne(popularite + REGLAGES_DAUPHIN.malusPopularitePartage, 0, 100);
   } else if (action === "mediatiser") {
     d.popularite = borne(d.popularite + REGLAGES_DAUPHIN.bonusMediatisation, 0, 100);
-    d.reseau = borne(d.reseau + REGLAGES_DAUPHIN.bonusMediatisation, 0, 100);
+    const rivalAmbitieux = (etat.vivier ?? []).some((c) => c.id !== d.id && c.ambition >= REGLAGES_DAUPHIN.seuilAmbitionScission);
+    if (rivalAmbitieux) d.popularite = borne(d.popularite - REGLAGES_DAUPHIN.malusMediatisationRivalAmbitieux, 0, 100);
   } else {
     d.loyauteConnue = true;
     d.integriteConnue = true;
@@ -296,7 +299,7 @@ export function annonceDauphin(etat: GameState): { ok: boolean; raison: string; 
   });
   const [an, mois] = (dateElection ?? `${etat.date.annee + 1}-${String(etat.date.mois).padStart(2, "0")}`).split("-").map(Number);
   const restant = an * 12 + mois - partieMois(etat.date);
-  const mode: "tot" | "tard" | "neutre" = restant >= REGLAGES_DAUPHIN.annoncePrecoceMois && restant <= REGLAGES_DAUPHIN.annoncePrecoceMaxMois ? "tot" : restant < REGLAGES_DAUPHIN.annonceTardiveMois ? "tard" : "neutre";
+  const mode: "tot" | "tard" | "neutre" = restant >= REGLAGES_DAUPHIN.annoncePrecoceMois ? "tot" : restant < REGLAGES_DAUPHIN.annonceTardiveMois ? "tard" : "neutre";
   const vivier = (etat.vivier ?? []).map((c) => {
     if (c.id === etat.dauphin!.id || c.statutRival === "compense") return c;
     const gen = creerGenerateur(melangerSeed(etat.seed, "dauphin") + etat.tour + c.id.length);
@@ -307,15 +310,26 @@ export function annonceDauphin(etat: GameState): { ok: boolean; raison: string; 
     else statutRival = "scission";
     // Tirage isolé, effectué une seule fois pour figer la réaction à l'annonce.
     gen.nombre();
-    return { ...c, statutRival };
+    return { ...c, statutRival, malusScore: statutRival === "sabote" ? REGLAGES_DAUPHIN.malusSabotage : statutRival === "scission" ? REGLAGES_DAUPHIN.malusScission : 0 };
   });
   const malusRivaux = vivier.reduce((s, c) => s + (c.statutRival === "sabote" ? REGLAGES_DAUPHIN.malusSabotage : c.statutRival === "scission" ? REGLAGES_DAUPHIN.malusScission : 0), 0);
   const scissions = vivier.filter((c) => c.statutRival === "scission").length;
   const d = { ...etat.dauphin, bonusScore: (etat.dauphin.bonusScore ?? 0) + malusRivaux + (mode === "tard" ? REGLAGES_DAUPHIN.annonceTardiveMalus : 0) };
-  const stats = { ...etat.statistiques, tensions: borne(etat.statistiques.tensions + scissions * REGLAGES_DAUPHIN.malusTensionsScission, 0, 100) };
+  let stats = { ...etat.statistiques, tensions: borne(etat.statistiques.tensions + scissions * REGLAGES_DAUPHIN.malusTensionsScission, 0, 100) };
+  let piliers = etat.piliers;
   const causesFinMandatPending = [...(etat.causesFinMandatPending ?? [])];
+  if (etat.dauphin.origine === "famille") {
+    if (stats.liberte >= REGLAGES_DAUPHIN.seuilContrePouvoirFort) {
+      const ancien = stats.popularite;
+      stats = { ...stats, popularite: borne(stats.popularite + REGLAGES_DAUPHIN.malusNepotisme, 0, 100) };
+      if (stats.popularite !== ancien) causesFinMandatPending.push({ cle: "popularite", ancien, nouveau: stats.popularite, cause: "Népotisme" });
+    } else if (piliers) {
+      piliers = { ...piliers, piliers: piliers.piliers.map((p) => p.id === "elites" ? { ...p, satisfaction: borne(p.satisfaction + REGLAGES_DAUPHIN.malusElitesNepotisme, 0, 100) } : p) };
+      causesFinMandatPending.push({ cle: "pilier.elites", ancien: etat.piliers?.piliers.find((p) => p.id === "elites")?.satisfaction ?? 0, nouveau: piliers.piliers.find((p) => p.id === "elites")?.satisfaction ?? 0, cause: "Népotisme" });
+    }
+  }
   if (stats.tensions !== etat.statistiques.tensions) causesFinMandatPending.push({ cle: "tensions", ancien: etat.statistiques.tensions, nouveau: stats.tensions, cause: "Scission de rivaux du dauphin" });
-  return { ok: true, raison: "", etat: { ...etat, dauphin: d, vivier, dauphinPhase: "campagne", dauphinAnnoncee: true, dauphinAnnonceMode: mode, dauphinAnnonceAuTour: etat.tour, dauphinElectionDate: dateElection, dauphinCanardBoiteux: mode === "tot", statistiques: stats, causesFinMandatPending } };
+  return { ok: true, raison: "", etat: { ...etat, dauphin: d, vivier, dauphinPhase: "campagne", dauphinAnnoncee: true, dauphinAnnonceMode: mode, dauphinAnnonceAuTour: etat.tour, dauphinElectionDate: dateElection, dauphinCanardBoiteux: mode === "tot", statistiques: stats, piliers, causesFinMandatPending } };
 }
 
 export function compenserRival(etat: GameState, rivalId: string, type: "poste" | "ambassade" | "promesse"): { ok: boolean; raison: string; etat: GameState } {
@@ -331,8 +345,10 @@ export function compenserRival(etat: GameState, rivalId: string, type: "poste" |
     if (!creee.ok || !creee.etat) return { ok: false, raison: creee.raison, etat };
     next = creee.etat;
   }
-  const vivier = (next.vivier ?? []).map((c) => c.id === rivalId ? { ...c, statutRival: type === "ambassade" ? "retire" as const : "compense" as const, loyaute: type === "poste" ? borne(c.loyaute + REGLAGES_DAUPHIN.bonusLoyautePoste, 0, 100) : c.loyaute } : c);
-  return { ok: true, raison: "", etat: { ...next, vivier } };
+  const vivier = (next.vivier ?? []).map((c) => c.id === rivalId ? { ...c, statutRival: type === "ambassade" ? "retire" as const : "compense" as const, malusScore: 0, loyaute: type === "poste" ? borne(c.loyaute + REGLAGES_DAUPHIN.bonusLoyautePoste, 0, 100) : c.loyaute } : c);
+  const retire = Math.min(0, rival.malusScore ?? 0);
+  const dauphin = next.dauphin ? { ...next.dauphin, bonusScore: (next.dauphin.bonusScore ?? 0) - retire } : undefined;
+  return { ok: true, raison: "", etat: { ...next, dauphin, vivier } };
 }
 
 function requirePromesse(): typeof import("./promesses") {
@@ -378,16 +394,23 @@ export function validerDauphin(etat: GameState): ValidationDauphin {
   return { ok, procedure, raison: ok ? "" : "conditions_de_validation_non_remplies" };
 }
 
-export function resoudreElectionDauphin(etat: GameState): { ok: boolean; raison: string; score?: number; resultat?: ResultatElection; etat: GameState } {
+export function resoudreElectionDauphin(etat: GameState, validationSecours = false): { ok: boolean; raison: string; score?: number; resultat?: ResultatElection; etat: GameState } {
   if (!etat.dauphin) return { ok: false, raison: "dauphin_non_choisi", etat };
   const validation = validerDauphin(etat);
-  if (!validation.ok) return { ok: false, raison: validation.raison, etat: { ...etat, dauphinPhase: "preparation", dauphinAnnoncee: false, dauphinElectionDate: undefined } };
-  const candidat = etat.dauphin;
-  let pourScore = etat;
-  if (candidat.origine === "famille") {
-    if (etat.statistiques.liberte >= REGLAGES_DAUPHIN.seuilContrePouvoirFort) pourScore = { ...etat, statistiques: { ...etat.statistiques, popularite: borne(etat.statistiques.popularite + REGLAGES_DAUPHIN.malusNepotisme, 0, 100) } };
-    else if (etat.piliers) pourScore = { ...etat, piliers: { ...etat.piliers, piliers: etat.piliers.piliers.map((p) => p.id === "elites" ? { ...p, satisfaction: borne(p.satisfaction + REGLAGES_DAUPHIN.malusElitesNepotisme, 0, 100) } : p) } };
+  if (!validation.ok && !validationSecours) {
+    const rival = (etat.vivier ?? []).find((c) => c.id !== etat.dauphin?.id && c.origine !== "famille");
+    if (rival) {
+      const candidatSecours: CandidatDauphin = { ...rival, competence: 50, charisme: 50, popularite: 50, loyaute: 50, ambition: 50, reseau: 50, integrite: 50, bonusScore: undefined };
+      const resultatSecours = resoudreElectionDauphin({ ...etat, dauphin: candidatSecours, dauphinActif: true, dauphinAnnoncee: true }, true);
+      if (resultatSecours.ok) {
+        const gagne = Boolean(resultatSecours.etat.dauphinElectionGagnee);
+        return { ...resultatSecours, raison: gagne ? "rival_du_parti_elu" : "rival_du_parti_perd", etat: { ...resultatSecours.etat, dauphinPhase: "termine", finMandatEnAttente: false, fin: { code: gagne ? "depart_volontaire" : "defaite_electorale", date: { ...etat.date }, raison: gagne ? "rival_du_parti_elu" : "defaite_electorale" } } };
+      }
+    }
+    if (etat.dauphinPhase === "interim") return { ok: true, raison: "mort_au_pouvoir", etat: { ...etat, finMandatEnAttente: false, dauphinPhase: "termine", fin: { code: "mort_au_pouvoir", date: { ...etat.date }, raison: "validation_succession_echouee" } } };
+    return { ok: false, raison: validation.raison, etat: { ...etat, dauphinPhase: "preparation", dauphinAnnoncee: false, dauphinElectionDate: undefined } };
   }
+  const pourScore = etat;
   const score = scoreDauphin(pourScore);
   const date = etat.dauphinElectionDate ?? `${etat.date.annee}-${String(etat.date.mois).padStart(2, "0")}`;
   const isScrutinSuccession = (type: string) => type === "dirigeant" || etat.pays.id === "CHN" && type === "congres_parti";
@@ -398,15 +421,24 @@ export function resoudreElectionDauphin(etat: GameState): { ok: boolean; raison:
   const calendrierElections = (etat.calendrierElections ?? []).map((e) => isScrutinSuccession(e.type) && e.date === date ? { ...e, date: dateApresPeriode(date, e.periodiciteAns) } : e);
   const alternanceElectorale = ["USA", "FRA", "DEU", "JPN", "IND", "BRA", "ARG", "ZAF", "NGA", "MDG"].includes(etat.pays.id);
   const usureMandat = Math.max(0, (etat.mandatsConsecutifs ?? 1) - 1) * REGLAGES_DAUPHIN.usurePartiParMandat;
-  const baseEtat: GameState = { ...etat, statistiques: alternanceElectorale ? etat.statistiques : { ...etat.statistiques, tensions: borne(etat.statistiques.tensions + usureMandat, 0, 100) }, resultatsElections: [...(etat.resultatsElections ?? []), resultat], calendrierElections, campagne: { depensePctPib: 0, meetings: 0, debat: 0, promesses: 0 }, dauphinScoreElection: score };
+  const baseEtat: GameState = { ...pourScore, statistiques: alternanceElectorale ? pourScore.statistiques : { ...pourScore.statistiques, tensions: borne(pourScore.statistiques.tensions + usureMandat, 0, 100) }, resultatsElections: [...(etat.resultatsElections ?? []), resultat], calendrierElections, campagne: { depensePctPib: 0, meetings: 0, debat: 0, promesses: 0 }, dauphinScoreElection: score };
   if (!vote.gagne) {
-    return { ok: true, raison: "dauphin_perd", score, resultat, etat: { ...baseEtat, dauphinElectionGagnee: false, dauphinPhase: "termine", finMandatEnAttente: false, fin: { code: "defaite_electorale", date: { ...etat.date }, raison: "dauphin_perd" } } };
+    const mortInterim = etat.dauphinPhase === "interim";
+    return { ok: true, raison: mortInterim ? "mort_au_pouvoir" : "dauphin_perd", score, resultat, etat: { ...baseEtat, dauphinElectionGagnee: false, dauphinPhase: "termine", finMandatEnAttente: false, fin: { code: mortInterim ? "mort_au_pouvoir" : "defaite_electorale", date: { ...etat.date }, raison: mortInterim ? "election_succession_perdue" : "dauphin_perd" } } };
   }
   const investiture = election?.investiture?.slice(0, 7) ?? date;
   const [ea, em] = date.split("-").map(Number);
   const [ia, im] = investiture.split("-").map(Number);
   const transition = Math.max(0, (ia * 12 + im) - (ea * 12 + em)) || 1;
-  return { ok: true, raison: "election_gagnee", score, resultat, etat: { ...baseEtat, dauphinElectionGagnee: true, dauphinPhase: transition > 0 ? "transition" : "passation", dauphinTransitionMoisRestants: transition, finMandatEnAttente: false } };
+  let etatTransition: GameState = { ...baseEtat, dauphinElectionGagnee: true, dauphinPhase: transition > 0 ? "transition" : "passation", dauphinTransitionMoisRestants: transition, finMandatEnAttente: false };
+  if (etat.dauphinPhase === "interim") {
+    const nouveauPresident = continuerAvecDauphin(etatTransition, "retraite");
+    const anciens = [...(nouveauPresident.anciensDirigeants ?? [])];
+    anciens.pop(); // Le dirigeant décédé ne devient pas un ancien dirigeant actif.
+    return { ok: true, raison: "election_gagnee", score, resultat, etat: { ...nouveauPresident, anciensDirigeants: anciens, dauphinForcee: false } };
+  }
+  etatTransition = pacteModule.genererDemandeAncien(etatTransition);
+  return { ok: true, raison: "election_gagnee", score, resultat, etat: etatTransition };
 }
 
 export type ChoixTransition = "cooperer" | "bloquer" | "nominations" | "sale_travail";
@@ -434,6 +466,11 @@ export function prendreDistanceDauphin(etat: GameState): { ok: boolean; raison: 
 }
 
 export function appliquerDauphinMensuel(etat: GameState): { etat: GameState; changements: GameState["causesFinMandatPending"] } {
+  if (etat.anciensDirigeants?.length && etat.tourDebutMandatSuccesseur !== undefined && !etat.demandeAncienEnCours && etat.tour - (etat.dernierRappelAncienTour ?? etat.tourDebutMandatSuccesseur) >= 6) {
+    const ancienneClause = (etat.pacte ?? []).filter((c) => !c.respectee && !c.rompue).sort((a, b) => a.accepteeAuTour - b.accepteeAuTour)[0];
+    const next = ancienneClause ? { ...etat, demandeAncienEnCours: ancienneClause.id, dernierRappelAncienTour: etat.tour } : pacteModule.genererDemandeAncien(etat);
+    return { etat: next, changements: [] };
+  }
   if (!etat.dauphinActif || !etat.dauphin) return { etat, changements: [] };
   let dauphin = { ...etat.dauphin };
   if (dauphin.posteCleActif) dauphin.preparation = borne(dauphin.preparation + REGLAGES_DAUPHIN.preparationPosteMensuelle, 0, 100);
@@ -447,7 +484,12 @@ export function appliquerDauphinMensuel(etat: GameState): { etat: GameState; cha
     if (capital !== ancien) causes.push({ cle: "capitalPolitique", ancien, nouveau: capital, cause: "Canard boiteux" });
   }
   let next: GameState = { ...etat, dauphin, vivier, capitalPolitique: capital };
-  if (etat.pays.id === "MDG" && (etat.pacte ?? []).some((clause) => clause.type === "campagne_illegale" && !clause.rompue)) {
+  if (etat.anciensDirigeants?.length && etat.tourDebutMandatSuccesseur !== undefined && !etat.demandeAncienEnCours && etat.tour - (etat.dernierRappelAncienTour ?? etat.tourDebutMandatSuccesseur) >= 6) {
+    const ancienneClause = (etat.pacte ?? []).filter((c) => !c.respectee && !c.rompue).sort((a, b) => a.accepteeAuTour - b.accepteeAuTour)[0];
+    if (ancienneClause) next = { ...next, demandeAncienEnCours: ancienneClause.id, dernierRappelAncienTour: etat.tour };
+    else next = pacteModule.genererDemandeAncien(next);
+  }
+  if ((etat.pacte ?? []).some((clause) => clause.type === "campagne_illegale" && !clause.rompue)) {
     const presse = etat.statistiques.liberte;
     const gen = creerGenerateur(melangerSeed(etat.seed, "dauphin") + etat.tour + 0x46);
     if (gen.probabilite(presse / REGLAGES_DAUPHIN.scandaleExigenceDiviseur)) {
@@ -489,9 +531,11 @@ export function continuerAvecDauphin(etat: GameState, ancienRole: AncienDirigean
     mandatsConsecutifs: 1,
     resultatsElections: etat.resultatsElections ?? [],
     campagne: { depensePctPib: 0, meetings: 0, debat: 0, promesses: 0 },
-    bonusHeritageStabilite: (etat.bonusHeritageStabilite ?? 0) + (d.ligne === "continuite" ? REGLAGES_DAUPHIN.bonusVictoireChangement * REGLAGES_DAUPHIN.facteurLuneDeMielContinuite : 0),
-    bonusLuneDeMielMultiplicateur: d.ligne === "continuite" ? REGLAGES_DAUPHIN.facteurLuneDeMielContinuite : 1,
+    bonusLuneDeMielMultiplicateur: REGLAGES_DAUPHIN.facteurLuneDeMielContinuite,
     tourDebutMandatSuccesseur: etat.tour,
+    dernierRappelAncienTour: etat.tour,
+    demandeAncienEnCours: undefined,
+    demandeAncienPhase: undefined,
     dauphin: undefined,
     vivier: [],
     dauphinPhase: "preparation",
@@ -523,7 +567,7 @@ function dateDepuisMois(numero: number, original: string): string {
 export function appliquerSuccessionForcee(etat: GameState): GameState | null {
   if (!etat.dauphinActif || !etat.dauphin) return null;
   const successeurLegal = etat.dauphin.origine === "vice_president" || etat.dauphin.origine === "heritier" || ["IND", "JPN", "DEU"].includes(etat.pays.id) && etat.dauphin.origine === "chef_parti";
-  if (successeurLegal && etat.dauphin.preparation >= REGLAGES_DAUPHIN.seuilPreparationCredible) return { ...continuerAvecDauphin(etat, "sage"), dauphinForcee: true };
+  if (successeurLegal) return { ...continuerAvecDauphin(etat, "sage"), dauphinForcee: true };
   if (etat.pays.id === "FRA") return { ...etat, dauphinPhase: "interim", dauphinTransitionMoisRestants: 1, fin: undefined, vieEnCours: undefined };
   return { ...etat, dauphinPhase: "interim", dauphinTransitionMoisRestants: 1, fin: undefined, vieEnCours: undefined };
 }

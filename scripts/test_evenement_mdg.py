@@ -3,6 +3,8 @@
 Filoha - test Playwright spécifique Étape 07 (point 13).
 
 Vérifie, sur une partie Madagascar en vitesse « Accéléré », sur 24 mois :
+  - la tuile Succession ouvre le vivier et permet de désigner un dauphin ;
+  - une nouvelle exigence ouvre une fenêtre en pause et peut être traitée ;
   - la carte d'événement s'ouvre quand un événement se déclenche ;
   - un choix peut être fait dans la carte ;
   - la carte se ferme ;
@@ -118,25 +120,50 @@ async def demarrer_partie_mdg(page):
 
 
 async def verifier_panneau_succession(page, problemes):
-    """Vérifie le raccourci Plus, l'icône image et la pause du panneau Succession."""
+    """Vérifie la tuile Succession, son icône, la pause et la désignation."""
     try:
         await page.get_by_role("button", name="Dossiers").click()
-        raccourci = page.get_by_role("button", name="Plus · Succession")
+        raccourci = page.get_by_role("button", name="Succession")
         await raccourci.wait_for(state="visible", timeout=5000)
         icone = raccourci.locator("img")
         if await icone.count() == 0 or not await icone.first.is_visible():
-            problemes.append("la tuile Plus → Succession n'affiche pas son icône image")
+            problemes.append("la tuile Succession n'affiche pas son icône image")
         await raccourci.click()
         await page.get_by_role("heading", name="Succession").wait_for(state="visible", timeout=5000)
         if not await est_en_pause(page):
             problemes.append("le panneau Succession devrait mettre le jeu en pause")
+        candidats = page.get_by_role("button", name="Désigner")
+        if await candidats.count() == 0:
+            problemes.append("aucun candidat n'est proposé dans le vivier de succession")
+        else:
+            await candidats.first.click()
+            print("[OK] un candidat du vivier peut être désigné")
         await page.get_by_role("button", name="Fermer").last.click()
         await page.wait_for_timeout(250)
         await page.get_by_role("button", name="Fermer").last.click()
         await page.wait_for_timeout(250)
-        print("[OK] tuile Plus → Succession, icône image et pause du jeu vérifiées")
+        print("[OK] tuile Succession, icône, pause et désignation d'un candidat vérifiées")
     except Exception as e:
         problemes.append(f"fenêtre Succession/pause non vérifiée : {str(e)[:160]}")
+
+
+async def traiter_exigence_succession(page, problemes):
+    """Répond à toute exigence du dauphin et vérifie que la fenêtre met le jeu en pause."""
+    signalement = page.get_by_text("Accepter engage une clause et peut coûter du capital", exact=False)
+    if await signalement.count() == 0 or not await signalement.first.is_visible():
+        return False
+    if not await est_en_pause(page):
+        problemes.append("une exigence du dauphin s'est ouverte sans mettre le jeu en pause")
+    for nom in ("Négocier", "Accepter", "Refuser"):
+        bouton = page.get_by_role("button", name=nom)
+        if await bouton.count() and await bouton.first.is_visible():
+            await bouton.first.click()
+            await page.wait_for_timeout(250)
+            if await signalement.count() == 0 or not await signalement.first.is_visible():
+                print("[OK] exigence du dauphin affichée en pause et réponse enregistrée")
+                return True
+    problemes.append("la fenêtre d'exigence du dauphin n'offre aucune réponse utilisable")
+    return False
 
 
 async def activer_accelere(page):
@@ -321,7 +348,10 @@ async def principal(navigateur):
     # d'abord les panneaux non-événements (briefing/alerte) qui pausent le
     # jeu et bloquent le contrôle du temps, puis on allonge le délai.
     carte_ouverte = False
+    exigence_validee = False
     for _ in range(180):
+        if await traiter_exigence_succession(page, problemes):
+            exigence_validee = True
         await fermer_panneau_secondaire(page)
         if await carte_visible(page):
             carte_ouverte = True
@@ -364,6 +394,8 @@ async def principal(navigateur):
         time.time() < fin
         and mois_total_parties + mois_max_partie < MOIS_ATTENDUS
     ):
+        if await traiter_exigence_succession(page, problemes):
+            exigence_validee = True
         if await continuer_resultats(page):
             continue
 
@@ -400,6 +432,8 @@ async def principal(navigateur):
             mois_max_partie = mois_courant
 
     total_mois_joues = mois_total_parties + mois_max_partie
+    if not exigence_validee:
+        problemes.append("aucune exigence de succession n'a été affichée en pause puis traitée")
     if not evenement_valide:
         problemes.append("aucune carte d'événement MDG traitée pendant les parties")
     if total_mois_joues < MOIS_ATTENDUS:
@@ -467,6 +501,7 @@ async def main():
     print("\n=== RESUME TEST EVENEMENT MDG ===")
     print("[OK] Parties MDG cumulées, vitesse Accéléré, 24 mois :")
     print("  - carte d'événement ouverte ;")
+    print("  - exigence du dauphin affichée en pause et réponse enregistrée ;")
     print("  - choix effectué ;")
     print("  - carte fermée ;")
     print("  - temps repris après le choix et après Résultats ;")

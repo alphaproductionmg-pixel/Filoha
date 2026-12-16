@@ -1039,7 +1039,8 @@ export function nextTurn(
       etat.capitalPolitique,
       stats,
       etat.niveauDeJeu,
-      etat.tour,
+      etat.tourDebutMandatSuccesseur === undefined ? etat.tour : Math.max(0, etat.tour - etat.tourDebutMandatSuccesseur),
+      etat.bonusLuneDeMielMultiplicateur ?? 1,
     ) - capitalCoutEvenements;
   const capital = Math.max(0, capitalRaw);
 

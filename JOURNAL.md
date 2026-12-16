@@ -2079,3 +2079,41 @@ Les montants/score de ce tableau proviennent des tests déterministes de moteur 
 | `python3 scripts/test_evenement_mdg.py` | Succession Plus, icône image et pause vérifiées; parcours événement MDG terminé; 24 mois joués, temps repris après choix/résultats. |
 
 Environnement navigateur : Playwright dans `.venv`, Chromium de secours préparé par `scripts/installer_navigateur.sh`. Le dernier contrôle a été relancé dans l'ordre obligatoire après la mise à jour de ce journal; ses trois dernières lignes figurent aussi dans le rapport de PR.
+
+## Correction — Étape 13B partie 2 après sondes utilisateur — 2026-12-11
+
+- Revue complète de `A_ENVOYER_CORR_13B_PARTIE2.txt` et correctifs intégrés : les quatre choix de fin de mandat restent visibles; soutenir ouvre le parcours Succession et résout le vote au mois courant; les successions forcées légales ignorent la préparation; les intérims déclenchent automatiquement le scrutin et ne laissent pas jouer un dirigeant décédé; une validation ratée lance un rival du parti avec des traits neutres et clôt la partie selon le résultat.
+- Corrections de règles : compensation retire le malus du score, origine militaire basée sur le profil, seuil de prise de distance à 40, exigences alignées sur le caractère, risque de scandale illégal tous pays, annonce précoce sans plafond, lune de miel réduite de moitié (popularité et capital), pénalité familiale réelle au moment de l’annonce avec cause « Népotisme », demandes de l’ancien dirigeant automatiques, exigence affichée en fenêtre modale avec pause. Médiatisation : popularité +5, sans réseau, risque rival −2. Tuile du panneau Dossiers renommée « Succession ».
+- Tests de comportement ajoutés pour la succession automatique après mort, le rival de secours, les quatre choix, les validations ARG, le malus régional NGA, les compensations, les exigences idéalistes, les viviers USA/MDG/EGY/SAU, la lune de miel et les rappels de l’ancien dirigeant.
+
+**Audit de parties démarrées réellement en 2026 (graine déterministe; événements facultatifs désactivés pour isoler la succession) :**
+
+| Pays / parcours | Nouveau dirigeant | Âge | Score dauphin | Dette avant → après la passation | Mois joués après passation |
+|---|---|---:|---:|---:|---:|
+| FRA — vivier, préparation mensuelle, annonce, soutien en 2032 | Pierre Dupont | 58 | 51,117560 | 4 972,2808 → 4 972,2808 | 12 |
+| USA — vice-président désigné, décès forcé en cours de partie | Richard Rodriguez | 50 | 52,209223 | 42 385,4403 → 42 385,4403 | 12 |
+
+**Contrôles après corrections :** `npm run verifier` : TypeScript OK, 526 tests verts ×3, build OK, audit de référence identique, 3 fichiers protégés intacts, règles du code OK, 590 clés FR/EN identiques. Vérification d’écran : 320×568, 360×640 et 412×915; 23/23 icônes, 23 boutons, aucune erreur JS ni débordement. Parcours Playwright MDG : désignation d’un candidat et exigence visible en pause/répondue, événements traités, 24 mois joués.
+
+**Trois dernières lignes des contrôles requis (sorties exactes) :**
+
+`npm run verifier`
+```
+| 8a. Branche a jour avec main | OK |
+| 8b. Tout est commite | OK |
+TOUT EST OK (0 point(s) ATTENTION a lire). Tu peux pousser et ouvrir la PR.
+```
+
+`npm run build && python3 scripts/verifier_ecran.py`
+```
+[412x915] ecran 412x915 | icones 23/23 | boutons testes 23 | erreurs JS 0
+=== RESUME ECRAN (a coller dans JOURNAL.md et dans la PR) ===
+[OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.
+```
+
+`python3 scripts/test_evenement_mdg.py`
+```
+  - carte fermée ;
+  - temps repris après le choix et après Résultats ;
+  - fin de partie vérifiée puis rejouée si nécessaire.
+```

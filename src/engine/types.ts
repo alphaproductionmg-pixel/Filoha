@@ -1073,6 +1073,9 @@ export interface GameState {
   exigences?: import("./pacte").ExigenceDauphin[];
   pacte?: import("./pacte").ClausePacte[];
   anciensDirigeants?: import("./dauphin").AncienDirigeant[];
+  demandeAncienEnCours?: string;
+  demandeAncienPhase?: "transition" | "mandat";
+  dernierRappelAncienTour?: number;
   dauphinActionAuTour?: number;
   dernierDauphinExigenceTour?: number;
   dauphinAnnoncee?: boolean;

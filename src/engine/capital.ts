@@ -64,9 +64,10 @@ export function appliquerGainCapital(
   stats: Statistiques,
   niveauDeJeu: NiveauDeJeu,
   moisDepuisDebutMandat: number,
+  bonusLuneDeMielMultiplicateur = 1,
 ): number {
   const gain = gainCapitalMensuel(stats) * CAPITAL_MULTIPLICATEUR_NIVEAU[niveauDeJeu];
-  const total = capital + gain + bonusLuneDeMiel(moisDepuisDebutMandat);
+  const total = capital + gain + bonusLuneDeMiel(moisDepuisDebutMandat) * bonusLuneDeMielMultiplicateur;
   return borne(total, 0, CAPITAL_MAX);
 }
 

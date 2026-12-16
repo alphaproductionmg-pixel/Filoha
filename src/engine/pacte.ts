@@ -4,7 +4,7 @@ import { borne } from "./helpers";
 import { depenserCapital } from "./capital";
 import type { GameState } from "./types";
 
-export type TypeExigence = "poste" | "reforme" | "argent" | "protection" | "reconnaissance" | "defense" | "mains_libres" | "campagne_illegale";
+export type TypeExigence = "poste" | "reforme" | "argent" | "protection" | "reconnaissance" | "defense" | "securite" | "mains_libres" | "campagne_illegale";
 export type ReponseExigence = "accepter" | "negocier" | "refuser";
 export interface ExigenceDauphin {
   id: string;
@@ -24,11 +24,11 @@ export interface ClausePacte {
 }
 
 const exigencesParCaractere: Record<string, TypeExigence[]> = {
-  militaire: ["defense", "protection"],
-  corrompu: ["argent", "protection"],
+  militaire: ["defense", "securite"],
+  corrompu: ["argent", "protection", "campagne_illegale"],
   ambitieux: ["poste", "mains_libres"],
-  idealiste: ["reforme", "campagne_illegale"],
-  loyal: ["reconnaissance", "reforme"],
+  idealiste: ["reforme"],
+  loyal: ["reconnaissance"],
 };
 const textes: Record<TypeExigence, string> = {
   poste: "Le dauphin demande un poste clé.",
@@ -37,6 +37,7 @@ const textes: Record<TypeExigence, string> = {
   protection: "Le dauphin demande une protection pour ses proches.",
   reconnaissance: "Le dauphin demande une reconnaissance publique.",
   defense: "Le dauphin demande une hausse du budget de défense.",
+  securite: "Le dauphin demande un rôle accru pour les services de sécurité.",
   mains_libres: "Le dauphin demande les mains libres pour gouverner.",
   campagne_illegale: "Le dauphin demande d'utiliser les moyens de l'État pour sa campagne.",
 };
@@ -98,7 +99,7 @@ export function repondreExigence(etat: GameState, exigenceId: string, reponse: R
 
 export type DemandeAncien = "protection" | "reforme" | "poste" | "famille" | "role";
 export function ajouterDemandeAncien(etat: GameState, type: DemandeAncien): GameState {
-  if (etat.dauphinPhase !== "transition" && etat.dauphinPhase !== "passation") return etat;
+  if (!etat.anciensDirigeants?.length && etat.dauphinPhase !== "transition" && etat.dauphinPhase !== "passation") return etat;
   const descriptions: Record<DemandeAncien, string> = {
     protection: "L'ancien dirigeant demande une protection personnelle.",
     reforme: "L'ancien dirigeant demande que ses réformes soient maintenues.",
@@ -109,15 +110,24 @@ export function ajouterDemandeAncien(etat: GameState, type: DemandeAncien): Game
   const id = `ancien_${etat.tour}_${type}`;
   if ((etat.pacte ?? []).some((clause) => clause.id === id)) return etat;
   const clause: ClausePacte = { id, type: type === "role" || type === "poste" ? "role" : type === "reforme" ? "reforme" : "protection", texte: descriptions[type], promesse: type, accepteeAuTour: etat.tour };
-  return { ...etat, pacte: [...(etat.pacte ?? []), clause] };
+  const phase = etat.dauphinPhase === "transition" || etat.dauphinPhase === "passation" ? "transition" : "mandat";
+  return { ...etat, pacte: [...(etat.pacte ?? []), clause], demandeAncienEnCours: id, demandeAncienPhase: phase, dernierRappelAncienTour: etat.tour };
+}
+
+export function genererDemandeAncien(etat: GameState): GameState {
+  const choix: DemandeAncien[] = ["protection", "reforme", "poste", "famille", "role"];
+  const gen = creerGenerateur(melangerSeed(etat.seed, "dauphin") + etat.tour + 0xace);
+  return ajouterDemandeAncien(etat, choix[gen.entier(0, choix.length - 1)]);
 }
 
 export function respecterClause(etat: GameState, clauseId: string): GameState {
-  return { ...etat, pacte: (etat.pacte ?? []).map((c) => c.id === clauseId ? { ...c, respectee: true } : c) };
+  return { ...etat, pacte: (etat.pacte ?? []).map((c) => c.id === clauseId ? { ...c, respectee: true } : c), ...(etat.demandeAncienEnCours === clauseId ? { demandeAncienEnCours: undefined, demandeAncienPhase: undefined, dernierRappelAncienTour: etat.tour } : {}) };
 }
 export function rompreClause(etat: GameState, clauseId: string): GameState {
   const clause = etat.pacte?.find((c) => c.id === clauseId && !c.respectee && !c.rompue);
   if (!clause) return etat;
   const piliers = etat.piliers ? { ...etat.piliers, piliers: etat.piliers.piliers.map((p) => p.id === "parti" ? { ...p, satisfaction: Math.max(0, p.satisfaction + REGLAGES_DAUPHIN.malusFidelesRupturePacte) } : p) } : etat.piliers;
-  return { ...etat, statistiques: { ...etat.statistiques, popularite: borne(etat.statistiques.popularite + REGLAGES_DAUPHIN.bonusPopulariteRupturePacte, 0, 100) }, piliers, pacte: (etat.pacte ?? []).map((c) => c.id === clauseId ? { ...c, rompue: true } : c) };
+  const demandeTransition = etat.demandeAncienEnCours === clauseId && etat.demandeAncienPhase === "transition";
+  const dauphin = demandeTransition && etat.dauphin ? { ...etat.dauphin, loyaute: borne(etat.dauphin.loyaute + REGLAGES_DAUPHIN.malusLoyauteRefus, 0, 100) } : etat.dauphin;
+  return { ...etat, dauphin, statistiques: { ...etat.statistiques, popularite: demandeTransition ? etat.statistiques.popularite : borne(etat.statistiques.popularite + REGLAGES_DAUPHIN.bonusPopulariteRupturePacte, 0, 100) }, piliers, pacte: (etat.pacte ?? []).map((c) => c.id === clauseId ? { ...c, rompue: true } : c), ...(etat.demandeAncienEnCours === clauseId ? { demandeAncienEnCours: undefined, demandeAncienPhase: undefined, dernierRappelAncienTour: etat.tour } : {}) };
 }

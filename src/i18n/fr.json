@@ -661,7 +661,23 @@
       "refuser": "Refuser de partir",
       "refuser_effet": "Coût : aucun · risque {{risque}} % · Liberté −10, tensions +30",
       "choisir": "Choisir",
-      "erreur": "Action impossible : {{raison}}"
+      "erreur": "Action impossible : {{raison}}",
+      "erreurs": {
+        "capital_insuffisant": "Capital politique insuffisant.",
+        "conditions_de_validation_non_remplies": "Aucun candidat n’a satisfait les conditions ; le rival du parti se présente au vote.",
+        "dauphin_perd": "Le dauphin a perdu l’élection.",
+        "election_gagnee": "Le dauphin a remporté l’élection.",
+        "negociation_reussie": "La négociation a abouti : une partie de la demande est acceptée.",
+        "negociation_echouee": "La négociation a échoué : la demande est refusée.",
+        "rival_du_parti_elu": "Le rival du parti est élu ; le mandat prend fin.",
+        "mort_au_pouvoir": "La succession a échoué après le décès du dirigeant.",
+        "dauphin_non_choisi": "Désignez d’abord un dauphin.",
+        "dauphin_inconnu": "Ce candidat n’est plus disponible.",
+        "action_dauphin_deja_faite": "Une action a déjà été menée ce mois-ci.",
+        "transition_indisponible": "Aucune décision de transition n’est disponible.",
+        "rival_inconnu": "Ce rival n’est plus disponible.",
+        "rival_du_parti_perd": "Le rival du parti a perdu le vote ; la partie prend fin."
+      }
     },
     "finPartie": {
       "titre": "Fin de partie",

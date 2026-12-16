@@ -41,7 +41,7 @@ export function appliquerEtape13(
   etatBase: GameState,
   rapportBase: RapportMensuel,
 ): { etat: GameState; rapport: RapportMensuel } {
-  if (!etatBase.electionsActives && !etatBase.ageActif)
+  if (!etatBase.electionsActives && !etatBase.ageActif && etatBase.dauphinPhase !== "interim")
     return { etat: etatBase, rapport: rapportBase };
   let etat = { ...etatBase };
   const rapport = {
@@ -95,7 +95,7 @@ export function appliquerEtape13(
       }
     }
 
-    if (election) {
+    if (election && etat.dauphinPhase !== "interim") {
       const limite = ELECTIONS[etat.pays.id]?.limiteMandats ?? "illimite";
       if (
         election.type === "dirigeant" &&
@@ -211,7 +211,13 @@ export function appliquerEtape13(
       }
     } else if (etat.dauphinPhase === "interim") {
       const restant = Math.max(0, (etat.dauphinTransitionMoisRestants ?? 1) - 1);
-      etat = { ...etat, dauphinTransitionMoisRestants: restant, ...(restant === 0 ? { dauphinPhase: "preparation" as const, dauphinAnnoncee: false, finMandatEnAttente: true } : {}) };
+      etat = { ...etat, dauphinTransitionMoisRestants: restant };
+      if (restant === 0) {
+        const date = `${etat.date.annee}-${String(etat.date.mois).padStart(2, "0")}`;
+        const resultatSuccession = resoudreElectionDauphin({ ...etat, dauphinElectionDate: date, dauphinAnnoncee: true });
+        etat = resultatSuccession.etat;
+        rapport.messagesEtape13?.push({ cle: resultatSuccession.raison, fr: resultatSuccession.etat.fin ? "La succession n'a pas abouti ; la partie prend fin." : "Le vote de succession a lieu automatiquement.", en: resultatSuccession.etat.fin ? "The succession failed; the game is over." : "The succession vote is held automatically." });
+      }
     }
   }
   if (etat.ageActif && !etat.fin) {

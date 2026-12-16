@@ -5,6 +5,7 @@ import { depenserCapital } from "./capital";
 import { profilPaysParId } from "../data/profils";
 import type { GameState } from "./types";
 import type { FinPartie } from "./fins";
+import { resoudreElectionDauphin } from "./dauphin";
 export type ChoixFinMandat =
   | "partir_dignement"
   | "soutenir_dauphin"
@@ -109,6 +110,11 @@ export function choisirFinMandat(
         },
       },
     };
+  if (choix === "soutenir_dauphin" && etat.dauphinActif && etat.dauphin) {
+    const date = `${etat.date.annee}-${String(etat.date.mois).padStart(2, "0")}`;
+    const resultat = resoudreElectionDauphin({ ...etat, dauphinElectionDate: date, dauphinAnnoncee: true });
+    return { ok: resultat.ok, raison: resultat.raison, etat: resultat.etat, gagne: resultat.ok ? resultat.etat.dauphinElectionGagnee : undefined };
+  }
   if (choix === "soutenir_dauphin") {
     const competence = options.competenceDauphin ?? 5;
     const score =

@@ -70,6 +70,14 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
   const effacerMessageSauvegarde = useCallback(() => setSauvegardeReussie(false), []);
   const briefingLu = useRef(false);
 
+  useEffect(() => {
+    const exigenceEnAttente = (partie?.exigences ?? []).some((e) => !e.resolue);
+    if ((exigenceEnAttente || partie?.demandeAncienEnCours) && panneau !== 'succession' && panneau !== 'plus') {
+      setModeTemps('pause');
+      setPanneau('succession');
+    }
+  }, [partie?.exigences, partie?.demandeAncienEnCours, panneau]);
+
   // Changement du mois pour un indicateur (du rapport).
   const changementPour = useMemo(() => {
     const map = new Map<string, RapportMensuel['changements'][number]>();
@@ -526,7 +534,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
                 />
                 <button type="button" onClick={() => { setModeTemps('pause'); setPanneau('plus'); }} className="flex min-h-11 items-center gap-3 rounded-xl border border-gold/40 bg-white/5 px-3 text-left text-sm font-semibold text-gold">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold/10"><img src={iconeSuccession} alt="" className="h-5 w-5" /></span>
-                  {langue === 'en' ? 'Plus · Succession' : 'Plus · Succession'}
+                  {langue === 'en' ? 'Succession' : 'Succession'}
                 </button>
               </div>
             )}
