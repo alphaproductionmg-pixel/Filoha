@@ -227,7 +227,10 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 .tel { height: 100dvh; max-height: none; margin: 0; border-radius: 0; box-shadow: none; }
 
 /* Haut : flux horizontal, pas d'absolu. */
-.haut { position: relative; flex-wrap: nowrap; }
+.haut { position: relative; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+/* Point 2 : le bouton Capital (.pastille.violet) est dans le flux flex, pas
+   absolu (la classe .pastille est pour les compteurs). On annule l'absolu. */
+.haut .pastille.violet { position: static; top: auto; right: auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
 .pays { flex: 1 1 auto; min-width: 0; }
 /* Point 3e : avatar du président 40 px à gauche du drapeau (§5). */
 .haut-av { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; }

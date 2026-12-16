@@ -7,9 +7,6 @@ import BudgetPanneau from '../components/BudgetPanneau';
 import CarteEvenement from '../components/CarteEvenement';
 import ControleTemps, { type ModeTemps } from '../components/ControleTemps';
 import CapitalPolitique from '../components/CapitalPolitique';
-import PanneauAge from '../components/PanneauAge';
-import Lois from './Lois';
-import Parlement from './Parlement';
 import SanteDirigeant from './SanteDirigeant';
 import PanneauDate from '../components/PanneauDate';
 import PanneauEconomie from '../components/PanneauEconomie';
@@ -26,6 +23,7 @@ import IconeImage from '../components/IconeImage';
 import BulleInfo from '../components/BulleInfo';
 import Tutoriel from '../tutoriel/Tutoriel';
 import Card from '../components/Card';
+import BoutonV4 from '../components/BoutonV4';
 import Lois from './Lois';
 import Parlement from './Parlement';
 import EcranMinistres from './Ministres';
@@ -222,6 +220,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
   const tuiles = zone('tuiles');
   const navigation = zone('navigation');
   const plus = zone('plus');
+  const gauche = zone('colonneGauche');
 
   // Ouvre le panneau d'un bouton (ou ferme si déjà ouvert).
   const ouvrirPanneau = (panneauCible: string | null) => {
@@ -413,18 +412,6 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
                 libelle={t(b.libelle)}
                 valeur={`${formater(stats.croissance)}%`}
                 variation={t('tuile.infl', { v: formater(stats.inflation) })}
-
-
-      // Colonne gauche (main) : Âge (verrouillé), PAR MOIS, cadre ⏸▶⏩.
-          {/* Colonne gauche : Âge (verrouillé), PAR MOIS, cadre ⏸▶⏩. */}
-          <div data-testid="colonne-gauche" className="flex min-h-0 flex-col gap-[6px]">
-            {gauche.map((b) => (
-              <BoutonV4
-                key={b.id}
-                icone={iconeBouton(b.iconeCle)}
-                libelle={b.id === 'gauche_age' ? `${t(b.libelle)} ${partie.age ?? partie.president.age ?? 50}` : t(b.libelle)}
-                verrouille={b.statut === 'verrouille'}
-
                 actif={panneau === b.panneau}
                 onClick={() => ouvrirPanneau(b.panneau)}
               />
@@ -432,6 +419,20 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
             </span>
           );
         })}
+      </div>
+
+      {/* Colonne gauche (main) : Âge (verrouillé), PAR MOIS, cadre ⏸▶⏩. */}
+      <div data-testid="colonne-gauche" className="flex min-h-0 flex-col gap-[6px]">
+        {gauche.map((b) => (
+          <BoutonV4
+            key={b.id}
+            icone={iconeBouton(b.iconeCle)}
+            libelle={b.id === 'gauche_age' ? `${t(b.libelle)} ${partie.age ?? partie.president.age ?? 50}` : t(b.libelle)}
+            verrouille={b.statut === 'verrouille'}
+            actif={panneau === b.panneau}
+            onClick={() => ouvrirPanneau(b.panneau)}
+          />
+        ))}
       </div>
 
       {/* 3. VILLE : image du décor + étiquettes + humeur de la rue. */}

@@ -34,7 +34,8 @@ export type ZoneEcran =
   | 'evenement'
   | 'cartesBas'
   | 'navigation'
-  | 'plus';
+  | 'plus'
+  | 'colonneGauche';
 
 /** Statut d'un bouton : actif (ouvre son panneau) ou verrouillé. */
 export type StatutBouton = 'actif' | 'verrouille';

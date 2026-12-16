@@ -295,6 +295,11 @@ async def verifier_taille(navigateur, largeur, hauteur, problemes):
                 if not libelle:
                     continue
                 try:
+                    # Ré-ouvrir la grille « Plus » si elle a disparu (l'ouverture
+                    # du panneau de la tuile précédente a fermé la grille).
+                    if await page.locator('[data-testid="tuiles-plus"]').count() == 0:
+                        await page.get_by_role("button", name="Plus").first.click(timeout=2000)
+                        await page.wait_for_timeout(300)
                     sel = '[data-testid="' + tuile["tid"] + '"]'
                     bouton_tuile = page.locator(sel)
                     await bouton_tuile.scroll_into_view_if_needed()
