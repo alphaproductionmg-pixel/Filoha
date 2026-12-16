@@ -121,7 +121,8 @@ describe('Écran principal (corrections série 4, point 1)', () => {
 describe('Étape 13 partie 2 — parcours électoral et fin de partie', () => {
   it('une victoire MDG affiche Résultats puis une défaite affiche la fin avec trois paragraphes', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
+    const boutonNouvelle = await attendreMenu();
+    fireEvent.click(boutonNouvelle);
     const carte = screen
       .getAllByTestId('carte-pays')
       .find((element) => element.textContent?.includes('Madagascar'))!;

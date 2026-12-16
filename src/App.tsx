@@ -125,7 +125,7 @@ export default function App() {
           onCreer={(president: President, modeDepart) => {
             demarrerPartie(paysChoisi, president, modeDepart);
             resultatsTraites.current = 0;
-            setEcran('partieCreee');
+            setEcran('conseiller');
           }}
           onRetour={() => setEcran('choixPays')}
         />
