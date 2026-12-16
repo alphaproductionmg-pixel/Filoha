@@ -4,8 +4,10 @@ import { COUTS_ACTIONS } from '../engine/constants';
 import type { GameState, Langue } from '../engine/types';
 import {
   AIDE_ACTIONS,
+  AIDE_CAMPAIGNE,
   AIDE_GROUPES,
   AIDE_IMPOTS,
+  AIDE_FINS,
   AIDE_PILIERS,
   AIDE_POSTES,
   AIDE_SEUILS,
@@ -21,7 +23,9 @@ export type CategorieAide =
   | 'actions'
   | 'seuils'
   | 'groupes'
-  | 'piliers';
+  | 'piliers'
+  | 'fins'
+  | 'campagne';
 
 interface ProprietesBulleInfo {
   /** Catégorie de contenu. */
@@ -54,6 +58,8 @@ function textePour(categorie: CategorieAide, cle: string, variante: 'plus' | 'mo
     seuils: AIDE_SEUILS,
     groupes: AIDE_GROUPES,
     piliers: AIDE_PILIERS,
+    fins: AIDE_FINS,
+    campagne: AIDE_CAMPAIGNE,
   };
   const entree = map[categorie][cle] as { quoi: TexteAide; plus?: TexteAide; moins?: TexteAide } | TexteAide | undefined;
   if (!entree) return null;

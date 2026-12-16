@@ -2,19 +2,22 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Button from "../components/Button";
 import Card from "../components/Card";
+import BulleInfo from "../components/BulleInfo";
 import {
   chanceChangementConstitution,
   risqueRefusDePartir,
 } from "../engine/fin_mandat";
 import { useJeuStore } from "../store/gameStore";
 import type { ChoixFinMandat } from "../engine/fin_mandat";
+import type { Langue } from "../engine/types";
 
 export default function FinMandat({
   onContinuer,
 }: {
   onContinuer: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const langue: Langue = i18n.language.startsWith("en") ? "en" : "fr";
   const partie = useJeuStore((state) => state.partie);
   const choisir = useJeuStore((state) => state.choisirFinMandat);
   const [erreur, setErreur] = useState("");
@@ -79,29 +82,38 @@ export default function FinMandat({
     },
   ];
   return (
-    <section className="flex min-h-dvh w-full items-start justify-center overflow-y-auto bg-night px-4 py-6">
+    <section className="flex min-h-dvh w-full items-start justify-center overflow-y-auto bg-ciel-milieu px-4 py-6">
       <section className="flex w-full max-w-sm flex-col gap-4">
         <header className="text-center">
-          <h1 className="font-titre text-2xl font-bold text-gold">
+          <h1 className="font-titre text-2xl font-bold text-or">
             {t("etape13.finMandat.titre")}
           </h1>
-          <p className="mt-2 text-sm text-slate-300">
+          <p className="mt-2 text-sm text-slate-200">
             {t("etape13.finMandat.sousTitre")}
           </p>
         </header>
         {cartes.map((carte) => (
           <Card key={carte.choix} className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold text-light">{carte.titre}</h2>
-            <p className="text-xs font-semibold uppercase text-gold">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-bold text-encre">{carte.titre}</h2>
+              <BulleInfo
+                categorie="fins"
+                cle={carte.choix}
+                etat={partie}
+                langue={langue}
+                testId={`bulle-fin-${carte.choix}`}
+              />
+            </div>
+            <p className="text-xs font-semibold uppercase text-or">
               {t("etape13.finMandat.implications")}
             </p>
-            <p className="text-sm text-slate-300">{carte.implication}</p>
+            <p className="text-sm text-slate-200">{carte.implication}</p>
             {carte.choix === "soutenir_dauphin" && dauphins.length > 1 && (
-              <label className="flex flex-col gap-1 text-sm text-light">
+              <label className="flex flex-col gap-1 text-sm text-encre">
                 <span>{t("etape13.finMandat.dauphin")}</span>
                 <select
                   id="dauphin-choisi"
-                  className="h-11 rounded-lg border border-white/10 bg-night px-3"
+                  className="h-11 rounded-xl border border-white/10 bg-creme px-3"
                   value={nomDauphin || dauphins[0].nom}
                   onChange={(event) => setNomDauphin(event.target.value)}
                 >

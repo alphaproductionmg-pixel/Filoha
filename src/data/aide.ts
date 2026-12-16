@@ -156,6 +156,23 @@ export const AIDE_PILIERS: Record<string, TexteAide> = {
   royal: { fr: "Le soutien de la famille royale (monarchies seulement).", en: "Support from the royal family (monarchies only)." },
 };
 
+/** Choix de fin de mandat (étape 13, étape 09B §7B.2). */
+export const AIDE_FINS: Record<string, TexteAide> = {
+  partir_dignement: { fr: "Quitter le pouvoir proprement à la fin du mandat, sans chercher à rester. L'héritage est préservé et le passage de relais se fait dans le calme.", en: "Leave power cleanly at the end of the term, without trying to stay. The legacy is preserved and the handover goes smoothly." },
+  soutenir_dauphin: { fr: "Désigner un dauphin pour prendre la suite. Si ton successeur est compétent, ton héritage survit ; s'il est faible, tout peut s'effondrer après ton départ.", en: "Designate a successor to take over. If your successor is capable, your legacy survives; if they are weak, everything may collapse after you leave." },
+  changer_constitution: { fr: "Réviser la Constitution pour prolonger ton mandat. Il faut une très large majorité et beaucoup de capital ; si le peuple le prend mal, le risque de chute est réel.", en: "Amend the constitution to extend your term. It takes a very large majority and a lot of capital; if the people take it badly, the risk of falling is real." },
+  refuser_de_partir: { fr: "Rester au pouvoir malgré la fin du mandat, contre la Constitution. C'est le choix du coup d'État : l'armée, le peuple et les partenaires peuvent te tourner le dos.", en: "Stay in power despite the end of the term, against the constitution. This is the coup choice: the army, the people and partners may turn against you." },
+};
+
+/** Actions de campagne électorale (étape 13, étape 09B §7B.2). */
+export const AIDE_CAMPAIGNE: Record<string, TexteAide> = {
+  depense: { fr: "Dépenser de l'argent public pour la campagne (publicités, meetings). Plus tu dépenses, plus ton message porte, mais les caisses du pays s'appauvrissent.", en: "Spend public money on the campaign (ads, rallies). The more you spend, the further your message reaches, but the state coffers grow poorer." },
+  meeting: { fr: "Tien un meeting : tu parles directement au peuple. Cela coûte du capital politique et remonte la popularité, avec un effet plus marqué si tu es déjà populaire.", en: "Hold a rally: you speak directly to the people. It costs political capital and lifts popularity, with a stronger effect if you are already popular." },
+  debat_bilan: { fr: "Dans le débat, aborder le bilan de ton mandat. Les électeurs récompensent un bilan positif et punissent un bilan négatif.", en: "In the debate, address your record. Voters reward a positive record and punish a negative one." },
+  debat_unite: { fr: "Dans le débat, appeler à l'unité nationale. Cela rassure les indécis, mais peut sembler vide si la situation est tendue.", en: "In the debate, call for national unity. It reassures undecided voters, but can seem empty if the situation is tense." },
+  debat_attaque: { fr: "Dans le débat, attaquer l'adversaire. Cela mobilise ta base, mais peut rebuter les électeurs modérés et coûter en popularité.", en: "In the debate, attack the opponent. It mobilizes your base, but can alienate moderate voters and cost popularity." },
+};
+
 /**
  * Tutoriel de première partie (étape 09B §7C). Le conseiller choisi parle.
  * `cible` = id du bouton dans src/ui/disposition.ts (ou zone) vers lequel pointe la flèche.
