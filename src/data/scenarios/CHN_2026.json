@@ -1,0 +1,22 @@
+{
+  "id": "CHN_2026",
+  "pays": "CHN",
+  "annee": 2026,
+  "regime_actuel": "parti_unique_crise_immobiliere",
+  "description": {
+    "fr": "Le Parti fait face à la crise immobilière, au vieillissement démographique et aux tensions commerciales avec les États-Unis ; priorité à la stabilité et au redressement de la demande intérieure.",
+    "en": "The Party faces the property crisis, demographic ageing and trade tensions with the United States; priority is given to stability and to boosting domestic demand."
+  },
+  "evenements_programmes": [
+    {
+      "date": "2027-10",
+      "type": "congres_parti"
+    }
+  ],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "NBS Chine 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}

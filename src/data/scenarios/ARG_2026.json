@@ -1,0 +1,22 @@
+{
+  "id": "ARG_2026",
+  "pays": "ARG",
+  "annee": 2026,
+  "regime_actuel": "ajustement_et_desinflation",
+  "description": {
+    "fr": "Thérapie de choc libérale engagée fin 2023 : désinflation progressive, récession puis reprise, méfiance persistante envers la dette et le FMI ; clivage péronisme / anti-péronisme.",
+    "en": "A shock-therapy liberal programme started in late 2023: gradual disinflation, recession then recovery, lasting distrust of debt and the IMF; a Peronist / anti-Peronist divide."
+  },
+  "evenements_programmes": [
+    {
+      "date": "2027-10",
+      "type": "election_intermediaire"
+    }
+  ],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "INDEC 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}

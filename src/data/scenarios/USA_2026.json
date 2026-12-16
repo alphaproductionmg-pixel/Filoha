@@ -1,0 +1,23 @@
+{
+  "id": "USA_2026",
+  "pays": "USA",
+  "annee": 2026,
+  "regime_actuel": "polarisation_bipartisane",
+  "description": {
+    "fr": "Polarisation très forte entre les deux grands partis ; le Congrès est divisé, rendant les budgets et le plafond de la dette conflictuels.",
+    "en": "Very strong polarisation between the two major parties; a divided Congress makes budgets and the debt ceiling contentious."
+  },
+  "evenements_programmes": [
+    {
+      "date": "2026-11",
+      "type": "election_intermediaire"
+    }
+  ],
+  "sources": [
+    "FMI WEO octobre 2026",
+    "BLS 2025",
+    "Banque mondiale 2025",
+    "ONU DAES 2024"
+  ],
+  "date_verification": "2026-12"
+}
