@@ -1127,6 +1127,8 @@ export interface GameState {
   politique?: import("./politique_types").EtatPolitique;
   /** Négociations ouvertes ou reportées; absent = comportement historique. */
   negociationsEnCours?: import("./negociation").EtatNegociation[];
+  /** Cabinet facultatif; Flouze reste séparé de la partie. */
+  cabinet?: import("./cabinet").EtatCabinet;
 }
 
 /** Un changement d'une statistique, pour le rapport mensuel. */
