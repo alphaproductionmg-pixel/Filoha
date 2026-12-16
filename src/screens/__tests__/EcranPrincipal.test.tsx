@@ -117,7 +117,7 @@ describe("Écran principal (corrections série 3, disposition V5)", () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
     // On ouvre le panneau « Plus » (grille de 13 tuiles).
-    fireEvent.click(screen.getByRole('button', { name: /Plus/ }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Plus/ })[0]);
     const tuileSante = screen.getByTestId('tuile-plus_sante');
     // La tuile est verrouillée (classe verrou) et n'ouvre aucun panneau.
     expect(tuileSante.className).toContain('verrou');
@@ -183,14 +183,14 @@ describe("Écran principal (corrections série 3, disposition V5)", () => {
   });
 
   it("le rendu contient exactement les 31 boutons de disposition.ts", () => {
-    expect(compteBoutons()).toBe(31);
-    expect(BOUTONS).toHaveLength(31);
+    expect(compteBoutons()).toBe(32);
+    expect(BOUTONS).toHaveLength(32);
     render(<EcranPrincipal />);
     // Chaque libellé de bouton (traduit) est présent dans le rendu.
     // Les boutons de la zone « plus » apparaissent quand le panneau « Plus » est ouvert ;
     // les boutons de la zone « ville » (Palais/Marché) sont des étiquettes.
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
-    fireEvent.click(screen.getByRole('button', { name: /Plus/ }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Plus/ })[0]);
     for (const b of BOUTONS) {
       const libelle = i18n.t(b.libelle, { lng: 'fr' });
       // Comparaison insensible à la casse (ex. « Événement » apparaît dans

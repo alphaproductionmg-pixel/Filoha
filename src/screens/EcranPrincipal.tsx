@@ -482,7 +482,8 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
             onClick={() => ouvrirReglages()}
             aria-label={t('bande.regler')}
           >
-            <IconeImage nom={iconeBouton('bande_regler')} taille={20} />
+            <IconeImage nom={iconeBouton('bande_regler')} taille={18} />
+            <span className="libe-ronde">{t('bande.regler')}</span>
           </button>
           <button
             type="button"
@@ -490,7 +491,8 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
             disabled
             aria-label={t('droite.presse')}
           >
-            <IconeImage nom={iconeBouton('droite_presse')} taille={20} />
+            <IconeImage nom={iconeBouton('droite_presse')} taille={18} />
+            <span className="libe-ronde">{t('droite.presse')}</span>
           </button>
           <button
             type="button"
@@ -498,7 +500,8 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
             disabled
             aria-label={t('cote.succes')}
           >
-            <IconeImage nom={iconeBouton('cote_succes')} taille={20} />
+            <IconeImage nom={iconeBouton('cote_succes')} taille={18} />
+            <span className="libe-ronde">{t('cote.succes')}</span>
           </button>
         </div>
       </div>

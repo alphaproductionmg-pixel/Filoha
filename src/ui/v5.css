@@ -446,3 +446,14 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 /* Navigation : réduis le gap/padding pour que les 6 boutons tiennent 44 px
    même sur 320 px. */
 .nav { gap: 3px; padding: 0 6px; }
+
+/* Libellés des ronds de la ville (point 3) : visibles, compacts. */
+.libe-ronde {
+  display: block;
+  font-size: 8px;
+  line-height: 1;
+  color: #fff;
+  text-align: center;
+  margin-top: 2px;
+  white-space: nowrap;
+}
