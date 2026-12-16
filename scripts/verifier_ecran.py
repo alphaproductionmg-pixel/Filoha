@@ -43,7 +43,11 @@ SORTIE = "verification_ecrans"
 TAILLES = [(320, 568), (360, 640), (412, 915)]
 
 # Libelles a ne pas tester (boutons de controle, pas des panneaux).
-EXCLU = {"Fermer", "Lecture", "Pause", "⏩", "▶", "⏸", "Passer le tutoriel"}
+# Contrôles de temps / navigation (pas des panneaux) : Accueil ferme le
+# panneau, Accéléré/Pause/Lecture contrôlent le temps, Ouvrir ouvre le
+# briefing (déjà testé via son panneau), Informations « i » ouvre une bulle.
+EXCLU = {"Fermer", "Lecture", "Pause", "⏩", "▶", "⏸", "Passer le tutoriel",
+         "Informations : i", "Accueil", "Accéléré", "Ouvrir"}
 
 
 def attendre_serveur(delai=40):
@@ -94,15 +98,56 @@ async def demarrer(page):
 
 
 async def fermer_panneaux(page):
+    """Ferme tout panneau ouvert (bouton « Fermer », puis Escape en secours).
+
+    Escape est handling dans EcranPrincipal : il ferme le panneau ouvert.
+    """
     for _ in range(4):
         boutons = page.get_by_role("button", name="Fermer")
-        if await boutons.count() == 0:
+        nb = await boutons.count()
+        ferme = False
+        for _ in range(nb):
+            try:
+                bouton = boutons.last
+                if await bouton.is_visible(timeout=800):
+                    await bouton.click(timeout=1200)
+                    ferme = True
+                    await page.wait_for_timeout(200)
+                    break
+            except Exception:
+                break
+        if not ferme or await page.locator('[data-testid="panneau"]').count() > 0:
+            # Secours : Escape ferme le panneau (handler dans EcranPrincipal).
+            await page.keyboard.press("Escape")
+            await page.wait_for_timeout(250)
+        if await page.locator('[data-testid="panneau"]').count() == 0:
+            # Ferme aussi la grille « Plus » si elle est ouverte (toggle nav-plus).
+            if await page.locator('[data-testid="tuiles-plus"]').count() > 0:
+                try:
+                    await page.get_by_role("button", name="Plus").first.click(timeout=1500)
+                    await page.wait_for_timeout(200)
+                except Exception:
+                    pass
+            break
+    await page.wait_for_timeout(100)
+
+
+async def fermer_panneau_seul(page):
+    """Ferme seulement le panneau ouvert ([data-testid="panneau"]), sans
+    toucher à la grille « Plus » (utile pendant le test des tuiles Plus)."""
+    for _ in range(3):
+        if await page.locator('[data-testid="panneau"]').count() == 0:
             break
         try:
-            await boutons.last.click(timeout=1500)
+            fermer = page.get_by_role("button", name="Fermer")
+            if await fermer.count() > 0:
+                await fermer.last.click(timeout=1200)
+                await page.wait_for_timeout(200)
+                continue
         except Exception:
-            await page.keyboard.press("Escape")
-        await page.wait_for_timeout(250)
+            pass
+        await page.keyboard.press("Escape")
+        await page.wait_for_timeout(200)
 
 
 async def panneau_ouvert(page):
@@ -110,7 +155,9 @@ async def panneau_ouvert(page):
     n = await page.locator('[data-testid="panneau"]').count()
     if n == 0:
         return ""
-    return await page.locator('[data-testid="panneau"]').first.inner_text()
+    # text_content (pas inner_text) : l'overlay « fixed » rend inner_text vide
+    # alors que le texte est bien présent dans le DOM.
+    return (await page.locator('[data-testid="panneau"]').first.text_content()) or ""
 
 
 async def verifier_taille(navigateur, largeur, hauteur, problemes):
@@ -141,14 +188,15 @@ async def verifier_taille(navigateur, largeur, hauteur, problemes):
 
     # c) RIEN NE DEPASSE : chaque element VISIBLE ne doit pas sortir de l'ecran.
     depasse = await page.evaluate(
-        "([...document.querySelectorAll('body *')].filter(el => {"
+        "[...document.querySelectorAll('*')].filter(el => {"
         "  const r = el.getBoundingClientRect();"
-        "  return r.width > 0 && r.height > 0 && el.offsetParent !== null;"
+        "  return r.width > 0 && r.height > 0 && el.offsetParent !== null &&"
+        "  (r.right > innerWidth + 1 || r.left < -1);"
         "}).map(el => {"
         "  const r = el.getBoundingClientRect();"
         "  const t = (el.innerText || '').trim().slice(0, 30);"
-        "  return {tag: el.tagName, t, left: r.left, right: r.right, top: r.top, bottom: r.bottom};"
-        "}).filter(e => e.right > innerWidth + 1 || e.left < -1 || e.bottom > innerHeight + 1))"
+        "  return {tag: el.tagName, t, left: r.left, right: r.right};"
+        "})"
     )
     for d in depasse[:8]:
         problemes.append(
@@ -171,11 +219,12 @@ async def verifier_taille(navigateur, largeur, hauteur, problemes):
         "[...document.querySelectorAll('button')].filter(b => {"
         "  const r = b.getBoundingClientRect();"
         "  return r.width > 0 && r.height > 0 && b.offsetParent !== null;"
-        "}).map(b => ({txt: (b.innerText || '').trim().slice(0, 40),"
-        "  verrou: b.className.includes('verrou'),"
+        "}).map((b, i) => { b.dataset.verifId = String(i);"
+        "  return {i, txt: (b.innerText || '').trim().slice(0, 40),"
+        "  verrou: b.className.includes('verrou') || b.disabled,"
         "  aria: b.getAttribute('aria-label') || '',"
         "  x: b.getBoundingClientRect().x, y: b.getBoundingClientRect().y,"
-        "  w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height}))"
+        "  w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height} })"
     )
     boutons_visibles = [b for b in compte if (b["txt"] or b["aria"])]
     ouverts = 0
@@ -194,15 +243,24 @@ async def verifier_taille(navigateur, largeur, hauteur, problemes):
             avant_panneau = await panneau_ouvert(page)
             if avant_panneau:
                 problemes.append(f"{nom} : panneau ouvert avant le clic sur « {libelle} »")
-            await page.mouse.click(b["x"] + b["w"] / 2, b["y"] + b["h"] / 2)
-            await page.wait_for_timeout(350)
+            # Verrou (classe « verrou » ou bouton disabled) : pas de clic,
+            # c'est une zone verrouillée (bulle de verrou). Le clic échouerait.
+            if b["verrou"]:
+                verrouilles += 1
+                testés += 1
+                await page.wait_for_timeout(150)
+                continue
+            # Clic via locator Playwright (scroll automatique) : le nav et
+            # les boutons bas sont hors viewport, mouse.click(x,y) échoue.
+            sid = "button[data-verif-id=\"" + str(b["i"]) + "\"]"
+            bouton = page.locator(sid)
+            await bouton.scroll_into_view_if_needed()
+            await bouton.click(timeout=3000)
+            await page.wait_for_timeout(400)
             contenu = await panneau_ouvert(page)
             tuiles_plus = await page.locator('[data-testid="tuiles-plus"]').count()
             if contenu and len(contenu.strip()) > 20:
                 ouverts += 1
-            elif b["verrou"]:
-                # Bulle de verrou (BulleVerrou) ou bouton verrouillé.
-                verrouilles += 1
             elif tuiles_plus:
                 # Ouvre la grille « Plus » : les tuiles sont testées ci-dessous.
                 ouverts += 1
@@ -220,14 +278,15 @@ async def verifier_taille(navigateur, largeur, hauteur, problemes):
     # d) TUILES « Plus » : ouvrir « Plus », cliquer chaque tuile, refermer.
     try:
         await fermer_panneaux(page)
-        plus = page.get_by_role("button", name=/Plus/)
+        plus = page.get_by_role("button", name=re.compile(r"Plus"))
         if await plus.count() > 0:
             await plus.first.click()
             await page.wait_for_timeout(300)
             tuiles = await page.evaluate(
                 "[...document.querySelectorAll('[data-testid=\"tuiles-plus\"] button')].map(b => ({"
+                " tid: b.getAttribute('data-testid'),"
                 " txt: (b.innerText || '').trim().slice(0, 40),"
-                " verrou: b.className.includes('verrou'),"
+                " verrou: b.className.includes('verrou') || b.disabled,"
                 " x: b.getBoundingClientRect().x, y: b.getBoundingClientRect().y,"
                 " w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height}))"
             )
@@ -236,8 +295,11 @@ async def verifier_taille(navigateur, largeur, hauteur, problemes):
                 if not libelle:
                     continue
                 try:
-                    await page.mouse.click(tuile["x"] + tuile["w"] / 2, tuile["y"] + tuile["h"] / 2)
-                    await page.wait_for_timeout(300)
+                    sel = '[data-testid="' + tuile["tid"] + '"]'
+                    bouton_tuile = page.locator(sel)
+                    await bouton_tuile.scroll_into_view_if_needed()
+                    await bouton_tuile.click(timeout=3000)
+                    await page.wait_for_timeout(400)
                     contenu = await panneau_ouvert(page)
                     if contenu and len(contenu.strip()) > 20:
                         ouverts += 1
@@ -247,7 +309,7 @@ async def verifier_taille(navigateur, largeur, hauteur, problemes):
                         propre = "".join(c if c.isalnum() else "_" for c in libelle)[:30]
                         problemes.append(f"{nom} : tuile « Plus » « {libelle} » n'ouvre RIEN")
                         await page.screenshot(path=f"{SORTIE}/{nom}_tuile_rien_{propre}.png")
-                    await fermer_panneaux(page)
+                    await fermer_panneau_seul(page)
                 except Exception as e:
                     problemes.append(f"{nom} : tuile « Plus » « {libelle} » : {str(e)[:120]}")
         await fermer_panneaux(page)

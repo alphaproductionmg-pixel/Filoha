@@ -178,6 +178,16 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Point 2 : Escape ferme le panneau ouvert (pratique et utilisé par le
+  // vérin d'écran pour refermer chaque panneau entre deux boutons).
+  useEffect(() => {
+    const fermerSurEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && panneau) setPanneau(null);
+    };
+    window.addEventListener('keydown', fermerSurEscape);
+    return () => window.removeEventListener('keydown', fermerSurEscape);
+  }, [panneau]);
+
   if (!partie || !rapport) {
     return null;
   }

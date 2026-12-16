@@ -23,14 +23,14 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:f
 .suivant{border:0;cursor:pointer;border-radius:14px;padding:6px 10px;font-family:inherit;font-weight:900;font-size:13px;line-height:1.05;color:#5a3500;
   background:linear-gradient(#ffe27a,#ffbf2e);box-shadow:inset 0 -4px 0 var(--or-f),0 3px 5px #0003;display:flex;align-items:center;gap:4px}
 /* ---------- 4 statistiques ---------- */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px 10px 8px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 10px 8px;min-width:0;overflow:hidden}
 /* Point 3a : sur les écrans étroits (< 340 px), les 4 tuiles en grille 2×2. */
-@media (max-width: 339px){ .stats{grid-template-columns:repeat(2,1fr);} }
-.stat{border:0;cursor:pointer;border-radius:15px;padding:6px 5px 6px;color:#fff;text-align:left;position:relative;font-family:inherit;
+@media (max-width: 339px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr));} }
+.stat{border:0;cursor:pointer;border-radius:15px;padding:6px 5px 6px;color:#fff;text-align:left;position:relative;font-family:inherit;min-width:0;overflow:hidden;
   box-shadow:inset 0 -4px 0 #0003,inset 0 2px 0 #ffffff55,0 3px 6px #0003}
 .stat .ic{width:26px;height:26px;display:block;margin-bottom:2px}
 .stat .lib{font-size:10px;font-weight:800;opacity:.95}
-.stat .val{font-size:16px;font-weight:900;text-shadow:0 2px 0 #0003;white-space:nowrap}
+.stat .val{font-size:16px;font-weight:900;text-shadow:0 2px 0 #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat .var{font-size:10px;font-weight:900;background:#ffffff30;border-radius:8px;padding:0 5px;display:inline-block}
 .s1{background:linear-gradient(#3a8cf0,var(--bleu-f))} .s2{background:linear-gradient(#45c96e,var(--vert-f))}
 .s3{background:linear-gradient(#956af0,var(--violet-f))} .s4{background:linear-gradient(#ffb03a,var(--orange-f))}
