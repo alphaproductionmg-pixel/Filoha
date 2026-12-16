@@ -12,11 +12,13 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:f
 .haut{display:flex;align-items:center;gap:7px;padding:12px 12px 6px}
 .pays{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
 .drapeau svg{width:100%;height:100%;display:block}.drapeau{flex-shrink:0;width:34px;height:23px;border-radius:5px;overflow:hidden;box-shadow:0 2px 0 #0003,0 0 0 2px #fff}
-.nompays{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:900;font-size:17px;line-height:1.05;color:var(--bleu-f)}
+.nompays{min-width:0;white-space:normal;overflow:visible;font-weight:900;font-size:15px;line-height:1.05;color:var(--bleu-f)}
 .nompays small{display:table;margin-top:3px;font-weight:900;font-size:11px;color:#fff;background:linear-gradient(#2d7fe0,#1755ad);border-radius:9px;padding:2px 8px;box-shadow:inset 0 -2px 0 #0d3c80}
-.date{background:linear-gradient(#2d7fe0,#1755ad);color:#fff;border-radius:14px;padding:5px 10px;text-align:center;
+.date{background:linear-gradient(#2d7fe0,#1755ad);color:#fff;border-radius:14px;padding:5px 10px;text-align:center;min-width:0;
   font-weight:900;font-size:13px;line-height:1.1;box-shadow:inset 0 -3px 0 #0d3c80,0 2px 4px #0003}
 .date small{display:block;font-weight:700;font-size:9.5px;opacity:.85}
+.date .date-principal{font-weight:900;font-size:13px;white-space:nowrap}
+.mois-suivant{border:0;cursor:pointer;border-radius:12px;background:linear-gradient(#ffe27a,var(--or));color:#5a3500;font-weight:900;font-size:11px;padding:6px 10px;font-family:inherit;flex-shrink:0;box-shadow:inset 0 -3px 0 #c07e0a,0 2px 4px #0003}
 .btn-rond{width:40px;height:40px;border:0;border-radius:13px;display:grid;place-items:center;cursor:pointer;
   background:linear-gradient(#2d7fe0,#1755ad);box-shadow:inset 0 -3px 0 #0d3c80,0 2px 4px #0003}
 .btn-rond:active,.suivant:active,.choix:active,.nav button:active,.stat:active{transform:translateY(2px)}
@@ -26,7 +28,7 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:f
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 10px 8px;min-width:0;overflow:hidden}
 /* Point 3a : sur les écrans étroits (< 340 px), les 4 tuiles en grille 2×2. */
 @media (max-width: 339px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr));} }
-.stat{border:0;cursor:pointer;border-radius:15px;padding:6px 5px 6px;color:#fff;text-align:left;position:relative;font-family:inherit;min-width:0;overflow:hidden;
+.stat{border:0;cursor:pointer;border-radius:15px;padding:6px 5px 6px;color:#fff;text-align:left;position:relative;font-family:inherit;min-width:0;overflow:hidden;min-height:56px;
   box-shadow:inset 0 -4px 0 #0003,inset 0 2px 0 #ffffff55,0 3px 6px #0003}
 .stat .ic{width:26px;height:26px;display:block;margin-bottom:2px}
 .stat .lib{font-size:10px;font-weight:800;opacity:.95}
@@ -35,7 +37,7 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:f
 .s1{background:linear-gradient(#3a8cf0,var(--bleu-f))} .s2{background:linear-gradient(#45c96e,var(--vert-f))}
 .s3{background:linear-gradient(#956af0,var(--violet-f))} .s4{background:linear-gradient(#ffb03a,var(--orange-f))}
 /* ---------- ville ---------- */
-.ville{margin:0 10px;height:250px;border-radius:20px;position:relative;overflow:hidden;
+.ville{margin:0 10px;flex:1 1 auto;min-height:220px;border-radius:20px;position:relative;overflow:hidden;
   box-shadow:0 0 0 4px #fff,0 0 0 7px var(--or),0 6px 12px #0004}
 .ville img{width:100%;height:100%;object-fit:cover;object-position:55% 40%;display:block}
 .etiquette{position:absolute;background:#fff;border-radius:12px;padding:3px 8px 3px 4px;font-size:11px;font-weight:900;
@@ -53,6 +55,9 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:f
 .jauge{height:7px;border-radius:5px;background:#e6e9ef;overflow:hidden;margin-top:0}
 .jauge .fill,.jauge b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--vert-f),var(--or),var(--rouge))}
 .tension .val{text-align:right;color:var(--encre)}
+.ville-rondes{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;align-items:center}
+.ville-rond{width:44px;height:44px;border-radius:50%;background:linear-gradient(#fff,#e3ecf7);box-shadow:inset 0 -3px 0 #b9c8db,0 2px 5px #0004;display:grid;place-items:center;border:0;cursor:pointer;font-family:inherit}
+.ville-rond:disabled{background:linear-gradient(#d7dee8,#aab4c2);cursor:not-allowed;opacity:.7}
 /* ---------- événement ---------- */
 .evt{margin:8px 10px 0;background:var(--creme);border-radius:20px;position:relative;padding:12px 10px 10px 104px;min-height:140px;
   box-shadow:0 0 0 3px #f2d48a,0 5px 10px #0002}
@@ -382,9 +387,13 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 .tutoriel-texte { font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--encre); }
 .tutoriel-cible { display: flex; align-items: center; gap: 6px; background: linear-gradient(#ffe27a, var(--or)); border-radius: 10px; padding: 5px 8px; font-size: 12px; color: #5a3500; box-shadow: inset 0 -3px 0 var(--or-f); }
 .tutoriel-fleche { transform: rotate(180deg); }
-.mission-bandeau { display: flex; align-items: center; gap: 8px; background: var(--creme); border-radius: 14px; box-shadow: 0 0 0 3px #f2d48a; padding: 6px 10px; margin: 0 10px 6px; font-size: 12px; font-weight: 800; color: var(--encre); }
-.mission-bandeau .ico { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(#ffe27a, var(--or)); color: #5a3500; flex-shrink: 0; }
-.conseils-mois { display: flex; flex-direction: column; gap: 4px; }
+.ligne-mission{display:flex;align-items:center;gap:6px;background:var(--creme);border-radius:10px;padding:3px 8px;margin:0 10px 4px;font-size:11px;font-weight:700;color:var(--encre);box-shadow:0 0 0 2px #f2d48a}
+.ligne-mission .ico{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(#ffe27a,var(--or));color:#5a3500;flex-shrink:0}
+.ligne-mission .mission-but{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ligne-mission .alerte-budget{border:0;cursor:pointer;background:var(--rouge);color:#fff;font-weight:800;font-size:10.5px;border-radius:8px;padding:2px 6px;font-family:inherit;flex-shrink:0}
+.election-bandeau{display:block;width:100%;border:0;cursor:pointer;margin:0 10px 4px;padding:3px 8px;border-radius:10px;background:linear-gradient(#fff3cf,#ffe08a);color:#5a3500;font-weight:800;font-size:11px;text-align:center;font-family:inherit}
+
+.conseils-mois { display: flex; flex-direction: column; gap: 3px; margin: 0 10px 4px; }
 .conseil-mois { display: flex; align-items: center; gap: 6px; background: #fff; border-radius: 10px; padding: 5px 8px; font-size: 11.5px; font-weight: 700; color: var(--encre); box-shadow: 0 0 0 2px #dbe7f5; }
 .conseil-mois button { border: 0; background: transparent; cursor: pointer; font-family: inherit; font-weight: 800; color: var(--bleu-f); text-decoration: underline; font-size: 11.5px; }
 

@@ -62,6 +62,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
   const validerBudgetStore = useJeuStore((etat) => etat.validerBudget);
   const faireChoixEvenement = useJeuStore((etat) => etat.faireChoixEvenement);
   const sauvegarderAuto = useJeuStore((etat) => etat.sauvegarderAuto);
+  const avancerTour = useJeuStore((etat) => etat.avancerTour);
   const conseillerId = useParametresStore((etat) => etat.conseiller);
   const decorId = useParametresStore((etat) => etat.decor);
   const tutorielVu = useParametresStore((etat) => etat.tutorielVu);
@@ -312,25 +313,43 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
           {t('barre.capital')} {partie.capitalPolitique}
         </button>
         <div className="date">
-          <small>{partie.date.annee}</small>
-          <span>{t('date.mois_n', { n: partie.date.mois })}</span>
-          <small>{t('bande.par_mois')}</small>
+          <span className="date-principal">
+            {t('mois.' + partie.date.mois)} {partie.date.annee}
+          </span>
         </div>
+        <button
+          type="button"
+          className="mois-suivant"
+          onClick={avancerTour}
+          aria-label={t('mois.suivant')}
+        >
+          {t('mois.suivant')}
+        </button>
         <ControleTemps mode={modeTemps} onChanger={setModeTemps} />
       </div>
 
-      {/* Bande mission (§7C) : but du dirigeant, avec cible tutoriel « mission ». */}
-      <div className="mission-bandeau" data-tuto="mission" data-testid="bandeau-mission">
-        <span className="ico" aria-hidden><IconeImage nom={iconeBouton('capital')} taille={20} /></span>
-        <span>{t('mission.texte')}</span>
+      {/* Point 5 : « Ton but » + alerte budget en une seule petite ligne (pas
+          2 gros bandeaux). Le bandeau élection (étape 13) reste un bouton fin. */}
+      <div className="ligne-mission" data-tuto="mission" data-testid="bandeau-mission">
+        <span className="ico" aria-hidden><IconeImage nom={iconeBouton('capital')} taille={18} /></span>
+        <span className="mission-but">{t('mission.texte')}</span>
+        {conseils.some((c) => c.id === 'budget_annee') && (
+          <button
+            type="button"
+            className="alerte-budget"
+            onClick={() => ouvrirPanneau('budget')}
+          >
+            {conseils.find((c) => c.id === 'budget_annee')?.texte[langue]}
+          </button>
+        )}
       </div>
 
-      {/* Bandeau « Élection dans N mois » (étape 13) : ouvre la campagne. */}
+      {/* Bandeau « Élection dans N mois » (étape 13) : bouton fin, ouvre la campagne. */}
       {afficherBandeauElection && prochaineElection && (
         <button
           type="button"
           onClick={onOuvrirCampagne}
-          className="flex min-h-9 items-center justify-center gap-1 rounded-xl border border-gold/50 bg-gold/10 px-2 text-center text-xs font-semibold text-gold"
+          className="election-bandeau"
         >
           {t('etape13.election_dans', {
             count: prochaineElection.distance,
@@ -340,18 +359,21 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
         </button>
       )}
 
-      {/* « À faire ce mois-ci » (§7C) : conseils du mois. */}
+      {/* « À faire ce mois-ci » (§7C) : autres conseils, lignes compactes. */}
       <div className="conseils-mois" data-testid="conseils-mois">
-        {conseils.map((c) => (
-          <div key={c.id} className="conseil-mois">
-            <span>{c.texte[langue]}</span>
-            {c.ouvre && (
-              <button type="button" onClick={() => ouvrirPanneau(c.ouvre)}>
-                {t('conseils.ouvrir')}
-              </button>
-            )}
-          </div>
-        ))}
+        {conseils
+          .filter((c) => c.id !== 'budget_annee')
+          .slice(0, 2)
+          .map((c) => (
+            <div key={c.id} className="conseil-mois">
+              <span>{c.texte[langue]}</span>
+              {c.ouvre && (
+                <button type="button" onClick={() => ouvrirPanneau(c.ouvre)}>
+                  {t('conseils.ouvrir')}
+                </button>
+              )}
+            </div>
+          ))}
       </div>
 
       {/* 2. TUILES : 4 tuiles stat. */}
@@ -449,26 +471,33 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
           </span>
           <span className="val">{humeurRue}</span>
         </div>
-      </div>
-
-      {/* 4. COTE-VILLE : réglages, presse, succès (verrouillé). */}
-      <div className="cotes cote-bas">
-        <button
-          type="button"
-          className="etiquette"
-          onClick={() => ouvrirReglages()}
-        >
-          <IconeImage nom={iconeBouton('bande_regler')} taille={20} />
-          {t('bande.regler')}
-        </button>
-        <button type="button" className="etiquette" disabled>
-          <IconeImage nom={iconeBouton('droite_presse')} taille={20} />
-          {t('droite.presse')}
-        </button>
-        <button type="button" className="etiquette" disabled>
-          <IconeImage nom={iconeBouton('cote_succes')} taille={20} />
-          {t('cote.succes')}
-        </button>
+        {/* Point 3 : 3 ronds (44 px) en colonne, posés sur l'image, à droite. */}
+        <div className="ville-rondes">
+          <button
+            type="button"
+            className="btn-rond ville-rond"
+            onClick={() => ouvrirReglages()}
+            aria-label={t('bande.regler')}
+          >
+            <IconeImage nom={iconeBouton('bande_regler')} taille={20} />
+          </button>
+          <button
+            type="button"
+            className="btn-rond ville-rond"
+            disabled
+            aria-label={t('droite.presse')}
+          >
+            <IconeImage nom={iconeBouton('droite_presse')} taille={20} />
+          </button>
+          <button
+            type="button"
+            className="btn-rond ville-rond"
+            disabled
+            aria-label={t('cote.succes')}
+          >
+            <IconeImage nom={iconeBouton('cote_succes')} taille={20} />
+          </button>
+        </div>
       </div>
 
       {/* 5. EVENEMENT en cours (ou bulle conseiller + Dossiers). */}
