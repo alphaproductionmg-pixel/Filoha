@@ -13,7 +13,7 @@ import BudgetPanneau from '../components/BudgetPanneau';
 import CarteEvenement from '../components/CarteEvenement';
 import Lois from './Lois';
 import Parlement from './Parlement';
-import PanneauAge from '../components/PanneauAge';
+import SanteDirigeant from './SanteDirigeant';
 import PanneauDate from '../components/PanneauDate';
 import PanneauEconomie from '../components/PanneauEconomie';
 import PanneauSociete from '../components/PanneauSociete';
@@ -366,7 +366,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
               <BoutonV4
                 key={b.id}
                 icone={iconeBouton(b.iconeCle)}
-                libelle={t(b.libelle)}
+                libelle={b.id === 'gauche_age' ? `${t(b.libelle)} ${partie.age ?? partie.president.age ?? 50}` : t(b.libelle)}
                 verrouille={b.statut === 'verrouille'}
                 actif={panneau === b.panneau}
                 compactVertical
@@ -534,7 +534,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
                 onFermer={() => setPanneau(null)}
               />
             )}
-            {panneau === 'age' && <PanneauAge onFermer={() => setPanneau(null)} />}
+            {panneau === 'age' && <SanteDirigeant onFermer={() => setPanneau(null)} />}
             {panneau === 'date' && (
               <PanneauDate
                 date={partie.date}

@@ -15,6 +15,7 @@ import {
   type ElectionCalendrier,
 } from "../data/elections";
 import { ageInitial } from "./vie";
+import { HABITUDES_PAR_DEFAUT, VIE_DIRIGEANT_PAR_DEFAUT, santeInitiale } from "./sante";
 import type { GameState, ModeDepart, RapportMensuel } from "./types";
 
 export type RaisonMigration = "abimee" | "trop_recente";
@@ -162,7 +163,7 @@ export function migrerEtat(objet: unknown): ResultatMigration {
             effetsFiscauxLois: source.parlement.effetsFiscauxLois ?? {},
             vetosEnAttente: source.parlement.vetosEnAttente ?? [],
           }
-        : version < VERSION_ETAT && parlementInitial
+        : version < 13 && parlementInitial
           ? {
               ...parlementInitial,
               budgetReference:
@@ -170,7 +171,7 @@ export function migrerEtat(objet: unknown): ResultatMigration {
             }
           : undefined;
     const soutienInitial =
-      version < VERSION_ETAT && !estObjet(source.parlement)
+      version < 13 && !estObjet(source.parlement)
         ? soutienParlementDepart(paysId)
         : undefined;
     if (soutienInitial !== undefined)
@@ -200,7 +201,7 @@ export function migrerEtat(objet: unknown): ResultatMigration {
         ) as unknown as ElectionCalendrier[])
       : calendrierInitial(paysId);
     const calendrierElections =
-      version < VERSION_ETAT
+      version < 13
         ? avancerCalendrierMigre(
             calendrierSource,
             source.date as { mois: number; annee: number },
@@ -231,13 +232,13 @@ export function migrerEtat(objet: unknown): ResultatMigration {
         : { enCours: [], historique: [], derniereApparition: {}, drapeaux: [], forcesEnAttente: [] },
       evenementsActifs: source.evenementsActifs ?? true,
       electionsActives:
-        version < VERSION_ETAT
+        version < 13
           ? true
           : typeof source.electionsActives === "boolean"
             ? source.electionsActives
             : ELECTIONS_PAR_DEFAUT,
       ageActif:
-        version < VERSION_ETAT
+        version < 13
           ? true
           : typeof source.ageActif === "boolean"
             ? source.ageActif
@@ -256,7 +257,7 @@ export function migrerEtat(objet: unknown): ResultatMigration {
         ? Number(source.populariteDepart)
         : valeursInitiales.statistiques.popularite,
       statsDepart:
-        version < VERSION_ETAT || !estObjet(source.statsDepart)
+        version < 13 || !estObjet(source.statsDepart)
           ? { ...statistiques }
           : (source.statsDepart as unknown as GameState["statistiques"]),
       croissanceCumulee: Number.isFinite(source.croissanceCumulee)
@@ -273,6 +274,36 @@ export function migrerEtat(objet: unknown): ResultatMigration {
       ...(parlement ? { parlement } : {}),
     };
     const etat = etatBase as unknown as GameState;
+    // Migration étape 13B : toutes les sauvegardes ≤ v13 reçoivent les valeurs
+    // initiales documentées; une option absente dans une v14 reste désactivée.
+    const habitudesMigrees = estObjet(source.habitudes)
+      ? source.habitudes as unknown as GameState["habitudes"]
+      : HABITUDES_PAR_DEFAUT;
+    const vieActive = typeof source.vieDetailleeActive === "boolean" ? source.vieDetailleeActive : version < 14;
+    if (version < 14 || vieActive) {
+      etat.vieDetailleeActive = vieActive;
+      etat.habitudes = habitudesMigrees;
+      etat.santeDirigeant = Number.isFinite(source.santeDirigeant)
+        ? Number(source.santeDirigeant)
+        : santeInitiale(ageMigre, habitudesMigrees ?? HABITUDES_PAR_DEFAUT);
+      etat.stress = Number.isFinite(source.stress) ? Number(source.stress) : VIE_DIRIGEANT_PAR_DEFAUT.stress;
+      etat.stressMoisEleve = Number.isInteger(source.stressMoisEleve) ? Number(source.stressMoisEleve) : 0;
+      if (estObjet(source.habitudesSouhaitees)) etat.habitudesSouhaitees = source.habitudesSouhaitees as unknown as GameState["habitudesSouhaitees"];
+      etat.moisHabitudesEnAttente = Number.isInteger(source.moisHabitudesEnAttente) ? Number(source.moisHabitudesEnAttente) : 0;
+      etat.rythme = typeof source.rythme === "string" ? source.rythme as GameState["rythme"] : VIE_DIRIGEANT_PAR_DEFAUT.rythme;
+      etat.travailPersonnalise = Number.isFinite(source.travailPersonnalise) ? Number(source.travailPersonnalise) : VIE_DIRIGEANT_PAR_DEFAUT.travailPersonnalise;
+      etat.reposPersonnalise = Number.isFinite(source.reposPersonnalise) ? Number(source.reposPersonnalise) : VIE_DIRIGEANT_PAR_DEFAUT.reposPersonnalise;
+      etat.sportPersonnalise = Number.isFinite(source.sportPersonnalise) ? Number(source.sportPersonnalise) : VIE_DIRIGEANT_PAR_DEFAUT.sportPersonnalise;
+      etat.familleHeures = Number.isFinite(source.familleHeures) ? Number(source.familleHeures) : VIE_DIRIGEANT_PAR_DEFAUT.familleHeures;
+      etat.medecin = estObjet(source.medecin) ? source.medecin as unknown as NonNullable<GameState["medecin"]> : null;
+      etat.bilansFrequents = typeof source.bilansFrequents === "boolean" ? source.bilansFrequents : false;
+      etat.secretMedical = source.secretMedical === "cache" ? "cache" : "annonce";
+      etat.famille = estObjet(source.famille) ? source.famille as unknown as GameState["famille"] : VIE_DIRIGEANT_PAR_DEFAUT.famille;
+      etat.securite = source.securite === "faible" || source.securite === "renforcee" ? source.securite : "normale";
+      if (source.soinsEtrangerCeMois === true) etat.soinsEtrangerCeMois = true;
+    } else if (typeof source.vieDetailleeActive === "boolean") {
+      etat.vieDetailleeActive = false;
+    }
     if (version < VERSION_ETAT) {
       const social = initialiserSociete(etat);
       etat.groupes = estObjet(source.groupes)

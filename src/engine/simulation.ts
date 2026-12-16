@@ -61,6 +61,8 @@ import {
 import { majSociete } from "./society";
 import { chargerScenario } from "./scenarios";
 import { appliquerEtape13 } from "./etape13";
+import { appliquerAgenda, criseGravePour } from "./agenda";
+import { appliquerSanteMensuelle, appliquerHabitudesDuMois } from "./sante";
 import { avancerParlement, soutienParlementEtat } from "./parlement";
 import {
   appliquerReactions,
@@ -1141,11 +1143,38 @@ export function nextTurn(
       messages: messagesRapport,
     },
   };
-  const resultat = appliquerEtape13(
-    etat,
-    resultatBase.etat,
-    resultatBase.rapport,
-  );
+  const etatHabitudes = appliquerHabitudesDuMois(resultatBase.etat as GameState & Partial<import("./sante").EtatSanteDirigeant>);
+  const criseGraveVie = criseGravePour(etatHabitudes);
+  const resultatAgenda = appliquerAgenda(etatHabitudes, criseGraveVie);
+  const resultatSante = appliquerSanteMensuelle(resultatAgenda.etat);
+  const textesSante: Record<string, [string, string]> = {
+    crise_medicale_obligatoire: ["Crise médicale : des soins immédiats sont indispensables.", "Medical emergency: immediate treatment is required."],
+    fuite_secret_medical: ["Le secret médical a fuité dans la presse.", "Medical information leaked to the press."],
+    malaise_medical: ["Un malaise médical impose du repos.", "A medical episode requires rest."],
+    incapacite_menace: ["L’opposition évoque publiquement une incapacité.", "The opposition is publicly questioning the leader’s fitness."],
+    attentat_blessure: ["Un attentat blesse le dirigeant; la sécurité est renforcée.", "An attack injured the leader; security is being reviewed."],
+    maladie_detectee_tot: ["Un bilan a détecté tôt une maladie grave; les soins ont commencé.", "A check-up detected a serious illness early; treatment has started."],
+    maladie_detectee_tard: ["Une maladie grave, détectée tard, nécessite un traitement prolongé.", "A late diagnosis of a serious illness requires prolonged treatment."],
+    evenement_famille: ["Un événement familial réclame l'attention du dirigeant.", "A family event requires the leader's attention."],
+    procedure_incapacite: ["La procédure constitutionnelle d'incapacité peut être engagée (25e amendement aux États-Unis ou empêchement en France).", "A constitutional incapacity procedure may begin (25th Amendment in the United States or incapacity procedure in France)."],
+  };
+  const messagesSante = resultatSante.messages.map((cle) => ({ cle, fr: textesSante[cle]?.[0] ?? cle, en: textesSante[cle]?.[1] ?? cle }));
+  const rapportBaseEtape13 = resultatBase.rapport as RapportMensuel;
+  const changementsAvecVie = [...rapportBaseEtape13.changements];
+  for (const changement of [...resultatAgenda.changements, ...resultatSante.changements]) {
+    const precedent = changementsAvecVie.find((c) => c.cle === changement.cle);
+    if (precedent) {
+      precedent.nouveau = changement.nouveau;
+      precedent.delta = precedent.nouveau - precedent.ancien;
+      precedent.causes = [...precedent.causes, ...changement.causes];
+    } else changementsAvecVie.push(changement);
+  }
+  const rapportAvecVie: RapportMensuel = {
+    ...rapportBaseEtape13,
+    changements: changementsAvecVie,
+    messagesEtape13: [...(rapportBaseEtape13.messagesEtape13 ?? []), ...messagesSante],
+  };
+  const resultat = appliquerEtape13(etat, resultatSante.etat, rapportAvecVie);
   return {
     ...resultat,
     etat: {

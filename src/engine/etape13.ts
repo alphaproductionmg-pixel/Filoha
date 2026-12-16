@@ -9,6 +9,7 @@ import {
 import { MARGES_SONDAGE } from "./constants";
 import { detecterFin, terminerPartie } from "./fins";
 import { tirageMort, risqueMortMensuel } from "./vie";
+import { risqueMortDirigeant } from "./sante";
 import { creerGenerateur, melangerSeed } from "./random";
 import type { GameState, RapportMensuel, ChangementStat } from "./types";
 const cleDate = (d: { mois: number; annee: number }) =>
@@ -198,7 +199,12 @@ export function appliquerEtape13(
     if (
       !mort &&
       !etat.vieEnCours &&
-      tirageMort(etat.seed, etat.tour, etat.pays.id, etat.age)
+      tirageMort(
+        etat.seed, etat.tour, etat.pays.id, etat.age, undefined,
+        etat.vieDetailleeActive
+          ? risqueMortDirigeant(etat) / Math.max(1e-12, risqueMortMensuel(etat.pays.id, etat.age))
+          : 1,
+      )
     ) {
       if (etat.niveauDeJeu === "decouverte")
         etat.vieEnCours = { mortAuTour: etat.tour + 12, alertesEmises: 0 };
@@ -239,6 +245,11 @@ export function appliquerEtape13(
         if (fin) etat = terminerPartie(etat, fin);
       }
     }
+  }
+  if (etat.soinsEtrangerCeMois) {
+    const probaCoupDetat = Math.min(1, rapport.risques.probaCoupDetat * 1.5);
+    rapport.risques = { ...rapport.risques, probaCoupDetat, coupDetat: probaCoupDetat > 0.05 };
+    etat.soinsEtrangerCeMois = false;
   }
   etat.probaCoupDetat = rapport.risques.probaCoupDetat;
   const s = etat.statistiques;

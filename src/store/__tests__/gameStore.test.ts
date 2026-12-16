@@ -33,7 +33,7 @@ describe("Store du jeu (GameState, étape 02)", () => {
     expect(partie!.pays.id).toBe("MDG");
     expect(partie!.president).toEqual(PRESIDENT_TEST);
     expect(partie!.date).toEqual({ mois: 1, annee: 2026 });
-    expect(partie!.version).toBe(VERSION_ETAT); // VERSION_ETAT reste 13 après l'étape 13.
+    expect(partie!.version).toBe(VERSION_ETAT); // VERSION_ETAT passe à 14 avec l'étape 13B.
 
   });
 
@@ -147,6 +147,28 @@ describe("Interface des choix de fin de mandat (étape 13)", () => {
         valeur: 15,
       }),
     );
+  });
+});
+
+describe("Habitudes différées et soins à l'étranger (étape 13B)", () => {
+  it("applique l'arrêt du tabac seulement après douze tours complets", () => {
+    useJeuStore.getState().demarrerPartie(paysParId("FRA")!, PRESIDENT_TEST);
+    useJeuStore.setState((state) => ({ partie: { ...state.partie!, vieDetailleeActive: true, habitudes: { ...state.partie!.habitudes!, fumeur: true, etapeArretTabac: 0 } } }));
+    useJeuStore.getState().configurerVie({ habitudes: { ...useJeuStore.getState().partie!.habitudes!, fumeur: false } });
+    expect(useJeuStore.getState().partie?.habitudes?.fumeur).toBe(true);
+    expect(useJeuStore.getState().partie?.moisHabitudesEnAttente).toBe(0);
+    for (let i = 0; i < 12; i += 1) useJeuStore.getState().avancerTour();
+    expect(useJeuStore.getState().partie?.habitudes?.fumeur).toBe(false);
+    expect(useJeuStore.getState().partie?.habitudes?.etapeArretTabac).toBe(1);
+  });
+
+  it("refuse un second soin à l'étranger dans le même mois sans changer la santé", () => {
+    useJeuStore.getState().demarrerPartie(paysParId("FRA")!, PRESIDENT_TEST);
+    useJeuStore.setState((state) => ({ partie: { ...state.partie!, vieDetailleeActive: true, santeDirigeant: 50, soinsEtrangerCeMois: false } }));
+    expect(useJeuStore.getState().soignerEtranger().ok).toBe(true);
+    const santeApresPremierSoin = useJeuStore.getState().partie?.santeDirigeant;
+    expect(useJeuStore.getState().soignerEtranger()).toEqual({ ok: false, raison: "deja_soigne_ce_mois" });
+    expect(useJeuStore.getState().partie?.santeDirigeant).toBe(santeApresPremierSoin);
   });
 });
 

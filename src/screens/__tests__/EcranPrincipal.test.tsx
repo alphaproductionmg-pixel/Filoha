@@ -94,6 +94,14 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
     expect(screen.getAllByText(/Recettes|Dépenses/).length).toBeGreaterThan(0);
   });
 
+  it("le bouton âge actuel ouvre le panneau de santé et de vie du dirigeant", () => {
+    render(<EcranPrincipal />);
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    fireEvent.click(screen.getByRole('button', { name: /Âge/ }));
+    expect(screen.getByText('Santé et vie du dirigeant')).toBeInTheDocument();
+    expect(screen.getByText(/Espérance de vie du pays/)).toBeInTheDocument();
+  });
+
   it("la barre Santé verrouillée affiche « Pas encore disponible » et pas de chiffre", () => {
     render(<EcranPrincipal />);
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
