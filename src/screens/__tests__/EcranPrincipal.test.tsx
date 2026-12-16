@@ -248,8 +248,9 @@ describe("Écran principal (corrections série 3, disposition V5)", () => {
   it("point B3 : le bandeau mission ne contient pas l'Avatar du président", () => {
     render(<EcranPrincipal />);
     const bandeau = screen.getByTestId('bandeau-mission');
-    // L'avatar du président est dans la zone « haut », pas dans le bandeau mission.
-    expect(bandeau.querySelector('img')).toBeNull();
+    // L'avatar du président (.mini-av) est dans la zone « haut », pas dans le
+    // bandeau mission (qui peut contenir une icône image, point 6).
+    expect(bandeau.querySelector('.mini-av')).toBeNull();
     // Le bandeau montre le but du dirigeant (mission.texte : « Ton but … »).
     expect(bandeau.textContent).toMatch(/ton but/i);
   });
