@@ -802,6 +802,10 @@
     "10": "Octobre",
     "11": "Novembre",
     "12": "Décembre",
-    "suivant": "Mois suivant"
+    "suivant": "Mois suivant",
+    "confirm_titre": "Passer au mois suivant ?",
+    "confirm_texte": "Le mois avance : les événements du mois courant sont tranchés et les stats sont recalculées. Veux-tu continuer ?",
+    "confirmer": "Confirmer",
+    "budget_non_valide": "Budget non validé"
   }
 }

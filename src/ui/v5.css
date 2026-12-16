@@ -11,14 +11,14 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:f
 /* ---------- barre du haut ---------- */
 .haut{display:flex;align-items:center;gap:7px;padding:12px 12px 6px}
 .pays{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
-.drapeau svg{width:100%;height:100%;display:block}.drapeau{flex-shrink:0;width:34px;height:23px;border-radius:5px;overflow:hidden;box-shadow:0 2px 0 #0003,0 0 0 2px #fff}
-.nompays{min-width:0;white-space:normal;overflow:visible;font-weight:900;font-size:15px;line-height:1.05;color:var(--bleu-f)}
+.drapeau svg{width:100%;height:100%;display:block}.drapeau{flex-shrink:0;width:24px;height:17px;border-radius:5px;overflow:hidden;box-shadow:0 2px 0 #0003,0 0 0 2px #fff}
+.nompays{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:900;font-size:12px;line-height:1.05;color:var(--bleu-f)}
 .nompays small{display:table;margin-top:3px;font-weight:900;font-size:11px;color:#fff;background:linear-gradient(#2d7fe0,#1755ad);border-radius:9px;padding:2px 8px;box-shadow:inset 0 -2px 0 #0d3c80}
-.date{background:linear-gradient(#2d7fe0,#1755ad);color:#fff;border-radius:14px;padding:5px 10px;text-align:center;min-width:0;
+.date{background:linear-gradient(#2d7fe0,#1755ad);color:#fff;border-radius:14px;padding:4px 6px;text-align:center;min-width:0;order:4;
   font-weight:900;font-size:13px;line-height:1.1;box-shadow:inset 0 -3px 0 #0d3c80,0 2px 4px #0003}
 .date small{display:block;font-weight:700;font-size:9.5px;opacity:.85}
-.date .date-principal{font-weight:900;font-size:13px;white-space:nowrap}
-.mois-suivant{border:0;cursor:pointer;border-radius:12px;background:linear-gradient(#ffe27a,var(--or));color:#5a3500;font-weight:900;font-size:11px;padding:6px 10px;font-family:inherit;flex-shrink:0;box-shadow:inset 0 -3px 0 #c07e0a,0 2px 4px #0003}
+.date .date-principal{font-weight:900;font-size:10px;white-space:nowrap}
+.mois-suivant{border:0;cursor:pointer;border-radius:12px;background:linear-gradient(#ffe27a,var(--or));color:#5a3500;font-weight:900;font-size:10px;padding:4px 6px;font-family:inherit;flex-shrink:0;min-height:44px;white-space:nowrap;box-shadow:inset 0 -3px 0 #c07e0a,0 2px 4px #0003;order:5}
 .btn-rond{width:40px;height:40px;border:0;border-radius:13px;display:grid;place-items:center;cursor:pointer;
   background:linear-gradient(#2d7fe0,#1755ad);box-shadow:inset 0 -3px 0 #0d3c80,0 2px 4px #0003}
 .btn-rond:active,.suivant:active,.choix:active,.nav button:active,.stat:active{transform:translateY(2px)}
@@ -26,18 +26,18 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:f
   background:linear-gradient(#ffe27a,#ffbf2e);box-shadow:inset 0 -4px 0 var(--or-f),0 3px 5px #0003;display:flex;align-items:center;gap:4px}
 /* ---------- 4 statistiques ---------- */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 10px 8px;min-width:0;overflow:hidden}
-/* Point 3a : sur les écrans étroits (< 340 px), les 4 tuiles en grille 2×2. */
-@media (max-width: 339px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr));} }
-.stat{border:0;cursor:pointer;border-radius:15px;padding:6px 5px 6px;color:#fff;text-align:left;position:relative;font-family:inherit;min-width:0;overflow:hidden;min-height:56px;
+/* Les 4 tuiles restent en ligne (maquette V5), même sur écran étroit. */
+.stat:not(.nav-btn){border:0;cursor:pointer;border-radius:15px;padding:5px 4px;color:#fff;text-align:center;position:relative;font-family:inherit;min-width:0;overflow:hidden;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:0;
   box-shadow:inset 0 -4px 0 #0003,inset 0 2px 0 #ffffff55,0 3px 6px #0003}
-.stat .ic{width:26px;height:26px;display:block;margin-bottom:2px}
-.stat .lib{font-size:10px;font-weight:800;opacity:.95}
-.stat .val{display:block;font-size:16px;font-weight:900;text-shadow:0 2px 0 #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}
-.stat .var{font-size:10px;font-weight:900;background:#ffffff30;border-radius:8px;padding:0 5px;display:inline-block}
+.stat .ic{width:22px;height:22px;display:block;margin:0 auto 1px}
+.stat .lib{font-size:9.5px;font-weight:800;opacity:.95;line-height:1.1}
+.stat .ligne-val{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0}
+.stat .val{display:inline-block;font-size:14px;font-weight:900;text-shadow:0 2px 0 #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0;line-height:1.1}
+.stat .var{font-size:9px;font-weight:900;background:#ffffff30;border-radius:7px;padding:0 4px;display:inline-block;line-height:1.3;flex-shrink:0}
 .s1{background:linear-gradient(#3a8cf0,var(--bleu-f))} .s2{background:linear-gradient(#45c96e,var(--vert-f))}
 .s3{background:linear-gradient(#956af0,var(--violet-f))} .s4{background:linear-gradient(#ffb03a,var(--orange-f))}
 /* ---------- ville ---------- */
-.ville{margin:0 10px;flex:1 1 auto;min-height:220px;border-radius:20px;position:relative;overflow:hidden;
+.ville{margin:0;flex:1 1 auto;min-height:220px;max-height:260px;border-radius:20px;position:relative;overflow:hidden;
   box-shadow:0 0 0 4px #fff,0 0 0 7px var(--or),0 6px 12px #0004}
 .ville img{width:100%;height:100%;object-fit:cover;object-position:55% 40%;display:block}
 .etiquette{position:absolute;background:#fff;border-radius:12px;padding:3px 8px 3px 4px;font-size:11px;font-weight:900;
@@ -229,34 +229,47 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
    L'écran principal réel est un flux flex `h-dvh` : on neutralise les
    positionnements absolus et on impose un comportement en flux.            */
 .ecran-principal, .tel { position: relative; }
+/* Calque de confirmation « Mois suivant » (calque panneau). */
+.calque{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#0008;padding:16px}
+.calque-contenu{width:100%;max-width:340px;background:var(--creme);border-radius:18px;box-shadow:0 0 0 3px #f2d48a,0 8px 20px #0005;padding:14px;display:flex;flex-direction:column;gap:10px}
+.calque-contenu .texte{font-size:13px;font-weight:700;color:var(--encre);line-height:1.4;margin:0}
+/* Milieu : colonne gauche + ville côte à côte (maquette V5). */
+.milieu{display:flex;gap:8px;padding:0 10px;min-height:0;flex:1 1 auto;align-items:stretch}
+.milieu .colonne-gauche{flex:0 0 auto;width:68px;align-self:stretch;gap:6px}
+.milieu .ville{margin:0}
 .tel { height: 100dvh; max-height: none; margin: 0; border-radius: 0; box-shadow: none; }
 
 /* Haut : flux horizontal, pas d'absolu. */
-.haut { position: relative; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.haut { position: relative; flex-wrap: wrap; min-width: 0; overflow: hidden; gap: 2px; align-items: center; }
 /* Point 2 : le bouton Capital (.pastille.violet) est dans le flux flex, pas
    absolu (la classe .pastille est pour les compteurs). On annule l'absolu. */
-.haut .pastille.violet { position: static; top: auto; right: auto; min-width: 44px; min-height: 44px; padding: 6px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
-.pays { flex: 1 1 auto; min-width: 0; }
+.haut .pastille.violet { position: static; top: auto; right: auto; min-width: 44px; min-height: 44px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; font-size: 9px; order: 3; }
+.pays { flex: 0 0 auto; min-width: 0; order: 1; }
+@media (max-width: 412px){ .nompays small { display: none; } }
 /* Point 3e : avatar du président 40 px à gauche du drapeau (§5). */
 .haut-av { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; }
 .colonne-gauche button, .colonne-gauche .bouton-v4-libelle { min-height: 44px !important; }
 .colonne-gauche { min-height: 44px !important; }
+/* Zones fixes : aucune ne doit être comprimée par le flex de la ville. */
+.haut, .stats, .ligne-mission, .conseils-mois, .evt, .cartes-bas, .nav, .pied { flex-shrink: 0; }
 
 /* Colonne côté-ville : flux horizontal (réglages, presse, succès). */
 .cote-bas { position: static; flex-direction: column; right: auto; top: auto; padding: 0 10px 8px; align-items: flex-end; gap: 6px; }
 .cote-bas .etiquette { position: static; padding: 5px 8px; min-width: 44px; min-height: 44px; white-space: nowrap; }
 
 /* Événement : plein flux. */
-.evt { position: static; margin: 8px 10px; padding: 10px; min-height: auto; }
+.evt { position: static; margin: 3px 10px; padding: 3px; min-height: auto; }
 
 /* Navigation : flux, grille de 6 en bas. */
-.nav { position: static; bottom: auto; margin: 8px 10px; }
-.nav-btn { position: relative; height: auto; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.nav { position: static; bottom: auto; margin: 4px 10px; display: flex; padding: 0; }
+.nav-btn { position: relative; height: 44px; min-height: 44px; padding: 2px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; overflow: hidden; }
+.stat.nav-btn { min-height: 44px; }
+.nav .nav-btn { height: 44px !important; min-height: 44px !important; width: 44px !important; min-width: 44px !important; }
 .nav-btn .lib { font-size: 10px; font-weight: 800; }
 
 /* Cartes bas : grille de 2. */
-.cartes-bas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 10px 8px; }
-.carte.budget, .carte.echeance { border-radius: 14px; padding: 7px 8px; background: #fff; box-shadow: 0 0 0 2px #dbe7f5, 0 2px 6px #0002; display: flex; flex-direction: column; gap: 3px; }
+.cartes-bas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 10px 4px; }
+.carte.budget, .carte.echeance { border-radius: 12px; padding: 2px 5px; background: #fff; box-shadow: 0 0 0 2px #dbe7f5, 0 2px 6px #0002; display: flex; flex-direction: column; gap: 1px; }
 .carte .obj { font-size: 11px; font-weight: 900; color: var(--bleu-f); }
 .carte .line { font-size: 11px; font-weight: 700; color: var(--encre); }
 
@@ -276,9 +289,10 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 .fermer:active { transform: translateY(2px); }
 
 /* Bulle conseiller « aucun événement ». */
-.bulle-conseiller { display: flex; align-items: center; gap: 10px; }
-.bulle-conseiller .mini-av img, .bulle-conseiller .mini-av { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-.bulle-conseiller .texte { flex: 1; font-weight: 700; color: var(--encre); font-size: 13px; }
+.bulle-conseiller { display: flex; align-items: center; gap: 8px; padding: 2px; border-radius: 12px; }
+.bulle-conseiller > div { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.bulle-conseiller .mini-av img, .bulle-conseiller .mini-av { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.bulle-conseiller .texte { flex: 1; font-weight: 700; color: var(--encre); font-size: 11px; line-height:1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .bulle-conseiller .suivant { flex-shrink: 0; }
 
 /* Onglet : bouton d'onglet. */
@@ -315,13 +329,18 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 .btn-rond.date { padding: 4px 8px; text-align: center; }
 
 /* Controle temps : boutons or. */
-.temps { display: flex; gap: 5px; }
+.temps { display: flex; gap: 5px; order: 2; }
 .temps button { width: 40px; height: 40px; border: 0; border-radius: 13px; display: grid; place-items: center; cursor: pointer; background: linear-gradient(#ffe27a, var(--or)); box-shadow: inset 0 -4px 0 var(--or-f), 0 2px 4px #0003; font-weight: 900; color: #5a3500; font-size: 16px; }
 .temps button:active { transform: translateY(2px); }
 
-/* Ajustement responsive : ville plus courte sur petit écran. */
-@media (max-height: 700px) {
-  .ville { height: 200px !important; }
+/* Ajustement responsive : ville plus courte sur très petits écrans. */
+@media (max-height: 620px) {
+  .ville { flex: 0 0 170px !important; min-height: 170px !important; }
+}
+/* Petit écran : conseils masqués, pied caché (densité). */
+@media (max-width: 339px) {
+  .conseils-mois { display: none; }
+  .pied { display: none; }
 }
 
 /* ================= Écrans Conseiller / Décor (parcours §4.5–4.6) ================= */
@@ -387,10 +406,10 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 .tutoriel-texte { font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--encre); }
 .tutoriel-cible { display: flex; align-items: center; gap: 6px; background: linear-gradient(#ffe27a, var(--or)); border-radius: 10px; padding: 5px 8px; font-size: 12px; color: #5a3500; box-shadow: inset 0 -3px 0 var(--or-f); }
 .tutoriel-fleche { transform: rotate(180deg); }
-.ligne-mission{display:flex;align-items:center;gap:6px;background:var(--creme);border-radius:10px;padding:3px 8px;margin:0 10px 4px;font-size:11px;font-weight:700;color:var(--encre);box-shadow:0 0 0 2px #f2d48a}
+.ligne-mission{display:flex;align-items:center;gap:6px;background:var(--creme);border-radius:10px;padding:2px 8px;margin:0 10px 4px;font-size:11px;font-weight:700;color:var(--encre);box-shadow:0 0 0 2px #f2d48a;min-height:44px}
 .ligne-mission .ico{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(#ffe27a,var(--or));color:#5a3500;flex-shrink:0}
 .ligne-mission .mission-but{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ligne-mission .alerte-budget{border:0;cursor:pointer;background:var(--rouge);color:#fff;font-weight:800;font-size:10.5px;border-radius:8px;padding:2px 6px;font-family:inherit;flex-shrink:0}
+.ligne-mission .alerte-budget{border:0;cursor:pointer;background:var(--rouge);color:#fff;font-weight:800;font-size:10.5px;border-radius:8px;padding:6px 8px;font-family:inherit;flex-shrink:0;min-height:44px;white-space:nowrap}
 .election-bandeau{display:block;width:100%;border:0;cursor:pointer;margin:0 10px 4px;padding:3px 8px;border-radius:10px;background:linear-gradient(#fff3cf,#ffe08a);color:#5a3500;font-weight:800;font-size:11px;text-align:center;font-family:inherit}
 
 .conseils-mois { display: flex; flex-direction: column; gap: 3px; margin: 0 10px 4px; }

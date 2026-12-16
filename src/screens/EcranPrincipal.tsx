@@ -70,6 +70,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
   const modeAvantReglages = useRef<ModeTemps>('pause');
   const [panneau, setPanneau] = useState<string | null>(null);
   const [sauvegardeReussie, setSauvegardeReussie] = useState(false);
+  const [confirmMois, setConfirmMois] = useState(false);
   const effacerMessageSauvegarde = useCallback(() => setSauvegardeReussie(false), []);
   const briefingLu = useRef(false);
 
@@ -320,7 +321,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
         <button
           type="button"
           className="mois-suivant"
-          onClick={avancerTour}
+          onClick={() => setConfirmMois(true)}
           aria-label={t('mois.suivant')}
         >
           {t('mois.suivant')}
@@ -339,7 +340,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
             className="alerte-budget"
             onClick={() => ouvrirPanneau('budget')}
           >
-            {conseils.find((c) => c.id === 'budget_annee')?.texte[langue]}
+            {t('mois.budget_non_valide')}
           </button>
         )}
       </div>
@@ -443,8 +444,10 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
         })}
       </div>
 
+      {/* Milieu : colonne gauche + ville côte à côte (maquette V5). */}
+      <div className="milieu">
       {/* Colonne gauche (main) : Âge (verrouillé), PAR MOIS, cadre ⏸▶⏩. */}
-      <div data-testid="colonne-gauche" className="flex min-h-0 flex-col gap-[6px]">
+      <div data-testid="colonne-gauche" className="colonne-gauche flex min-h-0 flex-col gap-[6px]">
         {gauche.map((b) => (
           <BoutonV4
             key={b.id}
@@ -498,6 +501,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
             <IconeImage nom={iconeBouton('cote_succes')} taille={20} />
           </button>
         </div>
+      </div>
       </div>
 
       {/* 5. EVENEMENT en cours (ou bulle conseiller + Dossiers). */}
@@ -682,6 +686,38 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
                 onSucces={() => { setSauvegardeReussie(true); setPanneau('regler'); }}
               />
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Panneau de confirmation « Mois suivant » : ouvre un calque avant de
+          passer au mois suivant (vérin : tout bouton doit ouvrir un panneau). */}
+      {confirmMois && (
+        <div data-testid="panneau" className="calque">
+          <div className="calque-contenu">
+            <h3 className="font-titre text-lg font-bold text-or">
+              {t('mois.confirm_titre')}
+            </h3>
+            <p className="texte">{t('mois.confirm_texte')}</p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="btn-or"
+                onClick={() => {
+                  avancerTour();
+                  setConfirmMois(false);
+                }}
+              >
+                {t('mois.confirmer')}
+              </button>
+              <button
+                type="button"
+                className="fermer"
+                onClick={() => setConfirmMois(false)}
+              >
+                {t('panneau.fermer')}
+              </button>
+            </div>
           </div>
         </div>
       )}

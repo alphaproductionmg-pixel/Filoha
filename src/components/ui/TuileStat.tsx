@@ -46,8 +46,12 @@ export default function TuileStat({
     >
       {icone && <span className="ic">{icone}</span>}
       {libelle && <span className="lib">{libelle}</span>}
-      {valeur && <span className="val">{valeur}</span>}
-      {variation && <span className="var">{variation}</span>}
+      {(valeur || variation) && (
+        <span className="ligne-val">
+          {valeur && <span className="val">{valeur}</span>}
+          {variation && <span className="var">{variation}</span>}
+        </span>
+      )}
     </button>
   );
 }
