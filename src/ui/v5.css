@@ -30,7 +30,7 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:f
   box-shadow:inset 0 -4px 0 #0003,inset 0 2px 0 #ffffff55,0 3px 6px #0003}
 .stat .ic{width:26px;height:26px;display:block;margin-bottom:2px}
 .stat .lib{font-size:10px;font-weight:800;opacity:.95}
-.stat .val{font-size:16px;font-weight:900;text-shadow:0 2px 0 #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}
+.stat .val{display:block;font-size:16px;font-weight:900;text-shadow:0 2px 0 #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}
 .stat .var{font-size:10px;font-weight:900;background:#ffffff30;border-radius:8px;padding:0 5px;display:inline-block}
 .s1{background:linear-gradient(#3a8cf0,var(--bleu-f))} .s2{background:linear-gradient(#45c96e,var(--vert-f))}
 .s3{background:linear-gradient(#956af0,var(--violet-f))} .s4{background:linear-gradient(#ffb03a,var(--orange-f))}
@@ -234,8 +234,8 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 .pays { flex: 1 1 auto; min-width: 0; }
 /* Point 3e : avatar du président 40 px à gauche du drapeau (§5). */
 .haut-av { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; }
-.colonne-gauche button, .colonne-gauche .bouton-v4-libelle { min-height: 44px; }
-.colonne-gauche { min-height: 44px; }
+.colonne-gauche button, .colonne-gauche .bouton-v4-libelle { min-height: 44px !important; }
+.colonne-gauche { min-height: 44px !important; }
 
 /* Colonne côté-ville : flux horizontal (réglages, presse, succès). */
 .cote-bas { position: static; flex-direction: column; right: auto; top: auto; padding: 0 10px 8px; align-items: flex-end; gap: 6px; }
