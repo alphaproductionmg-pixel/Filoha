@@ -307,3 +307,68 @@ describe("Écran principal (corrections série 3, disposition V5)", () => {
     }
   });
 });
+
+/** Point 1 (correction IA2) : le tutoriel ne doit pas laisser un calque vide
+ *  qui bloque le jeu. À sa fin (ou « Passer »), 0 [data-testid="panneau"], et
+ *  le jeu reste jouable (Budget s'ouvre). */
+describe("Écran principal — point 1 : le tutoriel ne bloque pas le jeu", () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    useJeuStore.getState().quitterPartie();
+    // Première partie : le tutoriel est à revoir (tutorielVu = false).
+    useParametresStore.setState({ tutorielVu: false });
+    await i18n.changeLanguage('fr');
+    demarrer();
+  });
+
+  it("finir le tutoriel (bulle 10 « Commencer ») retire tout calque et Budget s'ouvre", async () => {
+    render(<EcranPrincipal />);
+
+    // Le tutoriel est affiché (bulle 1). On avance jusqu'à la bulle 10.
+    expect(screen.getByTestId('tutoriel')).toBeInTheDocument();
+    const suivant = screen.getByRole('button', { name: 'Suivant' });
+    for (let i = 0; i < 9; i += 1) fireEvent.click(suivant);
+    // Bulle 10 : « Commencer ».
+    fireEvent.click(screen.getByRole('button', { name: 'Commencer' }));
+
+    // Le tutoriel et son calque ont disparu.
+    await waitFor(() =>
+      expect(screen.queryAllByTestId('panneau')).toHaveLength(0),
+    );
+    expect(screen.queryByTestId('tutoriel')).not.toBeInTheDocument();
+
+    // Le jeu est jouable : le bouton Budget ouvre son panneau avec contenu.
+    fireEvent.click(screen.getByTestId('nav-nav_budget'));
+    await waitFor(() =>
+      expect(screen.getAllByTestId('panneau')).toHaveLength(1),
+    );
+    expect(screen.getByText(/Budget de l'année/)).toBeInTheDocument();
+  });
+
+  it("« Passer le tutoriel » dès la bulle 1 retire tout calque et Budget s'ouvre", async () => {
+    render(<EcranPrincipal />);
+
+    expect(screen.getByTestId('tutoriel')).toBeInTheDocument();
+    // « Passer le tutoriel » (aria-label du bouton fermeure en haut à droite).
+    fireEvent.click(screen.getByRole('button', { name: 'Passer le tutoriel' }));
+
+    // Le tutoriel et son calque ont disparu.
+    await waitFor(() =>
+      expect(screen.queryAllByTestId('panneau')).toHaveLength(0),
+    );
+    expect(screen.queryByTestId('tutoriel')).not.toBeInTheDocument();
+
+    // Le jeu est jouable : Budget s'ouvre avec son contenu.
+    fireEvent.click(screen.getByTestId('nav-nav_budget'));
+    await waitFor(() =>
+      expect(screen.getAllByTestId('panneau')).toHaveLength(1),
+    );
+    expect(screen.getByText(/Budget de l'année/)).toBeInTheDocument();
+  });
+
+  it("bulle 1 affiche le NOM du pays (Madagascar), pas son code (MDG)", () => {
+    render(<EcranPrincipal />);
+    expect(screen.getByTestId('tutoriel').textContent).toContain('Madagascar');
+    expect(screen.getByTestId('tutoriel').textContent).not.toContain('MDG');
+  });
+});

@@ -168,9 +168,10 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
     }
   }, [partie?.parlement?.nominationRequise]);
 
-  // Au démarrage : le briefing s'ouvre (mois 1).
+  // Au démarrage : le briefing s'ouvre (mois 1) — mais PAS pendant le tutoriel
+  // de première partie (il masquerait le jeu une fois le tutoriel fermé).
   useEffect(() => {
-    if (rapport && !briefingLu.current) {
+    if (rapport && !briefingLu.current && tutorielVu) {
       setPanneau((cur) => cur ?? 'briefing');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -625,12 +626,14 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
         </div>
       )}
 
-      {/* Tutoriel (§7C) : affiché la première fois (tutorielVu non vu). */}
+      {/* Tutoriel (§7C) : affiché la première fois (tutorielVu non vu). À sa
+          fin (ou « Passer »), il ferme aussi tout panneau ouvert pour que le
+          calque ne masque pas le jeu (correction IA2, point 1). */}
       {!tutorielVu && (
         <Tutoriel
           paysId={partie.pays.id}
           etat={partie}
-          onTerminer={() => undefined}
+          onTerminer={() => setPanneau(null)}
         />
       )}
     </div>

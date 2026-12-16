@@ -5,6 +5,7 @@ import type { Langue } from '../engine/types';
 import { TUTORIEL } from '../data/aide';
 import { texteEcheance } from '../data/echeances';
 import { conseillerParId } from '../data/apparence';
+import { paysParId } from '../data/countries';
 import { useParametresStore } from '../store/settingsStore';
 import type { GameState } from '../engine/types';
 
@@ -37,9 +38,10 @@ export default function Tutoriel({ paysId, onTerminer }: ProprietesTutoriel) {
 
   const texteRempli = (texte: { fr: string; en: string }): string => {
     const base = texte[langue];
+    const nomPays = paysParId(paysId)?.nom[langue] ?? paysId;
     return base
       .replace(/\{conseiller\}/g, conseiller?.nom ?? '')
-      .replace(/\{pays\}/g, t('pays.nom_' + paysId, { defaultValue: paysId }))
+      .replace(/\{pays\}/g, nomPays)
       .replace(/\{echeance\}/g, texteEcheance(paysId, langue));
   };
 

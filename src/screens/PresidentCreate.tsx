@@ -5,6 +5,7 @@ import Avatar, { AVATARS } from '../components/Avatar';
 import Button from '../components/Button';
 import Flag from '../components/Flag';
 import type { Country, Genre, Ideologie, ModeDepart, President } from '../engine/types';
+import { ageInitial, ageMinimum, finNaturelleAffichee } from '../engine/vie';
 import { nomPays } from '../utils/format';
 
 /** Icône de chaque idéologie. */
@@ -37,6 +38,10 @@ export default function PresidentCreate({ pays, onCreer, onRetour }: ProprietesC
   const [avatar, setAvatar] = useState<string>('couronne');
   const [parti, setParti] = useState('');
   const [ideologie, setIdeologie] = useState<Ideologie>('centre');
+  // Âge du personnage (étape 13) : seuil constitutionnel, sauf âge monarchique fixé.
+  const ageForce = pays.id === 'MAR' || pays.id === 'SAU';
+  const ageMin = ageMinimum(pays.id);
+  const [age, setAge] = useState(ageInitial(pays.id, 50));
   // Situation de départ : classique (équilibrée) ou situation réelle de 2026.
   const [modeDepart, setModeDepart] = useState<ModeDepart>('classique');
 
@@ -83,6 +88,50 @@ export default function PresidentCreate({ pays, onCreer, onRetour }: ProprietesC
           placeholder={t('president.nom_placeholder')}
           className="h-12 w-full rounded-xl border border-white/10 bg-creme px-4 text-encre placeholder:text-slate-500 focus:border-or focus:outline-none"
         />
+      </div>
+
+      {/* Âge du personnage : seuil constitutionnel, sauf âge monarchique fixé. */}
+      <div className="flex flex-col gap-2">
+        <label htmlFor="age-president" className="text-sm font-semibold text-encre">
+          {t('etape13.creation_age')}
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="age-president"
+            type="number"
+            min={ageMin}
+            max={75}
+            value={age}
+            readOnly={ageForce}
+            disabled={ageForce}
+            onChange={(evenement) => {
+              const valeur = Number(evenement.target.value);
+              if (Number.isFinite(valeur))
+                setAge(Math.max(ageMin, Math.min(75, valeur)));
+            }}
+            className="h-12 min-w-0 flex-1 rounded-xl border border-white/10 bg-creme px-4 text-encre disabled:opacity-70"
+          />
+          {!ageForce && (
+            <Button
+              type="button"
+              variante="secondaire"
+              className="w-auto"
+              onClick={() =>
+                setAge(ageMin + Math.floor(Math.random() * (76 - ageMin)))
+              }
+            >
+              {t('etape13.age_hasard')}
+            </Button>
+          )}
+        </div>
+        {ageForce && (
+          <p className="text-xs text-slate-400">{t('etape13.age_force')}</p>
+        )}
+        <p className="text-xs text-slate-400">
+          {t('etape13.fin_naturelle', {
+            age: Math.round(finNaturelleAffichee(pays.id, age)),
+          })}
+        </p>
       </div>
 
       {/* Genre */}
@@ -202,6 +251,7 @@ export default function PresidentCreate({ pays, onCreer, onRetour }: ProprietesC
               avatar,
               parti: parti.trim(),
               ideologie,
+              age,
             },
             modeDepart,
           );
