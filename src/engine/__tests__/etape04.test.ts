@@ -39,23 +39,23 @@ function rapportDeTest(changements: Partial<RapportMensuel['changements'][number
 }
 
 describe("Étape 04 — disposition de l'écran principal", () => {
-  it("présente les 8 zones V5 dans l'ordre", () => {
+  it("présente les 7 zones V4 dans l'ordre", () => {
     expect(DISPOSITION_ECRAN).toEqual([
-      'haut',
-      'tuiles',
-      'ville',
-      'coteVille',
-      'evenement',
-      'cartesBas',
-      'navigation',
-      'plus',
+      'barreHaut',
+      'bande',
+      'colonneGauche',
+      'colonneDroite',
+      'centre',
+      'basGrosBoutons',
+      'basPetitsBoutons',
     ]);
   });
 
   it("présente tous les boutons dans une zone", () => {
-    // Disposition V5 (étape 09B, style illustré) : 31 boutons. Chaque bouton
-    // a une zone valide parmi les 8 zones de l'écran.
-    expect(BOUTONS.length).toBe(31);
+    // Disposition V4 (corrections série 2) : exactement 19 boutons. « PAR MOIS »
+    // et le contrôle temps ⏸▶⏩ sont des éléments fixes de la colonne gauche,
+    // hors tableau des boutons.
+    expect(BOUTONS.length).toBe(19);
     // Chaque bouton a une zone valide.
     const zones = new Set(DISPOSITION_ECRAN);
     for (const b of BOUTONS) expect(zones.has(b.zone)).toBe(true);

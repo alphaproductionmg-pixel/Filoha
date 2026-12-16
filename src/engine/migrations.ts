@@ -9,8 +9,10 @@ import { creerParlementPays, soutienParlementDepart } from "./parlement";
 import { initialiserSociete } from "./societe";
 import {
   calendrierInitial,
+  ELECTIONS,
   ELECTIONS_PAR_DEFAUT,
   AGE_PAR_DEFAUT,
+  type ElectionCalendrier,
 } from "../data/elections";
 import { ageInitial } from "./vie";
 import type { GameState, ModeDepart, RapportMensuel } from "./types";
@@ -32,6 +34,35 @@ function dateValide(valeur: unknown): boolean {
     Number.isInteger(valeur.annee) &&
     Number(valeur.annee) >= 1
   );
+}
+
+function dateNumero(date: string): number {
+  const [annee, mois] = date.split("-").map(Number);
+  return annee * 12 + mois;
+}
+
+function avancerCalendrierMigre(
+  calendrier: ElectionCalendrier[],
+  datePartie: { mois: number; annee: number },
+  paysId: string,
+): ElectionCalendrier[] {
+  const maintenant = datePartie.annee * 12 + datePartie.mois;
+  return calendrier.map((election) => {
+    const cadence =
+      election.periodiciteAns ||
+      ELECTIONS[paysId]?.calendrier.find(
+        (candidate) =>
+          candidate.date === election.date && candidate.type === election.type,
+      )?.periodiciteAns ||
+      ELECTIONS[paysId]?.mandatAns ||
+      5;
+    let date = election.date;
+    while (dateNumero(date) < maintenant) {
+      const [annee, mois] = date.split("-").map(Number);
+      date = `${annee + cadence}-${String(mois).padStart(2, "0")}`;
+    }
+    return { ...election, date, periodiciteAns: cadence };
+  });
 }
 
 /** Convertit une sauvegarde vers la version courante. Ne lève jamais d'exception. */
@@ -160,6 +191,22 @@ export function migrerEtat(objet: unknown): ResultatMigration {
           mois: Number(dateNaissanceSource.mois),
           annee: Number(dateNaissanceSource.annee) - ageMigre,
         };
+    const calendrierSource = Array.isArray(source.calendrierElections)
+      ? (source.calendrierElections.filter(
+          (item): item is Record<string, unknown> =>
+            estObjet(item) &&
+            typeof item.date === "string" &&
+            typeof item.type === "string",
+        ) as unknown as ElectionCalendrier[])
+      : calendrierInitial(paysId);
+    const calendrierElections =
+      version < VERSION_ETAT
+        ? avancerCalendrierMigre(
+            calendrierSource,
+            source.date as { mois: number; annee: number },
+            paysId,
+          )
+        : calendrierSource;
 
     const etatBase = {
       ...source,
@@ -184,14 +231,18 @@ export function migrerEtat(objet: unknown): ResultatMigration {
         : { enCours: [], historique: [], derniereApparition: {}, drapeaux: [], forcesEnAttente: [] },
       evenementsActifs: source.evenementsActifs ?? true,
       electionsActives:
-        typeof source.electionsActives === "boolean"
-          ? source.electionsActives
-          : ELECTIONS_PAR_DEFAUT,
+        version < VERSION_ETAT
+          ? true
+          : typeof source.electionsActives === "boolean"
+            ? source.electionsActives
+            : ELECTIONS_PAR_DEFAUT,
       ageActif:
-        typeof source.ageActif === "boolean" ? source.ageActif : AGE_PAR_DEFAUT,
-      calendrierElections: Array.isArray(source.calendrierElections)
-        ? source.calendrierElections
-        : calendrierInitial(paysId),
+        version < VERSION_ETAT
+          ? true
+          : typeof source.ageActif === "boolean"
+            ? source.ageActif
+            : AGE_PAR_DEFAUT,
+      calendrierElections,
       resultatsElections: Array.isArray(source.resultatsElections)
         ? source.resultatsElections
         : [],
@@ -204,6 +255,16 @@ export function migrerEtat(objet: unknown): ResultatMigration {
       populariteDepart: Number.isFinite(source.populariteDepart)
         ? Number(source.populariteDepart)
         : valeursInitiales.statistiques.popularite,
+      statsDepart:
+        version < VERSION_ETAT || !estObjet(source.statsDepart)
+          ? { ...statistiques }
+          : (source.statsDepart as unknown as GameState["statistiques"]),
+      croissanceCumulee: Number.isFinite(source.croissanceCumulee)
+        ? Number(source.croissanceCumulee)
+        : 0,
+      moisJoues: Number.isInteger(source.moisJoues)
+        ? Number(source.moisJoues)
+        : Number(source.tour),
       age: ageMigre,
       dateNaissance,
       failliteMois: Number.isInteger(source.failliteMois)

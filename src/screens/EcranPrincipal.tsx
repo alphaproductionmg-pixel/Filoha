@@ -39,6 +39,7 @@ import { conseilsDuMois } from '../ui/conseils';
 interface ProprietesEcranPrincipal {
   onChargerPartie?: () => void;
   onMenuPrincipal?: () => void;
+  onOuvrirCampagne?: () => void;
 }
 
 /**
@@ -49,7 +50,7 @@ interface ProprietesEcranPrincipal {
  * Aucun défilement dans l'écran principal (§5). Les panneaux s'ouvrent en
  * fenêtre **plein écran** (§7A). Pause automatique en cas d'alerte.
  */
-export default function EcranPrincipal({ onChargerPartie = () => undefined, onMenuPrincipal = () => undefined }: ProprietesEcranPrincipal) {
+export default function EcranPrincipal({ onChargerPartie = () => undefined, onMenuPrincipal = () => undefined, onOuvrirCampagne = () => undefined }: ProprietesEcranPrincipal) {
   const { t, i18n } = useTranslation();
   const langue = i18n.language.startsWith('en') ? 'en' : 'fr';
   const partie = useJeuStore((etat) => etat.partie);
@@ -179,6 +180,23 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
     return null;
   }
 
+  // Bandeau « Élection dans N mois » (étape 13) : prochaine élection à venir.
+  const dateCourante = partie.date.annee * 12 + partie.date.mois;
+  const prochaineElection = (partie.calendrierElections ?? [])
+    .map((election) => {
+      const [annee, mois] = election.date.split('-').map(Number);
+      return { election, distance: annee * 12 + mois - dateCourante };
+    })
+    .filter(({ distance }) => distance >= 0)
+    .sort((a, b) => a.distance - b.distance)[0];
+  const afficherBandeauElection = Boolean(
+    partie.electionsActives &&
+      !partie.fin &&
+      !partie.finMandatEnAttente &&
+      prochaineElection &&
+      prochaineElection.distance <= 6,
+  );
+
   const stats = partie.statistiques;
   const zone = (z: string) => boutonsPourZone(z as never);
 
@@ -292,6 +310,21 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
         <span className="ico" aria-hidden>★</span>
         <span>{t('mission.texte')}</span>
       </div>
+
+      {/* Bandeau « Élection dans N mois » (étape 13) : ouvre la campagne. */}
+      {afficherBandeauElection && prochaineElection && (
+        <button
+          type="button"
+          onClick={onOuvrirCampagne}
+          className="flex min-h-9 items-center justify-center gap-1 rounded-xl border border-gold/50 bg-gold/10 px-2 text-center text-xs font-semibold text-gold"
+        >
+          {t('etape13.election_dans', {
+            count: prochaineElection.distance,
+            valeur: rapport.sondageElection?.valeur.toFixed(1) ?? '—',
+            marge: rapport.sondageElection?.marge ?? 0,
+          })}
+        </button>
+      )}
 
       {/* « À faire ce mois-ci » (§7C) : conseils du mois. */}
       <div className="conseils-mois" data-testid="conseils-mois">
