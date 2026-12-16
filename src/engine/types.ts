@@ -147,6 +147,8 @@ export interface President {
   ideologie: Ideologie;
   /** Âge du personnage (étape 13, partie 1). */
   age?: number;
+  /** Groupe ethnique du président (NGA), tiré au démarrage parmi les trois groupes du pays. */
+  groupe?: string;
   /** Choix faits à l'écran de création (étape 13B partie 1). */
   habitudesInitiales?: import("./sante").HabitudesVie;
   familleInitiale?: import("./sante").FamilleDirigeant;
@@ -1063,6 +1065,30 @@ export interface GameState {
   rue?: EtatRue;
   /** Étape 13B partie 1 : interrupteur de non-régression. Absent = faux. */
   vieDetailleeActive?: boolean;
+  /** Étape 13B partie 2 : le dauphin complet est activé uniquement pour les nouvelles parties/migrations v14+. Absent = faux. */
+  dauphinActif?: boolean;
+  dauphin?: import("./dauphin").CandidatDauphin;
+  vivier?: import("./dauphin").CandidatDauphin[];
+  dauphinPhase?: import("./dauphin").PhaseDauphin;
+  exigences?: import("./pacte").ExigenceDauphin[];
+  pacte?: import("./pacte").ClausePacte[];
+  anciensDirigeants?: import("./dauphin").AncienDirigeant[];
+  dauphinActionAuTour?: number;
+  dernierDauphinExigenceTour?: number;
+  dauphinAnnoncee?: boolean;
+  dauphinAnnonceMode?: "tot" | "tard" | "neutre";
+  dauphinAnnonceAuTour?: number;
+  dauphinElectionDate?: string;
+  dauphinCanardBoiteux?: boolean;
+  dauphinTransitionMoisRestants?: number;
+  dauphinScoreElection?: number;
+  dauphinElectionGagnee?: boolean;
+  dauphinForcee?: boolean;
+  dauphinPriseDistance?: boolean;
+  dauphinRuptureEnCours?: boolean;
+  dauphinTransitionChoix?: "cooperer" | "bloquer" | "nominations" | "sale_travail";
+  bonusLuneDeMielMultiplicateur?: number;
+  tourDebutMandatSuccesseur?: number;
   /** État du personnage (absent = ancien comportement inchangé). */
   santeDirigeant?: number;
   stress?: number;

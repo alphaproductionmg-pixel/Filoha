@@ -9,6 +9,7 @@ import {
 import { MARGES_SONDAGE } from "./constants";
 import { detecterFin, terminerPartie } from "./fins";
 import { tirageMort, risqueMortMensuel } from "./vie";
+import { resoudreElectionDauphin, appliquerDauphinMensuel, appliquerSuccessionForcee } from "./dauphin";
 import { risqueMortDirigeant } from "./sante";
 import { creerGenerateur, melangerSeed } from "./random";
 import type { GameState, RapportMensuel, ChangementStat } from "./types";
@@ -109,7 +110,10 @@ export function appliquerEtape13(
           en: "The term is ending: an end-of-term choice is required.",
         });
       } else {
-        const resultat = genererResultatElection(
+        const resolutionCandidate = etat.dauphinActif && etat.dauphinAnnoncee && (election.type === "dirigeant" || etat.pays.id === "CHN" && election.type === "congres_parti") ? resoudreElectionDauphin(etat) : undefined;
+        const electionDauphin = Boolean(resolutionCandidate?.resultat);
+        const resolutionDauphin = electionDauphin ? resolutionCandidate : undefined;
+        const resultat = resolutionDauphin?.resultat ?? genererResultatElection(
           etat.pays.id,
           date,
           {
@@ -126,15 +130,20 @@ export function appliquerEtape13(
           },
           election,
         );
-        etat.resultatsElections = [
-          ...(etat.resultatsElections ?? []),
-          resultat,
-        ];
+        if (resolutionCandidate) etat = resolutionCandidate.etat;
+        if (!resolutionDauphin) {
+          etat.resultatsElections = [
+            ...(etat.resultatsElections ?? []),
+            resultat,
+          ];
+        }
         if (election.type === "dirigeant") {
           if (resultat.gagne) {
-            etat.mandatsEffectues = (etat.mandatsEffectues ?? 1) + 1;
-            etat.mandatsConsecutifs = (etat.mandatsConsecutifs ?? 1) + 1;
-          } else {
+            if (!electionDauphin) {
+              etat.mandatsEffectues = (etat.mandatsEffectues ?? 1) + 1;
+              etat.mandatsConsecutifs = (etat.mandatsConsecutifs ?? 1) + 1;
+            }
+          } else if (!electionDauphin) {
             etat = terminerPartie(etat, {
               code: "defaite_electorale",
               date: rapport.date,
@@ -189,6 +198,22 @@ export function appliquerEtape13(
       }
     }
   }
+  if (etat.dauphinActif && !etat.fin) {
+    const suivi = appliquerDauphinMensuel(etat);
+    etat = suivi.etat;
+    for (const changement of suivi.changements ?? []) cause(rapport.changements, changement.cle, changement.ancien, changement.nouveau, changement.cause);
+    if (etat.dauphinPhase === "transition" && etat.dauphinElectionGagnee) {
+      const restant = Math.max(0, (etat.dauphinTransitionMoisRestants ?? 1) - 1);
+      etat = { ...etat, dauphinTransitionMoisRestants: restant };
+      if (restant === 0) {
+        etat = { ...etat, dauphinPhase: "passation", finMandatEnAttente: true };
+        rapport.messagesEtape13?.push({ cle: "passation_dauphin", fr: "La transition est prête : choisissez le rôle de l'ancien dirigeant pour achever la passation.", en: "The transition is ready: choose the former leader's role to complete the handover." });
+      }
+    } else if (etat.dauphinPhase === "interim") {
+      const restant = Math.max(0, (etat.dauphinTransitionMoisRestants ?? 1) - 1);
+      etat = { ...etat, dauphinTransitionMoisRestants: restant, ...(restant === 0 ? { dauphinPhase: "preparation" as const, dauphinAnnoncee: false, finMandatEnAttente: true } : {}) };
+    }
+  }
   if (etat.ageActif && !etat.fin) {
     etat.age = etat.age ?? etat.president.age ?? 50;
     if (etat.tour % 12 === 0 && etat.tour > 0) {
@@ -240,6 +265,16 @@ export function appliquerEtape13(
           fr: "L’héritier prend la succession ; la partie continue.",
           en: "The heir succeeds; the game continues.",
         });
+      } else if (etat.dauphinActif && etat.dauphin) {
+        const succession = appliquerSuccessionForcee(etat);
+        if (succession) {
+          etat = succession;
+          if (etat.dauphinForcee) rapport.messagesEtape13?.push({ cle: "succession_forcee", fr: "Le successeur légal prend ses fonctions ; la partie continue.", en: "The legal successor takes office; the game continues." });
+          else rapport.messagesEtape13?.push({ cle: "interim_succession", fr: "Un intérim constitutionnel est ouvert avant l'élection de succession.", en: "A constitutional interim begins before the succession election." });
+        } else {
+          const fin = detecterFin(etat, { mortNaturelle: true });
+          if (fin) etat = terminerPartie(etat, fin);
+        }
       } else {
         const fin = detecterFin(etat, { mortNaturelle: true });
         if (fin) etat = terminerPartie(etat, fin);

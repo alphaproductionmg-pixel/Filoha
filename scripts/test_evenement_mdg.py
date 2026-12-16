@@ -117,6 +117,28 @@ async def demarrer_partie_mdg(page):
         await page.wait_for_timeout(250)
 
 
+async def verifier_panneau_succession(page, problemes):
+    """Vérifie le raccourci Plus, l'icône image et la pause du panneau Succession."""
+    try:
+        await page.get_by_role("button", name="Dossiers").click()
+        raccourci = page.get_by_role("button", name="Plus · Succession")
+        await raccourci.wait_for(state="visible", timeout=5000)
+        icone = raccourci.locator("img")
+        if await icone.count() == 0 or not await icone.first.is_visible():
+            problemes.append("la tuile Plus → Succession n'affiche pas son icône image")
+        await raccourci.click()
+        await page.get_by_role("heading", name="Succession").wait_for(state="visible", timeout=5000)
+        if not await est_en_pause(page):
+            problemes.append("le panneau Succession devrait mettre le jeu en pause")
+        await page.get_by_role("button", name="Fermer").last.click()
+        await page.wait_for_timeout(250)
+        await page.get_by_role("button", name="Fermer").last.click()
+        await page.wait_for_timeout(250)
+        print("[OK] tuile Plus → Succession, icône image et pause du jeu vérifiées")
+    except Exception as e:
+        problemes.append(f"fenêtre Succession/pause non vérifiée : {str(e)[:160]}")
+
+
 async def activer_accelere(page):
     """Active la vitesse Accéléré via le contrôle temps (plusieurs stratégies)."""
     # Stratégie 1 : role button avec nom accessible « Accéléré ».
@@ -287,6 +309,9 @@ async def principal(navigateur):
         await page.screenshot(path=f"{SORTIE}/test_mdg_demarrage_rate.png")
         await page.close()
         return problemes, erreurs
+
+    # Succession est un panneau de pause : son parcours Plus est aussi couvert ici.
+    await verifier_panneau_succession(page, problemes)
 
     # Active la vitesse Accéléré.
     await activer_accelere(page)

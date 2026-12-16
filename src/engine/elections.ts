@@ -1,6 +1,7 @@
 /** Moteur des élections et campagne, plan étape 13 §5. Hasard isolé du flux principal. */
 import { ELECTIONS, type ModeScrutin } from "../data/elections";
-import type { DateJeu } from "./types";
+import type { DateJeu, GameState } from "./types";
+import { REGLAGES_DAUPHIN } from "./dauphin";
 import { creerGenerateur, melangerSeed, type GenerateurNombre } from "./random";
 export interface ResultatElection {
   date: string;
@@ -91,6 +92,22 @@ export function scoreCamp(
     5,
     95,
   );
+}
+/** Score électoral du dauphin : mêmes bornes, bruit normal et bonus de campagne que le titulaire. */
+export function scoreDauphin(etat: GameState, bruit?: number): number {
+  const d = etat.dauphin;
+  if (!d) return REGLAGES_DAUPHIN.scoreMin;
+  const bonusCampagne = borner(
+    (etat.campagne?.depensePctPib ?? 0) * 20 + (etat.campagne?.meetings ?? 0) * 0.5 + (etat.campagne?.debat ?? 0) + (etat.campagne?.promesses ?? 0),
+    REGLAGES_DAUPHIN.bonusCampagneMin, REGLAGES_DAUPHIN.bonusCampagneMax,
+  );
+  const mandat = Math.max(0, (etat.mandatsConsecutifs ?? 1) - 1);
+  const electionsAlternance = ["USA", "FRA", "DEU", "JPN", "IND", "BRA", "ARG", "ZAF", "NGA", "MDG"].includes(etat.pays.id);
+  const usureScore = electionsAlternance ? REGLAGES_DAUPHIN.usurePartiParMandat * mandat : 0;
+  const groupeRegion: Record<string, string> = { haoussa: "nord", yoruba: "sud", igbo: "sud" };
+  const alternance = etat.pays.id === "NGA" && d.groupe && etat.president.groupe && groupeRegion[d.groupe] === groupeRegion[etat.president.groupe] ? REGLAGES_DAUPHIN.malusRegionNGA : 0;
+  const bruitDauphin = bruit ?? bruitNormal(creerGenerateur(melangerSeed(etat.seed, "dauphin") + etat.tour + 0x39));
+  return borner(REGLAGES_DAUPHIN.scoreBase + REGLAGES_DAUPHIN.poidsPopularite * (etat.statistiques.popularite - REGLAGES_DAUPHIN.scoreReference) + REGLAGES_DAUPHIN.poidsCharisme * (d.charisme - REGLAGES_DAUPHIN.scoreReference) + REGLAGES_DAUPHIN.poidsCompetence * (d.competence - REGLAGES_DAUPHIN.scoreReference) + bonusCampagne + (d.bonusScore ?? 0) - usureScore + alternance + bruitDauphin, REGLAGES_DAUPHIN.scoreMin, REGLAGES_DAUPHIN.scoreMax);
 }
 /** Sièges IND par loi du cube (Kendall et Stuart, plan §5b). */
 export function partSiegesCube(score: number): number {

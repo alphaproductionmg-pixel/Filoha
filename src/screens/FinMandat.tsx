@@ -8,18 +8,20 @@ import {
 } from "../engine/fin_mandat";
 import { useJeuStore } from "../store/gameStore";
 import type { ChoixFinMandat } from "../engine/fin_mandat";
+import Succession from "./Succession";
 
 export default function FinMandat({
   onContinuer,
 }: {
   onContinuer: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const partie = useJeuStore((state) => state.partie);
   const choisir = useJeuStore((state) => state.choisirFinMandat);
   const [erreur, setErreur] = useState("");
   const [nomDauphin, setNomDauphin] = useState("");
   if (!partie) return null;
+  if (partie.dauphinActif) return <section className="flex min-h-dvh w-full items-start justify-center overflow-y-auto bg-night px-4 py-6"><div className="w-full max-w-lg"><Succession langue={i18n.language} onFermer={onContinuer} /></div></section>;
   const coutConstitution = partie.pays.id === "CHN" ? 30 : 50;
   const chance = chanceChangementConstitution(partie) * 100;
   const risque = risqueRefusDePartir(partie) * 100;

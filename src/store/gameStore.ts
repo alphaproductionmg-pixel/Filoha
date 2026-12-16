@@ -305,6 +305,11 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
     // Compétence 5,5, loyauté 5,5, corruption = corruptionNeutre. Avec ces
     // ministres et sans action, l'audit est identique à l'étape 07 (§1).
     const seed = Math.floor(Math.random() * 2147483647) + 1;
+    const presidentPartie: President = {
+      ...president,
+      age: ageInitial(pays.id, president.age),
+      ...(pays.id === "NGA" ? { groupe: ["haoussa", "yoruba", "igbo"][creerGenerateur(melangerSeed(seed, "dauphin")).entier(0, 2)] } : {}),
+    };
     const ministres = genererGouvernementNeutre(NOMS, pays.id, statistiques, seed);
     const parlement = creerParlementPays(pays.id);
     const soutienInitial = soutienParlementDepart(pays.id);
@@ -316,7 +321,13 @@ export const useJeuStore = create<EtatJeu>()((set, get) => ({
     const partie: GameState = {
       version: VERSION_ETAT,
       pays,
-      president: { ...president, age: ageInitial(pays.id, president.age) },
+      president: presidentPartie,
+      dauphinActif: true,
+      vivier: [],
+      exigences: [],
+      pacte: [],
+      anciensDirigeants: [],
+      dauphinActionAuTour: -1,
       electionsActives: true,
       ageActif: true,
       vieDetailleeActive: true,

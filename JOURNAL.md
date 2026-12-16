@@ -2051,3 +2051,31 @@ Bilan statistique relatif et orienté (population exclue), risque de refus de pa
 - `npm run build && python3 scripts/verifier_ecran.py` : build OK (avertissement non bloquant : bundle JS 787,79 kB minifié, 246,02 kB gzip); navigateur de secours Chromium 147; 320×568, 360×640 et 412×915 : 23/23 icônes chargées, 23 boutons testés, zéro erreur JS et aucun débordement. Python Playwright exécuté depuis `.venv` du workspace.
 - `python3 scripts/test_evenement_mdg.py` : OK, 24 mois cumulés en vitesse accélérée; événement ouvert, choix effectué, carte fermée, temps repris et fin vérifiée. Playwright exécuté depuis `.venv`.
 - Vérificateur final : tous les contrôles OK; audit vie détaillée désactivée identique, trois fichiers protégés intacts. Correction commise sur la branche de la PR #24; **aucune fusion effectuée**, PR laissée ouverte pour validation du propriétaire.
+
+## Étape 13B — partie 2 (dauphin complet)
+
+- Partie 1 terminée et intégrée à `main` par la PR #24. Partie 2 développée séparément sur `arena/2a0e594b-filoha`, après synchronisation avec `origin/main`; PR distincte à créer pour validation, sans fusion.
+- Ajout de `dauphinActif` (nouvelle partie activée; état absent dans les helpers d'audit = `false`), vivier persistant, préparation à action mensuelle, annonce/réactions/compensations, validation selon pays, score et scrutin du dauphin, transition, passation avec choix de rôle de l'ancien dirigeant et succession forcée. Les exigences et clauses de pacte sont sauvegardées, visibles dans le panneau Succession/Plus, exécutables ou rompables; pénalité politique de rupture ajoutée. Les seuls flux pseudo-aléatoires de ce système sont issus de `melangerSeed(seed, "dauphin")`.
+- `REGLAGES_DAUPHIN` centralise les réglages du moteur. Le score de succession se trouve auprès de `scoreCamp`; l'interrupteur inactif conserve la branche historique et l'audit de référence reste identique. Le vivier contient des traits de loyauté/intégrité masqués jusqu'au test discret, et les actions affichent leurs effets et raisons d'indisponibilité.
+- Ajout de l'icône SVG de succession, de l'entrée Plus dans Dossiers et du lancement automatique par FinMandat lorsque le système est actif. Le test Playwright MDG couvre maintenant l'ouverture de Plus → Succession, l'icône et la pause, en plus du parcours événementiel de 24 mois.
+- Sauvegarde `VERSION_ETAT = 15`; migration v14 → v15 active le dauphin sans candidat et avec vivier vide, les exigences/pactes/anciens dirigeants vides par défaut; migrations v12/v14 testées. Le groupe du président NGA absent est attribué de façon déterministe à partir du flux dauphin, et les parties neuves l'enregistrent.
+- Tests Vitest ajoutés : vivier déterministe; annonces tôt/tard; validations MAR/USA/CHN/SAU; score et victoire FRA en 2032 avec passation et dette inchangée; succession légale forcée du vice-président USA et continuité pendant 12 mois; branche désactivée; conservation des lois/gouvernement/dette; migration NGA; chargements v12/v14.
+
+**Audits ciblés de succession :**
+
+| Pays / scénario | Nom / âge | Score | Dette avant → après passation | Mois joués après |
+|---|---|---:|---:|---:|
+| FRA — candidat préparé élu en 2032, partie poursuivie | Candidate Test / 45 | 92,41 | 3 907,365 → 3 907,365 | 12 |
+| USA — décès simulé, vice-président successeur légal, partie poursuivie | Candidate Test / 46 | n/a (succession forcée sans scrutin) | 38 391,084 → 38 391,084 | 12 |
+
+Les montants/score de ce tableau proviennent des tests déterministes de moteur sur états de test; ils ne remplacent pas un audit de données réelles. Les contraintes constitutionnelles encore incertaines pour ARG/MDG sont listées dans `docs/recherches/a_verifier.md`.
+
+**Vérifications partie 2 (avant le commit final; les contrôles obligatoires sont rejoués après commit) :**
+
+| Vérification | Résultat |
+|---|---|
+| `npm run verifier` | TypeScript OK; 512 tests verts ×3; build OK; audit de référence identique; aucune nouvelle alerte (2 connues); 3 fichiers protégés intacts; règles de code OK; 576 clés FR/EN identiques. |
+| `npm run build && python3 scripts/verifier_ecran.py` | Build OK (825,34 kB JS minifié, 255,87 kB gzip; avertissement de chunk >500 kB non bloquant); 320×568, 360×640, 412×915 : 23/23 icônes, 23 boutons, zéro erreur JS, rien ne déborde. |
+| `python3 scripts/test_evenement_mdg.py` | Succession Plus, icône image et pause vérifiées; parcours événement MDG terminé; 24 mois joués, temps repris après choix/résultats. |
+
+Environnement navigateur : Playwright dans `.venv`, Chromium de secours préparé par `scripts/installer_navigateur.sh`. Le dernier contrôle a été relancé dans l'ordre obligatoire après la mise à jour de ce journal; ses trois dernières lignes figurent aussi dans le rapport de PR.

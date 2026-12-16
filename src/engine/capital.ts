@@ -122,7 +122,7 @@ export function depenserCapital(
   coutPersonnalise?: number,
 ): ResultatDepense {
   // Action non couverte (fonction inexistante ou non encore implémentée).
-  if (!(action in COUTS_ACTIONS)) {
+  if (!(action in COUTS_ACTIONS) && coutPersonnalise === undefined) {
     return { accepte: false, raison: 'erreur_action_inconnue', capital: etat.capitalPolitique };
   }
   const coutBase = coutPersonnalise ?? COUTS_ACTIONS[action];

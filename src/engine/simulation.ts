@@ -705,7 +705,7 @@ export function nextTurn(
     etat.pays.regime,
     etat.difficulte,
     gen,
-    etat.tour,
+    etat.tourDebutMandatSuccesseur === undefined ? etat.tour : Math.max(0, etat.tour - etat.tourDebutMandatSuccesseur),
     profilPaysParId(etat.pays.id)?.systeme_politique.type,
     etat.niveauDeJeu,
     registre,
@@ -713,6 +713,7 @@ export function nextTurn(
     etat.pays.id,
     capaciteEtat,
     facteursMinistresMois.efficacitesParPoste,
+    etat.bonusLuneDeMielMultiplicateur ?? 1,
   );
   // Étape 08 : effets mensuels des ministres (Justice §5, environnement §5,
   // scandales §8, vérité §7). Flux de hasard SÉPARÉ (plan §1.2).

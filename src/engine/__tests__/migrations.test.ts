@@ -40,6 +40,19 @@ describe("Migrations de sauvegardes (étape 06)", () => {
     expect(resultat.etat.effetsDifferes).toEqual([]);
   });
 
+  it("migration v14 vers v15 initialise de façon déterministe le groupe du président NGA", () => {
+    const ancien = etatPour("NGA", { version: 14 });
+    delete ancien.president.groupe;
+    const a = migrerEtat(ancien);
+    const b = migrerEtat(ancien);
+    expect(a.ok).toBe(true);
+    expect(b.ok).toBe(true);
+    if (a.ok && b.ok) {
+      expect(a.etat.president.groupe).toMatch(/^(haoussa|yoruba|igbo)$/);
+      expect(a.etat.president.groupe).toBe(b.etat.president.groupe);
+    }
+  });
+
   it("refuse une version future sans exception et reconnait les données essentielles manquantes", () => {
     const future = { ...etatPour("FRA"), version: VERSION_ETAT + 1 };
     expect(migrerEtat(future)).toEqual({ ok: false, raison: "trop_recente" });
@@ -92,7 +105,7 @@ describe("Migrations de sauvegardes (étape 06)", () => {
     expect(resultat.etat.moisJoues).toBe(0);
   });
 
-  it("migration v12 sans ministres vers v14 : crée les ministres, active la vie détaillée et conserve les données", () => {
+  it("migration v12 sans ministres vers v15 : crée les ministres, active la vie détaillée et conserve les données", () => {
     const resultats = [
       {
         date: "2027-09",
