@@ -1119,6 +1119,14 @@ export interface GameState {
   finMandatEnAttente?: boolean;
   /** Résultat de motion de censure parlementaire du tour courant (étape 09 → 13). */
   renverseParlement?: boolean;
+  /** Moteur 09C actif; absent/faux conserve exactement le moteur actuel. */
+  politiqueActive?: boolean;
+  /** Horloge journalière, couche facultative au-dessus du tour mensuel. */
+  horloge?: import("./horloge").Horloge;
+  /** État optionnel des mécaniques politiques 09C. */
+  politique?: import("./politique_types").EtatPolitique;
+  /** Négociations ouvertes ou reportées; absent = comportement historique. */
+  negociationsEnCours?: import("./negociation").EtatNegociation[];
 }
 
 /** Un changement d'une statistique, pour le rapport mensuel. */
