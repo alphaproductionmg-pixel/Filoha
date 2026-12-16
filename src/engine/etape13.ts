@@ -1,11 +1,7 @@
 /** Orchestration mensuelle des moteurs de l'étape 13 (aucune dépendance UI). */
 import { calendrierInitial, ELECTIONS } from "../data/elections";
 import { SUCCESSION } from "../data/succession";
-import {
-  genererResultatElection,
-  scoreCampSansBruit,
-  sondageElection,
-} from "./elections";
+import { genererResultatElection, sondageElection } from "./elections";
 import { MARGES_SONDAGE } from "./constants";
 import { detecterFin, terminerPartie } from "./fins";
 import { tirageMort, risqueMortMensuel } from "./vie";
@@ -58,7 +54,7 @@ export function appliquerEtape13(
     const date = cleDate(etat.date);
     const election = calendrier.find((e) => e.date === date);
     const prochaine = calendrier
-      .filter((e) => cleDate(etat.date) <= e.date)
+      .filter((e) => e.type === "dirigeant")
       .sort((a, b) => a.date.localeCompare(b.date))[0];
     if (prochaine) {
       const [anneeElection, moisElection] = prochaine.date
@@ -75,11 +71,11 @@ export function appliquerEtape13(
           (campagne?.meetings ?? 0) * 0.5 +
           (campagne?.debat ?? 0) +
           (campagne?.promesses ?? 0);
-        const score = scoreCampSansBruit(
-          etat.statistiques.popularite,
-          bonus,
-          etat.mandatsConsecutifs ?? 1,
-        );
+        const score =
+          50 +
+          0.8 * (etat.statistiques.popularite - 50) +
+          bonus -
+          2 * Math.max(0, (etat.mandatsConsecutifs ?? 1) - 1);
         const gen = creerGenerateur(
           melangerSeed(etat.seed, "elections") + etat.tour + 0x5f3759df,
         );
@@ -87,7 +83,6 @@ export function appliquerEtape13(
           score,
           MARGES_SONDAGE[etat.pays.id] ?? 5,
           gen,
-          etat.statistiques.popularite + 5,
         );
         rapport.sondageElection = { date: prochaine.date, ...sondage };
       }
@@ -166,7 +161,30 @@ export function appliquerEtape13(
             raison: "ecarte_par_parti",
           });
         // Reprogramme le même scrutin à sa périodicité réelle après son occurrence.
-        const repetition = election.periodiciteAns;
+        const repetition =
+          election.type === "congres_parti"
+            ? 5
+            : election.type === "mi_mandat"
+              ? 4
+              : election.type === "legislative"
+                ? 4
+                : ((
+                    {
+                      MDG: 5,
+                      FRA: 5,
+                      USA: 4,
+                      CHN: 5,
+                      RUS: 6,
+                      BRA: 4,
+                      NGA: 4,
+                      IND: 5,
+                      DEU: 4,
+                      JPN: 4,
+                      ZAF: 5,
+                      EGY: 6,
+                      ARG: 4,
+                    } as Record<string, number>
+                  )[etat.pays.id] ?? 5);
         etat.calendrierElections = calendrier.map((e) =>
           e === election ? { ...e, date: dateSuivante(e.date, repetition) } : e,
         );
@@ -212,10 +230,7 @@ export function appliquerEtape13(
           fr: `Alerte médicale : un risque vital est prévu dans ${reste} mois.`,
           en: `Medical alert: a life-threatening event is expected in ${reste} months.`,
         });
-        etat.vieEnCours = {
-          ...etat.vieEnCours,
-          alertesEmises: etat.vieEnCours.alertesEmises + 1,
-        };
+        etat.vieEnCours.alertesEmises++;
       }
       if (reste <= 0) mort = true;
     }

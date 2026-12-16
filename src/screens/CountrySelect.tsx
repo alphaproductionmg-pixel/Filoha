@@ -54,11 +54,11 @@ export default function CountrySelect({ onChoisir, onRetour }: ProprietesChoixPa
           type="button"
           onClick={onRetour}
           aria-label={t('pays.retour_menu')}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-card text-light hover:border-gold"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-creme text-encre hover:border-or"
         >
           <ArrowLeft size={20} aria-hidden />
         </button>
-        <h1 className="text-2xl font-bold text-gold">{t('ecrans.choix_pays')}</h1>
+        <h1 className="text-2xl font-bold text-or">{t('ecrans.choix_pays')}</h1>
       </div>
 
       {/* Barre de recherche */}
@@ -74,7 +74,7 @@ export default function CountrySelect({ onChoisir, onRetour }: ProprietesChoixPa
           onChange={(evenement) => setRecherche(evenement.target.value)}
           placeholder={t('pays.recherche')}
           aria-label={t('pays.recherche')}
-          className="h-12 w-full rounded-xl border border-white/10 bg-card pl-10 pr-4 text-light placeholder:text-slate-500 focus:border-gold focus:outline-none"
+          className="h-12 w-full rounded-xl border border-white/10 bg-creme pl-10 pr-4 text-encre placeholder:text-slate-500 focus:border-or focus:outline-none"
         />
       </div>
 
@@ -88,8 +88,8 @@ export default function CountrySelect({ onChoisir, onRetour }: ProprietesChoixPa
             onClick={() => setContinentChoisi(continent)}
             className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
               continentChoisi === continent
-                ? 'border-gold bg-gold text-night'
-                : 'border-white/10 bg-card text-light hover:border-gold'
+                ? 'border-or bg-or text-encre'
+                : 'border-white/10 bg-creme text-encre hover:border-or'
             }`}
           >
             {t(`continents.${continent}`)}
@@ -105,11 +105,11 @@ export default function CountrySelect({ onChoisir, onRetour }: ProprietesChoixPa
               type="button"
               data-testid="carte-pays"
               onClick={() => onChoisir(pays)}
-              className="w-full rounded-2xl border border-white/10 bg-card p-4 text-left transition hover:border-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              className="w-full rounded-2xl border border-white/10 bg-creme p-4 text-left transition hover:border-or focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
             >
               <div className="flex items-center gap-3">
                 <Flag pays={pays} className="h-6 w-9" />
-                <span className="flex-1 text-base font-bold text-light">{nomPays(pays, langue)}</span>
+                <span className="flex-1 text-base font-bold text-encre">{nomPays(pays, langue)}</span>
                 <Badge couleur={couleurDifficulte(pays.difficulte)}>
                   {t(`difficultes.${pays.difficulte}`)}
                 </Badge>
@@ -117,13 +117,13 @@ export default function CountrySelect({ onChoisir, onRetour }: ProprietesChoixPa
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-300">
                 <span>
                   {t('pays.population')} :{' '}
-                  <strong className="text-light">
+                  <strong className="text-encre">
                     {formaterPopulation(pays.population, langue)}
                   </strong>
                 </span>
                 <span>
                   {t('pays.pib')} :{' '}
-                  <strong className="text-light">
+                  <strong className="text-encre">
                     {pays.pib_milliards} {t('pays.unite_pib')}
                   </strong>
                 </span>

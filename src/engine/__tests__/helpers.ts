@@ -42,9 +42,6 @@ export function etatPour(
     mandatsEffectues: 1,
     mandatsConsecutifs: 1,
     populariteDepart: statistiques.popularite,
-    statsDepart: { ...statistiques },
-    croissanceCumulee: 0,
-    moisJoues: 0,
     age: ageInitial(idPays),
     dateNaissance: {
       mois: 1,

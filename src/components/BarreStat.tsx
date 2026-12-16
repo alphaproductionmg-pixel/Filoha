@@ -88,7 +88,7 @@ export default function BarreStat({
       className={`flex w-full flex-col gap-1 rounded-xl border p-2 text-left transition ${
         verrouille
           ? 'border-white/5 bg-slate-800/50 cursor-not-allowed'
-          : 'border-gold/40 bg-card shadow-lg shadow-black/30 hover:border-gold'
+          : 'border-or/40 bg-creme shadow-lg shadow-black/30 hover:border-or'
       }`}
     >
       <div className="flex items-center justify-between gap-1">
@@ -97,7 +97,7 @@ export default function BarreStat({
           {verrouille && <Lock size={11} aria-hidden />}
         </span>
         {!verrouille && (
-          <span className="whitespace-nowrap font-titre text-[11px] font-bold text-light min-[360px]:text-[12px]">{texteValeur}</span>
+          <span className="whitespace-nowrap font-titre text-[11px] font-bold text-encre min-[360px]:text-[12px]">{texteValeur}</span>
         )}
       </div>
       {!verrouille && (

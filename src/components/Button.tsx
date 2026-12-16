@@ -27,8 +27,8 @@ export default function Button({
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-gold';
   const styleVariante =
     variante === 'primaire'
-      ? 'bg-gold text-night shadow-md shadow-black/40 hover:bg-gold-clair active:bg-gold'
-      : 'bg-card text-light border border-gold/60 hover:border-gold active:bg-white/5';
+      ? 'bg-or text-encre shadow-md shadow-black/40 hover:bg-or-clair active:bg-or'
+      : 'bg-creme text-encre border border-or/60 hover:border-or active:bg-white/5';
   const styleDesactive = disabled ? 'opacity-40 cursor-not-allowed' : '';
 
   return (

@@ -28,7 +28,7 @@ export default function GameCreated({ onCommencer, onRetour }: ProprietesPartieC
   if (!partie) {
     return (
       <section className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
-        <Info size={40} className="text-gold" aria-hidden />
+        <Info size={40} className="text-or" aria-hidden />
         <Button onClick={onRetour}>{t('partie.retour_menu')}</Button>
       </section>
     );
@@ -38,37 +38,37 @@ export default function GameCreated({ onCommencer, onRetour }: ProprietesPartieC
 
   return (
     <section className="flex w-full max-w-sm flex-col gap-6">
-      <h1 className="text-center text-2xl font-bold text-gold">{t('partie.titre')}</h1>
+      <h1 className="text-center text-2xl font-bold text-or">{t('partie.titre')}</h1>
 
       <Card>
         <dl className="flex flex-col gap-3 text-sm">
           <div className="flex items-center gap-3">
             <dt className="w-24 shrink-0 text-slate-400">{t('partie.pays')}</dt>
-            <dd className="flex items-center gap-2 font-semibold text-light">
+            <dd className="flex items-center gap-2 font-semibold text-encre">
               <Flag pays={partie.pays} className="h-5 w-8" />
               {partie.pays.nom[langue]}
             </dd>
           </div>
           <div className="flex items-center gap-3">
             <dt className="w-24 shrink-0 text-slate-400">{t('partie.president')}</dt>
-            <dd className="flex items-center gap-2 font-semibold text-light">
+            <dd className="flex items-center gap-2 font-semibold text-encre">
               <Avatar id={partie.president.avatar} taille={32} />
               {partie.president.nom}
             </dd>
           </div>
           <div className="flex items-center gap-3">
             <dt className="w-24 shrink-0 text-slate-400">{t('partie.parti')}</dt>
-            <dd className="font-semibold text-light">{partie.president.parti}</dd>
+            <dd className="font-semibold text-encre">{partie.president.parti}</dd>
           </div>
           <div className="flex items-center gap-3">
             <dt className="w-24 shrink-0 text-slate-400">{t('partie.ideologie')}</dt>
-            <dd className="font-semibold text-light">
+            <dd className="font-semibold text-encre">
               {t(`president.ideologies.${partie.president.ideologie}`)}
             </dd>
           </div>
           <div className="flex items-center gap-3">
             <dt className="w-24 shrink-0 text-slate-400">{t('partie.date_debut')}</dt>
-            <dd className="font-semibold text-light">{dateDebut}</dd>
+            <dd className="font-semibold text-encre">{dateDebut}</dd>
           </div>
         </dl>
       </Card>

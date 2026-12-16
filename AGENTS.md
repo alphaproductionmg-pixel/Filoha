@@ -192,10 +192,7 @@ Filoha/
 ```
 
 ### Style visuel
-- Fond bleu nuit `#0b1a33`, cartes `#12264a`, accents dorés `#d4af37`, texte clair `#f1f5f9`.
-- Vert `#22c55e` pour les hausses positives, rouge `#ef4444` pour les baisses négatives.
-- Style « tableau de bord présidentiel » : cartes arrondies, jauges, petites animations douces.
-- Police système (pas de police externe à télécharger).
+- Style **illustré V5** (maquette validée le 14/12/2026 : `docs/maquettes/V5/`). Couleurs, rayons et ombres uniquement dans `src/ui/theme.ts`. Police **Nunito** incluse (`src/assets/fonts/`, licence OFL). Fond ciel → sable, panneaux crème bordés d'or, boutons en relief qui s'enfoncent au toucher. Vert = hausse positive, rouge = baisse négative. Les chiffres affichés viennent toujours de l'état réel de la partie.
 
 ### Configuration importante
 - `vite.config.ts` → `base: '/Filoha/'` (pour GitHub Pages).
@@ -379,7 +376,7 @@ verts**, tsc propre.
 
 **À faire :**
 - **Écran Tableau de bord :** date (mois/année), drapeau, nom du président, cartes avec jauges pour popularité, stabilité, trésor, PIB, croissance, dette, inflation, chômage.
-- Gros bouton doré **« Mois suivant »**.
+- Gros bouton **« Mois suivant »** en style illustré V5 (relief doré, §2).
 - **Fenêtre Rapport mensuel** après chaque tour : liste des changements (vert = bon, rouge = mauvais).
 - **Barre de navigation en bas** : Accueil, Économie, Politique, Monde, Plus (les écrans pas encore faits affichent « Bientôt disponible »).
 - Formatage propre des nombres (milliards, %, monnaie).
@@ -637,7 +634,7 @@ et des promesses.
 **À faire :**
 - Ajouter Capacitor (`appId: mg.alphaproduction.filoha`, `appName: Filoha`) et la plateforme Android.
 - Passer la sauvegarde sur `@capacitor/preferences`.
-- Icône d'application et écran de démarrage (bleu nuit et doré).
+- Icône d'application et écran de démarrage en style illustré V5 (fond ciel, logo FILOHA de la maquette `#f-chargement`).
 - Bouton « retour » Android géré proprement (fermer une fenêtre, revenir en arrière, demander avant de quitter).
 - Créer `.github/workflows/android.yml` :
   - à chaque push sur `main`, construire un **APK de test** et le mettre en téléchargement (artifact),

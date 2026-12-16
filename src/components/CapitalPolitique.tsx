@@ -33,7 +33,7 @@ export default function CapitalPolitique({ etat, onDiscours }: ProprietesCapital
   const { capitalPolitique, dernierDiscoursMois } = etat;
   const cout = COUTS_ACTIONS[ACTION_DISCOURS_NATION] ?? 0;
   const pourcentage = Math.max(0, Math.min(100, capitalPolitique));
-  const couleur = pourcentage >= 60 ? 'bg-up' : pourcentage >= 30 ? 'bg-gold' : 'bg-down';
+  const couleur = pourcentage >= 60 ? 'bg-up' : pourcentage >= 30 ? 'bg-or' : 'bg-down';
   // Le discours est possible tant que : capital suffisant, et pas déjà donné
   // (le mois 0 n'existe pas : dernierDiscoursMois est initialisé à -1).
   const disponible = capitalPolitique >= cout && dernierDiscoursMois < 0;
@@ -53,7 +53,7 @@ export default function CapitalPolitique({ etat, onDiscours }: ProprietesCapital
         <h2 className="text-sm font-semibold text-slate-300">
           {t('capital.titre')}
         </h2>
-        <span className="text-sm font-bold text-light">
+        <span className="text-sm font-bold text-encre">
           {capitalPolitique}/{CAPITAL_MAX}
         </span>
       </div>

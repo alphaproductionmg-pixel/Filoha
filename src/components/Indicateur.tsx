@@ -96,10 +96,10 @@ export default function Indicateur({
       aria-pressed={selectionne ?? false}
       className={`flex h-full flex-col items-start gap-1 rounded-xl border p-3 text-left transition ${
         selectionne
-          ? 'border-gold bg-gold/10'
+          ? 'border-or bg-or/10'
           : survol
             ? 'border-white/20 bg-white/5'
-            : 'border-white/10 bg-card'
+            : 'border-white/10 bg-creme'
       }`}
     >
       <div className="flex w-full items-center justify-between">
@@ -121,7 +121,7 @@ export default function Indicateur({
           </span>
         )}
       </div>
-      <span className="text-lg font-bold text-light">{valeur}</span>
+      <span className="text-lg font-bold text-encre">{valeur}</span>
     </button>
   );
 }

@@ -110,6 +110,16 @@ export const ICONES_BOUTONS: Record<string, string> = {
   petits_societe: 'societe',
   petits_sante: 'santepub',
   petits_famille: 'famille',
+  // Étape 09B — style V5 : nouvelles clés (réutilisent les images existantes).
+  barre_stabilite: 'societe',
+  barre_croissance: 'budget',
+  bande_palais: 'parlement',
+  bande_marche: 'budget',
+  cote_succes: 'age',
+  bande_evenement: 'dossiers',
+  nav_accueil: 'parlement',
+  plus_menu: 'dossiers',
+  plus_sauvegarde: 'reglages',
 };
 
 /** Nom de l'image d'un bouton par sa cle (repli : reglages, jamais utilise). */

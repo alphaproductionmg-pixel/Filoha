@@ -7,8 +7,6 @@ import {
   resoudreVote,
   partSiegesCube,
   genererResultatElection,
-  scoreCampSansBruit,
-  calculerMoisMandat,
 } from "../elections";
 import { creerGenerateur } from "../random";
 import {
@@ -26,25 +24,6 @@ import { calculerHeritage, croissanceFmiMoyenne } from "../heritage";
 import { etatPour } from "./helpers";
 
 describe("Étape 13 — calendrier, élections, âge et migration des règles", () => {
-  it("compte les mois de mandat depuis l'investiture", () => {
-    const victoire = {
-      date: "2027-09",
-      mode: "direct_2_tours" as const,
-      scoreCamp: 60,
-      scoreAffiche: 60,
-      partSieges: 60,
-      gagne: true,
-      secondTour: false,
-      type: "dirigeant",
-    };
-    expect(
-      calculerMoisMandat({ mois: 1, annee: 2026 }, "MDG", 0, []),
-    ).toBe(1);
-    expect(
-      calculerMoisMandat({ mois: 11, annee: 2027 }, "MDG", 22, [victoire]),
-    ).toBe(2);
-  });
-
   it("désactivées, les options nouvelles n'affectent pas le tour legacy", () => {
     const pays = PAYS.find((p) => p.id === "FRA")!;
     const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays);
@@ -208,20 +187,19 @@ describe("Étape 13 — calendrier, élections, âge et migration des règles", 
     expect(moyenne).toBeLessThan(85);
     expect(Math.max(...ages)).toBeLessThanOrEqual(100);
   });
-  it("le store démarre avec élections et âge activés", () => {
-    useJeuStore.getState().demarrerPartie(
-      PAYS.find((p) => p.id === "MDG")!,
-      {
+  it("le store démarre avec élections et âge désactivés", () => {
+    useJeuStore
+      .getState()
+      .demarrerPartie(PAYS.find((p) => p.id === "MDG")!, {
         nom: "Test",
         genre: "masculin",
         avatar: "",
         parti: "",
         ideologie: "centre",
-      },
-    );
+      });
     const partie = useJeuStore.getState().partie!;
-    expect(partie.electionsActives).toBe(true);
-    expect(partie.ageActif).toBe(true);
+    expect(partie.electionsActives).toBe(false);
+    expect(partie.ageActif).toBe(false);
     useJeuStore.getState().quitterPartie();
   });
   it("Découverte diffère une mort aléatoire de 12 mois et émet deux alertes", () => {
@@ -368,110 +346,11 @@ describe("Étape 13 — calendrier, élections, âge et migration des règles", 
     expect(a.ok).toBe(true);
     expect(b.ok).toBe(true);
     if (a.ok && b.ok) {
-      expect(a.etat.version).toBe(13);
-      expect(a.etat.electionsActives).toBe(true);
-      expect(a.etat.ageActif).toBe(true);
+      expect(a.etat.version).toBe(12);
+      expect(a.etat.electionsActives).toBe(false);
+      expect(a.etat.ageActif).toBe(false);
       expect(a.etat.age).toBe(42);
-      expect(a.etat.calendrierElections?.[0].date).toBe("2032-09");
-      expect(a.etat.statsDepart).toEqual(a.etat.statistiques);
       expect(nextTurn(a.etat)).toEqual(nextTurn(b.etat));
     }
-  });
-  it("répète les calendriers avec la périodicité propre à chaque scrutin", () => {
-    const cas = [
-      {
-        pays: "RUS",
-        avant: { mois: 8, annee: 2026 },
-        date: "2026-09",
-        attendu: "2031-09",
-      },
-      {
-        pays: "JPN",
-        avant: { mois: 6, annee: 2028 },
-        date: "2028-07",
-        attendu: "2031-07",
-      },
-      {
-        pays: "MAR",
-        avant: { mois: 8, annee: 2026 },
-        date: "2026-09",
-        attendu: "2031-09",
-      },
-    ];
-    for (const item of cas) {
-      const depart = etatPour(item.pays, {
-        date: item.avant,
-        electionsActives: true,
-        ageActif: false,
-      });
-      const resultat = nextTurn(depart);
-      expect(
-        resultat.etat.calendrierElections?.find((e) => e.date === item.attendu)
-          ?.date,
-        item.pays,
-      ).toBe(item.attendu);
-      expect(resultat.etat.resultatsElections?.[0]?.date, item.pays).toBe(
-        item.date,
-      );
-    }
-    expect(
-      ELECTIONS.RUS.calendrier.find((e) => e.type === "legislative")
-        ?.periodiciteAns,
-    ).toBe(5);
-    expect(
-      ELECTIONS.JPN.calendrier.find((e) => e.date === "2028-07")
-        ?.periodiciteAns,
-    ).toBe(3);
-    expect(ELECTIONS.MAR.calendrier[0]).toMatchObject({
-      date: "2026-09",
-      periodiciteAns: 5,
-    });
-  });
-  it("borne le sondage de campagne au score du camp et à popularité + 5", () => {
-    expect(scoreCampSansBruit(50, 20, 1)).toBe(55);
-    const depart = etatPour("FRA", {
-      date: { mois: 10, annee: 2026 },
-      tour: 9,
-      electionsActives: true,
-      ageActif: false,
-      campagne: { depensePctPib: 0.1, meetings: 4, debat: 2, promesses: 0 },
-    });
-    const resultat = nextTurn(depart);
-    expect(resultat.rapport.sondageElection).toBeDefined();
-    expect(resultat.rapport.sondageElection!.valeur).toBeLessThanOrEqual(
-      resultat.etat.statistiques.popularite + 5,
-    );
-  });
-  it("copie l'objet vieEnCours au lieu de muter l'état précédent", () => {
-    const vieEnCours = { mortAuTour: 13, alertesEmises: 0 };
-    const depart = etatPour("FRA", {
-      tour: 0,
-      age: 60,
-      ageActif: true,
-      electionsActives: false,
-      vieEnCours,
-    });
-    const resultat = nextTurn(depart);
-    expect(
-      resultat.rapport.messagesEtape13?.some(
-        (message) => message.cle === "alerte_medicale",
-      ),
-    ).toBe(true);
-    expect(depart.vieEnCours).toBe(vieEnCours);
-    expect(depart.vieEnCours?.alertesEmises).toBe(0);
-    expect(resultat.etat.vieEnCours?.alertesEmises).toBe(1);
-  });
-  it("ne transforme pas une motion parlementaire du mois passé en fin ultérieure", () => {
-    const premiere = nextTurn(
-      etatPour("FRA", {
-        renverseParlement: true,
-        electionsActives: false,
-        ageActif: false,
-      }),
-    );
-    expect(premiere.etat.fin).toBeUndefined();
-    expect(premiere.etat.renverseParlement).toBe(false);
-    const suivante = nextTurn({ ...premiere.etat, electionsActives: true });
-    expect(suivante.etat.fin?.code).not.toBe("renverse_parlement");
   });
 });

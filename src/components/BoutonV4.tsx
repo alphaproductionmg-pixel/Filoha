@@ -74,8 +74,8 @@ export default function BoutonV4({
   const style = verrouille
     ? 'bg-slate-600/50 text-slate-300 border border-white/10'
     : actif
-      ? 'bg-gold text-night border border-gold-clair hover:bg-gold-clair'
-      : 'bg-card text-light border border-gold/60 hover:border-gold';
+      ? 'bg-or text-encre border border-or-clair hover:bg-or-clair'
+      : 'bg-creme text-encre border border-or/60 hover:border-or';
   const styleArrondi = forme === 'rond' ? 'rounded-full' : compact ? 'rounded-xl' : 'rounded-2xl';
 
   return (

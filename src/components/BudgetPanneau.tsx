@@ -111,14 +111,14 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
     <Card className="flex max-h-[88vh] flex-col gap-3 overflow-hidden p-4">
       {/* En-tête : titre + fermeture. */}
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 font-titre text-lg font-bold text-gold">
+        <h2 className="flex items-center gap-2 font-titre text-lg font-bold text-or">
           <Wallet size={18} aria-hidden />
           {t('gros.budget')}
         </h2>
         <button
           type="button"
           onClick={onFermer}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-light"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-encre"
           aria-label={t('panneau.fermer')}
         >
           <X size={18} aria-hidden />
@@ -133,7 +133,7 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
           aria-pressed={onglet === 'recettes'}
           className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
             onglet === 'recettes'
-              ? 'bg-gold text-night'
+              ? 'bg-or text-encre'
               : 'bg-white/5 text-slate-200 hover:bg-white/10'
           }`}
         >
@@ -145,7 +145,7 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
           aria-pressed={onglet === 'depenses'}
           className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
             onglet === 'depenses'
-              ? 'bg-gold text-night'
+              ? 'bg-or text-encre'
               : 'bg-white/5 text-slate-200 hover:bg-white/10'
           }`}
         >
@@ -222,7 +222,7 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
           <div key={cle} className="mt-1 flex items-center justify-between first:mt-0">
             <span className="text-sm font-semibold text-slate-200">{t(cle)}</span>
             <span className="flex flex-col items-end">
-              <span className="font-titre text-sm font-bold text-light">
+              <span className="font-titre text-sm font-bold text-encre">
                 <span>{formaterMilliards(enMilliards(pct), langue)}</span>
                 <span className="ml-2 text-xs font-semibold text-slate-400">
                   {formaterNombre(pct, 1, langue)} %
@@ -279,7 +279,7 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
           className={`h-11 rounded-xl px-4 font-titre text-sm font-bold transition ${
             !aChangement
               ? 'cursor-not-allowed bg-white/5 text-slate-500'
-              : 'bg-white/10 text-light hover:bg-white/20'
+              : 'bg-white/10 text-encre hover:bg-white/20'
           }`}
         >
           {t('budget.annuler')}
@@ -292,7 +292,7 @@ export default function BudgetPanneau({ etat, langue, onValider, onAnnuler, onFe
           className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 font-titre text-sm font-bold transition ${
             !aChangement || !capitalSuffisant
               ? 'cursor-not-allowed bg-white/5 text-slate-500'
-              : 'bg-gold text-night hover:bg-gold-clair'
+              : 'bg-or text-encre hover:bg-or-clair'
           }`}
         >
           {aChangement && !capitalSuffisant ? t('budget.capital_insuffisant') : `${t('budget.valider')} (-${COUTS_ACTIONS.budget})`}
@@ -397,7 +397,7 @@ function BoutonVariation({
       className={`flex h-11 w-11 items-center justify-center rounded-full border text-sm font-bold transition ${
         disabled
           ? 'cursor-not-allowed border-white/10 bg-white/5 text-slate-600'
-          : 'border-gold/60 bg-card text-light hover:bg-gold hover:text-night'
+          : 'border-or/60 bg-creme text-encre hover:bg-or hover:text-encre'
       }`}
     >
       <Ico size={14} aria-hidden />

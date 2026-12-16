@@ -69,11 +69,11 @@ export default function PanneauIndicateurs({ titre, lignes, langue, onFermer }: 
   return (
     <Card className="flex max-h-[70vh] flex-col gap-3 overflow-y-auto">
       <div className="flex items-center justify-between">
-        <h2 className="font-titre text-lg font-bold text-gold">{titre}</h2>
+        <h2 className="font-titre text-lg font-bold text-or">{titre}</h2>
         <button
           type="button"
           onClick={onFermer}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-light"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-encre"
           aria-label={t('panneau.fermer')}
         >
           <X size={18} aria-hidden />
@@ -85,7 +85,7 @@ export default function PanneauIndicateurs({ titre, lignes, langue, onFermer }: 
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-sm font-semibold text-slate-200">{t(ligne.libelle)}</span>
               <span className="flex items-baseline gap-2">
-                <span className="font-titre text-sm font-bold text-light">
+                <span className="font-titre text-sm font-bold text-encre">
                   {formaterValeurLigne(ligne, langue)}
                 </span>
                 {ligne.delta !== undefined && ligne.delta !== 0 && (

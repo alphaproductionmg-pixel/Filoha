@@ -2,7 +2,6 @@
 import { creerGenerateur, melangerSeed } from "./random";
 import { ELECTIONS } from "../data/elections";
 import { depenserCapital } from "./capital";
-import { profilPaysParId } from "../data/profils";
 import type { GameState } from "./types";
 import type { FinPartie } from "./fins";
 export type ChoixFinMandat =
@@ -62,19 +61,6 @@ export function chanceChangementConstitution(etat: GameState): number {
   return Math.max(
     0,
     Math.min(0.95, base * (etat.statistiques.soutienParlement / 50)),
-  );
-}
-
-/** Risque d'un refus de départ : coup d'État ou attente de libertés du profil. */
-export function risqueRefusDePartir(etat: GameState): number {
-  const attenteLibertes =
-    profilPaysParId(etat.pays.id)?.mentalite.attente_libertes ?? 0;
-  return Math.min(
-    1,
-    Math.max(
-      (etat.probaCoupDetat ?? 0) * 3,
-      (attenteLibertes / 100) * 0.3,
-    ),
   );
 }
 export type ResultatChoixFin = {
@@ -182,17 +168,14 @@ export function choisirFinMandat(
     };
   }
   if (choix === "refuser_de_partir") {
-    const risque = risqueRefusDePartir(etat);
+    const risque = Math.min(1, (etat.probaCoupDetat ?? 0) * 3);
     const stats = {
       ...etat.statistiques,
       liberte: Math.max(0, etat.statistiques.liberte - 10),
       tensions: Math.min(100, etat.statistiques.tensions + 30),
     };
     const prochain = { ...etat, statistiques: stats, probaCoupDetat: risque };
-    if (gen.probabilite(risque)) {
-      const roleArmee =
-        profilPaysParId(etat.pays.id)?.mentalite.role_politique_armee ?? 0;
-      const code = roleArmee >= 50 ? "coup_etat" : "revolution";
+    if (gen.probabilite(risque))
       return {
         ok: true,
         raison: "",
@@ -201,13 +184,12 @@ export function choisirFinMandat(
           ...prochain,
           finMandatEnAttente: false,
           fin: {
-            code,
+            code: "coup_etat",
             date: { ...etat.date },
             raison: "refus_de_partir",
           },
         },
       };
-    }
     return {
       ok: true,
       raison: "",

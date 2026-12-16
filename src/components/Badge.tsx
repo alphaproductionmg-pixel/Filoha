@@ -4,7 +4,7 @@ type CouleurBadge = 'vert' | 'or' | 'rouge';
 
 const CLASSES_COULEUR: Record<CouleurBadge, string> = {
   vert: 'border-up/60 bg-up/15 text-up',
-  or: 'border-gold/60 bg-gold/15 text-gold',
+  or: 'border-or/60 bg-or/15 text-or',
   rouge: 'border-down/60 bg-down/15 text-down',
 };
 

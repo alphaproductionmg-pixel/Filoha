@@ -14,11 +14,13 @@ Utilisation (apres `npm run build`) :
     python scripts/verifier_ecran.py
 
 Ce que ca controle, sur 3 telephones (320x568, 360x640, 412x915) :
-  - le jeu demarre (Nouvelle partie -> Madagascar -> Commencer a gouverner) ;
+  - le jeu demarre (Nouvelle partie -> Madagascar -> president -> conseiller
+    -> decor -> lancement de la partie ; parcours V5 de l'etape 09B) ;
   - aucune erreur JavaScript ;
   - rien ne depasse de l'ecran (ni a droite, ni en bas) ;
   - toutes les icones images se chargent ;
-  - CHAQUE bouton de l'ecran principal s'ouvre et se ferme sans erreur.
+  - CHAQUE bouton de navigation, chaque tuile de « Plus » et chaque bouton de
+    l'ecran principal s'ouvre (panneau) ou affiche sa bulle de verrou.
 Captures d'ecran : dossier verification_ecrans/ (ne pas le commiter).
 Code de sortie 1 s'il y a un probleme.
 """
@@ -49,9 +51,21 @@ def attendre_serveur(delai=40):
     return False
 
 
+async def fermer_tutoriel(page):
+    """Ferme le tutoriel de l'etape 09B (§7C) si il est affiche."""
+    for libelle in ("Commencer", "Passer"):
+        boutons = page.get_by_role("button", name=libelle)
+        if await boutons.count() > 0:
+            try:
+                await boutons.last.click(timeout=1500)
+            except Exception:
+                pass
+            await page.wait_for_timeout(300)
+
+
 async def demarrer(page):
     await page.goto(URL)
-    await page.wait_for_timeout(800)
+    await page.wait_for_timeout(1500)
     await page.get_by_role("button", name="Nouvelle partie").click()
     await page.wait_for_timeout(300)
     await page.get_by_text("Madagascar").first.click()
@@ -60,9 +74,15 @@ async def demarrer(page):
         await champ.fill("Rakoto")
     await page.get_by_text("Homme").first.click()
     await page.get_by_text("Situation réelle 2026").first.click()
-    for _ in range(2):
-        await page.get_by_role("button", name="Commencer à gouverner").click()
-        await page.wait_for_timeout(600)
+    await page.get_by_role("button", name="Commencer à gouverner").click()
+    await page.wait_for_timeout(400)
+    # Choix du conseiller (§4.5) : on prend le premier, on passe.
+    await page.get_by_role("button", name="Suivant").click()
+    await page.wait_for_timeout(400)
+    # Choix du decor (§4.6) : on lance la partie.
+    await page.get_by_role("button", name="Lancer la partie").click()
+    await page.wait_for_timeout(800)
+    await fermer_tutoriel(page)
 
 
 async def fermer_panneaux(page):
@@ -109,36 +129,49 @@ async def verifier_taille(navigateur, largeur, hauteur, problemes):
     if cassees:
         problemes.append(f"{nom} : icones non chargees : {', '.join(cassees)}")
 
-    libelles = await page.evaluate(
-        "[...document.querySelectorAll('button[aria-label]')].filter(b => b.offsetParent !== null)"
-        ".map(b => b.getAttribute('aria-label'))"
+    # Tous les boutons visibles de l'ecran principal (navigation, tuiles
+    # « Plus », boutons de zone) : chacun doit ouvrir un panneau (data-testid
+    # « panneau ») ou etre verrouille (classe « verrou »).
+    compte = await page.evaluate(
+        "[...document.querySelectorAll('button')].filter(b => {"
+        "  const r = b.getBoundingClientRect();"
+        "  return r.width > 0 && r.height > 0 && b.offsetParent !== null;"
+        "}).map(b => ({txt: (b.innerText || '').trim().slice(0, 40),"
+        "  verrou: b.className.includes('verrou'),"
+        "  aria: b.getAttribute('aria-label') || '',"
+        "  x: b.getBoundingClientRect().x, y: b.getBoundingClientRect().y,"
+        "  w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height}))"
     )
+    boutons_visibles = [b for b in compte if b["txt"] or b["aria"]]
     ouverts = 0
-    for libelle in dict.fromkeys(libelles):
-        if libelle in ("Fermer",):
+    verrouilles = 0
+    for b in boutons_visibles:
+        libelle = b["aria"] or b["txt"]
+        if libelle in ("Fermer", "Lecture", "Pause", "⏩", "▶"):
             continue
         avant = len(erreurs)
         try:
-            bouton = page.locator(f'button[aria-label="{libelle}"]').first
-            boite = await bouton.bounding_box()
-            if not boite:
-                continue
-            if boite["width"] < 44 or boite["height"] < 44:
-                problemes.append(f"{nom} : bouton « {libelle} » trop petit ({boite['width']:.0f}x{boite['height']:.0f} px, minimum 44)")
-            await page.mouse.click(boite["x"] + boite["width"] / 2, boite["y"] + boite["height"] / 2)
+            if b["w"] < 44 or b["h"] < 44:
+                problemes.append(f"{nom} : bouton « {libelle} » trop petit ({b['w']:.0f}x{b['h']:.0f} px, minimum 44)")
+            await page.mouse.click(b["x"] + b["w"] / 2, b["y"] + b["h"] / 2)
             await page.wait_for_timeout(350)
-            if largeur == 360:
+            panneau_ouvert = await page.locator('[data-testid="panneau"]').count()
+            tuiles_plus = await page.locator('[data-testid="tuiles-plus"]').count()
+            if panneau_ouvert or tuiles_plus:
+                ouverts += 1
+            elif b["verrou"]:
+                verrouilles += 1
+            elif largeur == 360:
                 propre = "".join(c if c.isalnum() else "_" for c in libelle)[:30]
                 await page.screenshot(path=f"{SORTIE}/{nom}_bouton_{propre}.png")
             await fermer_panneaux(page)
-            ouverts += 1
         except Exception as e:
             problemes.append(f"{nom} : bouton « {libelle} » : {str(e)[:120]}")
         if len(erreurs) > avant:
             problemes.append(f"{nom} : erreur apres le bouton « {libelle} » : {erreurs[-1]}")
     if erreurs:
         problemes.append(f"{nom} : {len(erreurs)} erreur(s) JavaScript, ex. : {erreurs[0]}")
-    print(f"[{nom}] ecran {dims['sw']}x{dims['sh']} | icones {len(images) - len(cassees)}/{len(images)} | boutons testes {ouverts} | erreurs JS {len(erreurs)}")
+    print(f"[{nom}] ecran {dims['sw']}x{dims['sh']} | icones {len(images) - len(cassees)}/{len(images)} | boutons testes {ouverts + verrouilles} (ouverts {ouverts}, verrouilles {verrouilles}) | erreurs JS {len(erreurs)}")
     await page.close()
 
 
@@ -150,7 +183,7 @@ def port_occupe():
 
 def liberer_port():
     """Tue tout processus encore écouteur sur le port (vite preview enfant
-    peut survivre à `terminate()` du lanceur npx). Ne lance pas d'exception."""
+    peut survivre a `terminate()` du lanceur npx). Ne lance pas d'exception."""
     import shutil
     import signal
     # fuser -k libère le port en envoyant SIGKILL aux processus l'occupant.
@@ -241,7 +274,7 @@ async def principal():
             print(f"[ECHEC] {p}")
         print(f"\n{len(problemes)} probleme(s) : corrige, puis relance. Ne dis PAS « fait ».")
         return 1
-    print("[OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.")
+    print("[OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent ou affichent leur verrou.")
     return 0
 
 

@@ -574,9 +574,6 @@ export function nextTurn(
       raison: "choix_fin_mandat_requis",
     };
   }
-  // Un renversement parlementaire ne vaut que pour le mois qui vient d'être joué.
-  // On réinitialise une copie avant de calculer le mois suivant : l'état fourni reste immuable.
-  etat = { ...etat, renverseParlement: false };
   const gen = aleatoire ?? creerGenerateur(etat.seed + etat.tour);
   const pays = etat.pays;
   const economie = economieDe(pays);
@@ -1141,20 +1138,7 @@ export function nextTurn(
       messages: messagesRapport,
     },
   };
-  const resultat = appliquerEtape13(
-    etat,
-    resultatBase.etat,
-    resultatBase.rapport,
-  );
-  return {
-    ...resultat,
-    etat: {
-      ...resultat.etat,
-      croissanceCumulee:
-        (etat.croissanceCumulee ?? 0) + resultat.etat.statistiques.croissance,
-      moisJoues: (etat.moisJoues ?? etat.tour) + 1,
-    },
-  };
+  return appliquerEtape13(etat, resultatBase.etat, resultatBase.rapport);
 }
 
 /**

@@ -6,6 +6,7 @@ import '../../i18n/i18n'; // initialise les traductions pour les tests
 import EcranPrincipal from '../EcranPrincipal';
 import { BOUTONS, compteBoutons } from '../../ui/disposition';
 import { useJeuStore } from '../../store/gameStore';
+import { useParametresStore } from '../../store/settingsStore';
 import { paysParId } from '../../data/countries';
 import type { President } from '../../engine/types';
 
@@ -27,6 +28,7 @@ function demarrer() {
 beforeEach(async () => {
   localStorage.clear();
   useJeuStore.getState().quitterPartie();
+  useParametresStore.getState().marquerTutorielVu(); // le tutoriel ne doit pas masquer l'écran (§7C).
   await i18n.changeLanguage('fr');
   demarrer();
 });
@@ -43,7 +45,7 @@ function ouvrir(nom: string) {
   fireEvent.click(screen.getByRole('button', { name: new RegExp(nom) }));
 }
 
-describe("Écran principal (corrections série 3, disposition V4)", () => {
+describe("Écran principal (corrections série 3, disposition V5)", () => {
   it("ouvre le panneau Dossiers avec le bouton « Discours à la nation » visible", () => {
     render(<EcranPrincipal />);
     // Au démarrage, le briefing est ouvert ; on ferme d'abord.
@@ -69,42 +71,49 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
 
   it("les panneaux Économie, Société, Trésor, Capital, Popularité s'ouvrent avec leur titre", () => {
     render(<EcranPrincipal />);
-    ouvrir('Économie');
-    expect(screen.getAllByText('Économie').length).toBeGreaterThan(0);
-
-    ouvrir('Société');
-    expect(screen.getAllByText('Société').length).toBeGreaterThan(0);
-
-    ouvrir('Trésor');
-    expect(screen.getAllByText('Trésor').length).toBeGreaterThan(0);
-
+    // Capital : pastille du haut (haut-capital).
     ouvrir('Capital');
     expect(screen.getByText('Capital politique')).toBeInTheDocument();
 
+    // Trésor : tuile stat.
+    ouvrir('Trésor');
+    expect(screen.getAllByText('Trésor').length).toBeGreaterThan(0);
+
+    // Popularité : tuile stat → panneau Sondage.
     ouvrir('Popularité');
     expect(screen.getByText('Sondage')).toBeInTheDocument();
+
+    // Stabilité : tuile stat → panneau Société.
+    ouvrir('Stabilité');
+    expect(screen.getAllByText('Société').length).toBeGreaterThan(0);
+
+    // Croissance : tuile stat → panneau Économie.
+    ouvrir('Croissance');
+    expect(screen.getAllByText('Économie').length).toBeGreaterThan(0);
   });
 
   it("le bouton Budget actif ouvre le panneau Budget", () => {
     render(<EcranPrincipal />);
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
-    fireEvent.click(screen.getByRole('button', { name: /Budget/ }));
+    const boutonsBudget = screen.getAllByRole('button', { name: /Budget/ });
+    fireEvent.click(boutonsBudget[0]);
     expect(screen.getByTestId('panneau')).toBeInTheDocument();
     expect(screen.getAllByText(/Recettes|Dépenses/).length).toBeGreaterThan(0);
   });
 
-  it("la barre Santé verrouillée affiche « Pas encore disponible » et pas de chiffre", () => {
+  it("la tuile Santé verrouillée dans « Plus » n'affiche pas le chiffre réel", () => {
     render(<EcranPrincipal />);
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
-    // La barre du haut (première occurrence : la barre Santé) est verrouillée.
-    const barresSante = screen.getAllByRole('button', { name: 'Santé' });
-    fireEvent.click(barresSante[0]);
-    expect(screen.getByText('Pas encore disponible')).toBeInTheDocument();
-    // La vraie santé du pays ne doit pas être affichée dans la barre verrouillée.
+    // On ouvre le panneau « Plus » (grille de 13 tuiles).
+    fireEvent.click(screen.getByRole('button', { name: /Plus/ }));
+    const tuileSante = screen.getByTestId('tuile-plus_sante');
+    // La tuile est verrouillée (classe verrou) et n'ouvre aucun panneau.
+    expect(tuileSante.className).toContain('verrou');
+    // La vraie santé du pays ne doit pas être affichée dans la tuile verrouillée.
     const sante = useJeuStore.getState().partie!.statistiques.sante;
-    expect(barresSante[0].textContent).not.toContain(String(sante));
+    expect(tuileSante.textContent).not.toContain(String(sante));
   });
 
   it("le briefing est ouvert au démarrage de la partie", () => {
@@ -163,14 +172,23 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
     expect(await screen.findByText('Briefing du chef de cabinet')).toBeInTheDocument();
   });
 
-  it("le rendu contient exactement les 19 boutons de disposition.ts", () => {
-    expect(compteBoutons()).toBe(19);
-    expect(BOUTONS).toHaveLength(19);
+  it("le rendu contient exactement les 31 boutons de disposition.ts", () => {
+    expect(compteBoutons()).toBe(31);
+    expect(BOUTONS).toHaveLength(31);
     render(<EcranPrincipal />);
-    // Chaque libellé de bouton (traduit) est présent dans le rendu (nombre d'éléments).
+    // Chaque libellé de bouton (traduit) est présent dans le rendu.
+    // Les boutons de la zone « plus » apparaissent quand le panneau « Plus » est ouvert ;
+    // les boutons de la zone « ville » (Palais/Marché) sont des étiquettes.
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    fireEvent.click(screen.getByRole('button', { name: /Plus/ }));
     for (const b of BOUTONS) {
       const libelle = i18n.t(b.libelle, { lng: 'fr' });
-      expect(screen.getAllByRole('button', { name: new RegExp(libelle) }).length, `bouton « ${b.id} »`).toBeGreaterThan(0);
+      // Comparaison insensible à la casse (ex. « Événement » apparaît dans
+      // « Aucun événement ce mois-ci »).
+      expect(
+        document.body.textContent?.toLowerCase(),
+        `bouton « ${b.id} » (${libelle})`,
+      ).toContain(libelle.toLowerCase());
     }
   });
 
@@ -192,7 +210,7 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
     expect(container.textContent).not.toContain(String(useJeuStore.getState().partie!.statistiques.popularite));
   });
 
-  // --- Point B : disposition V4 (tests de structure) -------------------
+  // --- Point B : disposition V5 (tests de structure) --------------------
 
   it("point B1 : la racine est h-dvh et overflow-hidden", () => {
     render(<EcranPrincipal />);
@@ -213,41 +231,53 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
     }
   });
 
-  it("point B2 : la zone du milieu contient 3 enfants et l'Avatar est au centre", () => {
+  it("point B2 : les 4 tuiles stat (zone tuiles) sont rendues avec leur bulle « i »", () => {
     render(<EcranPrincipal />);
-    const zone = screen.getByTestId('zone-milieu');
-    expect(zone.children).toHaveLength(3); // gauche, centre, droite
-
-    const centre = screen.getByTestId('centre');
-    const avatar = screen.getByTestId('avatar-president');
-    expect(centre.contains(avatar)).toBe(true);
+    const zone = screen.getByTestId('ecran');
+    // Les 4 tuiles de statistique de la zone « tuiles » sont dans la racine.
+    const tuiles = zone.querySelectorAll('button.stat');
+    expect(tuiles.length).toBeGreaterThanOrEqual(4);
+    // Chaque tuile stat porte une bulle d'information (§7B).
+    for (const bulle of ['bulle-tuile-tresor', 'bulle-tuile-popularite', 'bulle-tuile-stabilite', 'bulle-tuile-croissance']) {
+      expect(screen.getByTestId(bulle)).toBeInTheDocument();
+    }
   });
 
-  it("point B3 : la bande ne contient pas l'Avatar du président", () => {
+  it("point B3 : le bandeau mission ne contient pas l'Avatar du président", () => {
     render(<EcranPrincipal />);
-    const bande = screen.getByTestId('bande');
-    const avatar = screen.getByTestId('avatar-president');
-    expect(bande.contains(avatar)).toBe(false);
+    const bandeau = screen.getByTestId('bandeau-mission');
+    // L'avatar du président est dans la zone « haut », pas dans le bandeau mission.
+    expect(bandeau.querySelector('img')).toBeNull();
+    // Le bandeau montre le but du dirigeant (mission.texte : « Ton but … »).
+    expect(bandeau.textContent).toMatch(/ton but/i);
   });
 
-  it('point 3 : la classe de zone-milieu utilise fr (pas %)', () => {
-    // Point 3 : grid-cols-[22%_56%_22%] + gap = 100 % + 12 px dépassait la
-    // largeur. On utilise minmax(0, …fr) pour que les colonnes tiennent.
+  it('point 3 : la zone « tuiles » est en grille sans pourcentage fixe', () => {
+    // Point 3 (adaptée V5) : la zone des tuiles stat utilise un flex-wrap
+    // (pas de grid-cols en pourcentages qui dépassait la largeur).
     render(<EcranPrincipal />);
-    const zone = screen.getByTestId('zone-milieu');
-    const classe = zone.className;
-    expect(classe).toContain('minmax(0,22fr)');
-    expect(classe).toContain('minmax(0,56fr)');
-    expect(classe).not.toContain('22%_56%_22%');
+    const zone = document.querySelector('.stats')!;
+    expect(zone).not.toBeNull();
+    expect(zone.className).not.toContain('22%_56%_22%');
   });
 
   // --- Point D : les tests voient tous les panneaux ---------------------
 
   it("point D1 : aucun texte de clé brute dans chaque panneau ouvert", () => {
     render(<EcranPrincipal />);
-    const panneaux = ['Trésor', 'Économie', 'Société', 'Popularité', 'Capital', 'Dossiers', 'Date', 'Réglages'];
-    for (const nom of panneaux) {
-      ouvrir(nom);
+    // Panneaux ouverts via les boutons V5 correspondants.
+    const panneaux: Array<[string, string]> = [
+      ['Trésor', 'Trésor'],
+      ['Économie', 'Croissance'],
+      ['Société', 'Stabilité'],
+      ['Popularité', 'Popularité'],
+      ['Capital', 'Capital'],
+      ['Dossiers', 'Dossiers'],
+      ['Budget', 'Budget de l\'année'],
+      ['Réglages', 'Réglages'],
+    ];
+    for (const [nom, libelle] of panneaux) {
+      ouvrir(libelle);
       // Aucun texte qui ressemble à une clé (ex. « indicateurs.corruption »).
       expect(
         document.body.textContent,
@@ -258,9 +288,18 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
 
   it("point D2 : aucun point décimal dans chaque panneau ouvert (au plus 2 décimales)", () => {
     render(<EcranPrincipal />);
-    const panneaux = ['Trésor', 'Économie', 'Société', 'Popularité', 'Capital', 'Dossiers', 'Date', 'Réglages'];
-    for (const nom of panneaux) {
-      ouvrir(nom);
+    const panneaux: Array<[string, string]> = [
+      ['Trésor', 'Trésor'],
+      ['Économie', 'Croissance'],
+      ['Société', 'Stabilité'],
+      ['Popularité', 'Popularité'],
+      ['Capital', 'Capital'],
+      ['Dossiers', 'Dossiers'],
+      ['Budget', 'Budget de l\'année'],
+      ['Réglages', 'Réglages'],
+    ];
+    for (const [nom, libelle] of panneaux) {
+      ouvrir(libelle);
       expect(
         document.body.textContent,
         `point décimal visible dans le panneau « ${nom} »`,

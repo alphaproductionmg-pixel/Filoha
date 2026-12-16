@@ -24,7 +24,7 @@ export default function BarrePopularite({ sondage, actif = false, onClick }: Pro
   const { t } = useTranslation();
   const { valeur, marge } = sondage;
   const largeur = `${Math.max(0, Math.min(100, valeur))}%`;
-  const couleur = valeur >= 60 ? 'bg-up' : valeur >= 40 ? 'bg-gold' : 'bg-down';
+  const couleur = valeur >= 60 ? 'bg-up' : valeur >= 40 ? 'bg-or' : 'bg-down';
 
   return (
     <button
@@ -34,15 +34,15 @@ export default function BarrePopularite({ sondage, actif = false, onClick }: Pro
       aria-label={t('barre.popularite')}
       className={`flex w-full flex-col gap-1 rounded-xl border p-2 text-left transition ${
         actif
-          ? 'border-gold-clair bg-card shadow-lg shadow-black/30'
-          : 'border-gold/40 bg-card shadow-lg shadow-black/30 hover:border-gold'
+          ? 'border-or-clair bg-creme shadow-lg shadow-black/30'
+          : 'border-or/40 bg-creme shadow-lg shadow-black/30 hover:border-or'
       }`}
     >
       <div className="flex items-center justify-between gap-1">
         <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-300">
           <IconeImage nom={iconeBouton('barre_popularite')} taille={18} />
         </span>
-        <span className="whitespace-nowrap font-titre text-[12px] font-bold text-light">
+        <span className="whitespace-nowrap font-titre text-[12px] font-bold text-encre">
           {Math.round(valeur)}
           <span className="ml-1 text-[10px] font-normal text-slate-400">
             ±{Math.round(marge)}
