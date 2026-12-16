@@ -8,6 +8,7 @@ import { initialiserSociete } from "../societe";
 import { soutienParlementDepart } from "../parlement";
 import { calendrierInitial } from "../../data/elections";
 import { ageInitial } from "../vie";
+import { creerGenerateur, melangerSeed } from "../random";
 import type { GameState, President } from "../types";
 
 /** Président fictif pour les tests du moteur. */
@@ -30,11 +31,12 @@ export function etatPour(
   const { statistiques, politiqueFiscale, reperes } = initialiserPartie(pays);
   // Étape 08 : 16 ministres neutres au départ (règle d'or 1). L'audit
   // non-régression se compare à une partie avec ces ministres neutres.
-  const ministres = genererGouvernementNeutre(NOMS, pays.id, statistiques, 42);
+  const ministresComplets = genererGouvernementNeutre(NOMS, pays.id, statistiques, 42);
+  const ministres = Object.fromEntries(Object.entries(ministresComplets).map(([id, ministre]) => [id, Object.fromEntries(Object.entries(ministre).filter(([, valeur]) => valeur !== undefined))])) as typeof ministresComplets;
   const etat: GameState = {
     version: 1,
     pays,
-    president: { ...PRESIDENT_TEST, age: ageInitial(idPays) },
+    president: { ...PRESIDENT_TEST, age: ageInitial(idPays), ...(idPays === "NGA" ? { groupe: ["haoussa", "yoruba", "igbo"][creerGenerateur(melangerSeed(42, "dauphin")).entier(0, 2)] } : {}) },
     electionsActives: false,
     ageActif: false,
     calendrierElections: calendrierInitial(idPays),
@@ -77,6 +79,11 @@ export function etatPour(
     ministres,
     candidatsEnCours: {},
     ...modifications,
+    dauphinActif: modifications.dauphinActif ?? false,
+    vivier: modifications.vivier ?? [],
+    exigences: modifications.exigences ?? [],
+    pacte: modifications.pacte ?? [],
+    anciensDirigeants: modifications.anciensDirigeants ?? [],
   };
   if (
     modifications.parlement &&

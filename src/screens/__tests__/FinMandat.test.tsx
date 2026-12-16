@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import "../../i18n/i18n";
 import { i18n } from "../../i18n/i18n";
@@ -31,37 +31,20 @@ function ministre(nomComplet: string, competence: number): Ministre {
 }
 
 describe("Fin de mandat — succession par un ministre", () => {
-  it("liste les vrais ministres par compétence et transmet le choix à l'action", () => {
+  it("conserve les quatre choix de fin de mandat et ouvre Succession uniquement via le soutien", () => {
     const partie = etatPour("FRA", {
       finMandatEnAttente: true,
-      ministres: {
-        sante: ministre("Aina Randria", 6),
-        finances: ministre("Miora Rakoto", 9),
-      },
+      dauphinActif: true,
+      ministres: { sante: ministre("Aina Randria", 6) },
     });
-    const choisirFinMandat = vi.fn().mockReturnValue({
-      ok: true,
-      raison: "",
-      gagne: true,
-    });
-    useJeuStore.setState({ partie, choisirFinMandat });
-
+    useJeuStore.setState({ partie });
     render(<FinMandat onContinuer={() => undefined} />);
-
-    const select = screen.getByRole("combobox");
-    const options = within(select).getAllByRole("option");
-    expect(options.map((option) => option.textContent)).toEqual([
-      "Miora Rakoto · 9/10",
-      "Aina Randria · 6/10",
-    ]);
-
-    fireEvent.change(select, { target: { value: "Aina Randria" } });
+    expect(screen.getByText("Partir dignement")).toBeInTheDocument();
+    expect(screen.getByText("Soutenir un dauphin")).toBeInTheDocument();
+    expect(screen.getByText("Changer la Constitution")).toBeInTheDocument();
+    expect(screen.getByText("Refuser de partir")).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Choisir" })[1]);
-
-    expect(choisirFinMandat).toHaveBeenCalledWith("soutenir_dauphin", {
-      competenceDauphin: 6,
-      nomDauphin: "Aina Randria",
-    });
+    expect(screen.getByText("Vivier, préparation, validation et pacte de transition")).toBeInTheDocument();
   });
 
   it("utilise le dauphin générique uniquement quand aucun ministre n'existe", () => {

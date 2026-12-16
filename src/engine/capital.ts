@@ -64,9 +64,10 @@ export function appliquerGainCapital(
   stats: Statistiques,
   niveauDeJeu: NiveauDeJeu,
   moisDepuisDebutMandat: number,
+  bonusLuneDeMielMultiplicateur = 1,
 ): number {
   const gain = gainCapitalMensuel(stats) * CAPITAL_MULTIPLICATEUR_NIVEAU[niveauDeJeu];
-  const total = capital + gain + bonusLuneDeMiel(moisDepuisDebutMandat);
+  const total = capital + gain + bonusLuneDeMiel(moisDepuisDebutMandat) * bonusLuneDeMielMultiplicateur;
   return borne(total, 0, CAPITAL_MAX);
 }
 
@@ -122,7 +123,7 @@ export function depenserCapital(
   coutPersonnalise?: number,
 ): ResultatDepense {
   // Action non couverte (fonction inexistante ou non encore implémentée).
-  if (!(action in COUTS_ACTIONS)) {
+  if (!(action in COUTS_ACTIONS) && coutPersonnalise === undefined) {
     return { accepte: false, raison: 'erreur_action_inconnue', capital: etat.capitalPolitique };
   }
   const coutBase = coutPersonnalise ?? COUTS_ACTIONS[action];

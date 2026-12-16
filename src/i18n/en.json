@@ -661,7 +661,23 @@
       "refuser": "Refuse to leave",
       "refuser_effet": "Cost: none · {{risque}}% risk · Freedom −10, tension +30",
       "choisir": "Choose",
-      "erreur": "Action unavailable: {{raison}}"
+      "erreur": "Action unavailable: {{raison}}",
+      "erreurs": {
+        "capital_insuffisant": "Not enough political capital.",
+        "conditions_de_validation_non_remplies": "No candidate met the requirements; the party rival proceeds to the vote.",
+        "dauphin_perd": "The successor lost the election.",
+        "election_gagnee": "The successor won the election.",
+        "negociation_reussie": "Negotiations succeeded: part of the request is accepted.",
+        "negociation_echouee": "Negotiations failed: the request is refused.",
+        "rival_du_parti_elu": "The party rival was elected; the term ends.",
+        "mort_au_pouvoir": "Succession failed after the leader’s death.",
+        "dauphin_non_choisi": "Choose a successor first.",
+        "dauphin_inconnu": "This candidate is no longer available.",
+        "action_dauphin_deja_faite": "An action has already been taken this month.",
+        "transition_indisponible": "No transition decision is available.",
+        "rival_inconnu": "This rival is no longer available.",
+        "rival_du_parti_perd": "The party rival lost the vote; the game is over."
+      }
     },
     "finPartie": {
       "titre": "Game over",

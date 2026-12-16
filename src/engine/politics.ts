@@ -170,6 +170,7 @@ export function majPolitique(
   // capacité de l'État : non-régression parfaite (règle d'or 1).
   capaciteEtat = 100,
   efficacitesParPoste?: Partial<Record<ClePoste, number>>,
+  multiplicateurLuneDeMiel = 1,
 ): void {
   // Écarts équivalents PAR POSTE (points de PIB) pour les effets nouveaux
   // (défense, social). Si toutes les lignes bougent du même %, ils valent
@@ -246,6 +247,7 @@ export function majPolitique(
   // parlement s'use moins vite qu'un président direct — ZAF, étape 03C).
   const luneDeMiel =
     HONEYMOON_DEPART *
+    multiplicateurLuneDeMiel *
     Math.exp(-moisDepuisDebutMandat / HONEYMOON_DECROISSANCE_MOIS);
   const facteurUsure =
     1 - ((mentalite.confiance_institutions - 50) / 100) * USURE_EFFET_CONFIANCE;

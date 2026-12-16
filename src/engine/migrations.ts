@@ -15,6 +15,7 @@ import {
   type ElectionCalendrier,
 } from "../data/elections";
 import { ageInitial } from "./vie";
+import { creerGenerateur, melangerSeed } from "./random";
 import { HABITUDES_PAR_DEFAUT, VIE_DIRIGEANT_PAR_DEFAUT, santeInitiale } from "./sante";
 import type { GameState, ModeDepart, RapportMensuel } from "./types";
 
@@ -209,11 +210,16 @@ export function migrerEtat(objet: unknown): ResultatMigration {
           )
         : calendrierSource;
 
+    const presidentMigre = { ...source.president } as unknown as GameState["president"];
+    if (pays.id === "NGA" && !presidentMigre.groupe) {
+      const groupe = ["haoussa", "yoruba", "igbo"] as const;
+      presidentMigre.groupe = groupe[creerGenerateur(melangerSeed(Number(source.seed), "dauphin")).entier(0, groupe.length - 1)];
+    }
     const etatBase = {
       ...source,
       version: VERSION_ETAT,
       pays,
-      president: source.president,
+      president: presidentMigre,
       date: source.date,
       modeDepart,
       statistiques,
@@ -304,6 +310,16 @@ export function migrerEtat(objet: unknown): ResultatMigration {
     } else if (typeof source.vieDetailleeActive === "boolean") {
       etat.vieDetailleeActive = false;
     }
+    // Migration étape 13B partie 2 : v14 et antérieures activent le système
+    // complet, avec vivier vide (généré seulement à la première ouverture).
+    etat.dauphinActif = typeof source.dauphinActif === "boolean" ? source.dauphinActif : version < 15;
+    etat.vivier = Array.isArray(source.vivier) ? source.vivier as unknown as GameState["vivier"] : [];
+    etat.exigences = Array.isArray(source.exigences) ? source.exigences as unknown as GameState["exigences"] : [];
+    etat.pacte = Array.isArray(source.pacte) ? source.pacte as unknown as GameState["pacte"] : [];
+    etat.anciensDirigeants = Array.isArray(source.anciensDirigeants) ? source.anciensDirigeants as unknown as GameState["anciensDirigeants"] : [];
+    if (version < VERSION_ETAT && source.dauphin === undefined) etat.dauphin = undefined;
+    if (version < VERSION_ETAT && source.dauphinPhase === undefined) etat.dauphinPhase = undefined;
+
     if (version < VERSION_ETAT) {
       const social = initialiserSociete(etat);
       etat.groupes = estObjet(source.groupes)

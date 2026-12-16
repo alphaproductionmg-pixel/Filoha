@@ -8,18 +8,21 @@ import {
 } from "../engine/fin_mandat";
 import { useJeuStore } from "../store/gameStore";
 import type { ChoixFinMandat } from "../engine/fin_mandat";
+import Succession from "./Succession";
 
 export default function FinMandat({
   onContinuer,
 }: {
   onContinuer: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const partie = useJeuStore((state) => state.partie);
   const choisir = useJeuStore((state) => state.choisirFinMandat);
   const [erreur, setErreur] = useState("");
   const [nomDauphin, setNomDauphin] = useState("");
+  const [ouvrirSuccession, setOuvrirSuccession] = useState(false);
   if (!partie) return null;
+  if (ouvrirSuccession) return <section className="flex min-h-dvh w-full items-start justify-center overflow-y-auto bg-night px-4 py-6"><div className="w-full max-w-lg"><Succession langue={i18n.language} onFermer={() => { const courant = useJeuStore.getState().partie; if (courant?.dauphin) { const result = choisir("soutenir_dauphin"); if (result.ok) { onContinuer(); return; } setErreur(result.raison); } setOuvrirSuccession(false); }} /></div></section>;
   const coutConstitution = partie.pays.id === "CHN" ? 30 : 50;
   const chance = chanceChangementConstitution(partie) * 100;
   const risque = risqueRefusDePartir(partie) * 100;
@@ -120,6 +123,8 @@ export default function FinMandat({
                 partie.capitalPolitique < coutConstitution
               }
               onClick={() => {
+                if (carte.choix === "soutenir_dauphin" && partie.dauphinActif) { setOuvrirSuccession(true); return; }
+                if (carte.choix === "soutenir_dauphin" && !partie.dauphin) { setOuvrirSuccession(true); return; }
                 const dauphin =
                   dauphins.find((item) => item.nom === nomDauphin) ??
                   dauphins[0];
@@ -132,7 +137,7 @@ export default function FinMandat({
         ))}
         {erreur && (
           <p role="alert" className="text-center text-sm text-down">
-            {t(`actions.${erreur}`, {
+            {t(`etape13.finMandat.erreurs.${erreur}`, {
               defaultValue: t("etape13.finMandat.erreur", { raison: erreur }),
             })}
           </p>
