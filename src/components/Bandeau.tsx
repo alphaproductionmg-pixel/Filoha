@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Country, Langue, President, Regime } from '../engine/types';
+import { calculerMoisMandat, type ResultatElection } from '../engine/elections';
 import IconeImage from './IconeImage';
 import { iconeBouton } from '../ui/icones';
 import Flag from './Flag';
@@ -11,6 +12,9 @@ interface ProprietesBandeau {
     president: President;
     pays: Country;
     date: { mois: number; annee: number };
+    tour?: number;
+    mandatsEffectues?: number;
+    resultatsElections?: ResultatElection[];
   };
   /** Durée du mandat en années (0 = pas d'élections). */
   dureeMandat: number;
@@ -42,8 +46,13 @@ export default function Bandeau({
   const mandat =
     dureeMandat > 0
       ? t('bande.mandat', {
-          numero: 1,
-          mois: partie.date.mois,
+          numero: partie.mandatsEffectues ?? 1,
+          mois: calculerMoisMandat(
+            partie.date,
+            partie.pays.id,
+            partie.tour ?? 0,
+            partie.resultatsElections,
+          ),
           total: dureeMandat * 12,
         })
       : t(`regimes.${regime}`);
