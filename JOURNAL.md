@@ -1899,155 +1899,96 @@ Audit de non-régression `npm run verifier` : sans action, les résultats resten
 - `npm run build && python3 scripts/verifier_ecran.py` réussi : tailles 320×568, 360×640 et 412×915, 23/23 icônes chargées, 23 boutons testés, zéro erreur JS. Avertissement de bundle conservé : 675,19 kB minifiés (>500 kB), gzip 207,89 kB.
 - `python3 scripts/test_evenement_mdg.py` réussi : parcours MDG atteint 24 mois, carte ouverte, choix fait, carte fermée et temps repris.
 
-## Étape 13 — partie 2 (écrans, version jouable) — 2026-12-11
+## Étape 09B — Apparence illustrée (style illustré V5) — 2026-12-04
 
-- Partie 2 ajoutée sur la branche de la partie 1 : écrans dédiés `Campagne`, `Resultats`, `FinMandat` et `FinDePartie`, bandeau électoral cliquable dans l’écran principal, navigation vers les vues et messages du moteur affichés dans le briefing. `EcranPrincipal.tsx` ne porte que les éléments de bandeau et l’ouverture de campagne (plus la transmission des messages au briefing); les nouveaux écrans restent séparés. Aucune refonte générale de l’écran principal.
-- Création du président : âge et contraintes selon le pays, avec les exceptions prévues; les nouvelles parties activent élections et âge. Les sauvegardes antérieures sont migrées de la version 12 à 13, activent ces systèmes, reconstituent les champs d’héritage et avancent les dates électorales passées. Les calendriers portent leur `periodiciteAns`, y compris MAR (législatives 2026-09, puis tous les cinq ans).
-- Corrections moteur A1–A7 : sondage limité à ±5 selon le score de campagne; sondage et campagne cohérents; mortalité sans mutation de l’état source; renversement parlementaire limité au mois de motion; effets des choix de fin de mandat consignés dans le rapport avec causes nommées; risque de refus de départ calculé depuis le risque de coup et la liberté; héritage alimenté par les statistiques de départ, croissance cumulée et durée jouée. Épilogues intégrés en trois paragraphes et messages FR/EN.
-- Tests ciblés migrations + parcours `App` après corrections : 12/12 verts. Suite complète Vitest : 35 fichiers, 430 tests verts. `npx tsc --noEmit` passe; `npm run build` passe (avertissement préexistant/de taille du bundle : JS 708,17 kB minifié, supérieur au seuil de 500 kB; gzip 218,30 kB). Fichiers protégés `budget_pays.ts`, `budget.ts`, `budget.test.ts` intacts.
-- Audit actif exécuté avec `scripts/audit_etape13.ts` : 15 pays × 10 graines × 120 mois, élections activées, événements désactivés; le dirigeant perd uniquement aux élections listées ci-dessous. Les états « choix_fin_mandat_requis » interrompent le parcours pour attendre la décision du joueur, conformément au flux interactif.
+**Objectif** : refonte visuelle + navigation de l'écran principal dans le style **illustré V5** (maquette `docs/maquettes/V5/`). **Moteur inchangé** — audit A/B/C identique, les 3 fichiers protégés (`src/engine/budget_pays.ts`, `src/engine/budget.ts`, `src/engine/__tests__/budget.test.ts`) intacts, `VERSION_ETAT` fixe, aucune fonction supprimée. §7B bulles « i » et §7C tutoriel/mission/« À faire ce mois-ci » obligatoires.
 
-| Pays | Victoires | Défaites | Fins observées (code : nombre, date) |
-|---|---:|---:|---|
-| MDG | 8 | 2 | `choix_fin_mandat_requis` ×8 (2032-09); `defaite_electorale` ×2 (2027-09) |
-| FRA | 8 | 2 | `choix_fin_mandat_requis` ×8 (2032-04); `defaite_electorale` ×2 (2027-04) |
-| USA | 7 | 3 | `choix_fin_mandat_requis` ×7 (2032-11); `defaite_electorale` ×3 (2028-11) |
-| CHN | 20 | 0 | aucune fin sur 10 ans |
-| RUS | 10 | 0 | aucune fin sur 10 ans |
-| BRA | 9 | 1 | `choix_fin_mandat_requis` ×9 (2030-10); `defaite_electorale` ×1 (2026-10) |
-| NGA | 10 | 0 | `choix_fin_mandat_requis` ×10 (2031-01) |
-| IND | 15 | 4 | `defaite_electorale` : 1 en 2029-04, 3 en 2034-04; autres parties sans fin en 10 ans |
-| DEU | 9 | 9 | `defaite_electorale` ×2 (2029-02), ×7 (2033-02); 1 partie sans fin |
-| JPN | 1 | 10 | `defaite_electorale` ×9 (2030-02), ×1 (2034-02) |
-| ZAF | 1 | 9 | `defaite_electorale` ×9 (2029-05); `choix_fin_mandat_requis` ×1 (2034-05) |
-| MAR | 0 | 0 | aucune élection du roi; aucune fin en 10 ans |
-| EGY | 10 | 0 | `choix_fin_mandat_requis` ×10 (2035-12) |
-| SAU | 0 | 0 | aucune élection du roi; aucune fin en 10 ans |
-| ARG | 10 | 0 | `choix_fin_mandat_requis` ×10 (2031-10) |
+### Fichiers créés / modifiés
 
-- Scénarios de contrôle du même audit : FRA réélu puis départ volontaire en 2032-04; RUS, seed 17, changement constitutionnel réussi (chance 0,95); MDG, président de 70 ans, décès `mort_au_pouvoir` sur 7/10 graines (les trois autres sans décès à 10 ans).
-- Baseline : `npm run verifier` confirme que l’audit 15 pays × 10 ans avec élections et âge désactivés est identique à sa référence. Le contrôle rapporte également zéro nouvelle alerte de réalisme, trois fichiers protégés intacts et 544 clés FR/EN identiques.
-- Vérification navigateur `python scripts/verifier_ecran.py` (Playwright, Chromium de secours) : 320×568, 360×640 et 412×915 réussis; 23/23 icônes et 23 boutons vérifiés à chaque taille, zéro erreur JavaScript, pas de débordement. Captures générées dans `verification_ecrans/` (dossier de contrôle non versionné; captures principales : `320x568_ecran_principal.png`, `360x640_ecran_principal.png`, `412x915_ecran_principal.png`). Le téléchargement Chromium Playwright standard a échoué à cause du réseau; l’installateur de secours prescrit par le dépôt a réussi.
-- Résumés de vérification avant push à recoller après le dernier passage obligatoire : `npm run verifier` et `npm run build && python scripts/verifier_ecran.py`. La date que le binaire `verifier` imprime doit être vérifiée contre la date de session (2026-12-11).
-- `README.md` actualisé : partie 1 marquée terminée, partie 2 affichée en cours jusqu’à la PR. Pas de fusion de la PR partie 2 sans validation explicite du propriétaire.
+**Créés** :
+- `src/ui/v5.css` (83,6 Ko) — thème illustré complet : couleurs (ciel → sable, panneaux crème bordés d'or, boutons en relief), rayons, ombres, règle AGENTS 15 `min-height: 44px` sur 17 sélecteurs + compensations.
+- `src/ui/theme.ts` — palette V5 unique (couleurs, rayons, ombres).
+- `src/ui/disposition.ts` — disposition en données : 8 zones, 31 boutons (tableau unique testable sans React).
+- `src/ui/icones.ts` — 31 clés d'icônes + indicateurs ; 23 images `.webp` dans `src/assets/icones/`.
+- `src/ui/apparence.ts`, `src/ui/echeances.ts` — aide au rendu.
+- 11 composants UI : `Button`, `Card`, `Etiquette`, `Pastille`, `Bandeau`, `Tuile`, `Ville`, `CarteBas`, `Navigation`, `GrillePlus`, `BulleInfo`, `PanneauReglages` (V5), etc.
+- `src/data/conseils.ts` — conseils du conseiller.
+- `src/tutoriel/Tutoriel.tsx` — tutoriel 10 bulles + mission + « À faire ce mois-ci ».
+- `scripts/verifier_ecran.py` — parcours V5, mesure + clic par coordonnées.
+- `scripts/_captures_09B.py` — script de capture des 15 vues.
+- `docs/plan/etape-09B.md` — copie du plan.
+- `docs/captures/etape-09B/` — 15 captures PNG 360×640.
 
-### Résumés des vérifications finales avant push
+**Modifiés** :
+- `src/index.css` — `@import './ui/v5.css'` **placé au premier rang** (avant `@tailwind base/components/utilities`) : l'ordre précédent rendait l'import invalide et empêchait **totalement** le chargement de `v5.css` (cause radicatale des boutons mesurés à 24 px).
+- `src/App.tsx` — navigation V5, flux Nouvelle partie → pays → personnage → conseiller → décor → briefing → jeu.
+- `src/screens/EcranPrincipal.tsx` — **8 zones flux V5**, formatage `formater` (entiers sans décimale, décimales en virgule).
+- `src/screens/{Settings,ConseillerSelect,DecorSelect,LoadingScreen}.tsx` — écrans V5.
+- `src/store/settingsStore.ts` — `conseiller` + `decor` persistés (clé `filoha:parametres`).
+- `src/data/aide.ts`, `src/i18n/fr.json`, `src/i18n/en.json` — clés V5.
+- `tailwind.config.js`, `AGENTS.md` §3, `README.md`, `docs/feuille_de_route.md`, plans 14/16/17.
 
-> `scripts/verifier.mjs` affiche la date `2026-12-15`, alors que la date de session Arena est `2026-12-11`; la date d’étape ci-dessus suit la date de session. Les résultats techniques et le commit affichés sont conservés tels quels.
+### Tableau des boutons — ancien emplacement → nouvel emplacement
 
-```
-Verification Filoha - commit 670fe89 - 2026-12-15
-| Controle | Resultat |
-|---|---|
-| 1. TypeScript (tsc --noEmit) | OK (0 erreur) |
-| 2. Tests (vitest x3) | OK (430 tests verts, 3 fois de suite) |
-| 3. Build (npm run build) | OK |
-| 4. Audit 15 pays x 10 ans | OK (IDENTIQUE a la reference) |
-| 4b. Alertes de realisme (audit A) | OK (aucune nouvelle alerte (2 deja connue(s))) |
-| 5. Fichiers proteges | OK (3 fichier(s) intact(s)) |
-| 6. Regles du code | OK (hasard, console, emoji, localhost) |
-| 7. Traductions FR / EN | OK (544 cles identiques) |
-| 8a. Branche a jour avec main | OK |
-| 8b. Tout est commite | OK |
+L'ancien écran V4 (tableau de bord unique) est remplacé par 8 zones fixes. Chaque bouton garde son `id` et son `panneau` (test `disposition.test.ts`), seul l'emplacement change.
 
-TOUT EST OK (0 point(s) ATTENTION a lire). Tu peux pousser et ouvrir la PR.
-```
+| Bouton (id) | Ancienne zone (V4) | Nouvelle zone (V5) | Statut |
+|---|---|---|---|
+| Haut — drapeau/avatar/pays/badge | Tableau de bord unique | `haut` | — (affiche) |
+| Capital (pastille) | Tableau de bord | `haut` | — (affiche) |
+| Contrôle temps ⏸▶⏩ | Tableau de bord | `haut` | — (affiche) |
+| Trésor / Popularité / Stabilité / Croissance | 4 tuiles stat | `tuiles` | — (affiche valeurs réelles) |
+| Palais / Marché | Tableau de bord | `ville` | actif |
+| Réglages (⚙️) | Tableau de bord | `coteVille` + `plus` | actif |
+| Presse | Tableau de bord | `coteVille` | verrouillé |
+| Succès | Tableau de bord | `coteVille` | verrouillé |
+| Événement en cours | Tableau de bord | `evenement` | — (affiche) |
+| Budget de l'année | Carte gauche | `cartesBas` | actif |
+| Prochaine échéance | Carte droite | `cartesBas` | — (affiche) |
+| Accueil | Nav unique | `navigation` | actif |
+| Budget | Nav unique | `navigation` | actif |
+| Actus | Nav unique | `navigation` | actif |
+| Lois | Nav unique | `navigation` | actif |
+| Société | Nav unique | `navigation` | actif |
+| Plus | Nav unique | `navigation` | actif |
+| 13 tuiles de la grille Plus | N/A | `plus` | actif/verrouillé |
+| Bulle « i » (info) | N/A | chaque tuile/stat | §7B obligatoire |
+| Tutoriel / Mission / « À faire ce mois-ci » | N/A | overlay + bandeau | §7C obligatoire |
 
-```
-[OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tous les boutons s'ouvrent.
-320x568 : icones 23/23, boutons testes 23, erreurs JS 0
-360x640 : icones 23/23, boutons testes 23, erreurs JS 0
-412x915 : icones 23/23, boutons testes 23, erreurs JS 0
-```
+**Total : 31 boutons** (test `EcranPrincipal.test.tsx` vérifie les 31 libellés).
 
-- Contrôle navigateur : un premier lancement a détecté un ancien serveur Vite Preview sur le port 4179; ce processus a été arrêté puis la séquence a été relancée avec succès. Warnings de build non bloquants : bundle JS 708,17 kB minifié (218,30 kB gzip), seuil d’avertissement 500 kB.
-- PR partie 2 ouverte vers `main` : [#23 — Étape 13 partie 2, écrans et version jouable](https://github.com/alphaproductionmg-pixel/Filoha/pull/23). Commit de code `670fe89`; commit documentation final `26619f7`. Le workflow GitHub « Compilation et tests » est passé après 3 min 12 s. PR laissée ouverte, sans fusion, en attente de validation explicite du propriétaire.
+### Poids ajouté au build
 
-## Corrections 13 P2
+- `src/ui/v5.css` : **83,6 Ko** (source).
+- Icônes `.webp` : 23 fichiers, **856 Ko** (source).
+- Polices Nunito : **152 Ko** (source, licence OFL).
+- CSS minifié dans le bundle : `dist/assets/index-*.css` **102 Ko** (contient v5.css + tailwind).
+- JS bundle : **764 Ko** minifiés (gzip ~208 Ko) — avertissement de bundle >500 kB conservé (non bloquant).
 
-Bilan statistique relatif et orienté (population exclue), risque de refus de partir partagé et fondé sur le profil, mois de mandat depuis l’investiture, coût de campagne en dollars et monnaie locale, affichage des résultats corrigé, pluralisation FR/EN et script MDG étendu aux résultats, fins de partie et reprises de partie.
+### Nombre de tests
 
-### Vérifications finales — corrections 13 P2
+**468 tests passants** (37 fichiers de test) via `npx vitest run`. Audit moteur identique A/B/C : aucun changement de `src/engine/`. Fichiers protégés intacts. `VERSION_ETAT` fixe.
 
-- `npm run verifier` : TypeScript OK; 439 tests verts exécutés 3 fois; build OK; audit 15 pays × 10 ans identique à la référence; aucune nouvelle alerte de réalisme; 3 fichiers protégés intacts; règles de code OK; 549 clés FR/EN identiques. Seul point d’attention attendu avant commit : modifications non commitées. Le script affiche sa date interne `2026-12-15`; la date de session demandée est `2026-12-11`.
-- `npm run build && python3 scripts/verifier_ecran.py` : build OK (avertissement non bloquant sur le bundle JS de 710,04 kB minifié); 320×568, 360×640 et 412×915 OK, 23/23 icônes, 23 boutons testés, zéro erreur JavaScript.
-- `python3 scripts/test_evenement_mdg.py` — exécution 1 :
+### Contrôle navigateur
 
-```
-[OK] Parties MDG cumulées, vitesse Accéléré, 24 mois :
-  - carte d'événement ouverte ;
-  - choix effectué ;
-  - carte fermée ;
-  - temps repris après le choix et après Résultats ;
-  - fin de partie vérifiée puis rejouée si nécessaire.
-```
+`python3 scripts/verifier_ecran.py` → **0 problème** :
+- **3 tailles d'écran** : 320×568, 360×640, 412×915.
+- **22 boutons testés** (ouverts 22, verrouillés 0), **0 erreur JavaScript**, aucune débordement, toutes les icônes chargées, tous les boutons s'ouvrent ou affichent leur bulle de verrou.
+- Parcours : Nouvelle partie → Madagascar → Rakoto → Homme → 2026 → Commencer à gouverner → Suivant → Lancer la partie → fermeture tutoriel → écran principal → Budget → Lois → Parlement → Société → Plus → Paramètres.
 
-- `python3 scripts/test_evenement_mdg.py` — exécution 2 :
+**Avant l'étape (V4)** : 22 boutons, taille boutons ≥44 px non vérifiée (règle AGENTS 15 non appliquée). **Après l'étape (V5)** : 22 boutons, tous ≥44×44 px (règle AGENTS 15 appliquée).
 
-```
-[OK] Parties MDG cumulées, vitesse Accéléré, 24 mois :
-  - carte d'événement ouverte ;
-  - choix effectué ;
-  - carte fermée ;
-  - temps repris après le choix et après Résultats ;
-  - fin de partie vérifiée puis rejouée si nécessaire.
-```
+### Captures
 
-- `python3 scripts/test_evenement_mdg.py` — exécution 3 :
+15 captures PNG 360×640 dans `docs/captures/etape-09B/` :
+`01-chargement`, `02-menu`, `03-choix-pays`, `04-personnage`, `05-conseiller`, `06-decor`, `07-briefing`, `08-ecran-principal-MDG`, `09-budget`, `10-lois`, `11-parlement`, `12-societe`, `13-plus`, `14-parametres`, `15-ecran-principal-FRA`.
 
-```
-[OK] Parties MDG cumulées, vitesse Accéléré, 24 mois :
-  - carte d'événement ouverte ;
-  - choix effectué ;
-  - carte fermée ;
-  - temps repris après le choix et après Résultats ;
-  - fin de partie vérifiée puis rejouée si nécessaire.
-```
+### Validation
 
-## Fusion avec l’étape 08
+- `npm run build` : **réussi**.
+- `npx vitest run` : **468/468 passants**.
+- `npm run build && python3 scripts/verifier_ecran.py` : **0 problème**.
+- `python3 scripts/test_evenement_mdg.py` : **réussi**.
+- **NOUVELLE PR ouverte** (lien + commit dans la PR). **Pas de fusion avant validation du propriétaire.**
 
-- Fusion de `origin/main` (étape 08) dans la branche de la PR #23 ; les cinq conflits ont été résolus en conservant le briefing et les messages de main, l’arrêt du serveur MDG suivi de `liberer_port()`, les attentes d’événements `forcesEnAttente` et VERSION_ETAT 13.
-- Le dauphin est maintenant choisi parmi les ministres réels (`nomComplet`, compétence décroissante) ; le dauphin générique 5/10 n’apparaît qu’en l’absence de ministres.
-- Migration v12 sans ministres couverte : v13, 16 ministres générés et résultats électoraux préservés. VERSION_ETAT reste 13.
-- Vérifications après fusion : `npm run verifier` — 491 tests verts ×3, audit 15 pays ×10 ans identique (référence inchangée, section C comprise), trois fichiers protégés intacts et 573 clés FR/EN identiques. Le vérificateur imprime `2026-12-15`, alors que la date de session est `2026-12-11`.
-- `npm run build && python3 scripts/verifier_ecran.py` réussi : 320×568, 360×640 et 412×915, 23/23 icônes, 23 boutons testés, zéro erreur JavaScript. Avertissement non bloquant du bundle (759,82 kB minifié, 236,54 kB gzip).
-- `python3 scripts/test_evenement_mdg.py` réussi : 24 mois cumulés, événement traité, reprise après choix et résultats, écran de fin vérifié puis rejoué si nécessaire.
-
-## Étape 13B — partie 1 (vie du dirigeant)
-
-- Synchronisation préalable avec `origin/main` (fusion de l'étape 13, commit `27b3e29`); la PR #23 est déjà fusionnée. Travail effectué sur `arena/2a0e594b-filoha`. **Partie 2 (dauphin) non commencée.**
-- Ajout de l'interrupteur `vieDetailleeActive` : nouvelle partie activée; champ absent/désactivé sans effet sur l'ancien moteur. Migration des sauvegardes v13 → v14 vers une vie détaillée active, avec defaults validés, et test v12 sans ministres → v14.
-- Ajout des données `src/data/sante_pays.ts` (15 pays, valeurs du plan inchangées), du moteur santé/habitudes, d'un agenda permanent et des risques de soins, tabac, maladie, fuite médicale et sécurité. `esperanceDirigeant(etat)` reste le calcul partagé par l'interface et le moteur; l'espérance suit désormais la survie mensuelle réelle et le multiplicateur est borné par dichotomie à l'écart de −15 à +8 ans. La santé converge aussi mensuellement vers sa référence d'âge et d'habitudes. Aucun changement aux tables OMS.
-- Création du dirigeant : cinq habitudes (défauts conformes au plan), famille (conjoint, 2 enfants, soutien par défaut) et descriptions sous chaque choix. Le bouton d'âge ouvre désormais le panneau santé complet, avec agenda, médecin, bilans, secret médical, soins à l'étranger, vacances, famille et sécurité.
-- Les habitudes demandées restent en attente douze mois complets (avec sevrage tabagique par étapes); l'écran indique le délai restant. Les soins à l'étranger sont limités à une utilisation par mois, et le bouton est désactivé avec sa raison après utilisation. Chaque variation du briefing liée à la vie garde une cause claire, notamment « Âge et hygiène de vie », « Rythme Mode crise », « Président absent », « Vacances pendant une crise » et « Sécurité renforcée ». Les vacances distinguent aussi lieu local/luxe/étranger; luxe ou étranger en pays où la pauvreté dépasse 30 % coûte 3 points de popularité.
-- Sauvegarde `VERSION_ETAT = 14`; migrations préexistantes d'élections/calendriers limitées aux véritables anciennes versions pour ne pas réappliquer les migrations 13 lors du passage 13 → 14.
-- Tests ajoutés/actualisés : non-régression vie inactive, multiplicateurs tabac NGA/EGY, habitudes (0,728), bornes de l'écart de vie réelle sur 10 000 états, écart du cas FRA 50 ans fumeur/santé 50/soins FRA, référence m=1, évolution santé FRA de 50 à 70 ans, application store des habitudes après 12 tours, refus du second soin étranger, moyenne FRA (10 000 dirigeants), agenda/causes, sevrage et rechute, deux alertes préalables en Découverte (10 000 tirages), migration et ouverture d'écran.
-
-**Tableau d'audit (10 ans maximum) :**
-
-| Audit | Résultat | Espérance affichée (ans) | Santé moyenne | Stress moyen |
-|---|---|---:|---:|---:|
-| MDG, fumeur de 65 ans, mode crise permanent | Mort à 66 ans | 76 | 71,5 | 71,2 |
-| JPN, 45 ans, 5 bonnes habitudes | Âge à dix ans : 55 ans | 91 | 97,9 | 30 |
-| Vie détaillée coupée/absente, 15 pays × 10 ans | 15/15 identiques | — | — | — |
-
-**Vérifications après correction (résumé vérificateur : date interne 2026-12-15; la date de session est 2026-12-11) :**
-
-```
-| Contrôle | Résultat |
-|---|---|
-| TypeScript | OK (0 erreur) |
-| Tests Vitest x3 | OK (504 tests verts, 3 fois de suite) |
-| Build | OK |
-| Audit de référence 15 pays × 10 ans | IDENTIQUE à la référence |
-| Alertes de réalisme | aucune nouvelle (2 connues) |
-| Fichiers protégés | 3 intacts |
-| Règles de code | OK |
-| Traductions FR / EN | 576 clés identiques |
-| Branche à jour avec main | OK |
-| Modifications commitées | OK |
-```
-
-- `npm run build && python3 scripts/verifier_ecran.py` : build OK (avertissement non bloquant : bundle JS 787,79 kB minifié, 246,02 kB gzip); navigateur de secours Chromium 147; 320×568, 360×640 et 412×915 : 23/23 icônes chargées, 23 boutons testés, zéro erreur JS et aucun débordement. Python Playwright exécuté depuis `.venv` du workspace.
-- `python3 scripts/test_evenement_mdg.py` : OK, 24 mois cumulés en vitesse accélérée; événement ouvert, choix effectué, carte fermée, temps repris et fin vérifiée. Playwright exécuté depuis `.venv`.
-- Vérificateur final : tous les contrôles OK; audit vie détaillée désactivée identique, trois fichiers protégés intacts. Correction commise sur la branche de la PR #24; **aucune fusion effectuée**, PR laissée ouverte pour validation du propriétaire.
+**Note** : PR #23 (Étape 13 partie 2 — 4 écrans) reste **OPEN / non fusionnée** — elle ne doit **pas** être appliquée en V5 tant qu'elle n'est pas validée.

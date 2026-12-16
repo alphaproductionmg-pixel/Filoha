@@ -1,26 +1,13 @@
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import {
-  ArrowLeft,
-  Briefcase,
-  Gavel,
-  Scale,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
-import Avatar, { AVATARS } from "../components/Avatar";
-import Button from "../components/Button";
-import Flag from "../components/Flag";
-import type {
-  Country,
-  Genre,
-  Ideologie,
-  ModeDepart,
-  President,
-} from "../engine/types";
-import { ageInitial, ageMinimum, finNaturelleAffichee } from "../engine/vie";
-import { nomPays } from "../utils/format";
-import { HABITUDES_PAR_DEFAUT, type HabitudesVie, type FamilleDirigeant } from "../engine/sante";
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ArrowLeft, Briefcase, Gavel, Scale, Users, type LucideIcon } from 'lucide-react';
+import Avatar, { AVATARS } from '../components/Avatar';
+import Button from '../components/Button';
+import Flag from '../components/Flag';
+import type { Country, Genre, Ideologie, ModeDepart, President } from '../engine/types';
+import { ageInitial, ageMinimum, finNaturelleAffichee } from '../engine/vie';
+import { nomPays } from '../utils/format';
+import { HABITUDES_PAR_DEFAUT, type HabitudesVie, type FamilleDirigeant } from '../engine/sante';
 
 /** Icône de chaque idéologie. */
 const ICONES_IDEOLOGIE: Record<Ideologie, LucideIcon> = {
@@ -43,38 +30,33 @@ interface ProprietesCreation {
  * Écran Création du président (étape 02) :
  * nom, genre, avatar (formes simples), parti (nom libre), idéologie.
  */
-export default function PresidentCreate({
-  pays,
-  onCreer,
-  onRetour,
-}: ProprietesCreation) {
+export default function PresidentCreate({ pays, onCreer, onRetour }: ProprietesCreation) {
   const { t, i18n } = useTranslation();
-  const langue = i18n.language.startsWith("en")
-    ? ("en" as const)
-    : ("fr" as const);
+  const langue = i18n.language.startsWith('en') ? ('en' as const) : ('fr' as const);
 
-  const [nom, setNom] = useState("");
-  const [genre, setGenre] = useState<Genre>("masculin");
-  const [avatar, setAvatar] = useState<string>("couronne");
-  const [parti, setParti] = useState("");
-  const [ideologie, setIdeologie] = useState<Ideologie>("centre");
-  const ageForce = pays.id === "MAR" || pays.id === "SAU";
+  const [nom, setNom] = useState('');
+  const [genre, setGenre] = useState<Genre>('masculin');
+  const [avatar, setAvatar] = useState<string>('couronne');
+  const [parti, setParti] = useState('');
+  const [ideologie, setIdeologie] = useState<Ideologie>('centre');
+  // Âge du personnage (étape 13) : seuil constitutionnel, sauf âge monarchique fixé.
+  const ageForce = pays.id === 'MAR' || pays.id === 'SAU';
   const ageMin = ageMinimum(pays.id);
   const [age, setAge] = useState(ageInitial(pays.id, 50));
   // Situation de départ : classique (équilibrée) ou situation réelle de 2026.
-  const [modeDepart, setModeDepart] = useState<ModeDepart>("classique");
+  const [modeDepart, setModeDepart] = useState<ModeDepart>('classique');
   const [habitudes, setHabitudes] = useState<HabitudesVie>({ ...HABITUDES_PAR_DEFAUT });
   const [conjoint, setConjoint] = useState(true);
   const [enfants, setEnfants] = useState(2);
-  const [traitFamille, setTraitFamille] = useState<FamilleDirigeant["trait"]>("soutien");
+  const [traitFamille, setTraitFamille] = useState<FamilleDirigeant['trait']>('soutien');
 
   const formulaireValide = nom.trim().length > 0 && parti.trim().length > 0;
 
   const classesChoix = (choisi: boolean): string =>
     `rounded-xl border p-3 text-left transition ${
       choisi
-        ? "border-gold bg-gold/10 text-light"
-        : "border-white/10 bg-card text-light hover:border-gold"
+        ? 'border-or bg-or/10 text-encre'
+        : 'border-white/10 bg-creme text-encre hover:border-or'
     }`;
 
   return (
@@ -83,31 +65,24 @@ export default function PresidentCreate({
         <button
           type="button"
           onClick={onRetour}
-          aria-label={t("president.retour_choix_pays")}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-card text-light hover:border-gold"
+          aria-label={t('president.retour_choix_pays')}
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-creme text-encre hover:border-or"
         >
           <ArrowLeft size={20} aria-hidden />
         </button>
-        <h1 className="text-2xl font-bold text-gold">
-          {t("ecrans.creation_president")}
-        </h1>
+        <h1 className="text-2xl font-bold text-or">{t('ecrans.creation_president')}</h1>
       </div>
 
       {/* Rappel du pays choisi */}
-      <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-card px-4 py-3">
+      <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-creme px-4 py-3">
         <Flag pays={pays} className="h-6 w-9" />
-        <span className="font-semibold text-light">
-          {nomPays(pays, langue)}
-        </span>
+        <span className="font-semibold text-encre">{nomPays(pays, langue)}</span>
       </div>
 
       {/* Nom */}
       <div className="flex flex-col gap-1.5">
-        <label
-          htmlFor="nom-president"
-          className="text-sm font-semibold text-light"
-        >
-          {t("president.nom")}
+        <label htmlFor="nom-president" className="text-sm font-semibold text-encre">
+          {t('president.nom')}
         </label>
         <input
           id="nom-president"
@@ -115,18 +90,15 @@ export default function PresidentCreate({
           value={nom}
           maxLength={40}
           onChange={(evenement) => setNom(evenement.target.value)}
-          placeholder={t("president.nom_placeholder")}
-          className="h-12 w-full rounded-xl border border-white/10 bg-card px-4 text-light placeholder:text-slate-500 focus:border-gold focus:outline-none"
+          placeholder={t('president.nom_placeholder')}
+          className="h-12 w-full rounded-xl border border-white/10 bg-creme px-4 text-encre placeholder:text-slate-500 focus:border-or focus:outline-none"
         />
       </div>
 
       {/* Âge du personnage : seuil constitutionnel, sauf âge monarchique fixé. */}
       <div className="flex flex-col gap-2">
-        <label
-          htmlFor="age-president"
-          className="text-sm font-semibold text-light"
-        >
-          {t("etape13.creation_age")}
+        <label htmlFor="age-president" className="text-sm font-semibold text-encre">
+          {t('etape13.creation_age')}
         </label>
         <div className="flex gap-2">
           <input
@@ -142,7 +114,7 @@ export default function PresidentCreate({
               if (Number.isFinite(valeur))
                 setAge(Math.max(ageMin, Math.min(75, valeur)));
             }}
-            className="h-12 min-w-0 flex-1 rounded-xl border border-white/10 bg-card px-4 text-light disabled:opacity-70"
+            className="h-12 min-w-0 flex-1 rounded-xl border border-white/10 bg-creme px-4 text-encre disabled:opacity-70"
           />
           {!ageForce && (
             <Button
@@ -153,15 +125,15 @@ export default function PresidentCreate({
                 setAge(ageMin + Math.floor(Math.random() * (76 - ageMin)))
               }
             >
-              {t("etape13.age_hasard")}
+              {t('etape13.age_hasard')}
             </Button>
           )}
         </div>
         {ageForce && (
-          <p className="text-xs text-slate-400">{t("etape13.age_force")}</p>
+          <p className="text-xs text-slate-400">{t('etape13.age_force')}</p>
         )}
         <p className="text-xs text-slate-400">
-          {t("etape13.fin_naturelle", {
+          {t('etape13.fin_naturelle', {
             age: Math.round(finNaturelleAffichee(pays.id, age)),
           })}
         </p>
@@ -177,20 +149,18 @@ export default function PresidentCreate({
           ["alimentationSaine", "Alimentation saine", "Healthy diet", "Réduit le risque avec les autres habitudes favorables."],
           ["alcoolModere", "Alcool modéré", "Moderate alcohol", "Fait partie des cinq habitudes favorables étudiées."],
         ] as const).map(([cle, fr, en, detail]) => (
-          <label key={cle} className="text-sm"><input type="checkbox" checked={habitudes[cle]} onChange={(e) => setHabitudes((h) => ({ ...h, [cle]: e.target.checked }))} /> <span className="ml-2">{langue === "fr" ? fr : en}</span><small className="block pl-6 text-slate-400">{langue === "fr" ? detail : "This choice gradually affects health and life expectancy; changes take effect after 12 consecutive months."}</small></label>
+          <label key={cle} className="text-sm text-white"><input type="checkbox" checked={habitudes[cle]} onChange={(e) => setHabitudes((h) => ({ ...h, [cle]: e.target.checked }))} /> <span className="ml-2">{langue === "fr" ? fr : en}</span><small className="block pl-6 text-slate-300">{langue === "fr" ? detail : "This choice gradually affects health and life expectancy; changes take effect after 12 consecutive months."}</small></label>
         ))}
-        <label className="text-sm"><input type="checkbox" checked={conjoint} onChange={(e) => setConjoint(e.target.checked)} /> <span className="ml-2">{langue === "fr" ? "Conjoint" : "Spouse"}</span><small className="block pl-6 text-slate-400">{langue === "fr" ? "Choix familial initial." : "Initial family setting."}</small></label>
-        <label className="text-sm">{langue === "fr" ? "Enfants (0 à 4)" : "Children (0 to 4)"} <select aria-label={langue === "fr" ? "Nombre d'enfants" : "Number of children"} className="ml-2 rounded bg-slate-800 p-1" value={enfants} onChange={(e) => setEnfants(Number(e.target.value))}>{[0,1,2,3,4].map((n) => <option key={n} value={n}>{n}</option>)}</select><small className="block text-slate-400">{langue === "fr" ? "La famille peut soutenir le dirigeant, mais aussi entraîner des événements." : "Family can support the leader, but may also trigger events."}</small></label>
-        <label className="text-sm">{langue === "fr" ? "Trait familial" : "Family trait"} <select className="ml-2 rounded bg-slate-800 p-1" value={traitFamille} onChange={(e) => setTraitFamille(e.target.value as FamilleDirigeant["trait"])}><option value="soutien">{langue === "fr" ? "Soutien" : "Supportive"}</option><option value="ambition">{langue === "fr" ? "Ambition" : "Ambitious"}</option><option value="discretion">{langue === "fr" ? "Discrétion" : "Discreet"}</option></select><small className="block text-slate-400">{langue === "fr" ? "Influe sur les événements familiaux possibles." : "Affects possible family events."}</small></label>
+        <label className="text-sm text-white"><input type="checkbox" checked={conjoint} onChange={(e) => setConjoint(e.target.checked)} /> <span className="ml-2">{langue === "fr" ? "Conjoint" : "Spouse"}</span><small className="block pl-6 text-slate-300">{langue === "fr" ? "Choix familial initial." : "Initial family setting."}</small></label>
+        <label className="text-sm text-white">{langue === "fr" ? "Enfants (0 à 4)" : "Children (0 to 4)"} <select aria-label={langue === "fr" ? "Nombre d'enfants" : "Number of children"} className="ml-2 rounded bg-slate-700 p-1 text-white" value={enfants} onChange={(e) => setEnfants(Number(e.target.value))}>{[0,1,2,3,4].map((n) => <option key={n} value={n} className="text-white bg-slate-800">{n}</option>)}</select><small className="block text-slate-300">{langue === "fr" ? "La famille peut soutenir le dirigeant, mais aussi entraîner des événements." : "Family can support the leader, but may also trigger events."}</small></label>
+        <label className="text-sm text-white">{langue === "fr" ? "Trait familial" : "Family trait"} <select className="ml-2 rounded bg-slate-700 p-1 text-white" value={traitFamille} onChange={(e) => setTraitFamille(e.target.value as FamilleDirigeant["trait"])}><option value="soutien" className="text-white bg-slate-800">{langue === "fr" ? "Soutien" : "Supportive"}</option><option value="ambition" className="text-white bg-slate-800">{langue === "fr" ? "Ambition" : "Ambitious"}</option><option value="discretion" className="text-white bg-slate-800">{langue === "fr" ? "Discrétion" : "Discreet"}</option></select><small className="block text-slate-300">{langue === "fr" ? "Influe sur les événements familiaux possibles." : "Affects possible family events."}</small></label>
       </section>
 
       {/* Genre */}
       <div className="flex flex-col gap-2">
-        <span className="text-sm font-semibold text-light">
-          {t("president.genre")}
-        </span>
+        <span className="text-sm font-semibold text-encre">{t('president.genre')}</span>
         <div className="grid grid-cols-2 gap-3">
-          {(["feminin", "masculin"] as const).map((choix) => (
+          {(['feminin', 'masculin'] as const).map((choix) => (
             <button
               key={choix}
               type="button"
@@ -206,9 +176,7 @@ export default function PresidentCreate({
 
       {/* Avatar (formes simples, libres de droits) */}
       <div className="flex flex-col gap-2">
-        <span className="text-sm font-semibold text-light">
-          {t("president.avatar")}
-        </span>
+        <span className="text-sm font-semibold text-encre">{t('president.avatar')}</span>
         <div className="grid grid-cols-6 gap-2">
           {AVATARS.map((variante) => (
             <button
@@ -218,7 +186,7 @@ export default function PresidentCreate({
               aria-pressed={avatar === variante.id}
               onClick={() => setAvatar(variante.id)}
               className={`flex items-center justify-center rounded-full border-2 p-0.5 transition ${
-                avatar === variante.id ? "border-gold" : "border-transparent"
+                avatar === variante.id ? 'border-or' : 'border-transparent'
               }`}
             >
               <Avatar id={variante.id} taille={40} />
@@ -229,8 +197,8 @@ export default function PresidentCreate({
 
       {/* Parti */}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="nom-parti" className="text-sm font-semibold text-light">
-          {t("president.parti")}
+        <label htmlFor="nom-parti" className="text-sm font-semibold text-encre">
+          {t('president.parti')}
         </label>
         <input
           id="nom-parti"
@@ -238,62 +206,46 @@ export default function PresidentCreate({
           value={parti}
           maxLength={40}
           onChange={(evenement) => setParti(evenement.target.value)}
-          placeholder={t("president.parti_placeholder")}
-          className="h-12 w-full rounded-xl border border-white/10 bg-card px-4 text-light placeholder:text-slate-500 focus:border-gold focus:outline-none"
+          placeholder={t('president.parti_placeholder')}
+          className="h-12 w-full rounded-xl border border-white/10 bg-creme px-4 text-encre placeholder:text-slate-500 focus:border-or focus:outline-none"
         />
       </div>
 
       {/* Idéologie */}
       <div className="flex flex-col gap-2">
-        <span className="text-sm font-semibold text-light">
-          {t("president.ideologie")}
-        </span>
+        <span className="text-sm font-semibold text-encre">{t('president.ideologie')}</span>
         <div className="grid grid-cols-2 gap-3">
-          {(["gauche", "centre", "droite", "autoritaire"] as const).map(
-            (choix) => {
-              const Icône = ICONES_IDEOLOGIE[choix];
-              return (
-                <button
-                  key={choix}
-                  type="button"
-                  aria-pressed={ideologie === choix}
-                  onClick={() => setIdeologie(choix)}
-                  className={classesChoix(ideologie === choix)}
-                >
-                  <span className="flex items-center gap-2 font-semibold">
-                    <Icône size={18} aria-hidden />
-                    {t(`president.ideologies.${choix}`)}
-                  </span>
-                  <span className="mt-1 block text-xs text-slate-400">
-                    {t(`president.descriptions.${choix}`)}
-                  </span>
-                </button>
-              );
-            },
-          )}
+          {(['gauche', 'centre', 'droite', 'autoritaire'] as const).map((choix) => {
+            const Icône = ICONES_IDEOLOGIE[choix];
+            return (
+              <button
+                key={choix}
+                type="button"
+                aria-pressed={ideologie === choix}
+                onClick={() => setIdeologie(choix)}
+                className={classesChoix(ideologie === choix)}
+              >
+                <span className="flex items-center gap-2 font-semibold">
+                  <Icône size={18} aria-hidden />
+                  {t(`president.ideologies.${choix}`)}
+                </span>
+                <span className="mt-1 block text-xs text-slate-400">
+                  {t(`president.descriptions.${choix}`)}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Mode de départ : classique ou situation réelle du pays en 2026 */}
       <div className="flex flex-col gap-2">
-        <span className="text-sm font-semibold text-light">
-          {t("president.mode_depart")}
-        </span>
+        <span className="text-sm font-semibold text-encre">{t('president.mode_depart')}</span>
         <div className="flex flex-col gap-3">
-          {(
-            [
-              {
-                id: "reel_2026",
-                titre: "president.mode_depart_reel",
-                description: "president.mode_depart_reel_desc",
-              },
-              {
-                id: "classique",
-                titre: "president.mode_depart_classique",
-                description: "president.mode_depart_classique_desc",
-              },
-            ] as const
-          ).map((choix) => (
+          {([
+            { id: 'reel_2026', titre: 'president.mode_depart_reel', description: 'president.mode_depart_reel_desc' },
+            { id: 'classique', titre: 'president.mode_depart_classique', description: 'president.mode_depart_classique_desc' },
+          ] as const).map((choix) => (
             <button
               key={choix.id}
               type="button"
@@ -302,18 +254,14 @@ export default function PresidentCreate({
               className={classesChoix(modeDepart === choix.id)}
             >
               <span className="font-semibold">{t(choix.titre)}</span>
-              <span className="mt-1 block text-xs text-slate-400">
-                {t(choix.description)}
-              </span>
+              <span className="mt-1 block text-xs text-slate-400">{t(choix.description)}</span>
             </button>
           ))}
         </div>
       </div>
 
       {/* Bouton de validation */}
-      {!formulaireValide && (
-        <p className="text-xs text-slate-400">{t("president.champs_requis")}</p>
-      )}
+      {!formulaireValide && <p className="text-xs text-slate-400">{t('president.champs_requis')}</p>}
       <Button
         disabled={!formulaireValide}
         onClick={() => {
@@ -333,7 +281,7 @@ export default function PresidentCreate({
           );
         }}
       >
-        {t("president.commencer")}
+        {t('president.commencer')}
       </Button>
     </section>
   );

@@ -51,7 +51,11 @@
     "francais": "French",
     "anglais": "English",
     "quitter_partie": "Quit the game",
-    "confirmer_quitter": "Confirm to quit"
+    "confirmer_quitter": "Confirm to quit",
+    "conseiller": "Advisor",
+    "decor": "Capital decor",
+    "revoir_tutoriel": "Review the tutorial",
+    "tutoriel_vu": "The tutorial has already been seen."
   },
   "langues": {
     "fr": "Français",
@@ -292,7 +296,8 @@
     "accelerer": "Fast",
     "pause_affiche": "Paused — simulation stopped.",
     "normal_affiche": "Playing — one month every {{sec}} s.",
-    "acceler_affiche": "Fast — one month every {{sec}} s."
+    "acceler_affiche": "Fast — one month every {{sec}} s.",
+    "controle": "Time control"
   },
   "panneau": {
     "pas_encore_disponible": "Not available yet",
@@ -342,7 +347,9 @@
     "tresor": "Treasury",
     "sante": "Health",
     "popularite": "Popularity",
-    "capital": "Capital"
+    "capital": "Capital",
+    "stabilite": "Stability",
+    "croissance": "Growth"
   },
   "bande": {
     "regler": "Settings",
@@ -351,7 +358,9 @@
     "mois_mandat_titre": "Month of term",
     "pas_mandat": "No term",
     "date": "Date",
-    "date_du_jour": "Today"
+    "date_du_jour": "Today",
+    "par_mois": "PER MONTH",
+    "evenement": "Event"
   },
   "gauche": {
     "age": "Age",
@@ -411,7 +420,8 @@
     "gain_tresor": "Treasury gain",
     "milliards": "bn",
     "risque": "Risk",
-    "dans_mois": "In {{mois}} months"
+    "dans_mois": "In {{mois}} months",
+    "aucun": "No event this month."
   },
   "ministres": {
     "titre": "Ministers",
@@ -612,6 +622,92 @@
       "capital_insuffisant": "Insufficient political capital (20 required)."
     }
   },
+  "chargement": {
+    "titre": "Filoha",
+    "texte": "Loading…",
+    "progress": "Loading"
+  },
+  "conseiller": {
+    "titre": "Choose your advisor",
+    "desc": "This advisor will guide you through the game. You can change it anytime in the settings.",
+    "suivant": "Next",
+    "retour": "Back"
+  },
+  "decor": {
+    "titre": "Choose the capital",
+    "desc": "The capital decor. You can change it anytime in the settings.",
+    "suivant": "Start the game",
+    "retour": "Back"
+  },
+  "ville": {
+    "palais": "Palace",
+    "marche": "Market",
+    "humeur": "Street mood",
+    "humeur_calme": "Calm",
+    "humeur_tendue": "Tense",
+    "humeur_explosive": "Explosive"
+  },
+  "tuile": {
+    "dette": "debt {{v}} %",
+    "tensions": "tensions {{n}}",
+    "infl": "infl. {{v}} %"
+  },
+  "cote": {
+    "succes": "Success"
+  },
+  "carte": {
+    "budget": "Yearly budget",
+    "recettes": "Revenue",
+    "depenses": "Spending",
+    "echeance": "Next election"
+  },
+  "nav": {
+    "accueil": "Home",
+    "budget": "Budget",
+    "actus": "News",
+    "lois": "Laws",
+    "societe": "Society",
+    "plus": "More"
+  },
+  "plus": {
+    "sauvegarde": "Save"
+  },
+  "pied": {
+    "sauvegardee": "Game saved"
+  },
+  "ecrans_v5": {
+    "conseiller": "Advisor",
+    "decor": "Decor"
+  },
+  "date": {
+    "mois_n": "Month {{n}}"
+  },
+  "tutoriel": {
+    "progress": "Step {{n}} of {{total}}",
+    "passer": "Skip tutorial",
+    "suivant": "Next",
+    "commencer": "Start",
+    "cible": "Look: {{cible}}",
+    "termine": "Tutorial done! Good luck, President."
+  },
+  "bulle": {
+    "info": "Information: {{cible}}",
+    "actuel": "Current:",
+    "cout": "Cost:",
+    "capital": "capital",
+    "variation": "Change:"
+  },
+  "mission": {
+    "texte": "Your goal: stay in power and leave the country better off."
+  },
+  "conseils": {
+    "ouvrir": "Open"
+  },
+  "niveaux": {
+    "decouverte": "Discovery",
+    "réaliste": "Realistic",
+    "impitoyable": "Ruthless"
+  },
   "etape13": {
     "creation_age": "Age at the start of the term",
     "age_hasard": "Random",
@@ -692,5 +788,24 @@
     },
     "briefing_messages": "Election and succession updates",
     "fin": "Game over"
+  },
+  "mois": {
+    "1": "January",
+    "2": "February",
+    "3": "March",
+    "4": "April",
+    "5": "May",
+    "6": "June",
+    "7": "July",
+    "8": "August",
+    "9": "September",
+    "10": "October",
+    "11": "November",
+    "12": "December",
+    "suivant": "Next month",
+    "confirm_titre": "Go to the next month?",
+    "confirm_texte": "The month advances: current events are resolved and stats are recalculated. Continue?",
+    "confirmer": "Confirm",
+    "budget_non_valide": "Budget not validated"
   }
 }

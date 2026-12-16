@@ -170,9 +170,9 @@ confirmation). Pas d'option de thème (décision n°4).
 
 - Contrastes (norme WCAG 2.2) : texte normal ≥ **4,5:1** ; grand texte (≥ 24 px,
   ou ≥ 18,66 px en gras) et éléments d'interface (bordures, icônes utiles)
-  ≥ **3:1**. Vérifie chaque couple or / bleu nuit du thème et écris les
+  ≥ **3:1**. Vérifie chaque couple or / sable du thème illustré V5 et écris les
   rapports de contraste dans le `JOURNAL.md`. Corrige la teinte si besoin, sans
-  changer l'esprit bleu nuit et or.
+  changer l'esprit illustré V5 (fond ciel → sable, panneaux crème bordés d'or).
 - Zones touchables : au moins **44 px** (règle 15 d'AGENTS) ; **48 px** là où la
   place le permet (recommandation d'Android : 48 dp).
 - Une information n'est jamais donnée **seulement par la couleur** : hausses et

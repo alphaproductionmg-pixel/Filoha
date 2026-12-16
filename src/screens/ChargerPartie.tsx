@@ -83,7 +83,7 @@ export default function ChargerPartie({ onCharger, onRetour }: ProprietesCharger
 
   return (
     <section className="flex w-full max-w-sm flex-col gap-4">
-      <h1 className="text-center font-titre text-2xl font-bold text-gold">{t('sauvegarde.charger_une_partie')}</h1>
+      <h1 className="text-center font-titre text-2xl font-bold text-or">{t('sauvegarde.charger_une_partie')}</h1>
       <div className="flex flex-col gap-3">
         {EMPLACEMENTS.map((emplacement, index) => {
           const resume = parEmplacement(emplacement);
@@ -96,7 +96,7 @@ export default function ChargerPartie({ onCharger, onRetour }: ProprietesCharger
               <div className="flex min-h-11 min-w-0 items-center gap-2">
                 {pays && <Flag pays={pays} className="h-5 w-8 shrink-0" />}
                 <div className="min-w-0 flex-1">
-                  <p className="break-words font-semibold text-light">{titre}</p>
+                  <p className="break-words font-semibold text-encre">{titre}</p>
                   <p className="truncate text-xs text-slate-400">
                     {resume
                       ? resume.erreur
@@ -117,10 +117,10 @@ export default function ChargerPartie({ onCharger, onRetour }: ProprietesCharger
                 </>
               )}
               <div className="grid grid-cols-3 gap-1">
-                <button type="button" aria-label={t('sauvegarde.aria_charger', { titre })} disabled={!resume || chargement === emplacement} onClick={() => void chargerEmplacement(emplacement)} className="min-h-11 rounded-lg px-1 text-center text-sm font-semibold text-gold disabled:opacity-40">
+                <button type="button" aria-label={t('sauvegarde.aria_charger', { titre })} disabled={!resume || chargement === emplacement} onClick={() => void chargerEmplacement(emplacement)} className="min-h-11 rounded-lg px-1 text-center text-sm font-semibold text-or disabled:opacity-40">
                   {t('sauvegarde.bouton_charger')}
                 </button>
-                <button type="button" aria-label={t('sauvegarde.aria_exporter', { titre })} disabled={!resume} onClick={() => void exporter(emplacement)} className="min-h-11 rounded-lg px-1 text-center text-sm font-semibold text-light disabled:opacity-40">
+                <button type="button" aria-label={t('sauvegarde.aria_exporter', { titre })} disabled={!resume} onClick={() => void exporter(emplacement)} className="min-h-11 rounded-lg px-1 text-center text-sm font-semibold text-encre disabled:opacity-40">
                   {t('sauvegarde.exporter')}
                 </button>
                 <button type="button" aria-label={t('sauvegarde.aria_supprimer', { titre })} disabled={!resume} onClick={() => setSuppression(emplacement)} className="min-h-11 rounded-lg px-1 text-center text-sm font-semibold text-down disabled:opacity-40">
@@ -144,8 +144,8 @@ export default function ChargerPartie({ onCharger, onRetour }: ProprietesCharger
 
       {suppression && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-gold/50 bg-card p-5">
-            <p className="mb-4 text-light">{t('sauvegarde.confirmation_suppression')}</p>
+          <div className="w-full max-w-sm rounded-2xl border border-or/50 bg-creme p-5">
+            <p className="mb-4 text-encre">{t('sauvegarde.confirmation_suppression')}</p>
             <div className="flex gap-3">
               <Button onClick={() => void confirmerSuppression()}>{t('commun.oui')}</Button>
               <Button variante="secondaire" onClick={() => setSuppression(null)}>{t('commun.non')}</Button>

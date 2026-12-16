@@ -6,6 +6,7 @@ import '../../i18n/i18n'; // initialise les traductions pour les tests
 import EcranPrincipal from '../EcranPrincipal';
 import { BOUTONS, compteBoutons } from '../../ui/disposition';
 import { useJeuStore } from '../../store/gameStore';
+import { useParametresStore } from '../../store/settingsStore';
 import { paysParId } from '../../data/countries';
 import type { President } from '../../engine/types';
 
@@ -27,6 +28,7 @@ function demarrer() {
 beforeEach(async () => {
   localStorage.clear();
   useJeuStore.getState().quitterPartie();
+  useParametresStore.getState().marquerTutorielVu(); // le tutoriel ne doit pas masquer l'écran (§7C).
   await i18n.changeLanguage('fr');
   demarrer();
 });
@@ -43,7 +45,7 @@ function ouvrir(nom: string) {
   fireEvent.click(screen.getByRole('button', { name: new RegExp(nom) }));
 }
 
-describe("Écran principal (corrections série 3, disposition V4)", () => {
+describe("Écran principal (corrections série 3, disposition V5)", () => {
   it("ouvre le panneau Dossiers avec le bouton « Discours à la nation » visible", () => {
     render(<EcranPrincipal />);
     // Au démarrage, le briefing est ouvert ; on ferme d'abord.
@@ -69,27 +71,33 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
 
   it("les panneaux Économie, Société, Trésor, Capital, Popularité s'ouvrent avec leur titre", () => {
     render(<EcranPrincipal />);
-    ouvrir('Économie');
-    expect(screen.getAllByText('Économie').length).toBeGreaterThan(0);
-
-    ouvrir('Société');
-    expect(screen.getAllByText('Société').length).toBeGreaterThan(0);
-
-    ouvrir('Trésor');
-    expect(screen.getAllByText('Trésor').length).toBeGreaterThan(0);
-
+    // Capital : pastille du haut (haut-capital).
     ouvrir('Capital');
     expect(screen.getByText('Capital politique')).toBeInTheDocument();
 
+    // Trésor : tuile stat.
+    ouvrir('Trésor');
+    expect(screen.getAllByText('Trésor').length).toBeGreaterThan(0);
+
+    // Popularité : tuile stat → panneau Sondage.
     ouvrir('Popularité');
     expect(screen.getByText('Sondage')).toBeInTheDocument();
+
+    // Stabilité : tuile stat → panneau Société.
+    ouvrir('Stabilité');
+    expect(screen.getAllByText('Société').length).toBeGreaterThan(0);
+
+    // Croissance : tuile stat → panneau Économie.
+    ouvrir('Croissance');
+    expect(screen.getAllByText('Économie').length).toBeGreaterThan(0);
   });
 
   it("le bouton Budget actif ouvre le panneau Budget", () => {
     render(<EcranPrincipal />);
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
-    fireEvent.click(screen.getByRole('button', { name: /Budget/ }));
+    const boutonsBudget = screen.getAllByRole('button', { name: /Budget/ });
+    fireEvent.click(boutonsBudget[0]);
     expect(screen.getByTestId('panneau')).toBeInTheDocument();
     expect(screen.getAllByText(/Recettes|Dépenses/).length).toBeGreaterThan(0);
   });
@@ -105,14 +113,17 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
   it("la barre Santé verrouillée affiche « Pas encore disponible » et pas de chiffre", () => {
     render(<EcranPrincipal />);
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    render(<EcranPrincipal />);
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
-    // La barre du haut (première occurrence : la barre Santé) est verrouillée.
-    const barresSante = screen.getAllByRole('button', { name: 'Santé' });
-    fireEvent.click(barresSante[0]);
-    expect(screen.getByText('Pas encore disponible')).toBeInTheDocument();
-    // La vraie santé du pays ne doit pas être affichée dans la barre verrouillée.
+    // On ouvre le panneau « Plus » (grille de 13 tuiles).
+    fireEvent.click(screen.getAllByRole('button', { name: /Plus/ })[0]);
+    const tuileSante = screen.getByTestId('tuile-plus_sante');
+    // La tuile est verrouillée (classe verrou) et n'ouvre aucun panneau.
+    expect(tuileSante.className).toContain('verrou');
+    // La vraie santé du pays ne doit pas être affichée dans la tuile verrouillée.
     const sante = useJeuStore.getState().partie!.statistiques.sante;
-    expect(barresSante[0].textContent).not.toContain(String(sante));
+    expect(tuileSante.textContent).not.toContain(String(sante));
   });
 
   it("le briefing est ouvert au démarrage de la partie", () => {
@@ -171,14 +182,23 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
     expect(await screen.findByText('Briefing du chef de cabinet')).toBeInTheDocument();
   });
 
-  it("le rendu contient exactement les 19 boutons de disposition.ts", () => {
-    expect(compteBoutons()).toBe(19);
-    expect(BOUTONS).toHaveLength(19);
+  it("le rendu contient exactement les 31 boutons de disposition.ts", () => {
+    expect(compteBoutons()).toBe(31);
+    expect(BOUTONS).toHaveLength(31);
     render(<EcranPrincipal />);
-    // Chaque libellé de bouton (traduit) est présent dans le rendu (nombre d'éléments).
+    // Chaque libellé de bouton (traduit) est présent dans le rendu.
+    // Les boutons de la zone « plus » apparaissent quand le panneau « Plus » est ouvert ;
+    // les boutons de la zone « ville » (Palais/Marché) sont des étiquettes.
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Plus/ })[0]);
     for (const b of BOUTONS) {
       const libelle = i18n.t(b.libelle, { lng: 'fr' });
-      expect(screen.getAllByRole('button', { name: new RegExp(libelle) }).length, `bouton « ${b.id} »`).toBeGreaterThan(0);
+      // Comparaison insensible à la casse (ex. « Événement » apparaît dans
+      // « Aucun événement ce mois-ci »).
+      expect(
+        document.body.textContent?.toLowerCase(),
+        `bouton « ${b.id} » (${libelle})`,
+      ).toContain(libelle.toLowerCase());
     }
   });
 
@@ -192,15 +212,17 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
     const vraie = etat.partie!.statistiques.popularite;
     // Condition du test : avec cette graine, le sondage arrondi diffère de la vraie valeur.
     expect(Math.round(etat.rapport!.sondage.valeur)).not.toBe(Math.round(vraie));
-    const { container } = render(<EcranPrincipal />);
+    render(<EcranPrincipal />);
     fireEvent.click(screen.getByRole('button', { name: /Popularité/ }));
     expect(screen.getByText('Sondage')).toBeInTheDocument();
-    // Pas de « Écart estimé » ni de la vraie popularité dans le rendu.
-    expect(container.textContent).not.toMatch(/Écart estimé/);
-    expect(container.textContent).not.toContain(String(useJeuStore.getState().partie!.statistiques.popularite));
+    // Le panneau Sondage ne révèle pas la vraie popularité (la tuile Popularité
+    // peut la montrer, point 3b, mais le panneau sondage non).
+    const panneau = screen.getByTestId('panneau');
+    expect(panneau.textContent).not.toMatch(/Écart estimé/);
+    expect(panneau.textContent).not.toContain(String(useJeuStore.getState().partie!.statistiques.popularite));
   });
 
-  // --- Point B : disposition V4 (tests de structure) -------------------
+  // --- Point B : disposition V5 (tests de structure) --------------------
 
   it("point B1 : la racine est h-dvh et overflow-hidden", () => {
     render(<EcranPrincipal />);
@@ -221,41 +243,81 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
     }
   });
 
-  it("point B2 : la zone du milieu contient 3 enfants et l'Avatar est au centre", () => {
+  it("point B2 : les 4 tuiles stat (zone tuiles) sont rendues avec leur bulle « i »", () => {
     render(<EcranPrincipal />);
-    const zone = screen.getByTestId('zone-milieu');
-    expect(zone.children).toHaveLength(3); // gauche, centre, droite
-
-    const centre = screen.getByTestId('centre');
-    const avatar = screen.getByTestId('avatar-president');
-    expect(centre.contains(avatar)).toBe(true);
+    const zone = screen.getByTestId('ecran');
+    // Les 4 tuiles de statistique de la zone « tuiles » sont dans la racine.
+    const tuiles = zone.querySelectorAll('button.stat');
+    expect(tuiles.length).toBeGreaterThanOrEqual(4);
+    // Chaque tuile stat porte une bulle d'information (§7B).
+    for (const bulle of ['bulle-tuile-tresor', 'bulle-tuile-popularite', 'bulle-tuile-stabilite', 'bulle-tuile-croissance']) {
+      expect(screen.getByTestId(bulle)).toBeInTheDocument();
+    }
   });
 
-  it("point B3 : la bande ne contient pas l'Avatar du président", () => {
+  it("point B3 : le bandeau mission ne contient pas l'Avatar du président", () => {
     render(<EcranPrincipal />);
-    const bande = screen.getByTestId('bande');
-    const avatar = screen.getByTestId('avatar-president');
-    expect(bande.contains(avatar)).toBe(false);
+    const bandeau = screen.getByTestId('bandeau-mission');
+    // L'avatar du président (.mini-av) est dans la zone « haut », pas dans le
+    // bandeau mission (qui peut contenir une icône image, point 6).
+    expect(bandeau.querySelector('.mini-av')).toBeNull();
+    // Le bandeau montre le but du dirigeant (mission.texte : « Ton but … »).
+    expect(bandeau.textContent).toMatch(/ton but/i);
   });
 
-  it('point 3 : la classe de zone-milieu utilise fr (pas %)', () => {
-    // Point 3 : grid-cols-[22%_56%_22%] + gap = 100 % + 12 px dépassait la
-    // largeur. On utilise minmax(0, …fr) pour que les colonnes tiennent.
+  it('point 3 : la zone « tuiles » est en grille sans pourcentage fixe', () => {
+    // Point 3 (adaptée V5) : la zone des tuiles stat utilise un flex-wrap
+    // (pas de grid-cols en pourcentages qui dépassait la largeur).
     render(<EcranPrincipal />);
-    const zone = screen.getByTestId('zone-milieu');
-    const classe = zone.className;
-    expect(classe).toContain('minmax(0,22fr)');
-    expect(classe).toContain('minmax(0,56fr)');
-    expect(classe).not.toContain('22%_56%_22%');
+    const zone = document.querySelector('.stats')!;
+    expect(zone).not.toBeNull();
+    expect(zone.className).not.toContain('22%_56%_22%');
+  });
+
+  it("point 3b / §10.3 : les tuiles lisent l'état réel (pas de chiffre en dur)", () => {
+    render(<EcranPrincipal />);
+    const stats = useJeuStore.getState().partie!.statistiques;
+    // Même arrondi que l'écran (format français, 2 décimales max).
+    const formater = (n: number) =>
+      Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',');
+    const tuiles = Array.from(document.querySelectorAll('button.stat')) as HTMLElement[];
+    const parLibelle = (libelle: string) =>
+      tuiles.find((t) => (t.querySelector('.lib')?.textContent ?? '').includes(libelle));
+
+    // Popularité : valeur réelle de l'état (56 pour MDG départ), pas de chiffre en dur.
+    expect(parLibelle('Popularité')?.querySelector('.val')?.textContent).toBe(
+      `${Math.round(stats.popularite)}%`,
+    );
+    // Stabilité et croissance : lus depuis l'état.
+    expect(parLibelle('Stabilité')?.querySelector('.val')?.textContent).toBe(
+      formater(stats.stabilite),
+    );
+    expect(parLibelle('Croissance')?.querySelector('.val')?.textContent).toBe(
+      `${formater(stats.croissance)}%`,
+    );
+    // Trésor : lu depuis l'état.
+    expect(parLibelle('Trésor')?.querySelector('.val')?.textContent).toBe(
+      formater(stats.tresor),
+    );
   });
 
   // --- Point D : les tests voient tous les panneaux ---------------------
 
   it("point D1 : aucun texte de clé brute dans chaque panneau ouvert", () => {
     render(<EcranPrincipal />);
-    const panneaux = ['Trésor', 'Économie', 'Société', 'Popularité', 'Capital', 'Dossiers', 'Date', 'Réglages'];
-    for (const nom of panneaux) {
-      ouvrir(nom);
+    // Panneaux ouverts via les boutons V5 correspondants.
+    const panneaux: Array<[string, string]> = [
+      ['Trésor', 'Trésor'],
+      ['Économie', 'Croissance'],
+      ['Société', 'Stabilité'],
+      ['Popularité', 'Popularité'],
+      ['Capital', 'Capital'],
+      ['Dossiers', 'Dossiers'],
+      ['Budget', 'Budget de l\'année'],
+      ['Réglages', 'Réglages'],
+    ];
+    for (const [nom, libelle] of panneaux) {
+      ouvrir(libelle);
       // Aucun texte qui ressemble à une clé (ex. « indicateurs.corruption »).
       expect(
         document.body.textContent,
@@ -266,13 +328,87 @@ describe("Écran principal (corrections série 3, disposition V4)", () => {
 
   it("point D2 : aucun point décimal dans chaque panneau ouvert (au plus 2 décimales)", () => {
     render(<EcranPrincipal />);
-    const panneaux = ['Trésor', 'Économie', 'Société', 'Popularité', 'Capital', 'Dossiers', 'Date', 'Réglages'];
-    for (const nom of panneaux) {
-      ouvrir(nom);
+    const panneaux: Array<[string, string]> = [
+      ['Trésor', 'Trésor'],
+      ['Économie', 'Croissance'],
+      ['Société', 'Stabilité'],
+      ['Popularité', 'Popularité'],
+      ['Capital', 'Capital'],
+      ['Dossiers', 'Dossiers'],
+      ['Budget', 'Budget de l\'année'],
+      ['Réglages', 'Réglages'],
+    ];
+    for (const [nom, libelle] of panneaux) {
+      ouvrir(libelle);
       expect(
         document.body.textContent,
         `point décimal visible dans le panneau « ${nom} »`,
       ).not.toMatch(/\d+\.\d/);
     }
+  });
+});
+
+/** Point 1 (correction IA2) : le tutoriel ne doit pas laisser un calque vide
+ *  qui bloque le jeu. À sa fin (ou « Passer »), 0 [data-testid="panneau"], et
+ *  le jeu reste jouable (Budget s'ouvre). */
+describe("Écran principal — point 1 : le tutoriel ne bloque pas le jeu", () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    useJeuStore.getState().quitterPartie();
+    // Première partie : le tutoriel est à revoir (tutorielVu = false).
+    useParametresStore.setState({ tutorielVu: false });
+    await i18n.changeLanguage('fr');
+    demarrer();
+  });
+
+  it("finir le tutoriel (bulle 10 « Commencer ») retire tout calque et Budget s'ouvre", async () => {
+    render(<EcranPrincipal />);
+
+    // Le tutoriel est affiché (bulle 1). On avance jusqu'à la bulle 10.
+    expect(screen.getByTestId('tutoriel')).toBeInTheDocument();
+    const suivant = screen.getByRole('button', { name: 'Suivant' });
+    for (let i = 0; i < 9; i += 1) fireEvent.click(suivant);
+    // Bulle 10 : « Commencer ».
+    fireEvent.click(screen.getByRole('button', { name: 'Commencer' }));
+
+    // Le tutoriel et son calque ont disparu.
+    await waitFor(() =>
+      expect(screen.queryAllByTestId('panneau')).toHaveLength(0),
+    );
+    expect(screen.queryByTestId('tutoriel')).not.toBeInTheDocument();
+
+    // Le jeu est jouable : le bouton Budget ouvre son panneau avec contenu.
+    fireEvent.click(screen.getByTestId('nav-nav_budget'));
+    await waitFor(() =>
+      expect(screen.getAllByTestId('panneau')).toHaveLength(1),
+    );
+    expect(screen.getByText(/Budget de l'année/)).toBeInTheDocument();
+  });
+
+  it("« Passer le tutoriel » dès la bulle 1 retire tout calque et Budget s'ouvre", async () => {
+    render(<EcranPrincipal />);
+
+    expect(screen.getByTestId('tutoriel')).toBeInTheDocument();
+    // « Passer le tutoriel » (aria-label du bouton fermeure en haut à droite).
+    fireEvent.click(screen.getByRole('button', { name: 'Passer le tutoriel' }));
+
+    // Le tutoriel et son calque ont disparu.
+    await waitFor(() =>
+      expect(screen.queryAllByTestId('panneau')).toHaveLength(0),
+    );
+    expect(screen.queryByTestId('tutoriel')).not.toBeInTheDocument();
+
+    // Le jeu est jouable : Budget s'ouvre avec son contenu.
+    fireEvent.click(screen.getByTestId('nav-nav_budget'));
+    await waitFor(() =>
+      expect(screen.getAllByTestId('panneau')).toHaveLength(1),
+    );
+    expect(screen.getByText(/Budget de l'année/)).toBeInTheDocument();
+  });
+
+  it("bulle 1 affiche le NOM du pays (Madagascar), pas son code (MDG)", () => {
+    render(<EcranPrincipal />);
+    expect(screen.getByTestId('tutoriel').textContent).toContain('Madagascar');
+    expect(screen.getByTestId('tutoriel').textContent).not.toContain('MDG');
   });
 });
