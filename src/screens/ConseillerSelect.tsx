@@ -38,7 +38,7 @@ export default function ConseillerSelect({ onRetour, onSuivant }: ProprietesCons
         <h1 className="titre">{t('conseiller.titre')}</h1>
       </div>
 
-      <div className="defile" data-testid="liste-conseillers">
+      <div className="defile conseiller-grille" data-testid="liste-conseillers">
         {CONSEILLERS.map((c) => {
           const actif = choisi === c.id;
           return (

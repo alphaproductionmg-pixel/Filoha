@@ -202,12 +202,14 @@ describe("Écran principal (corrections série 3, disposition V5)", () => {
     const vraie = etat.partie!.statistiques.popularite;
     // Condition du test : avec cette graine, le sondage arrondi diffère de la vraie valeur.
     expect(Math.round(etat.rapport!.sondage.valeur)).not.toBe(Math.round(vraie));
-    const { container } = render(<EcranPrincipal />);
+    render(<EcranPrincipal />);
     fireEvent.click(screen.getByRole('button', { name: /Popularité/ }));
     expect(screen.getByText('Sondage')).toBeInTheDocument();
-    // Pas de « Écart estimé » ni de la vraie popularité dans le rendu.
-    expect(container.textContent).not.toMatch(/Écart estimé/);
-    expect(container.textContent).not.toContain(String(useJeuStore.getState().partie!.statistiques.popularite));
+    // Le panneau Sondage ne révèle pas la vraie popularité (la tuile Popularité
+    // peut la montrer, point 3b, mais le panneau sondage non).
+    const panneau = screen.getByTestId('panneau');
+    expect(panneau.textContent).not.toMatch(/Écart estimé/);
+    expect(panneau.textContent).not.toContain(String(useJeuStore.getState().partie!.statistiques.popularite));
   });
 
   // --- Point B : disposition V5 (tests de structure) --------------------
@@ -259,6 +261,33 @@ describe("Écran principal (corrections série 3, disposition V5)", () => {
     const zone = document.querySelector('.stats')!;
     expect(zone).not.toBeNull();
     expect(zone.className).not.toContain('22%_56%_22%');
+  });
+
+  it("point 3b / §10.3 : les tuiles lisent l'état réel (pas de chiffre en dur)", () => {
+    render(<EcranPrincipal />);
+    const stats = useJeuStore.getState().partie!.statistiques;
+    // Même arrondi que l'écran (format français, 2 décimales max).
+    const formater = (n: number) =>
+      Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',');
+    const tuiles = Array.from(document.querySelectorAll('button.stat')) as HTMLElement[];
+    const parLibelle = (libelle: string) =>
+      tuiles.find((t) => (t.querySelector('.lib')?.textContent ?? '').includes(libelle));
+
+    // Popularité : valeur réelle de l'état (56 pour MDG départ), pas de chiffre en dur.
+    expect(parLibelle('Popularité')?.querySelector('.val')?.textContent).toBe(
+      `${Math.round(stats.popularite)}%`,
+    );
+    // Stabilité et croissance : lus depuis l'état.
+    expect(parLibelle('Stabilité')?.querySelector('.val')?.textContent).toBe(
+      formater(stats.stabilite),
+    );
+    expect(parLibelle('Croissance')?.querySelector('.val')?.textContent).toBe(
+      `${formater(stats.croissance)}%`,
+    );
+    // Trésor : lu depuis l'état.
+    expect(parLibelle('Trésor')?.querySelector('.val')?.textContent).toBe(
+      formater(stats.tresor),
+    );
   });
 
   // --- Point D : les tests voient tous les panneaux ---------------------

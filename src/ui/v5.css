@@ -24,6 +24,8 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:f
   background:linear-gradient(#ffe27a,#ffbf2e);box-shadow:inset 0 -4px 0 var(--or-f),0 3px 5px #0003;display:flex;align-items:center;gap:4px}
 /* ---------- 4 statistiques ---------- */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px 10px 8px}
+/* Point 3a : sur les écrans étroits (< 340 px), les 4 tuiles en grille 2×2. */
+@media (max-width: 339px){ .stats{grid-template-columns:repeat(2,1fr);} }
 .stat{border:0;cursor:pointer;border-radius:15px;padding:6px 5px 6px;color:#fff;text-align:left;position:relative;font-family:inherit;
   box-shadow:inset 0 -4px 0 #0003,inset 0 2px 0 #ffffff55,0 3px 6px #0003}
 .stat .ic{width:26px;height:26px;display:block;margin-bottom:2px}
@@ -40,12 +42,17 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:f
   display:flex;align-items:center;gap:4px;box-shadow:0 3px 0 #0002,0 3px 8px #0003;cursor:pointer;border:0;font-family:inherit;color:var(--encre)}
 .etiquette::after{content:"";position:absolute;left:14px;bottom:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
 .etiquette i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:11px}
-.cotes{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:7px}
+.cotes{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
 .cotes .btn-rond{width:38px;height:38px;border-radius:50%;background:linear-gradient(#fff,#e3ecf7);box-shadow:inset 0 -3px 0 #b9c8db,0 2px 5px #0004;position:relative}
 .pastille{position:absolute;top:-4px;right:-4px;background:var(--rouge);color:#fff;font-size:10px;font-weight:900;border-radius:10px;padding:1px 5px;border:2px solid #fff}
-.tension{position:absolute;left:8px;bottom:8px;right:60px;background:#ffffffe8;border-radius:12px;padding:5px 8px;font-size:10.5px;font-weight:800;box-shadow:0 2px 6px #0003}
-.jauge{height:7px;border-radius:5px;background:#e6e9ef;overflow:hidden;margin-top:3px}
-.jauge b{display:block;height:100%;border-radius:5px}
+/* Point 3c : étiquettes Palais / Marché en colonne droite, non coupées. */
+.ville .cotes .etiquette{position:static;white-space:nowrap}
+.ville .cotes .etiquette::after{display:none}
+.tension{position:absolute;left:8px;right:8px;bottom:8px;background:#ffffffe8;border-radius:12px;padding:5px 8px;font-size:10.5px;font-weight:800;box-shadow:0 2px 6px #0003;display:flex;flex-direction:column;gap:3px}
+.tension .label{color:var(--encre)}
+.jauge{height:7px;border-radius:5px;background:#e6e9ef;overflow:hidden;margin-top:0}
+.jauge .fill,.jauge b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--vert-f),var(--or),var(--rouge))}
+.tension .val{text-align:right;color:var(--encre)}
 /* ---------- événement ---------- */
 .evt{margin:8px 10px 0;background:var(--creme);border-radius:20px;position:relative;padding:12px 10px 10px 104px;min-height:140px;
   box-shadow:0 0 0 3px #f2d48a,0 5px 10px #0002}
@@ -161,7 +168,12 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 .entete h2{margin:0;font-size:20px;font-weight:1000;color:var(--bleu-f);flex:1}
 .etapes{display:flex;gap:5px;padding:0 12px 8px}
 .etapes i{flex:1;height:6px;border-radius:4px;background:#c9d8ea} .etapes i.ok{background:linear-gradient(90deg,#ffcf4a,#f39a1e)}
-.defile{flex:1;overflow-y:auto;padding:4px 12px 12px;scrollbar-width:none} .defile::-webkit-scrollbar{display:none}
+.defile{flex:1;overflow-y:auto;padding:4px 12px 12px;scrollbar-width:none;display:grid;gap:8px}
+.defile::-webkit-scrollbar{display:none}
+/* Point 4 : conseillers en grille 3 colonnes (2 à 320 px), décors en 2. */
+.conseiller-grille{grid-template-columns:repeat(3,1fr)}
+.decor-grille{grid-template-columns:repeat(2,1fr)}
+@media (max-width:320px){.conseiller-grille{grid-template-columns:repeat(2,1fr)}}
 .bas-page{padding:10px 12px 16px;background:linear-gradient(#fdf6e300,#fdf6e3 30%)}
 .grille-pays{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .carte-pays{border:0;cursor:pointer;background:#fff;border-radius:16px;padding:9px;text-align:left;box-shadow:0 0 0 2px #dbe7f5,0 3px 6px #0002;position:relative}
@@ -217,10 +229,12 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 /* Haut : flux horizontal, pas d'absolu. */
 .haut { position: relative; flex-wrap: nowrap; }
 .pays { flex: 1 1 auto; min-width: 0; }
+/* Point 3e : avatar du président 40 px à gauche du drapeau (§5). */
+.haut-av { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; }
 
 /* Colonne côté-ville : flux horizontal (réglages, presse, succès). */
-.cote-bas { position: static; flex-direction: row; right: auto; top: auto; padding: 0 10px 8px; }
-.cote-bas .etiquette { padding: 5px 8px; }
+.cote-bas { position: static; flex-direction: column; right: auto; top: auto; padding: 0 10px 8px; align-items: flex-end; gap: 6px; }
+.cote-bas .etiquette { position: static; padding: 5px 8px; min-width: 44px; min-height: 44px; white-space: nowrap; }
 
 /* Événement : plein flux. */
 .evt { position: static; margin: 8px 10px; padding: 10px; min-height: auto; }
@@ -302,18 +316,22 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 
 /* ================= Écrans Conseiller / Décor (parcours §4.5–4.6) ================= */
 .carte.conseiller, .carte.decor-carte {
-  border: 0; cursor: pointer; border-radius: 16px; height: 120px;
-  background: linear-gradient(#e8f6ff, #bfe0ff); position: relative; overflow: hidden;
-  box-shadow: 0 0 0 2px #dbe7f5; flex: 0 0 auto;
+  border: 0; cursor: pointer; border-radius: 16px; padding: 8px 6px 6px;
+  background: linear-gradient(#e8f6ff, #bfe0ff);
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  box-shadow: 0 0 0 2px #dbe7f5; min-width: 0;
 }
 .carte.conseiller img, .carte.decor-carte img {
-  position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); height: 126px;
+  width: 90px; max-width: 100%; height: auto; aspect-ratio: 1 / 1;
+  object-fit: cover; border-radius: 12px; display: block;
 }
 .carte.conseiller .nomc, .carte.decor-carte .nomc {
-  position: absolute; top: 6px; left: 0; right: 0; text-align: center;
-  font-size: 12px; font-weight: 900; color: var(--bleu-f); text-shadow: 0 1px 0 #fff;
+  font-size: 12px; font-weight: 900; color: var(--encre); text-align: center;
 }
-.carte.conseiller.on, .carte.decor-carte.on { box-shadow: 0 0 0 3px var(--or), 0 3px 6px #0003; }
+.carte.conseiller.on, .carte.decor-carte.on {
+  box-shadow: 0 0 0 3px var(--or), 0 3px 6px #0003;
+  background: linear-gradient(#fff6d0, #ffe08a);
+}
 .pied-choix { margin: 10px 12px 12px; }
 .pied-choix .desc { font-size: 12px; font-weight: 700; color: var(--encre); margin: 0 0 8px; }
 
@@ -365,10 +383,13 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 .conseil-mois { display: flex; align-items: center; gap: 6px; background: #fff; border-radius: 10px; padding: 5px 8px; font-size: 11.5px; font-weight: 700; color: var(--encre); box-shadow: 0 0 0 2px #dbe7f5; }
 .conseil-mois button { border: 0; background: transparent; cursor: pointer; font-family: inherit; font-weight: 800; color: var(--bleu-f); text-decoration: underline; font-size: 11.5px; }
 
-/* Wrap d'une tuile stat avec sa bulle « i » (§7B). */
-.tuile-wrap { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 3px; }
-.tuile-wrap .stat { grid-column: 1; }
-.tuile-wrap .bulle-info { grid-column: 2; align-self: center; }
+/* Wrap d'une tuile stat avec sa bulle « i » (§7B.1, correction IA2 point 3a) :
+   la bulle « i » (22 px) est DANS le coin haut droit de la tuile, elle ne prend
+   pas de colonne entre les tuiles. */
+.tuile-wrap { position: relative; display: block; }
+.tuile-wrap .stat { display: block; width: 100%; }
+.tuile-wrap .bulle-info { position: absolute; top: 2px; right: 2px; z-index: 2; }
+.tuile-wrap .bulle-info.petite .bulle-bouton { width: 22px; height: 22px; min-width: 22px; min-height: 22px; font-size: 13px; line-height: 22px; }
 
 /* Règle AGENTS 15 : zones tactiles minimales (44 px) pour tous les boutons
    de l'écran principal et des panneaux (étape 09B, vérifié par verifier_ecran.py). */

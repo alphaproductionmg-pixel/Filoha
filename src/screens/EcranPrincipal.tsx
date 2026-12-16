@@ -19,6 +19,7 @@ import PanneauSauvegarde from '../components/PanneauSauvegarde';
 import TuileStat from '../components/ui/TuileStat';
 import Pastille from '../components/ui/Pastille';
 import Etiquette from '../components/ui/Etiquette';
+import IconeImage from '../components/IconeImage';
 import BulleInfo from '../components/BulleInfo';
 import Tutoriel from '../tutoriel/Tutoriel';
 import Card from '../components/Card';
@@ -26,7 +27,7 @@ import Lois from './Lois';
 import Parlement from './Parlement';
 import EcranMinistres from './Ministres';
 import { boutonsPourZone } from '../ui/disposition';
-import { iconeBouton, urlIcone } from '../ui/icones';
+import { iconeBouton } from '../ui/icones';
 import { BRIEFING_ALERTES_TRESOR_MOIS } from '../engine/constants';
 import { recupererEvenement } from '../engine/events';
 import type { RapportMensuel } from '../engine/types';
@@ -279,8 +280,8 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
       {/* 1. HAUT : avatar/drapeau/pays, badge, pastille Capital, date, temps. */}
       <div className="haut">
         <div className="pays">
-          <div className="mini-av">
-            <Avatar id={partie.president.avatar} taillePourcent={100} />
+          <div className="mini-av haut-av">
+            <Avatar id={partie.president.avatar} taille={40} />
           </div>
           <div className="drapeau">
             <Flag pays={partie.pays} className="h-full w-full" />
@@ -308,7 +309,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
 
       {/* Bande mission (§7C) : but du dirigeant, avec cible tutoriel « mission ». */}
       <div className="mission-bandeau" data-tuto="mission" data-testid="bandeau-mission">
-        <span className="ico" aria-hidden>★</span>
+        <span className="ico" aria-hidden><IconeImage nom={iconeBouton('capital')} taille={20} /></span>
         <span>{t('mission.texte')}</span>
       </div>
 
@@ -367,7 +368,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
                 <TuileStat
                   couleur="s2"
                   libelle={t(b.libelle)}
-                  valeur={`${Math.round(rapport.sondage.valeur)}%`}
+                  valeur={`${Math.round(stats.popularite)}%`}
                   variation={c ? `${c.delta >= 0 ? '▲' : '▼'} ${Math.abs(c.delta)}` : undefined}
                   actif={panneau === b.panneau}
                   onClick={() => ouvrirPanneau(b.panneau)}
@@ -431,12 +432,15 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
           className="etiquette"
           onClick={() => ouvrirReglages()}
         >
+          <IconeImage nom={iconeBouton('bande_regler')} taille={20} />
           {t('bande.regler')}
         </button>
         <button type="button" className="etiquette" disabled>
+          <IconeImage nom={iconeBouton('droite_presse')} taille={20} />
           {t('droite.presse')}
         </button>
         <button type="button" className="etiquette" disabled>
+          <IconeImage nom={iconeBouton('cote_succes')} taille={20} />
           {t('cote.succes')}
         </button>
       </div>
@@ -506,6 +510,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
               }
             }}
           >
+            <IconeImage nom={iconeBouton(b.iconeCle)} taille={22} />
             <span className="lib">{t(b.libelle)}</span>
             {b.id === 'nav_actus' && pastilleDossiers && <Pastille couleur="rouge">!</Pastille>}
           </button>
@@ -523,7 +528,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
               className={`tuile ${b.statut === 'verrouille' ? 'verrou' : ''}`}
               onClick={() => ouverture(b.id)}
             >
-              <img src={urlIcone(iconeBouton(b.iconeCle))} alt="" className="ic" />
+              <IconeImage nom={iconeBouton(b.iconeCle)} taille={28} className="ic" />
               <span className="lib">{t(b.libelle)}</span>
             </button>
           ))}

@@ -42,7 +42,7 @@ export default function DecorSelect({ pays, onRetour, onSuivant }: ProprietesDec
         <h1 className="titre">{t('decor.titre')}</h1>
       </div>
 
-      <div className="defile" data-testid="liste-decors">
+      <div className="defile decor-grille" data-testid="liste-decors">
         {DECORS.map((d) => {
           const actif = choisi === d.id;
           return (
