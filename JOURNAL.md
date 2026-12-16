@@ -2051,3 +2051,33 @@ Bilan statistique relatif et orienté (population exclue), risque de refus de pa
 - `npm run build && python3 scripts/verifier_ecran.py` : build OK (avertissement non bloquant : bundle JS 787,79 kB minifié, 246,02 kB gzip); navigateur de secours Chromium 147; 320×568, 360×640 et 412×915 : 23/23 icônes chargées, 23 boutons testés, zéro erreur JS et aucun débordement. Python Playwright exécuté depuis `.venv` du workspace.
 - `python3 scripts/test_evenement_mdg.py` : OK, 24 mois cumulés en vitesse accélérée; événement ouvert, choix effectué, carte fermée, temps repris et fin vérifiée. Playwright exécuté depuis `.venv`.
 - Vérificateur final : tous les contrôles OK; audit vie détaillée désactivée identique, trois fichiers protégés intacts. Correction commise sur la branche de la PR #24; **aucune fusion effectuée**, PR laissée ouverte pour validation du propriétaire.
+
+## IA3 — Décisions moteur (A–D) — 2026-12-16
+
+- Branche de travail `arena/98d84e05-filoha`, vérifiée contre `origin/main` à jour : départ `a20c28607bbdcb7f63108fb0115f008858051d9d`; `origin/main` avait le même hash et est ancêtre de la branche. La branche était déjà créée par Arena; aucun changement de branche.
+- Drive : les 10 références demandées sont présentes sous `Filoha / IA3_decisions_moteur`. La recherche globale exacte n'a trouvé que ces 10 occurrences, toutes dans le dossier cible; aucune copie homonyme ailleurs.
+- Partie A : noyau générique de négociation et tests (refus, capital, durcissement, paiement échelonné, affichage de difficulté). Catalogue des 34 cartes, comparaison JSON/TypeScript et parcours N6 non terminés : l'extraction des références dans le contexte de l'outil était tronquée. Parcours de 10 minutes dans un navigateur non effectué. Détails dans `a_verifier.md`.
+- Partie B : horloge (calendrier réel, échéances), génération déterministe des députés avec flux `deputes`, enquêtes et actions/résultat nominatif avec flux `politique`. Le plan de loi, les valeurs pays à copier fidèlement, les fonctions de valeur et le parcours P10 complet restent incomplets faute d'extraction intégrale des références; voir `a_verifier.md`.
+- Partie C : calcul du bonus Dircab, types et cycle générique des missions avec flux `cabinet`, effets demandés et test de fréquence. Les données complètes des dix agents, leurs textes, missions et déblocages ne sont pas intégrées car l'extraction de la maquette a été tronquée; voir `a_verifier.md`.
+- Partie D : compte Flouze indépendant, plafonds journaliers et par source, pertes comptabilisées, réserve, remise à zéro à 06:00 locale, série de connexion, récompenses de missions et boutique. Le plafond 400 et les coûts d'amélioration 130/260/390/520 ne sont pas confirmés; tous sont regroupés dans `REGLAGES_FLOUZE`.
+- Aucun écran, store, moteur mensuel ni fichier protégé du §6 n'a été modifié. Les nouveaux modules restent des fonctions/types purs, sans branchement au tour suivant.
+
+### Tests IA3
+
+| Fichier | Tests exécutés |
+|---|---:|
+| `src/engine/__tests__/negociation.test.ts` | 10 |
+| `src/engine/__tests__/horloge.test.ts` | 3 |
+| `src/engine/__tests__/deputes.test.ts` | 5 |
+| `src/engine/__tests__/renseignement.test.ts` | 4 |
+| `src/engine/__tests__/politique.test.ts` | 4 |
+| `src/engine/__tests__/cabinet.test.ts` | 6 |
+| `src/engine/__tests__/flouze.test.ts` | 9 |
+| **Total des nouveaux tests ciblés** | **41** |
+
+### Vérifications
+
+- `npm run verifier` : TypeScript OK; 545 tests de l'ensemble du dépôt verts ×3; build OK; audit 15 pays ×10 ans IDENTIQUE à la référence; aucune nouvelle alerte de réalisme (2 connues); fichiers protégés intacts; règles de code et 576 clés de traduction FR/EN OK. À ce passage pré-commit, le vérificateur a signalé uniquement les trois fichiers IA3 encore non commités (Flouze et feuille de route); cet avertissement est attendu à cette étape.
+- `npm run build && .venv/bin/python scripts/verifier_ecran.py` : OK; 320×568, 360×640 et 412×915; 23/23 icônes et 23 boutons par taille; 0 erreur JavaScript, aucun débordement. Avertissement de compilation non bloquant préexistant : bundle JS 787,79 kB minifié (246,02 kB gzip).
+- Parcours P10 et N6 non revendiqués comme réussis : ils dépendent des données/références Drive intégrales identifiées dans `a_verifier.md`.
+- PR à ouvrir vers `main` après les quatre commits A, B, C et D; ne pas fusionner.

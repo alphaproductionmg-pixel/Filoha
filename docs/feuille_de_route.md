@@ -224,6 +224,8 @@ Valeurs possibles de `limite_mandats` : `2_consecutifs` · `2_a_vie` · `1_uniqu
 | **18** | Google Play, publicités, achats | **Vérification finale** de toutes les données (`a_verifier` = 0) · [plan](plan/etape-18.md) |
 | **19** | ~~Traduction malgache~~ | **Retirée du plan actuel** |
 
+> **Décisions validées — moteur (négociation, parlement 09C p1, cabinet, Flouze)** : l'implémentation IA3 est en cours sur le moteur pur uniquement. Aucun écran ni branchement au tour suivant n'est ajouté dans cette PR. Les définitions complètes de négociation, valeurs réelles des lois et catalogue du Cabinet restent en attente de références Drive intégrales (voir `a_verifier.md`).
+
 ---
 
 ## 4. CE QU'ON NE FAIT PAS
