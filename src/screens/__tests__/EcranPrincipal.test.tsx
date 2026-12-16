@@ -183,8 +183,8 @@ describe("Écran principal (corrections série 3, disposition V5)", () => {
   });
 
   it("le rendu contient exactement les 31 boutons de disposition.ts", () => {
-    expect(compteBoutons()).toBe(32);
-    expect(BOUTONS).toHaveLength(32);
+    expect(compteBoutons()).toBe(31);
+    expect(BOUTONS).toHaveLength(31);
     render(<EcranPrincipal />);
     // Chaque libellé de bouton (traduit) est présent dans le rendu.
     // Les boutons de la zone « plus » apparaissent quand le panneau « Plus » est ouvert ;

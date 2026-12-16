@@ -27,7 +27,7 @@ import BoutonV4 from '../components/BoutonV4';
 import Lois from './Lois';
 import Parlement from './Parlement';
 import EcranMinistres from './Ministres';
-import { boutonsPourZone } from '../ui/disposition';
+import { BOUTONS, boutonsPourZone } from '../ui/disposition';
 import { iconeBouton } from '../ui/icones';
 import { BRIEFING_ALERTES_TRESOR_MOIS } from '../engine/constants';
 import { recupererEvenement } from '../engine/events';
@@ -222,7 +222,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
   const tuiles = zone('tuiles');
   const navigation = zone('navigation');
   const plus = zone('plus');
-  const gauche = zone('colonneGauche');
+  const gauche = [BOUTONS.find((b) => b.id === 'gauche_age')!];
 
   // Ouvre le panneau d'un bouton (ou ferme si déjà ouvert).
   const ouvrirPanneau = (panneauCible: string | null) => {
@@ -315,7 +315,8 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
         </button>
         <div className="date">
           <span className="date-principal">
-            {t('mois.' + partie.date.mois)} {partie.date.annee}
+            {t('mois.' + partie.date.mois)} <span className="annee">{partie.date.annee}</span>
+            <span className="mois-numero">{t('date.mois_n', { n: partie.date.mois })}</span>
           </span>
         </div>
         <button

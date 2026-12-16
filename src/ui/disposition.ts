@@ -93,7 +93,7 @@ export const BOUTONS: BoutonDisposition[] = [
   { id: 'ville_palais', zone: 'ville', ordre: 0, iconeCle: 'bande_palais', libelle: 'ville.palais', panneau: 'parlement', statut: 'actif' },
   { id: 'ville_marche', zone: 'ville', ordre: 1, iconeCle: 'bande_marche', libelle: 'ville.marche', panneau: 'economie', statut: 'actif' },
   // 3b. Colonne gauche (main) : Âge (verrouillé), PAR MOIS, cadre ⏸▶⏩.
-  { id: 'gauche_age', zone: 'colonneGauche', ordre: 0, iconeCle: 'gauche_age', libelle: 'gauche.age', panneau: 'age', statut: 'actif' },
+  { id: 'gauche_age', zone: 'ville', ordre: 2, iconeCle: 'gauche_age', libelle: 'gauche.age', panneau: 'age', statut: 'actif' },
 
   // 4. Côté ville : réglages, presse, succès (verrouillé).
   { id: 'cote_reglages', zone: 'coteVille', ordre: 0, iconeCle: 'bande_regler', libelle: 'bande.regler', panneau: 'regler', statut: 'actif' },
@@ -126,8 +126,7 @@ export const BOUTONS: BoutonDisposition[] = [
   { id: 'plus_age', zone: 'plus', ordre: 8, iconeCle: 'gauche_age', libelle: 'gauche.age', panneau: null, statut: 'verrouille' },
   { id: 'plus_famille', zone: 'plus', ordre: 9, iconeCle: 'petits_famille', libelle: 'petits.famille', panneau: null, statut: 'verrouille' },
   { id: 'plus_sauvegarde', zone: 'plus', ordre: 10, iconeCle: 'plus_sauvegarde', libelle: 'plus.sauvegarde', panneau: 'sauvegarde', statut: 'actif' },
-  { id: 'plus_succes', zone: 'plus', ordre: 11, iconeCle: 'cote_succes', libelle: 'cote.succes', panneau: null, statut: 'verrouille' },
-  { id: 'plus_reglages', zone: 'plus', ordre: 12, iconeCle: 'bande_regler', libelle: 'bande.regler', panneau: 'regler', statut: 'actif' },
+  { id: 'plus_reglages', zone: 'plus', ordre: 11, iconeCle: 'bande_regler', libelle: 'bande.regler', panneau: 'regler', statut: 'actif' },
 ];
 
 /** Boutons d'une zone, triés par ordre d'affichage. */
