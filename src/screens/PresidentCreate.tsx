@@ -7,6 +7,7 @@ import Flag from '../components/Flag';
 import type { Country, Genre, Ideologie, ModeDepart, President } from '../engine/types';
 import { ageInitial, ageMinimum, finNaturelleAffichee } from '../engine/vie';
 import { nomPays } from '../utils/format';
+import { HABITUDES_PAR_DEFAUT, type HabitudesVie, type FamilleDirigeant } from '../engine/sante';
 
 /** Icône de chaque idéologie. */
 const ICONES_IDEOLOGIE: Record<Ideologie, LucideIcon> = {
@@ -44,6 +45,10 @@ export default function PresidentCreate({ pays, onCreer, onRetour }: ProprietesC
   const [age, setAge] = useState(ageInitial(pays.id, 50));
   // Situation de départ : classique (équilibrée) ou situation réelle de 2026.
   const [modeDepart, setModeDepart] = useState<ModeDepart>('classique');
+  const [habitudes, setHabitudes] = useState<HabitudesVie>({ ...HABITUDES_PAR_DEFAUT });
+  const [conjoint, setConjoint] = useState(true);
+  const [enfants, setEnfants] = useState(2);
+  const [traitFamille, setTraitFamille] = useState<FamilleDirigeant['trait']>('soutien');
 
   const formulaireValide = nom.trim().length > 0 && parti.trim().length > 0;
 
@@ -133,6 +138,23 @@ export default function PresidentCreate({ pays, onCreer, onRetour }: ProprietesC
           })}
         </p>
       </div>
+
+      {/* Étape 13B — hygiène de vie et famille */}
+      <section className="flex flex-col gap-2 rounded-xl border border-white/10 bg-card p-3">
+        <h2 className="font-semibold text-gold">{langue === "fr" ? "Hygiène de vie et famille" : "Lifestyle and family"}</h2>
+        {([
+          ["fumeur", "Fumeur", "Smoker", "Risque de décès × 2,8 par rapport à un non-fumeur (Jha, NEJM 2013)."],
+          ["poidsNormal", "Poids normal", "Healthy weight", "Participe à la réduction progressive du risque de décès."],
+          ["sportRegulier", "Sport régulier", "Regular exercise", "Compte comme activité physique après 12 mois de suite."],
+          ["alimentationSaine", "Alimentation saine", "Healthy diet", "Réduit le risque avec les autres habitudes favorables."],
+          ["alcoolModere", "Alcool modéré", "Moderate alcohol", "Fait partie des cinq habitudes favorables étudiées."],
+        ] as const).map(([cle, fr, en, detail]) => (
+          <label key={cle} className="text-sm"><input type="checkbox" checked={habitudes[cle]} onChange={(e) => setHabitudes((h) => ({ ...h, [cle]: e.target.checked }))} /> <span className="ml-2">{langue === "fr" ? fr : en}</span><small className="block pl-6 text-slate-400">{langue === "fr" ? detail : "This choice gradually affects health and life expectancy; changes take effect after 12 consecutive months."}</small></label>
+        ))}
+        <label className="text-sm"><input type="checkbox" checked={conjoint} onChange={(e) => setConjoint(e.target.checked)} /> <span className="ml-2">{langue === "fr" ? "Conjoint" : "Spouse"}</span><small className="block pl-6 text-slate-400">{langue === "fr" ? "Choix familial initial." : "Initial family setting."}</small></label>
+        <label className="text-sm">{langue === "fr" ? "Enfants (0 à 4)" : "Children (0 to 4)"} <select aria-label={langue === "fr" ? "Nombre d'enfants" : "Number of children"} className="ml-2 rounded bg-slate-800 p-1" value={enfants} onChange={(e) => setEnfants(Number(e.target.value))}>{[0,1,2,3,4].map((n) => <option key={n} value={n}>{n}</option>)}</select><small className="block text-slate-400">{langue === "fr" ? "La famille peut soutenir le dirigeant, mais aussi entraîner des événements." : "Family can support the leader, but may also trigger events."}</small></label>
+        <label className="text-sm">{langue === "fr" ? "Trait familial" : "Family trait"} <select className="ml-2 rounded bg-slate-800 p-1" value={traitFamille} onChange={(e) => setTraitFamille(e.target.value as FamilleDirigeant["trait"])}><option value="soutien">{langue === "fr" ? "Soutien" : "Supportive"}</option><option value="ambition">{langue === "fr" ? "Ambition" : "Ambitious"}</option><option value="discretion">{langue === "fr" ? "Discrétion" : "Discreet"}</option></select><small className="block text-slate-400">{langue === "fr" ? "Influe sur les événements familiaux possibles." : "Affects possible family events."}</small></label>
+      </section>
 
       {/* Genre */}
       <div className="flex flex-col gap-2">
@@ -252,6 +274,8 @@ export default function PresidentCreate({ pays, onCreer, onRetour }: ProprietesC
               parti: parti.trim(),
               ideologie,
               age,
+              habitudesInitiales: habitudes,
+              familleInitiale: { conjoint, enfants, trait: traitFamille, soutenue: traitFamille === "soutien" },
             },
             modeDepart,
           );

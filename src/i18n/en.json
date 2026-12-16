@@ -168,7 +168,10 @@
     "soutienParlement": "Parliament support",
     "credibilite": "Promise credibility",
     "liberte": "Freedoms",
-    "corruption": "Corruption"
+    "corruption": "Corruption",
+    "santeDirigeant": "Leader health",
+    "stress": "Leader stress",
+    "capitalPolitique": "Political capital"
   },
   "causes": {
     "autres": "Other causes",

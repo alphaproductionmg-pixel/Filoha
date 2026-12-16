@@ -48,7 +48,8 @@ export function tirageMort(
   pays: string,
   age: number,
   gen?: GenerateurNombre,
+  multiplicateur = 1,
 ): boolean {
   const random = gen ?? creerGenerateur(melangerSeed(seed, "vie") + tour);
-  return random.probabilite(risqueMortMensuel(pays, age));
+  return random.probabilite(Math.min(1, risqueMortMensuel(pays, age) * multiplicateur));
 }

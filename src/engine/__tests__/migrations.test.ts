@@ -52,7 +52,7 @@ describe("Migrations de sauvegardes (étape 06)", () => {
 
   it("une ancienne sauvegarde migrée active les systèmes et reste jouable après la reprise", () => {
     const ancien = etatPour("FRA");
-    ancien.version = VERSION_ETAT - 1;
+    ancien.version = 12;
     delete (ancien as Partial<typeof ancien>).budget;
     delete (ancien as Partial<typeof ancien>).capitalPolitique;
     const migration = migrerEtat(ancien);
@@ -92,7 +92,7 @@ describe("Migrations de sauvegardes (étape 06)", () => {
     expect(resultat.etat.moisJoues).toBe(0);
   });
 
-  it("migration v12 sans ministres vers v13 : crée 16 ministres et conserve les résultats électoraux", () => {
+  it("migration v12 sans ministres vers v14 : crée les ministres, active la vie détaillée et conserve les données", () => {
     const resultats = [
       {
         date: "2027-09",
@@ -118,6 +118,13 @@ describe("Migrations de sauvegardes (étape 06)", () => {
     expect(migration.etat.version).toBe(VERSION_ETAT);
     expect(Object.values(migration.etat.ministres ?? {})).toHaveLength(16);
     expect(migration.etat.resultatsElections).toEqual(resultats);
+    expect(migration.etat.vieDetailleeActive).toBe(true);
+    expect(migration.etat.stress).toBe(30);
+    expect(migration.etat.rythme).toBe("equilibre");
+    expect(migration.etat.habitudes?.fumeur).toBe(false);
+    expect(migration.etat.habitudes?.poidsNormal).toBe(true);
+    expect(migration.etat.famille).toEqual({ conjoint: true, enfants: 2, trait: "soutien", soutenue: true });
+    expect(migration.etat.securite).toBe("normale");
   });
 
   it("migration v9 → v11 : initialise le Parlement et recalcule le soutien présidentiel", () => {
@@ -141,7 +148,7 @@ describe("Migrations de sauvegardes (étape 06)", () => {
   });
 
   it("migration v10 sans ministres : crée les 16 ministres neutres et conserve le budget", () => {
-    // La version cible de la migration est VERSION_ETAT (13).
+    // La version cible de la migration est VERSION_ETAT (14).
     const ancien = etatPour("FRA");
     ancien.version = 10;
     delete (ancien as Partial<typeof ancien>).ministres;

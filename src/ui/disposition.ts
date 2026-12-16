@@ -91,6 +91,8 @@ export const BOUTONS: BoutonDisposition[] = [
   // 3. Ville : étiquette Palais ouvre le parlement, Marché ouvre l'économie.
   { id: 'ville_palais', zone: 'ville', ordre: 0, iconeCle: 'bande_palais', libelle: 'ville.palais', panneau: 'parlement', statut: 'actif' },
   { id: 'ville_marche', zone: 'ville', ordre: 1, iconeCle: 'bande_marche', libelle: 'ville.marche', panneau: 'economie', statut: 'actif' },
+  // 3b. Colonne gauche (main) : Âge (verrouillé), PAR MOIS, cadre ⏸▶⏩.
+  { id: 'gauche_age', zone: 'colonneGauche', ordre: 0, iconeCle: 'gauche_age', libelle: 'gauche.age', panneau: 'age', statut: 'actif' },
 
   // 4. Côté ville : réglages, presse, succès (verrouillé).
   { id: 'cote_reglages', zone: 'coteVille', ordre: 0, iconeCle: 'bande_regler', libelle: 'bande.regler', panneau: 'regler', statut: 'actif' },

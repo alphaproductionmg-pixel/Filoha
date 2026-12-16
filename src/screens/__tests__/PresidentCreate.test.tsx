@@ -67,6 +67,15 @@ describe("Écran Création du président (étape 02)", () => {
       parti: "Parti du Progrès",
       ideologie: "droite",
       age: 50,
+      habitudesInitiales: {
+        fumeur: false,
+        poidsNormal: true,
+        sportRegulier: false,
+        alimentationSaine: true,
+        alcoolModere: false,
+        etapeArretTabac: 0,
+      },
+      familleInitiale: { conjoint: true, enfants: 2, trait: "soutien", soutenue: true },
     });
     // Sans choix explicite, le mode de départ est « Classique ».
     const modeDepart: ModeDepart = gererCreation.mock.calls[0][1];

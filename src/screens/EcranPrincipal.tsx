@@ -8,6 +8,9 @@ import CarteEvenement from '../components/CarteEvenement';
 import ControleTemps, { type ModeTemps } from '../components/ControleTemps';
 import CapitalPolitique from '../components/CapitalPolitique';
 import PanneauAge from '../components/PanneauAge';
+import Lois from './Lois';
+import Parlement from './Parlement';
+import SanteDirigeant from './SanteDirigeant';
 import PanneauDate from '../components/PanneauDate';
 import PanneauEconomie from '../components/PanneauEconomie';
 import PanneauSociete from '../components/PanneauSociete';
@@ -410,6 +413,18 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
                 libelle={t(b.libelle)}
                 valeur={`${formater(stats.croissance)}%`}
                 variation={t('tuile.infl', { v: formater(stats.inflation) })}
+
+
+      // Colonne gauche (main) : Âge (verrouillé), PAR MOIS, cadre ⏸▶⏩.
+          {/* Colonne gauche : Âge (verrouillé), PAR MOIS, cadre ⏸▶⏩. */}
+          <div data-testid="colonne-gauche" className="flex min-h-0 flex-col gap-[6px]">
+            {gauche.map((b) => (
+              <BoutonV4
+                key={b.id}
+                icone={iconeBouton(b.iconeCle)}
+                libelle={b.id === 'gauche_age' ? `${t(b.libelle)} ${partie.age ?? partie.president.age ?? 50}` : t(b.libelle)}
+                verrouille={b.statut === 'verrouille'}
+
                 actif={panneau === b.panneau}
                 onClick={() => ouvrirPanneau(b.panneau)}
               />
@@ -602,7 +617,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
             {panneau === 'briefing' && (
               <Briefing rapport={rapport} paysId={partie.pays.id} langue={langue} sondagePrecedent={sondagePrecedent} onFermer={() => setPanneau(null)} />
             )}
-            {panneau === 'age' && <PanneauAge onFermer={() => setPanneau(null)} />}
+            {panneau === 'age' && <SanteDirigeant onFermer={() => setPanneau(null)} />}
             {panneau === 'date' && (
               <PanneauDate date={partie.date} dureeMandat={partie.pays.duree_mandat} tour={partie.tour} onFermer={() => setPanneau(null)} />
             )}

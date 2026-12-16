@@ -168,7 +168,10 @@
     "soutienParlement": "Soutien du parlement",
     "credibilite": "Crédibilité des promesses",
     "liberte": "Libertés",
-    "corruption": "Corruption"
+    "corruption": "Corruption",
+    "santeDirigeant": "Santé du dirigeant",
+    "stress": "Stress du dirigeant",
+    "capitalPolitique": "Capital politique"
   },
   "causes": {
     "autres": "Autres causes",

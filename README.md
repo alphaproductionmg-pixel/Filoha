@@ -83,10 +83,9 @@ Fixez les impôts, votez les lois, nommez vos ministres, gérez l'armée, négoc
 - [ ] **Étape 07** — Événements aléatoires
 - [ ] **Étape 08** — Ministres
 - [x] **Étape 09** — Lois et Parlement (sièges, coalitions, lois et procédures institutionnelles, vote budgétaire, écrans FR/EN, migration v9→v10) ✅
-- [x] **Étape 09B — Apparence illustrée** — refonte visuelle style illustré V5 (fond ciel → sable, panneaux crème bordés d'or, police Nunito), parcours d'ouverture (chargement · conseiller · décor), écran principal V5 en 8 zones, bulles « i » §7B, tutoriel + « À faire ce mois-ci » §7C, paramètres §8 — moteur inchangé ✅ (captures : `docs/captures/etape-09B/`)
 - [ ] **Étape 10 partie 1 (moteur)** — Groupes sociaux, piliers, rue, répression et promesses en cours; l’écran Société viendra en partie 2 après l’étape Apparence.
-- [ ] **Étape 13 — partie 1 (moteur, données, store, tests)** — en cours; sans écrans. La partie 2 ajoutera l’interface après Apparence.
-- [ ] **Étape 13B** — Vie du dirigeant (santé, stress, agenda) et dauphin
+- [x] **Étape 13 — parties 1 et 2 (moteur, données, store, écrans et tests)** — terminée et fusionnée dans `main`.
+- [ ] **Étape 13B — partie 1 en cours** — Vie du dirigeant (santé, stress, agenda, soins, repos, famille et sécurité). La partie 2 (dauphin) sera traitée séparément.
 - [ ] **Étape 11** — Diplomatie et intelligence artificielle des pays
 - [ ] **Étape 12** — Armée et guerre
 - [ ] **Étape 14** — Graphiques et journal d'actualités
@@ -161,7 +160,7 @@ src/
 9. À chaque étape terminée, **cocher la case** correspondante dans la [feuille de route](#️-feuille-de-route).
 10. Le propriétaire du projet **ne sait pas programmer** : chaque commit doit avoir un message clair en français.
 
-**Style visuel :** style **illustré V5** (maquette validée le 14/12/2026 : fond ciel → sable, panneaux crème bordés d'or, boutons en relief ; couleurs dans `src/ui/theme.ts`, police Nunito incluse). Format téléphone en mode portrait, gros boutons, interface lisible.
+**Style visuel :** thème sombre bleu nuit `#0b1a33` avec des accents dorés `#d4af37`, dans le style d'un « tableau de bord présidentiel ». Format téléphone en mode portrait, gros boutons, interface lisible.
 
 **Mise en ligne :** chaque envoi sur la branche `main` doit publier automatiquement le jeu sur GitHub Pages (`vite.config.ts` → `base: '/Filoha/'`).
 
