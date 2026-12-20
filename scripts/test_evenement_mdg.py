@@ -114,13 +114,21 @@ async def demarrer_partie_mdg(page):
     if await bouton_suite.count():
         await bouton_suite.click()
         await page.wait_for_timeout(500)
-    # Décor : « Suivant » (lance la partie).
-    if await page.get_by_role("button", name="Suivant").count():
-        await page.get_by_role("button", name="Suivant").click()
-        await page.wait_for_timeout(500)
-    elif await page.get_by_role("button", name="Lancer la partie").count():
+    # Décor : « Lancer la partie » (ou « Suivant »).
+    if await page.get_by_role("button", name="Lancer la partie").count():
         await page.get_by_role("button", name="Lancer la partie").click()
-        await page.wait_for_timeout(500)
+        await page.wait_for_timeout(800)
+    elif await page.get_by_role("button", name="Suivant").count():
+        await page.get_by_role("button", name="Suivant").click()
+        await page.wait_for_timeout(800)
+    # Ferme le tutoriel (§7C) s'il est affiché en première partie.
+    tuto = page.locator('button[aria-label="Passer le tutoriel"]')
+    if await tuto.count() > 0:
+        try:
+            await tuto.last.click(timeout=2000)
+            await page.wait_for_timeout(400)
+        except Exception:
+            pass
     # Ferme le briefing du chef de cabinet si présent.
     for _ in range(3):
         boutons = page.get_by_role("button", name="Fermer")
@@ -186,13 +194,31 @@ async def est_en_pause(page):
 
 async def fermer_panneau_secondaire(page):
     """Ferme un panneau ouvert qui n'est pas une carte d'événement (ex.
-    briefing d'alerte : crise trésor / marchés). Ces panneaux pausent le jeu
-    et bloquent le contrôle temps. On clique « Fermer » s'il est visible.
+    tutoriel, briefing d'alerte : crise trésor / marchés, ou écran de
+    résultats électoraux de l'étape 13). Ces écrans/panneaux pausent le jeu
+    et bloquent le contrôle temps.
 
     On n'appelle cette fonction que quand aucune carte d'événement
     (choix-evenement) n'est ouverte, donc on ne ferme jamais une carte d'événement
     en cours de choix.
     """
+    tuto = page.locator('button[aria-label="Passer le tutoriel"]')
+    if await tuto.count() > 0:
+        try:
+            await tuto.last.click(timeout=1500)
+            await page.wait_for_timeout(300)
+        except Exception:
+            pass
+    # Écran Résultats électoraux (étape 13, ex. présidentielle 09/2027) :
+    # attend la fin du dépouillement (2 s) puis clique « Continuer ».
+    if await page.get_by_text("Résultats électoraux").count() > 0:
+        continuer = page.get_by_role("button", name="Continuer")
+        try:
+            await continuer.wait_for(state="visible", timeout=3500)
+            await continuer.click(timeout=1500)
+            await page.wait_for_timeout(400)
+        except Exception:
+            pass
     fermer = page.get_by_role("button", name="Fermer")
     nb = await fermer.count()
     for _ in range(nb):
@@ -203,6 +229,9 @@ async def fermer_panneau_secondaire(page):
                 await page.wait_for_timeout(400)
         except Exception:
             break
+    if await page.locator('[data-testid="panneau"]').count() > 0 and not await carte_visible(page):
+        await page.keyboard.press("Escape")
+        await page.wait_for_timeout(250)
 
 
 async def carte_visible(page):
@@ -319,9 +348,12 @@ async def principal(navigateur):
         # RE-CLIQUE pas Accéléré (sinon le timer de 10 s est réinitialisé à
         # chaque itération et le mois n'avance pas) : on ne le relance que
         # si le jeu est réellement en pause (pas de carte ouverte).
-        if not await carte_visible(page) and await est_en_pause(page):
+        if not await carte_visible(page) and (
+            await est_en_pause(page)
+            or await page.get_by_text("Résultats électoraux").count() > 0
+        ):
             # Pas de carte d'événement : le jeu est en pause à cause d'un
-            # autre panneau (briefing d'alerte). Ferme-le, puis relance Accéléré.
+            # autre panneau (briefing d'alerte) ou d'un scrutin. Ferme-le, puis relance Accéléré.
             await fermer_panneau_secondaire(page)
             try:
                 await activer_accelere(page)
@@ -355,8 +387,10 @@ async def main():
             sys.exit(1)
         print(f"[INFO] serveur existant actif sur le port {PORT} : utilisation.")
     else:
+        vite_bin = os.path.join("node_modules", ".bin", "vite")
+        cmd = [vite_bin] if os.path.exists(vite_bin) else ["npx", "vite"]
         serveur = subprocess.Popen(
-            ["npx", "vite", "preview", "--port", str(PORT), "--strictPort", "--host", "127.0.0.1"],
+            cmd + ["preview", "--port", str(PORT), "--strictPort", "--host", "127.0.0.1"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
     try:

@@ -577,10 +577,10 @@
     "indis_depart_technocrate": "The technocrat {nom} has left office (art. 75(5))."
   },
   "evenements_forces": {
-    "scandale_titre": "Scandal: {nom}",
-    "scandale_texte": "Minister {nom} is implicated in an embezzlement scandal. The press seizes on it.",
-    "chiffres_titre": "Fudged figures: {nom}",
-    "chiffres_texte": "Minister {nom}'s figures were fudged. The truth finally comes out."
+    "scandale_titre": "Scandal: {{nom}}",
+    "scandale_texte": "Minister {{nom}} is implicated in an embezzlement scandal. The press seizes on it.",
+    "chiffres_titre": "Fudged figures: {{nom}}",
+    "chiffres_texte": "Minister {{nom}}'s figures were fudged. The truth finally comes out."
   },
   "societe": {
     "groupes": {

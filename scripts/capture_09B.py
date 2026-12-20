@@ -11,7 +11,7 @@ import sys
 
 from playwright.async_api import async_playwright
 
-URL = "http://127.0.0.1:4179/"
+URL = "http://127.0.0.1:4179/Filoha/"
 CHROMIUM = "/tmp/chromium"
 LIBS = "/tmp/al2023/lib"
 SORTIE = os.path.join("docs", "captures", "etape-09B")
@@ -20,6 +20,13 @@ TAILLES = [(360, 640, "capture-360x640-ecran-principal.png"), (320, 568, "captur
 
 
 async def fermer_briefing(page):
+    tuto = page.locator('button[aria-label="Passer le tutoriel"]')
+    if await tuto.count() > 0:
+        try:
+            await tuto.last.click(timeout=2000)
+            await page.wait_for_timeout(400)
+        except Exception:
+            pass
     for _ in range(4):
         boutons = page.get_by_role("button", name="Fermer")
         if await boutons.count() == 0:
@@ -29,6 +36,9 @@ async def fermer_briefing(page):
         except Exception:
             await page.keyboard.press("Escape")
         await page.wait_for_timeout(300)
+    if await page.locator('[data-testid="panneau"]').count() > 0:
+        await page.keyboard.press("Escape")
+        await page.wait_for_timeout(250)
 
 
 async def demarrer(page):

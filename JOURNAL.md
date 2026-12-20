@@ -1981,14 +1981,34 @@ L'ancien écran V4 (tableau de bord unique) est remplacé par 8 zones fixes. Cha
 ### Captures
 
 15 captures PNG 360×640 dans `docs/captures/etape-09B/` :
-`01-chargement`, `02-menu`, `03-choix-pays`, `04-personnage`, `05-conseiller`, `06-decor`, `07-briefing`, `08-ecran-principal-MDG`, `09-budget`, `10-lois`, `11-parlement`, `12-societe`, `13-plus`, `14-parametres`, `15-ecran-principal-FRA`.
+`01-chargement`, `02-menu`, `03-choix-pays`, `04-personnage`, `05-conseiller`, `06-decor`, `07-briefing`, `08-ecran-principal-MDG`, `09-budget`, `10-lois`, `11-parlement`, `12-societe`, `13-plus`, `14-parametres`, `15-ecran-principal-FRA`, ainsi que les 2 captures finales de l'écran principal V5 (`capture-360x640-ecran-principal.png` et `capture-320x568-ecran-principal.png`).
 
-### Validation
+### Validation (ajustements finaux V5 — PR #25)
 
-- `npm run build` : **réussi**.
-- `npx vitest run` : **468/468 passants**.
-- `npm run build && python3 scripts/verifier_ecran.py` : **0 problème**.
-- `python3 scripts/test_evenement_mdg.py` : **réussi**.
-- **NOUVELLE PR ouverte** (lien + commit dans la PR). **Pas de fusion avant validation du propriétaire.**
+```
+=== RESUME (a coller dans JOURNAL.md et dans la PR) ===
+| Controle | Resultat |
+|---|---|
+| 1. TypeScript (tsc --noEmit) | OK (0 erreur) |
+| 2. Tests (vitest x3) | OK (508 tests verts, 3 fois de suite) |
+| 3. Build (npm run build) | OK |
+| 4. Audit 15 pays x 10 ans | OK (IDENTIQUE a la reference) |
+| 4b. Alertes de realisme (audit A) | OK (aucune nouvelle alerte (2 deja connue(s))) |
+| 5. Fichiers proteges | OK (3 fichier(s) intact(s)) |
+| 6. Regles du code | OK (hasard, console, emoji, localhost) |
+| 7. Traductions FR / EN | OK (655 cles identiques) |
+| 8a. Branche a jour avec main | OK |
+| 8b. Tout est commite | OK |
 
-**Note** : PR #23 (Étape 13 partie 2 — 4 écrans) reste **OPEN / non fusionnée** — elle ne doit **pas** être appliquée en V5 tant qu'elle n'est pas validée.
+=== RESUME ECRAN (a coller dans JOURNAL.md et dans la PR) ===
+[OK] 3 tailles d'ecran : demarrage, aucune erreur, rien ne depasse, icones chargees, tutoriel ferme, tous les boutons (navigation + tuiles Plus) s'ouvrent ou affichent leur verrou.
+
+=== RESUME TEST EVENEMENT MDG ===
+[OK] Partie MDG, vitesse Accéléré, 24 mois :
+  - carte d'événement ouverte ;
+  - choix effectué ;
+  - carte fermée ;
+  - temps repris (mois avance).
+```
+
+- **PR #25 ouverte** (`arena/ff778a8b-filoha`). **Pas de fusion avant validation du propriétaire.**

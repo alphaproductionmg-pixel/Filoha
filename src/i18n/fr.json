@@ -577,10 +577,10 @@
     "indis_depart_technocrate": "Le technocrate {nom} a quitté le poste (art. 75(5))."
   },
   "evenements_forces": {
-    "scandale_titre": "Scandale : {nom}",
-    "scandale_texte": "Le ministre {nom} est impliqué dans un scandale de détournement. La presse s'en empare.",
-    "chiffres_titre": "Chiffres truqués : {nom}",
-    "chiffres_texte": "Les chiffres du ministre {nom} ont été embellis. La vérité finit par sortir."
+    "scandale_titre": "Scandale : {{nom}}",
+    "scandale_texte": "Le ministre {{nom}} est impliqué dans un scandale de détournement. La presse s'en empare.",
+    "chiffres_titre": "Chiffres truqués : {{nom}}",
+    "chiffres_texte": "Les chiffres du ministre {{nom}} ont été embellis. La vérité finit par sortir."
   },
   "societe": {
     "groupes": {

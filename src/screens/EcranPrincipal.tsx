@@ -311,14 +311,14 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
           className="pastille violet"
           onClick={() => ouvrirPanneau(haut.find((b) => b.id === 'haut_capital')?.panneau ?? null)}
         >
-          {t('barre.capital')} {partie.capitalPolitique}
+          {t('barre.capital')} {Math.round(partie.capitalPolitique)}
         </button>
         <div className="date">
           <span className="date-principal">
             {t('mois.' + partie.date.mois)} <span className="annee">{partie.date.annee}</span>
-            <span className="mois-numero">{t('date.mois_n', { n: partie.date.mois })}</span>
+            <span className="mois-numero" style={{ display: 'none' }}>{t('date.mois_n', { n: partie.date.mois })}</span>
           </span>
-          <span className="date-courant" data-testid="date-courant">
+          <span className="date-courant" data-testid="date-courant" style={{ display: 'none' }}>
             {String(partie.date.mois).padStart(2, '0')}/{partie.date.annee}
           </span>
         </div>
@@ -513,7 +513,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
 
       {/* 5. EVENEMENT en cours (ou bulle conseiller + Dossiers). */}
       <div className="evt">
-        {evenementEnAttente && (
+        {evenementEnAttente && panneau !== 'evenement' && (
           <CarteEvenement
             evenement={evenementAffichage ?? evenementEnAttente.ev}
             etat={partie}
@@ -523,7 +523,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
             onFermer={() => setPanneau(null)}
           />
         )}
-        {!evenementEnAttente && (
+        {(!evenementEnAttente || panneau === 'evenement') && (
           <div className="panneau bulle-conseiller">
             {conseiller && (
               <img src={conseiller.image} alt={conseiller.nom} className="mini-av" />
@@ -613,7 +613,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
           data-testid="panneau"
           className="fixed inset-0 z-30 flex items-center justify-center bg-black/50 p-3"
         >
-          <div className="ecran w-full max-w-sm" role="dialog" aria-modal="true">
+          <div className="ecran vu max-h-[90dvh] w-full max-w-sm overflow-y-auto" role="dialog" aria-modal="true">
             {panneau === 'tresor' && (
               <PanneauTresor
                 finances={rapport.finances}
