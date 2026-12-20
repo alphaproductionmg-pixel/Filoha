@@ -113,8 +113,6 @@ describe("Écran principal (corrections série 3, disposition V5)", () => {
   it("la barre Santé verrouillée affiche « Pas encore disponible » et pas de chiffre", () => {
     render(<EcranPrincipal />);
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
-    render(<EcranPrincipal />);
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
 
     // On ouvre le panneau « Plus » (grille de 13 tuiles).
     fireEvent.click(screen.getAllByRole('button', { name: /Plus/ })[0]);

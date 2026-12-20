@@ -2012,3 +2012,10 @@ L'ancien écran V4 (tableau de bord unique) est remplacé par 8 zones fixes. Cha
 ```
 
 - **PR #25 ouverte** (`arena/ff778a8b-filoha`). **Pas de fusion avant validation du propriétaire.**
+
+### Revue visuelle PR #25 — 3 points + ménage (2026-12-04)
+
+- **Point 1 (lisibilité dans les fenêtres à fond crème)** : règle centralisée dans `src/ui/v5.css` (texte principal `#1f2a44`, texte secondaire `#5b6475`, sous-cadres et filtres éclaircis, listes déroulantes lisibles). Captures 360×640 : `budget.png`, `lois.png`, `societe.png`, `sante.png`.
+- **Point 2 (grille « Plus » en fenêtre)** : ouverture de `Plus` par-dessus l'écran dans le calque modal avec en-tête et bouton `Fermer`, sans déplacer l'écran derrière. Capture 360×640 : `plus.png`.
+- **Point 3 (tuiles et petit écran) + ménage** : libellés entiers des 4 tuiles (`Trésor`, `Popularité`, `Stabilité`, `Croissance`) sans coupe par le rond `i` y compris en 320 px ; séparation nette entre l'encadré `Humeur de la rue` / `Tendue` et les ronds `Presse` / `Succès` en 320×568 ; colonne gauche réduite à la taille du bouton `Âge 50` et pleine largeur rendue à la ville ; retrait de `scripts/__pycache__/` (ajouté au `.gitignore`), suppression de `scripts/_captures_09B.py` et retrait du `render` en double dans `EcranPrincipal.test.tsx`. Captures : `ecran-360x640.png`, `ecran-320x568.png`.
+

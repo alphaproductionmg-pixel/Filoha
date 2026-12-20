@@ -25,12 +25,15 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:f
 .suivant{border:0;cursor:pointer;border-radius:14px;padding:6px 10px;font-family:inherit;font-weight:900;font-size:13px;line-height:1.05;color:#5a3500;
   background:linear-gradient(#ffe27a,#ffbf2e);box-shadow:inset 0 -4px 0 var(--or-f),0 3px 5px #0003;display:flex;align-items:center;gap:4px}
 /* ---------- 4 statistiques ---------- */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 10px 8px;min-width:0;overflow:hidden}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 6px 8px;min-width:0;overflow:hidden}
 /* Les 4 tuiles restent en ligne (maquette V5), même sur écran étroit. */
-.stat:not(.nav-btn){border:0;cursor:pointer;border-radius:15px;padding:4px 3px;color:#fff;text-align:center;position:relative;font-family:inherit;min-width:0;overflow:hidden;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:0;
+.stat:not(.nav-btn){border:0;cursor:pointer;border-radius:15px;padding:4px 3px;color:#fff;text-align:center;position:relative;font-family:inherit;min-width:0;overflow:hidden;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1px;
   box-shadow:inset 0 -4px 0 #0003,inset 0 2px 0 #ffffff55,0 3px 6px #0003}
 .stat .ic{width:18px;height:18px;display:block;margin:0 auto}
-.stat .lib{font-size:9px;font-weight:800;opacity:.95;line-height:1.05}
+.stat:not(.nav-btn) .lib{display:block;width:100%;padding:1px 17px 0 3px;text-align:left;font-size:9px;font-weight:800;opacity:.95;line-height:1.15;white-space:nowrap}
+@media (max-width: 345px){
+  .stat:not(.nav-btn) .lib{font-size:8.4px;letter-spacing:-0.15px;padding:1px 16px 0 2px}
+}
 .stat .ligne-val{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;width:100%}
 .stat .val{display:block;font-size:13px;font-weight:900;text-shadow:0 2px 0 #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0;line-height:1.05}
 .stat .var{font-size:8.5px;font-weight:900;background:#ffffff30;border-radius:7px;padding:0 4px;display:inline-block;line-height:1.25;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -51,12 +54,15 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:f
 .ville .cotes{left:8px;right:auto;align-items:flex-start;gap:5px}
 .ville .cotes .etiquette{position:static;white-space:nowrap;min-height:0;padding:3px 8px}
 .ville .cotes .etiquette::after{display:none}
-.tension{position:absolute;left:8px;right:8px;bottom:8px;background:#ffffffe8;border-radius:12px;padding:5px 8px;font-size:10.5px;font-weight:800;box-shadow:0 2px 6px #0003;display:flex;flex-direction:column;gap:3px}
+.tension{position:absolute;left:8px;right:60px;bottom:8px;background:#ffffffe8;border-radius:12px;padding:5px 8px;font-size:10.5px;font-weight:800;box-shadow:0 2px 6px #0003;display:flex;flex-direction:column;gap:3px}
 .tension .label{color:var(--encre)}
 .jauge{height:7px;border-radius:5px;background:#e6e9ef;overflow:hidden;margin-top:0}
 .jauge .fill,.jauge b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--vert-f),var(--or),var(--rouge))}
 .tension .val{text-align:right;color:var(--encre)}
-.ville-rondes{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;align-items:center}
+.ville-rondes{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;align-items:center}
+@media (max-height: 620px){
+  .ville-rondes{top:5px;gap:3px}
+}
 .ville-rond{width:44px;height:44px;border-radius:50%;background:linear-gradient(#fff,#e3ecf7);box-shadow:inset 0 -3px 0 #b9c8db,0 2px 5px #0004;display:grid;place-items:center;border:0;cursor:pointer;font-family:inherit}
 .ville-rond:disabled{background:linear-gradient(#d7dee8,#aab4c2);cursor:not-allowed;opacity:.7}
 /* ---------- événement ---------- */
@@ -234,10 +240,12 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 .calque{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#0008;padding:16px}
 .calque-contenu{width:100%;max-width:340px;background:var(--creme);border-radius:18px;box-shadow:0 0 0 3px #f2d48a,0 8px 20px #0005;padding:14px;display:flex;flex-direction:column;gap:10px}
 .calque-contenu .texte{font-size:13px;font-weight:700;color:var(--encre);line-height:1.4;margin:0}
-/* Milieu : colonne gauche + ville côte à côte (maquette V5). */
-.milieu{display:flex;gap:8px;padding:0 10px;min-height:0;flex:1 1 auto;align-items:stretch}
-.milieu .colonne-gauche{flex:0 0 auto;width:68px;align-self:stretch;gap:6px}
-.milieu .ville{margin:0}
+/* Milieu : colonne gauche (réduite à la taille du bouton Âge) + ville côte à côte. */
+.milieu{display:flex;gap:6px;padding:0 8px;min-height:0;flex:1 1 auto;align-items:stretch}
+.milieu .colonne-gauche{flex:0 0 auto;width:50px;align-self:flex-start;min-height:0 !important;gap:6px}
+.milieu .colonne-gauche > div{height:auto !important}
+.milieu .colonne-gauche button{height:auto !important;min-height:50px !important;padding:5px 2px !important;border-radius:14px !important}
+.milieu .ville{flex:1 1 auto;min-width:0;margin:0}
 .tel { height: 100dvh; max-height: none; margin: 0; border-radius: 0; box-shadow: none; }
 
 /* Haut : flux horizontal, pas d'absolu. */
@@ -249,8 +257,9 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 @media (max-width: 412px){ .nompays small { display: none; } }
 /* Point 3e : avatar du président 40 px à gauche du drapeau (§5). */
 .haut-av { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; }
-.colonne-gauche button, .colonne-gauche .bouton-v4-libelle { min-height: 44px !important; }
-.colonne-gauche { min-height: 44px !important; }
+.colonne-gauche button { min-height: 48px !important; }
+.colonne-gauche .bouton-v4-libelle { min-height: 0 !important; }
+.colonne-gauche { min-height: 0 !important; }
 /* Zones fixes : aucune ne doit être comprimée par le flex de la ville. */
 .haut, .stats, .ligne-mission, .conseils-mois, .evt, .cartes-bas, .nav, .pied { flex-shrink: 0; }
 
@@ -334,9 +343,9 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 .temps button { width: 40px; height: 40px; border: 0; border-radius: 13px; display: grid; place-items: center; cursor: pointer; background: linear-gradient(#ffe27a, var(--or)); box-shadow: inset 0 -4px 0 var(--or-f), 0 2px 4px #0003; font-weight: 900; color: #5a3500; font-size: 16px; }
 .temps button:active { transform: translateY(2px); }
 
-/* Ajustement responsive : ville plus courte sur très petits écrans. */
+/* Ajustement responsive : ville plus courte sur très petits écrans, tout en gardant toute la largeur de .milieu. */
 @media (max-height: 620px) {
-  .ville { flex: 0 0 162px !important; min-height: 162px !important; }
+  .milieu .ville, .ville { flex: 1 1 auto !important; height: 162px !important; min-height: 162px !important; max-height: 162px !important; }
 }
 /* Petit écran : conseils masqués, pied caché (densité). */
 @media (max-width: 339px) {
@@ -525,12 +534,11 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 .conseil-mois button { border: 0; background: transparent; cursor: pointer; font-family: inherit; font-weight: 800; color: var(--bleu-f); text-decoration: underline; font-size: 11.5px; }
 
 /* Wrap d'une tuile stat avec sa bulle « i » (§7B.1, correction IA2 point 3a) :
-   la bulle « i » (22 px) est DANS le coin haut droit de la tuile, elle ne prend
-   pas de colonne entre les tuiles. */
+   la bulle « i » (15 px) est DANS le coin haut droit de la tuile, sans couper le libellé. */
 .tuile-wrap { position: relative; display: block; }
-.tuile-wrap .stat { display: block; width: 100%; }
+.tuile-wrap .stat { display: flex; width: 100%; }
 .tuile-wrap .bulle-info { position: absolute; top: 2px; right: 2px; z-index: 2; }
-.tuile-wrap .bulle-info.petite .bulle-bouton { width: 22px; height: 22px; min-width: 22px; min-height: 22px; font-size: 13px; line-height: 22px; }
+.tuile-wrap .bulle-info.petite .bulle-bouton { width: 15px !important; height: 15px !important; min-width: 15px !important; min-height: 15px !important; font-size: 10px; line-height: 15px; padding: 0; }
 
 /* Règle AGENTS 15 : zones tactiles minimales (44 px) pour tous les boutons
    de l'écran principal et des panneaux (étape 09B, vérifié par verifier_ecran.py). */
