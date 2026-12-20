@@ -402,6 +402,101 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
 .bulle-implications { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid #e8d9b0; padding-top: 3px; }
 .bulle-impl { font-weight: 800; color: var(--bleu-f); }
 
+/* ================= Lisibilité dans les fenêtres à fond crème ================= */
+.bg-creme,
+.panneau {
+  color: #1f2a44;
+}
+
+/* Textes principaux initialement clairs (ancien fond sombre) -> foncé #1f2a44 */
+.bg-creme .text-encre,
+.bg-creme .text-light,
+.bg-creme .text-slate-50,
+.bg-creme .text-slate-100,
+.bg-creme .text-slate-200,
+.bg-creme .text-or,
+.bg-creme .text-gold,
+.bg-creme .text-gold-clair,
+.bg-creme .text-amber-100,
+.bg-creme .text-amber-200,
+.bg-creme .text-amber-300,
+.bg-creme .text-sky-100,
+.bg-creme .text-sky-300,
+.bg-creme .text-white:not(.bg-sky-600):not(.bg-amber-600):not(.tuile):not(.bulle-bouton) {
+  color: #1f2a44 !important;
+}
+
+/* Textes secondaires initialement gris clair -> gris ardoise foncé #5b6475 */
+.bg-creme .text-slate-300,
+.bg-creme .text-slate-400,
+.bg-creme .text-slate-500,
+.bg-creme .text-slate-600 {
+  color: #5b6475 !important;
+}
+
+/* Textes d'état (hausses / baisses / alertes) lisibles sur fond crème */
+.bg-creme .text-up,
+.bg-creme .text-emerald-200 {
+  color: #15803d !important;
+}
+.bg-creme .text-down,
+.bg-creme .text-rose-100,
+.bg-creme .text-rose-200 {
+  color: #b91c1c !important;
+}
+
+/* Sous-cadres, onglets inactifs, filtres et cadres gris (Santé du dirigeant) */
+.bg-creme .bg-slate-900\/50,
+.bg-creme .bg-white\/5,
+.bg-creme .bg-white\/10,
+.bg-creme .bg-white\/\[0\.07\],
+.bg-creme .bg-ciel-milieu\/70,
+.bg-creme .bg-ciel-milieu\/60,
+.bg-creme .bg-ciel-milieu\/40 {
+  background-color: #f2e7cc !important;
+  border-color: #dfd0aa !important;
+}
+
+.bg-creme .h-2.bg-white\/10,
+.bg-creme .h-3.bg-white\/10 {
+  background-color: #dfd0aa !important;
+}
+
+.bg-creme select,
+.bg-creme .bg-slate-800 {
+  background-color: #ffffff !important;
+  color: #1f2a44 !important;
+  border: 1px solid #cbb98c !important;
+}
+
+.bg-creme [class*='bg-emerald-950'] {
+  background-color: #e3f5e8 !important;
+}
+.bg-creme [class*='bg-amber-950'] {
+  background-color: #fbedc7 !important;
+}
+.bg-creme [class*='bg-sky-950'] {
+  background-color: #e4effc !important;
+}
+.bg-creme [class*='bg-rose-950'] {
+  background-color: #fce6e8 !important;
+}
+
+.bg-creme .border-white\/10,
+.bg-creme .border-white\/15,
+.bg-creme .border-white\/20 {
+  border-color: #dfd0aa !important;
+}
+
+/* Préserver le texte blanc sur les tuiles colorées et boutons ronds bleus */
+.bg-creme .tuile,
+.bg-creme .tuile *,
+.bg-creme .bulle-bouton,
+.bg-creme .btn-rond {
+  color: #ffffff !important;
+}
+
+
 /* ================= Tutoriel (§7C) ================= */
 .tutoriel-av { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 2px #fff, 0 2px 5px #0003; }
 .tutoriel-texte { font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--encre); }
