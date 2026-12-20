@@ -496,6 +496,18 @@ body,button,input,select,textarea{font-family:"Nunito Filoha",sans-serif !import
   color: #ffffff !important;
 }
 
+.bg-creme .tuiles {
+  padding: 0;
+  gap: 8px;
+}
+
+.bg-creme .tuile {
+  height: 84px;
+  padding: 4px;
+  text-align: center;
+  line-height: 1.15;
+}
+
 
 /* ================= Tutoriel (§7C) ================= */
 .tutoriel-av { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 2px #fff, 0 2px 5px #0003; }

@@ -273,7 +273,7 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
   // « À faire ce mois-ci » (§7C) : conseils du mois, fonction pure.
   const conseils = useMemo(() => conseilsDuMois(partie, rapport), [partie, rapport]);
 
-  // Navigation « Plus » = écran des 13 tuiles.
+  // Navigation « Plus » = fenêtre des 12 tuiles.
   const ouverture = (id: string) => {
     const bouton = plus.find((b) => b.id === id);
     if (bouton?.panneau === 'sauvegarde') {
@@ -282,9 +282,6 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
       ouvrirPanneau(bouton?.panneau ?? null);
     }
   };
-
-  // 13 tuiles « Plus » : la grille entière.
-  const plusParDefaut = panneau === 'plus';
 
   return (
     <div
@@ -583,24 +580,6 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
         ))}
       </div>
 
-      {/* 8. PLUS : grille de 13 tuiles. */}
-      {(panneau === 'plus' || plusParDefaut) && (
-        <div className="tuiles" data-testid="tuiles-plus">
-          {plus.map((b) => (
-            <button
-              key={b.id}
-              type="button"
-              data-testid={`tuile-${b.id}`}
-              className={`tuile ${b.statut === 'verrouille' ? 'verrou' : ''}`}
-              onClick={() => ouverture(b.id)}
-            >
-              <IconeImage nom={iconeBouton(b.iconeCle)} taille={28} className="ic" />
-              <span className="lib">{t(b.libelle)}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
       {/* Bas de l'écran : titre dirigeant + sauvegarde. */}
       <div className="pied">
         <span>{partie.president.nom} · {t(`niveaux.${partie.niveauDeJeu}`)}</span>
@@ -608,12 +587,41 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
       </div>
 
       {/* Panneau ouvert : fenêtre PLEIN ECRAN (§7A). */}
-      {panneau && panneau !== 'plus' && (
+      {panneau && (
         <div
           data-testid="panneau"
           className="fixed inset-0 z-30 flex items-center justify-center bg-black/50 p-3"
         >
           <div className="ecran vu max-h-[90dvh] w-full max-w-sm overflow-y-auto" role="dialog" aria-modal="true">
+            {panneau === 'plus' && (
+              <Card className="flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-titre text-lg font-bold text-or">{t('nav.plus')}</h2>
+                  <button
+                    type="button"
+                    onClick={() => setPanneau(null)}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-encre"
+                    aria-label={t('panneau.fermer')}
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="tuiles" data-testid="tuiles-plus">
+                  {plus.map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      data-testid={`tuile-${b.id}`}
+                      className={`tuile ${b.statut === 'verrouille' ? 'verrou' : ''}`}
+                      onClick={() => ouverture(b.id)}
+                    >
+                      <IconeImage nom={iconeBouton(b.iconeCle)} taille={28} className="ic" />
+                      <span className="lib">{t(b.libelle)}</span>
+                    </button>
+                  ))}
+                </div>
+              </Card>
+            )}
             {panneau === 'tresor' && (
               <PanneauTresor
                 finances={rapport.finances}
