@@ -318,6 +318,9 @@ export default function EcranPrincipal({ onChargerPartie = () => undefined, onMe
             {t('mois.' + partie.date.mois)} <span className="annee">{partie.date.annee}</span>
             <span className="mois-numero">{t('date.mois_n', { n: partie.date.mois })}</span>
           </span>
+          <span className="date-courant" data-testid="date-courant">
+            {String(partie.date.mois).padStart(2, '0')}/{partie.date.annee}
+          </span>
         </div>
         <button
           type="button"

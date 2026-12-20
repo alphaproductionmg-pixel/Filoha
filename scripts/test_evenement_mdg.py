@@ -101,9 +101,26 @@ async def demarrer_partie_mdg(page):
         await champ.fill("Rakoto")
     await page.get_by_text("Homme").first.click()
     await page.get_by_text("Situation réelle 2026").first.click()
-    for _ in range(2):
-        await page.get_by_role("button", name="Commencer à gouverner").click()
-        await page.wait_for_timeout(600)
+    await page.wait_for_timeout(300)
+    # PresidentCreate : « Commencer à gouverner ».
+    await page.get_by_role("button", name="Commencer à gouverner").click()
+    await page.wait_for_timeout(500)
+    # Conseiller : sélectionne le premier conseiller puis « Suivant ».
+    conseiller = page.locator("[data-testid^='conseiller-']").first
+    if await conseiller.count():
+        await conseiller.click()
+    await page.wait_for_timeout(200)
+    bouton_suite = page.get_by_role("button", name="Suivant")
+    if await bouton_suite.count():
+        await bouton_suite.click()
+        await page.wait_for_timeout(500)
+    # Décor : « Suivant » (lance la partie).
+    if await page.get_by_role("button", name="Suivant").count():
+        await page.get_by_role("button", name="Suivant").click()
+        await page.wait_for_timeout(500)
+    elif await page.get_by_role("button", name="Lancer la partie").count():
+        await page.get_by_role("button", name="Lancer la partie").click()
+        await page.wait_for_timeout(500)
     # Ferme le briefing du chef de cabinet si présent.
     for _ in range(3):
         boutons = page.get_by_role("button", name="Fermer")
@@ -330,13 +347,18 @@ async def principal(navigateur):
 
 async def main():
     os.makedirs(SORTIE, exist_ok=True)
+    serveur = None
     if port_occupe():
-        print(f"[ECHEC] le port {PORT} est deja utilise : arrete l'ancien serveur et relance.")
-        sys.exit(1)
-    serveur = subprocess.Popen(
-        ["npx", "vite", "preview", "--port", str(PORT), "--strictPort", "--host", "127.0.0.1"],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-    )
+        # Un serveur est déjà actif : on l'utilise (pas besoin de le lancer).
+        if not attendre_serveur(10):
+            print(f"[ECHEC] le port {PORT} est occupe mais le serveur ne repond pas.")
+            sys.exit(1)
+        print(f"[INFO] serveur existant actif sur le port {PORT} : utilisation.")
+    else:
+        serveur = subprocess.Popen(
+            ["npx", "vite", "preview", "--port", str(PORT), "--strictPort", "--host", "127.0.0.1"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
     try:
         if not attendre_serveur():
             print("[ECHEC] le serveur ne demarre pas : lance d'abord « npm run build »")
@@ -352,8 +374,9 @@ async def main():
             problemes, _ = await principal(navigateur)
             await navigateur.close()
     finally:
-        serveur.terminate()
-        liberer_port()
+        if serveur is not None:
+            serveur.terminate()
+            liberer_port()
     if problemes:
         print("\n=== RESUME TEST EVENEMENT MDG ===")
         print("[ECHEC]")
