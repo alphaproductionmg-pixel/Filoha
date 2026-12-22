@@ -97,8 +97,7 @@ interface PointHistorique {
   En Découverte (marge 0) : pas de bande, phrase « Chiffre exact (aide Découverte) ».
 - Chaque graphique a un bouton **« Voir les chiffres »** (tableau simple), pour
   l'accessibilité et les petits écrans.
-- Thème sombre uniquement : couleurs prises dans le fichier de thème existant
-  (bleu nuit et or). Tous les textes dans `fr.json` et `en.json`.
+- Style illustré V5 (couleurs du `src/ui/theme.ts` : fond ciel → sable, or, vert/rouge). Tous les textes dans `fr.json` et `en.json`.
 - Mise en page : l'écran tient sur 360 × 640 px sans défilement horizontal ;
   les graphiques défilent verticalement.
 

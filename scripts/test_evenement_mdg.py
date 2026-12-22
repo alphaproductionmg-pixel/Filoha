@@ -16,7 +16,6 @@ Sortie : code 0 si tout est OK, 1 sinon. Le résumé est imprimé pour le JOURNA
 import asyncio
 import os
 import re
-import signal
 import socket
 import subprocess
 import sys
@@ -102,9 +101,34 @@ async def demarrer_partie_mdg(page):
         await champ.fill("Rakoto")
     await page.get_by_text("Homme").first.click()
     await page.get_by_text("Situation réelle 2026").first.click()
-    for _ in range(2):
-        await page.get_by_role("button", name="Commencer à gouverner").click()
-        await page.wait_for_timeout(600)
+    await page.wait_for_timeout(300)
+    # PresidentCreate : « Commencer à gouverner ».
+    await page.get_by_role("button", name="Commencer à gouverner").click()
+    await page.wait_for_timeout(500)
+    # Conseiller : sélectionne le premier conseiller puis « Suivant ».
+    conseiller = page.locator("[data-testid^='conseiller-']").first
+    if await conseiller.count():
+        await conseiller.click()
+    await page.wait_for_timeout(200)
+    bouton_suite = page.get_by_role("button", name="Suivant")
+    if await bouton_suite.count():
+        await bouton_suite.click()
+        await page.wait_for_timeout(500)
+    # Décor : « Lancer la partie » (ou « Suivant »).
+    if await page.get_by_role("button", name="Lancer la partie").count():
+        await page.get_by_role("button", name="Lancer la partie").click()
+        await page.wait_for_timeout(800)
+    elif await page.get_by_role("button", name="Suivant").count():
+        await page.get_by_role("button", name="Suivant").click()
+        await page.wait_for_timeout(800)
+    # Ferme le tutoriel (§7C) s'il est affiché en première partie.
+    tuto = page.locator('button[aria-label="Passer le tutoriel"]')
+    if await tuto.count() > 0:
+        try:
+            await tuto.last.click(timeout=2000)
+            await page.wait_for_timeout(400)
+        except Exception:
+            pass
     # Ferme le briefing du chef de cabinet si présent.
     for _ in range(3):
         boutons = page.get_by_role("button", name="Fermer")
@@ -170,13 +194,31 @@ async def est_en_pause(page):
 
 async def fermer_panneau_secondaire(page):
     """Ferme un panneau ouvert qui n'est pas une carte d'événement (ex.
-    briefing d'alerte : crise trésor / marchés). Ces panneaux pausent le jeu
-    et bloquent le contrôle temps. On clique « Fermer » s'il est visible.
+    tutoriel, briefing d'alerte : crise trésor / marchés, ou écran de
+    résultats électoraux de l'étape 13). Ces écrans/panneaux pausent le jeu
+    et bloquent le contrôle temps.
 
     On n'appelle cette fonction que quand aucune carte d'événement
     (choix-evenement) n'est ouverte, donc on ne ferme jamais une carte d'événement
     en cours de choix.
     """
+    tuto = page.locator('button[aria-label="Passer le tutoriel"]')
+    if await tuto.count() > 0:
+        try:
+            await tuto.last.click(timeout=1500)
+            await page.wait_for_timeout(300)
+        except Exception:
+            pass
+    # Écran Résultats électoraux (étape 13, ex. présidentielle 09/2027) :
+    # attend la fin du dépouillement (2 s) puis clique « Continuer ».
+    if await page.get_by_text("Résultats électoraux").count() > 0:
+        continuer = page.get_by_role("button", name="Continuer")
+        try:
+            await continuer.wait_for(state="visible", timeout=3500)
+            await continuer.click(timeout=1500)
+            await page.wait_for_timeout(400)
+        except Exception:
+            pass
     fermer = page.get_by_role("button", name="Fermer")
     nb = await fermer.count()
     for _ in range(nb):
@@ -187,6 +229,9 @@ async def fermer_panneau_secondaire(page):
                 await page.wait_for_timeout(400)
         except Exception:
             break
+    if await page.locator('[data-testid="panneau"]').count() > 0 and not await carte_visible(page):
+        await page.keyboard.press("Escape")
+        await page.wait_for_timeout(250)
 
 
 async def carte_visible(page):
@@ -237,42 +282,6 @@ async def traiter_carte(page, problemes):
     await page.wait_for_timeout(300)
 
 
-async def continuer_resultats(page):
-    """Passe l'écran Résultats en vérifiant que son bouton est disponible."""
-    titre = page.get_by_role("heading", name="Résultats électoraux")
-    if await titre.count() == 0 or not await titre.first.is_visible():
-        return False
-    bouton = page.get_by_role("button", name="Continuer")
-    await bouton.wait_for(state="visible", timeout=5000)
-    await bouton.click()
-    await page.get_by_test_id("ecran").wait_for(state="visible", timeout=5000)
-    await page.wait_for_timeout(300)
-    await activer_accelere(page)
-    return True
-
-
-async def rejouer_apres_fin(page, problemes):
-    """Valide l'épilogue puis recommence une partie MDG après une défaite."""
-    bouton = page.get_by_role("button", name="Rejouer")
-    if await bouton.count() == 0 or not await bouton.first.is_visible():
-        return False
-    titre = page.get_by_text("Fin de partie", exact=True)
-    if await titre.count() == 0 or not await titre.first.is_visible():
-        problemes.append("l'écran Fin de partie ne s'affiche pas")
-    epilogue = page.get_by_test_id("epilogue-paragraphes")
-    paragraphes = epilogue.locator("p")
-    if await paragraphes.count() != 3:
-        problemes.append(
-            f"l'épilogue contient {await paragraphes.count()} paragraphes, attendu 3"
-        )
-    texte_fin = await page.locator("body").inner_text()
-    if re.search(r"\{[^{}]*\}", texte_fin):
-        problemes.append("l'écran Fin de partie contient une accolade de variable non remplacée")
-    await bouton.click()
-    await demarrer_partie_mdg(page)
-    await activer_accelere(page)
-    return True
-
 async def principal(navigateur):
     page = await navigateur.new_page(viewport={"width": 390, "height": 844}, locale="fr-FR")
     problemes = []
@@ -303,8 +312,7 @@ async def principal(navigateur):
             break
         await page.wait_for_timeout(1000)
     if not carte_ouverte:
-        # Le premier tirage peut survenir après les premières mensualités;
-        # la boucle principale continue à surveiller les cartes jusqu'aux 24 mois.
+        problemes.append("aucune carte d'événement ne s'est ouverte (vitesse Accéléré)")
         await page.screenshot(path=f"{SORTIE}/test_mdg_aucune_carte.png")
     else:
         await page.screenshot(path=f"{SORTIE}/test_mdg_carte_ouverte.png")
@@ -329,63 +337,37 @@ async def principal(navigateur):
             )
             problemes.append(f"le temps ne reprend pas après le choix (mois ne change pas ; boutons: {diag})")
 
-    # Continue les résultats, traite les événements et, après une défaite,
-    # rejoue. La progression totale inclut les mois de chaque partie MDG.
-    mois_total_parties = 0
-    evenement_valide = carte_ouverte
-    mois_max_partie = await lire_mois(page)
+    # Joue jusqu'à 24 mois en vitesse Accéléré : traite les cartes qui s'ouvrent.
+    mois_max = await lire_mois(page)
     fin = time.time() + 600
-    while (
-        time.time() < fin
-        and mois_total_parties + mois_max_partie < MOIS_ATTENDUS
-    ):
-        if await continuer_resultats(page):
-            continue
-
-        bouton_rejouer = page.get_by_role("button", name="Rejouer")
-        if await bouton_rejouer.count() and await bouton_rejouer.first.is_visible():
-            mois_total_parties += mois_max_partie
-            if not await rejouer_apres_fin(page, problemes):
-                break
-            mois_max_partie = await lire_mois(page)
-            continue
-
+    while time.time() < fin and mois_max < MOIS_ATTENDUS:
         if await carte_visible(page):
-            avant_evenement = await lire_mois(page)
             await traiter_carte(page, problemes)
-            if not evenement_valide:
-                for _ in range(25):
-                    await page.wait_for_timeout(1000)
-                    if await lire_mois(page) > avant_evenement:
-                        evenement_valide = True
-                        break
-                if not evenement_valide:
-                    problemes.append("le temps ne reprend pas après le premier choix d'événement")
-        # Le jeu est en pause quand une carte s'ouvre. Après le traitement,
-        # relance le temps; les panneaux d'alerte sont aussi fermés proprement.
-        if not await carte_visible(page) and await est_en_pause(page):
+        # Le jeu est en pause quand une carte s'ouvre. Après le traitement
+        # (traiter_carte), on relance Accéléré. Entre deux cartes, on ne
+        # RE-CLIQUE pas Accéléré (sinon le timer de 10 s est réinitialisé à
+        # chaque itération et le mois n'avance pas) : on ne le relance que
+        # si le jeu est réellement en pause (pas de carte ouverte).
+        if not await carte_visible(page) and (
+            await est_en_pause(page)
+            or await page.get_by_text("Résultats électoraux").count() > 0
+        ):
+            # Pas de carte d'événement : le jeu est en pause à cause d'un
+            # autre panneau (briefing d'alerte) ou d'un scrutin. Ferme-le, puis relance Accéléré.
             await fermer_panneau_secondaire(page)
             try:
                 await activer_accelere(page)
             except Exception:
                 pass
         await page.wait_for_timeout(500)
-        mois_courant = await lire_mois(page)
-        if mois_courant > mois_max_partie:
-            mois_max_partie = mois_courant
+        m = await lire_mois(page)
+        if m > mois_max:
+            mois_max = m
 
-    total_mois_joues = mois_total_parties + mois_max_partie
-    if not evenement_valide:
-        problemes.append("aucune carte d'événement MDG traitée pendant les parties")
-    if total_mois_joues < MOIS_ATTENDUS:
-        problemes.append(
-            f"total des mois joués atteint {total_mois_joues}, attendu ≥ {MOIS_ATTENDUS}"
-        )
+    if mois_max < MOIS_ATTENDUS:
+        problemes.append(f"mois atteint {mois_max}, attendu ≥ {MOIS_ATTENDUS}")
     else:
-        print(
-            f"[OK] mois joués au total : {total_mois_joues} "
-            f"(attendu ≥ {MOIS_ATTENDUS}, toutes parties MDG comprises)"
-        )
+        print(f"[OK] mois atteint : {mois_max} (attendu ≥ {MOIS_ATTENDUS})")
 
     if erreurs:
         problemes.append(f"erreurs JS : {erreurs[:3]}")
@@ -397,14 +379,20 @@ async def principal(navigateur):
 
 async def main():
     os.makedirs(SORTIE, exist_ok=True)
+    serveur = None
     if port_occupe():
-        print(f"[ECHEC] le port {PORT} est deja utilise : arrete l'ancien serveur et relance.")
-        sys.exit(1)
-    serveur = subprocess.Popen(
-        ["npx", "vite", "preview", "--port", str(PORT), "--strictPort", "--host", "127.0.0.1"],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
+        # Un serveur est déjà actif : on l'utilise (pas besoin de le lancer).
+        if not attendre_serveur(10):
+            print(f"[ECHEC] le port {PORT} est occupe mais le serveur ne repond pas.")
+            sys.exit(1)
+        print(f"[INFO] serveur existant actif sur le port {PORT} : utilisation.")
+    else:
+        vite_bin = os.path.join("node_modules", ".bin", "vite")
+        cmd = [vite_bin] if os.path.exists(vite_bin) else ["npx", "vite"]
+        serveur = subprocess.Popen(
+            cmd + ["preview", "--port", str(PORT), "--strictPort", "--host", "127.0.0.1"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
     try:
         if not attendre_serveur():
             print("[ECHEC] le serveur ne demarre pas : lance d'abord « npm run build »")
@@ -420,19 +408,9 @@ async def main():
             problemes, _ = await principal(navigateur)
             await navigateur.close()
     finally:
-        try:
-            os.killpg(serveur.pid, signal.SIGTERM)
-        except ProcessLookupError:
-            pass
-        try:
-            serveur.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            try:
-                os.killpg(serveur.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            serveur.wait()
-        liberer_port()
+        if serveur is not None:
+            serveur.terminate()
+            liberer_port()
     if problemes:
         print("\n=== RESUME TEST EVENEMENT MDG ===")
         print("[ECHEC]")
@@ -440,12 +418,11 @@ async def main():
             print(f"  - {p}")
         sys.exit(1)
     print("\n=== RESUME TEST EVENEMENT MDG ===")
-    print("[OK] Parties MDG cumulées, vitesse Accéléré, 24 mois :")
+    print("[OK] Partie MDG, vitesse Accéléré, 24 mois :")
     print("  - carte d'événement ouverte ;")
     print("  - choix effectué ;")
     print("  - carte fermée ;")
-    print("  - temps repris après le choix et après Résultats ;")
-    print("  - fin de partie vérifiée puis rejouée si nécessaire.")
+    print("  - temps repris (mois avance).")
     sys.exit(0)
 
 

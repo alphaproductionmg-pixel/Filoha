@@ -1,36 +1,41 @@
 /**
- * Disposition de l'écran principal (étape 04 — disposition V4, corrections
- * série 2). L'écran est organisé en zones fixes, dans un ordre défini. La
- * disposition est décrite en données (ici) pour pouvoir être testée sans
- * rendu React et ajustée sans toucher aux composants (AGENTS.md).
+ * Disposition de l'écran principal (étape 09B — style illustré V5).
+ * L'écran est organisé en zones fixes, dans un ordre défini. La disposition est
+ * décrite en données (ici) pour pouvoir être testée sans rendu React et
+ * ajustée sans toucher aux composants (AGENTS.md).
  *
- * ZONES V4 (dans l'ordre d'affichage, haut → bas) :
- * 1. barreHaut : 4 barres sur une seule ligne (Trésor, Santé verrouillée,
- *    Popularité = sondage, Capital).
- * 2. bande : bande bordée d'or (⚙️, président, drapeau, mandat, date).
- * 3. colonneGauche : âge (verrouillé), PAR MOIS, contrôle temps ⏸▶⏩.
- * 4. colonneDroite : Presse, Sondages, Parlement.
- * 5. centre : le président (Avatar).
- * 6. basGrosBoutons : Dossiers, Budget, Lois, Diplomatie.
- * 7. basPetitsBoutons : Ministres, Armée, Économie, Société, Santé, Famille.
+ * ZONES V5 (dans l'ordre d'affichage, haut → bas) :
+ * 1. haut         : drapeau + avatar président, nom du pays, badge titre,
+ *                   pastille Capital, date, contrôle du temps ⏸▶⏩.
+ * 2. tuiles       : 4 tuiles stat (Trésor, Popularité, Stabilité, Croissance).
+ * 3. ville        : image du décor + étiquettes Palais/Marché, humeur de la rue.
+ * 4. coteVille    : réglages, presse, succès (vertouillé).
+ * 5. evenement    : événement en cours (ou bulle conseiller si absent).
+ * 6. cartesBas    gauche : budget de l'année ; droite : prochaine échéance.
+ * 7. navigation   : 6 boutons Accueil · Budget · Actus · Lois · Société · Plus.
+ * 8. plus         : grille de 13 tuiles (panneau actuel de chaque bouton).
  *
- * Chaque BOUTON a une ligne : identifiant, zone, ordre, clé d'icône
- * (l'emoji est dans `icones.ts`), panneau à ouvrir, statut (actif/verrouillé).
+ * Chaque BOUTON a une ligne : identifiant, zone, ordre, clé d'icône (l'emoji
+ * est dans `icones.ts`), panneau à ouvrir, statut (actif/verrouillé).
  * Déplacer un bouton = changer une ligne. UNIQUE tableau : chaque identifiant
  * est écrit une seule fois, et chaque bouton actif est relié à son panneau.
+ * Un même panneau peut avoir deux boutons (ex. Réglages sur la ville et dans
+ * « Plus ») : chaque bouton a son propre id.
  *
  * Module pur TypeScript : pas d'import React, testable seul.
  */
 
-/** Identif d'une zone de l'écran principal (disposition V4). */
+/** Identifiant d'une zone de l'écran principal (disposition V5). */
 export type ZoneEcran =
-  | 'barreHaut'
-  | 'bande'
-  | 'colonneGauche'
-  | 'colonneDroite'
-  | 'centre'
-  | 'basGrosBoutons'
-  | 'basPetitsBoutons';
+  | 'haut'
+  | 'tuiles'
+  | 'ville'
+  | 'coteVille'
+  | 'evenement'
+  | 'cartesBas'
+  | 'navigation'
+  | 'plus'
+  | 'colonneGauche';
 
 /** Statut d'un bouton : actif (ouvre son panneau) ou verrouillé. */
 export type StatutBouton = 'actif' | 'verrouille';
@@ -56,13 +61,14 @@ export interface BoutonDisposition {
 
 /** Disposition de l'écran : liste des zones dans l'ordre d'affichage. */
 export const DISPOSITION_ECRAN: ZoneEcran[] = [
-  'barreHaut',
-  'bande',
-  'colonneGauche',
-  'colonneDroite',
-  'centre',
-  'basGrosBoutons',
-  'basPetitsBoutons',
+  'haut',
+  'tuiles',
+  'ville',
+  'coteVille',
+  'evenement',
+  'cartesBas',
+  'navigation',
+  'plus',
 ];
 
 /**
@@ -72,41 +78,55 @@ export const DISPOSITION_ECRAN: ZoneEcran[] = [
  * est écrit une seule fois, et chaque bouton actif est relié à son panneau.
  */
 export const BOUTONS: BoutonDisposition[] = [
-  // 1. Barre du haut (4 barres sur une seule ligne).
-  { id: 'barre_tresor', zone: 'barreHaut', ordre: 0, iconeCle: 'barre_tresor', libelle: 'barre.tresor', panneau: 'tresor', statut: 'actif' },
-  { id: 'barre_sante', zone: 'barreHaut', ordre: 1, iconeCle: 'barre_sante', libelle: 'barre.sante', panneau: null, statut: 'verrouille' },
-  { id: 'barre_popularite', zone: 'barreHaut', ordre: 2, iconeCle: 'barre_popularite', libelle: 'barre.popularite', panneau: 'sondage', statut: 'actif' },
-  { id: 'barre_capital', zone: 'barreHaut', ordre: 3, iconeCle: 'barre_capital', libelle: 'barre.capital', panneau: 'capital', statut: 'actif' },
+  // 1. Haut : avatar/drapeau/pays/badge, pastille Capital, date, contrôle temps
+  //    (éléments fixes rendus par le composant ; le seul bouton cliquable est
+  //    la pastille Capital).
+  { id: 'haut_capital', zone: 'haut', ordre: 0, iconeCle: 'barre_capital', libelle: 'barre.capital', panneau: 'capital', statut: 'actif' },
 
-  // 2. Bande (⚙️ réglages).
-  { id: 'bande_regler', zone: 'bande', ordre: 0, iconeCle: 'bande_regler', libelle: 'bande.regler', panneau: 'regler', statut: 'actif' },
+  // 2. Tuiles (4 tuiles stat).
+  { id: 'tuile_tresor', zone: 'tuiles', ordre: 0, iconeCle: 'barre_tresor', libelle: 'barre.tresor', panneau: 'tresor', statut: 'actif' },
+  { id: 'tuile_popularite', zone: 'tuiles', ordre: 1, iconeCle: 'barre_popularite', libelle: 'barre.popularite', panneau: 'sondage', statut: 'actif' },
+  { id: 'tuile_stabilite', zone: 'tuiles', ordre: 2, iconeCle: 'barre_stabilite', libelle: 'barre.stabilite', panneau: 'societe', statut: 'actif' },
+  { id: 'tuile_croissance', zone: 'tuiles', ordre: 3, iconeCle: 'barre_croissance', libelle: 'barre.croissance', panneau: 'economie', statut: 'actif' },
 
-  // 3. Colonne gauche. (L'âge est le seul bouton ; « PAR MOIS » et le
-  //    contrôle temps ⏸▶⏩ sont des éléments fixes de la colonne, hors tableau
-  //    des boutons — le spec V4 compte exactement 19 boutons.)
-  { id: 'gauche_age', zone: 'colonneGauche', ordre: 0, iconeCle: 'gauche_age', libelle: 'gauche.age', panneau: 'age', statut: 'actif' },
+  // 3. Ville : étiquette Palais ouvre le parlement, Marché ouvre l'économie.
+  { id: 'ville_palais', zone: 'ville', ordre: 0, iconeCle: 'bande_palais', libelle: 'ville.palais', panneau: 'parlement', statut: 'actif' },
+  { id: 'ville_marche', zone: 'ville', ordre: 1, iconeCle: 'bande_marche', libelle: 'ville.marche', panneau: 'economie', statut: 'actif' },
+  // 3b. Colonne gauche (main) : Âge (verrouillé), PAR MOIS, cadre ⏸▶⏩.
+  { id: 'gauche_age', zone: 'ville', ordre: 2, iconeCle: 'gauche_age', libelle: 'gauche.age', panneau: 'age', statut: 'actif' },
 
-  // 4. Colonne droite.
-  { id: 'droite_presse', zone: 'colonneDroite', ordre: 0, iconeCle: 'droite_presse', libelle: 'droite.presse', panneau: null, statut: 'verrouille' },
-  { id: 'droite_sondages', zone: 'colonneDroite', ordre: 1, iconeCle: 'droite_sondages', libelle: 'droite.sondages', panneau: 'sondage', statut: 'actif' },
-  { id: 'droite_parlement', zone: 'colonneDroite', ordre: 2, iconeCle: 'droite_parlement', libelle: 'droite.parlement', panneau: 'parlement', statut: 'actif' },
+  // 4. Côté ville : réglages, presse, succès (verrouillé).
+  { id: 'cote_reglages', zone: 'coteVille', ordre: 0, iconeCle: 'bande_regler', libelle: 'bande.regler', panneau: 'regler', statut: 'actif' },
+  { id: 'cote_presse', zone: 'coteVille', ordre: 1, iconeCle: 'droite_presse', libelle: 'droite.presse', panneau: null, statut: 'verrouille' },
+  { id: 'cote_succes', zone: 'coteVille', ordre: 2, iconeCle: 'cote_succes', libelle: 'cote.succes', panneau: null, statut: 'verrouille' },
 
-  // 5. Centre : le président (Avatar). Pas de bouton (zone d'affichage).
+  // 5. Événement en cours (panneau « evenement »).
+  { id: 'evenement_carte', zone: 'evenement', ordre: 0, iconeCle: 'bande_evenement', libelle: 'bande.evenement', panneau: 'evenement', statut: 'actif' },
 
-  // 6. Bas — gros boutons.
-  { id: 'gros_dossiers', zone: 'basGrosBoutons', ordre: 0, iconeCle: 'gros_dossiers', libelle: 'gros.dossiers', panneau: 'dossiers', statut: 'actif' },
-  { id: 'gros_budget', zone: 'basGrosBoutons', ordre: 1, iconeCle: 'gros_budget', libelle: 'gros.budget', panneau: 'budget', statut: 'actif' },
-  { id: 'gros_lois', zone: 'basGrosBoutons', ordre: 2, iconeCle: 'gros_lois', libelle: 'gros.lois', panneau: 'lois', statut: 'actif' },
-  { id: 'gros_diplomatie', zone: 'basGrosBoutons', ordre: 3, iconeCle: 'gros_diplomatie', libelle: 'gros.diplomatie', panneau: null, statut: 'verrouille' },
+  // 6. Cartes bas : budget (gauche) ; échéance (droite, aucune ouverture).
+  { id: 'cartes_budget', zone: 'cartesBas', ordre: 0, iconeCle: 'gros_budget', libelle: 'gros.budget', panneau: 'budget', statut: 'actif' },
 
-  // 7. Bas — petits boutons.
-  // Étape 08 : panneau « ministres » actif.
-  { id: 'petits_ministres', zone: 'basPetitsBoutons', ordre: 0, iconeCle: 'petits_ministres', libelle: 'petits.ministres', panneau: 'ministres', statut: 'actif' },
-  { id: 'petits_armee', zone: 'basPetitsBoutons', ordre: 1, iconeCle: 'petits_armee', libelle: 'petits.armee', panneau: null, statut: 'verrouille' },
-  { id: 'petits_economie', zone: 'basPetitsBoutons', ordre: 2, iconeCle: 'petits_economie', libelle: 'petits.economie', panneau: 'economie', statut: 'actif' },
-  { id: 'petits_societe', zone: 'basPetitsBoutons', ordre: 3, iconeCle: 'petits_societe', libelle: 'petits.societe', panneau: 'societe', statut: 'actif' },
-  { id: 'petits_sante', zone: 'basPetitsBoutons', ordre: 4, iconeCle: 'petits_sante', libelle: 'petits.sante', panneau: null, statut: 'verrouille' },
-  { id: 'petits_famille', zone: 'basPetitsBoutons', ordre: 5, iconeCle: 'petits_famille', libelle: 'petits.famille', panneau: null, statut: 'verrouille' },
+  // 7. Navigation : 6 boutons de navigation rapide.
+  { id: 'nav_accueil', zone: 'navigation', ordre: 0, iconeCle: 'nav_accueil', libelle: 'nav.accueil', panneau: null, statut: 'actif' },
+  { id: 'nav_budget', zone: 'navigation', ordre: 1, iconeCle: 'gros_budget', libelle: 'nav.budget', panneau: 'budget', statut: 'actif' },
+  { id: 'nav_actus', zone: 'navigation', ordre: 2, iconeCle: 'gros_dossiers', libelle: 'nav.actus', panneau: 'dossiers', statut: 'actif' },
+  { id: 'nav_lois', zone: 'navigation', ordre: 3, iconeCle: 'gros_lois', libelle: 'nav.lois', panneau: 'lois', statut: 'actif' },
+  { id: 'nav_societe', zone: 'navigation', ordre: 4, iconeCle: 'petits_societe', libelle: 'nav.societe', panneau: 'societe', statut: 'actif' },
+  { id: 'nav_plus', zone: 'navigation', ordre: 5, iconeCle: 'plus_menu', libelle: 'nav.plus', panneau: 'plus', statut: 'actif' },
+
+  // 8. Plus — grille de 13 tuiles (panneau actuel de chaque bouton).
+  { id: 'plus_ministres', zone: 'plus', ordre: 0, iconeCle: 'petits_ministres', libelle: 'petits.ministres', panneau: 'ministres', statut: 'actif' },
+  { id: 'plus_parlement', zone: 'plus', ordre: 1, iconeCle: 'droite_parlement', libelle: 'droite.parlement', panneau: 'parlement', statut: 'actif' },
+  { id: 'plus_economie', zone: 'plus', ordre: 2, iconeCle: 'petits_economie', libelle: 'petits.economie', panneau: 'economie', statut: 'actif' },
+  { id: 'plus_sondages', zone: 'plus', ordre: 3, iconeCle: 'droite_sondages', libelle: 'droite.sondages', panneau: 'sondage', statut: 'actif' },
+  { id: 'plus_diplomatie', zone: 'plus', ordre: 4, iconeCle: 'gros_diplomatie', libelle: 'gros.diplomatie', panneau: null, statut: 'verrouille' },
+  { id: 'plus_armee', zone: 'plus', ordre: 5, iconeCle: 'petits_armee', libelle: 'petits.armee', panneau: null, statut: 'verrouille' },
+  { id: 'plus_sante', zone: 'plus', ordre: 6, iconeCle: 'petits_sante', libelle: 'petits.sante', panneau: null, statut: 'verrouille' },
+  { id: 'plus_sante_dirigeant', zone: 'plus', ordre: 7, iconeCle: 'barre_sante', libelle: 'barre.sante', panneau: null, statut: 'verrouille' },
+  { id: 'plus_age', zone: 'plus', ordre: 8, iconeCle: 'gauche_age', libelle: 'gauche.age', panneau: null, statut: 'verrouille' },
+  { id: 'plus_famille', zone: 'plus', ordre: 9, iconeCle: 'petits_famille', libelle: 'petits.famille', panneau: null, statut: 'verrouille' },
+  { id: 'plus_sauvegarde', zone: 'plus', ordre: 10, iconeCle: 'plus_sauvegarde', libelle: 'plus.sauvegarde', panneau: 'sauvegarde', statut: 'actif' },
+  { id: 'plus_reglages', zone: 'plus', ordre: 11, iconeCle: 'bande_regler', libelle: 'bande.regler', panneau: 'regler', statut: 'actif' },
 ];
 
 /** Boutons d'une zone, triés par ordre d'affichage. */

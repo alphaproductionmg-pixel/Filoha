@@ -92,12 +92,13 @@ Configuration (`capacitor.config.ts`) : `appId: 'mg.alphaproduction.filoha'`,
 
 ## 6. Icône et écran de démarrage
 
-- Icône : fond **bleu nuit** et symbole **doré** (couleurs du thème du code),
-  aucun texte. Génère toutes les tailles avec `@capacitor/assets` à partir de
+- Icône : fond **ciel → sable** et symbole **FILOHA** (style illustré V5, logo
+  de la maquette `#f-chargement`), aucun texte. Génère toutes les tailles avec
+  `@capacitor/assets` à partir de
   `assets/icone.png` (1024 × 1024) et `assets/demarrage.png` (2732 × 2732).
 - Si le propriétaire n'a pas encore fourni l'image, fais une icône simple en
-  SVG avec les couleurs du thème et signale-le dans la PR.
-- Écran de démarrage : bleu nuit, symbole doré, au plus 2 s.
+  SVG avec les couleurs du style V5 et signale-le dans la PR.
+- Écran de démarrage : fond ciel, logo FILOHA, au plus 2 s.
 
 ## 7. GitHub Actions : `.github/workflows/android.yml`
 

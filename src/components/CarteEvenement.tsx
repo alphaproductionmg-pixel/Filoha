@@ -86,11 +86,11 @@ export default function CarteEvenement({
       </div>
 
       {/* Texte de l'événement. */}
-      <p className="text-sm leading-relaxed text-light">{texte}</p>
+      <p className="text-sm leading-relaxed text-encre">{texte}</p>
 
       {/* Contexte historique (bouton développable). */}
       {contexte && (
-        <div className="rounded-lg border border-white/10 bg-night/60 p-2">
+        <div className="rounded-lg border border-white/10 bg-ciel-milieu/60 p-2">
           <button
             type="button"
             onClick={() => setCtxOuvert((v) => !v)}
@@ -124,11 +124,11 @@ export default function CarteEvenement({
               disabled={rais.length > 0}
               className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors ${
                 rais.length > 0
-                  ? 'cursor-not-allowed border-white/10 bg-night/40 opacity-50'
-                  : 'border-or/40 bg-card hover:bg-or/10'
+                  ? 'cursor-not-allowed border-white/10 bg-ciel-milieu/40 opacity-50'
+                  : 'border-or/40 bg-creme hover:bg-or/10'
               }`}
             >
-              <span className="text-sm font-semibold text-light">{lib(c.texte)}</span>
+              <span className="text-sm font-semibold text-encre">{lib(c.texte)}</span>
               <span className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-300">
                 {c.coutCapital > 0 && (
                   <span>

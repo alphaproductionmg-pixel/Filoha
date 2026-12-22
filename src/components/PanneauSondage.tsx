@@ -48,14 +48,14 @@ export default function PanneauSondage({ sondage, historique, langue, onFermer }
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 font-titre text-lg font-bold text-gold">
+        <h2 className="flex items-center gap-2 font-titre text-lg font-bold text-or">
           <BarChart3 size={18} aria-hidden />
           {t('sondage.titre')}
         </h2>
         <button
           type="button"
           onClick={onFermer}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-light"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-encre"
           aria-label={t('panneau.fermer')}
         >
           ✕
@@ -64,7 +64,7 @@ export default function PanneauSondage({ sondage, historique, langue, onFermer }
 
       <div className="rounded-xl bg-white/5 p-3">
         <p className="text-xs text-slate-400">{t('sondage.chiffre')}</p>
-        <p className="font-titre text-3xl font-bold text-light">
+        <p className="font-titre text-3xl font-bold text-encre">
           {formaterIndice(valeur, langue)}
           <span className="text-sm font-normal text-slate-400"> %</span>
         </p>

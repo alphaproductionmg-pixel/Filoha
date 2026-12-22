@@ -25,14 +25,14 @@ export default function PanneauRapport12({ rapports, langue, onFermer }: Proprie
   return (
     <Card className="flex max-h-[70vh] flex-col gap-3 overflow-y-auto">
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 font-titre text-lg font-bold text-gold">
+        <h2 className="flex items-center gap-2 font-titre text-lg font-bold text-or">
           <FileText size={18} aria-hidden />
           {t('panneaux.rapport12')}
         </h2>
         <button
           type="button"
           onClick={onFermer}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-light"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-encre"
           aria-label={t('panneau.fermer')}
         >
           <X size={18} aria-hidden />
@@ -54,7 +54,7 @@ export default function PanneauRapport12({ rapports, langue, onFermer }: Proprie
                 <td className="px-1 py-1 text-slate-200">
                   {String(r.date.mois).padStart(2, '0')}/{r.date.annee}
                 </td>
-                <td className="px-1 py-1 text-right text-light">
+                <td className="px-1 py-1 text-right text-encre">
                   {formaterIndice(r.sondage.valeur, langue)}
                 </td>
                 <td
@@ -64,7 +64,7 @@ export default function PanneauRapport12({ rapports, langue, onFermer }: Proprie
                 >
                   {formaterMilliards(r.finances.solde, langue)}
                 </td>
-                <td className="px-1 py-1 text-right text-light">
+                <td className="px-1 py-1 text-right text-encre">
                   {formaterIndice(r.finances.dettePourcentPib, langue)}
                 </td>
               </tr>

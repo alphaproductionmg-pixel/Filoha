@@ -41,7 +41,7 @@ function Jauge({ valeur, couleur, label }: { valeur: number; couleur: string; la
     <div className="flex flex-col gap-0.5">
       <div className="flex items-center justify-between text-xs">
         <span className="text-slate-300">{label}</span>
-        <span className="font-titre font-bold text-light">{valeur.toFixed(1)}</span>
+        <span className="font-titre font-bold text-encre">{valeur.toFixed(1)}</span>
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
         <div className={`h-full rounded-full ${couleur}`} style={{ width: `${pct}%` }} />
@@ -128,11 +128,11 @@ export default function EcranMinistres({ langue, onFermer }: ProprietesEcranMini
   return (
     <Card className="flex max-h-[72vh] flex-col gap-3 overflow-y-auto">
       <div className="flex items-center justify-between">
-        <h2 className="font-titre text-lg font-bold text-gold">{t('ministres.titre')}</h2>
+        <h2 className="font-titre text-lg font-bold text-or">{t('ministres.titre')}</h2>
         <button
           type="button"
           onClick={onFermer}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-light"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-encre"
           aria-label={t('panneau.fermer')}
         >
           <X size={18} aria-hidden />
@@ -144,14 +144,14 @@ export default function EcranMinistres({ langue, onFermer }: ProprietesEcranMini
         <button
           type="button"
           onClick={() => setModeRemaniement(true)}
-          className="flex items-center gap-2 rounded-lg border border-gold/40 bg-gold/10 px-3 py-1.5 text-sm font-bold text-gold"
+          className="flex items-center gap-2 rounded-lg border border-or/40 bg-or/10 px-3 py-1.5 text-sm font-bold text-or"
         >
           <Crown size={16} aria-hidden />
           {t('ministres.remaniement')}
         </button>
       ) : (
-        <div className="rounded-2xl border border-gold/40 bg-white/5 p-3">
-          <div className="flex items-center justify-between text-sm font-bold text-gold">
+        <div className="rounded-2xl border border-or/40 bg-white/5 p-3">
+          <div className="flex items-center justify-between text-sm font-bold text-or">
             <span className="flex items-center gap-2">
               <Crown size={16} aria-hidden />
               {t('ministres.remaniement')}
@@ -179,7 +179,7 @@ export default function EcranMinistres({ langue, onFermer }: ProprietesEcranMini
                     )
                   }
                   className={`flex items-center gap-2 rounded-lg border px-2 py-1 text-left text-sm transition ${
-                    selectionne ? 'border-gold/60 bg-gold/10 text-gold' : 'border-white/10 bg-white/5 text-slate-200'
+                    selectionne ? 'border-or/60 bg-or/10 text-or' : 'border-white/10 bg-white/5 text-slate-200'
                   } disabled:opacity-40`}
                 >
                   <input type="checkbox" checked={selectionne} readOnly className="accent-gold" />
@@ -199,7 +199,7 @@ export default function EcranMinistres({ langue, onFermer }: ProprietesEcranMini
               }
             }}
             disabled={postesRemaniement.length === 0}
-            className="mt-2 w-full rounded-lg bg-gold px-3 py-1.5 text-sm font-bold text-noir disabled:opacity-40"
+            className="mt-2 w-full rounded-lg bg-or px-3 py-1.5 text-sm font-bold text-noir disabled:opacity-40"
           >
             {t('ministres.valider_remaniement')}
           </button>
@@ -208,11 +208,11 @@ export default function EcranMinistres({ langue, onFermer }: ProprietesEcranMini
 
       {/* Détail du ministre sélectionné. */}
       {ministre && (
-        <div className="rounded-2xl border border-gold/30 bg-white/5 p-3">
+        <div className="rounded-2xl border border-or/30 bg-white/5 p-3">
           <div className="flex items-center gap-3">
             <Médaillon ministre={ministre} couleur={couleurParti(ministre.parti)} />
             <div className="flex-1">
-              <h3 className="font-titre text-base font-bold text-light">{ministre.nomComplet}</h3>
+              <h3 className="font-titre text-base font-bold text-encre">{ministre.nomComplet}</h3>
               <p className="text-xs text-slate-300">
                 {MINISTERES.find((m) => m.id === ministre.idMinistere)?.nom[langue as 'fr' | 'en'] ?? ministre.idMinistere}
                 {` · ${ministre.parti} · ${t(`ministres.role.${ministre.role}`)}`}
@@ -230,7 +230,7 @@ export default function EcranMinistres({ langue, onFermer }: ProprietesEcranMini
               <>
                 {t('ministres.chance_approbation')} :
                 {' '}
-                <span className="font-bold text-gold">
+                <span className="font-bold text-or">
                   {libelleChanceApprobation(
                     chanceApprobation(partie.pays.id, ministre.idMinistere, partie.senatMajoritaire ?? regleNominationPour(partie.pays.id)?.senatMajoritaire ?? true),
                     langue,
@@ -258,7 +258,7 @@ export default function EcranMinistres({ langue, onFermer }: ProprietesEcranMini
               <button
                 type="button"
                 onClick={() => tirerCandidats(ministre.idMinistere)}
-                className="rounded-lg bg-gold px-3 py-1.5 text-sm font-bold text-noir hover:opacity-90"
+                className="rounded-lg bg-or px-3 py-1.5 text-sm font-bold text-noir hover:opacity-90"
               >
                 {t('ministres.remplacer')}
               </button>
@@ -267,7 +267,7 @@ export default function EcranMinistres({ langue, onFermer }: ProprietesEcranMini
               type="button"
               onClick={() => faireEntretienMinistre(ministre.idMinistere)}
               disabled={entretiensMois >= 1}
-              className="rounded-lg border border-white/20 px-3 py-1.5 text-sm font-semibold text-light disabled:opacity-40"
+              className="rounded-lg border border-white/20 px-3 py-1.5 text-sm font-semibold text-encre disabled:opacity-40"
             >
               {t('ministres.entretien')}
             </button>
@@ -297,7 +297,7 @@ export default function EcranMinistres({ langue, onFermer }: ProprietesEcranMini
               type="button"
               onClick={() => setMinistreSelectionne(selectionne ? null : ministere.id)}
               className={`flex items-center gap-3 rounded-xl border p-2 text-left transition ${
-                selectionne ? 'border-gold/60 bg-gold/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                selectionne ? 'border-or/60 bg-or/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
               }`}
             >
               <Médaillon ministre={m} couleur={couleurParti(m.parti)} />
@@ -326,7 +326,7 @@ export default function EcranMinistres({ langue, onFermer }: ProprietesEcranMini
       {/* Choix entre 3 candidats pour remplacer. */}
       {ministre && candidatsEnCours.length > 0 && (
         <div className="rounded-2xl border border-white/15 bg-white/5 p-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-gold">
+          <div className="flex items-center gap-2 text-sm font-bold text-or">
             <Users size={16} aria-hidden />
             {t('ministres.candidats')}
           </div>
@@ -346,7 +346,7 @@ export default function EcranMinistres({ langue, onFermer }: ProprietesEcranMini
                     const res = nommerMinistre(ministre.idMinistere, c);
                     if (res.accepte) setMinistreSelectionne(null);
                   }}
-                  className="mt-2 w-full rounded-lg bg-gold px-2 py-1.5 text-sm font-bold text-noir hover:opacity-90"
+                  className="mt-2 w-full rounded-lg bg-or px-2 py-1.5 text-sm font-bold text-noir hover:opacity-90"
                 >
                   {t('ministres.nommer')}
                 </button>

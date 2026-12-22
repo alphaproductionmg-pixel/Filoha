@@ -19,14 +19,14 @@ export default function PanneauAge({ onFermer }: ProprietesPanneauAge) {
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 font-titre text-lg font-bold text-gold">
+        <h2 className="flex items-center gap-2 font-titre text-lg font-bold text-or">
           <IconeImage nom={iconeBouton('gauche_age')} taille={24} />
           {t('gauche.age')}
         </h2>
         <button
           type="button"
           onClick={onFermer}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-light"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-encre"
           aria-label={t('panneau.fermer')}
         >
           ✕
@@ -34,7 +34,7 @@ export default function PanneauAge({ onFermer }: ProprietesPanneauAge) {
       </div>
       <div className="flex flex-col items-center gap-2 rounded-xl bg-slate-800/50 p-4">
         <Lock size={24} className="text-slate-500" aria-hidden />
-        <p className="font-titre text-sm font-semibold text-gold-clair">
+        <p className="font-titre text-sm font-semibold text-or-clair">
           {t('panneau.pas_encore_disponible')}
         </p>
       </div>

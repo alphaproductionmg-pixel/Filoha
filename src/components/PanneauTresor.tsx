@@ -31,14 +31,14 @@ export default function PanneauTresor({ finances, changementDette, langue, onFer
   return (
     <Card className="flex max-h-[70vh] flex-col gap-3 overflow-y-auto">
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 font-titre text-lg font-bold text-gold">
+        <h2 className="flex items-center gap-2 font-titre text-lg font-bold text-or">
           <Wallet size={18} aria-hidden />
           {t('barre.tresor')}
         </h2>
         <button
           type="button"
           onClick={onFermer}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-light"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-encre"
           aria-label={t('panneau.fermer')}
         >
           <X size={18} aria-hidden />
@@ -57,7 +57,7 @@ export default function PanneauTresor({ finances, changementDette, langue, onFer
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-sm font-semibold text-slate-200">{t('indicateurs.dette')}</span>
             <span className="flex items-baseline gap-2">
-              <span className="font-titre text-sm font-bold text-light">
+              <span className="font-titre text-sm font-bold text-encre">
                 {formaterDette(finances.dettePourcentPib, langue)}
               </span>
               {changementDette && changementDette.delta !== 0 && (
@@ -85,7 +85,7 @@ export default function PanneauTresor({ finances, changementDette, langue, onFer
 }
 
 /** Ligne simple (libellé + valeur) d'un panneau. */
-function Ligne({ libelle, valeur, couleur = 'text-light' }: { libelle: string; valeur: string; couleur?: string }) {
+function Ligne({ libelle, valeur, couleur = 'text-encre' }: { libelle: string; valeur: string; couleur?: string }) {
   const { t } = useTranslation();
   return (
     <div className="flex items-center justify-between gap-2 rounded-xl bg-white/5 p-2">

@@ -51,7 +51,11 @@
     "francais": "Français",
     "anglais": "Anglais",
     "quitter_partie": "Quitter la partie",
-    "confirmer_quitter": "Confirmer pour quitter"
+    "confirmer_quitter": "Confirmer pour quitter",
+    "conseiller": "Conseiller",
+    "decor": "Décor de la capitale",
+    "revoir_tutoriel": "Revoir le tutoriel",
+    "tutoriel_vu": "Le tutoriel a déjà été vu."
   },
   "langues": {
     "fr": "Français",
@@ -292,7 +296,8 @@
     "accelerer": "Accéléré",
     "pause_affiche": "En pause — la simulation est arrêtée.",
     "normal_affiche": "Lecture — un mois toutes les {{sec}} s.",
-    "acceler_affiche": "Accéléré — un mois toutes les {{sec}} s."
+    "acceler_affiche": "Accéléré — un mois toutes les {{sec}} s.",
+    "controle": "Contrôle du temps"
   },
   "panneau": {
     "pas_encore_disponible": "Pas encore disponible",
@@ -342,7 +347,9 @@
     "tresor": "Trésor",
     "sante": "Santé",
     "popularite": "Popularité",
-    "capital": "Capital"
+    "capital": "Capital",
+    "stabilite": "Stabilité",
+    "croissance": "Croissance"
   },
   "bande": {
     "regler": "Réglages",
@@ -351,7 +358,9 @@
     "mois_mandat_titre": "Mois du mandat",
     "pas_mandat": "Pas de mandat",
     "date": "Date",
-    "date_du_jour": "Date du jour"
+    "date_du_jour": "Date du jour",
+    "par_mois": "PAR MOIS",
+    "evenement": "Événement"
   },
   "gauche": {
     "age": "Âge",
@@ -411,7 +420,8 @@
     "gain_tresor": "Gain trésor",
     "milliards": "milliards",
     "risque": "Risque",
-    "dans_mois": "Dans {{mois}} mois"
+    "dans_mois": "Dans {{mois}} mois",
+    "aucun": "Aucun événement ce mois-ci."
   },
   "ministres": {
     "titre": "Ministres",
@@ -567,10 +577,10 @@
     "indis_depart_technocrate": "Le technocrate {nom} a quitté le poste (art. 75(5))."
   },
   "evenements_forces": {
-    "scandale_titre": "Scandale : {nom}",
-    "scandale_texte": "Le ministre {nom} est impliqué dans un scandale de détournement. La presse s'en empare.",
-    "chiffres_titre": "Chiffres truqués : {nom}",
-    "chiffres_texte": "Les chiffres du ministre {nom} ont été embellis. La vérité finit par sortir."
+    "scandale_titre": "Scandale : {{nom}}",
+    "scandale_texte": "Le ministre {{nom}} est impliqué dans un scandale de détournement. La presse s'en empare.",
+    "chiffres_titre": "Chiffres truqués : {{nom}}",
+    "chiffres_texte": "Les chiffres du ministre {{nom}} ont été embellis. La vérité finit par sortir."
   },
   "societe": {
     "groupes": {
@@ -611,6 +621,92 @@
       "repression_hors_mouvement": "La répression est possible uniquement pendant une manifestation ou une grève.",
       "capital_insuffisant": "Capital politique insuffisant (20 requis)."
     }
+  },
+  "chargement": {
+    "titre": "Filoha",
+    "texte": "Chargement…",
+    "progress": "Chargement"
+  },
+  "conseiller": {
+    "titre": "Choisir votre conseiller",
+    "desc": "Ce conseiller vous guidera pendant la partie. Vous pourrez le changer à tout moment dans les réglages.",
+    "suivant": "Suivant",
+    "retour": "Retour"
+  },
+  "decor": {
+    "titre": "Choisir la capitale",
+    "desc": "Le décor de la capitale. Vous pourrez le changer à tout moment dans les réglages.",
+    "suivant": "Lancer la partie",
+    "retour": "Retour"
+  },
+  "ville": {
+    "palais": "Palais",
+    "marche": "Marché",
+    "humeur": "Humeur de la rue",
+    "humeur_calme": "Calme",
+    "humeur_tendue": "Tendue",
+    "humeur_explosive": "Explosive"
+  },
+  "tuile": {
+    "dette": "dette {{v}} %",
+    "tensions": "tensions {{n}}",
+    "infl": "infl. {{v}} %"
+  },
+  "cote": {
+    "succes": "Succès"
+  },
+  "carte": {
+    "budget": "Budget de l'année",
+    "recettes": "Recettes",
+    "depenses": "Dépenses",
+    "echeance": "Prochaine échéance"
+  },
+  "nav": {
+    "accueil": "Accueil",
+    "budget": "Budget",
+    "actus": "Actus",
+    "lois": "Lois",
+    "societe": "Société",
+    "plus": "Plus"
+  },
+  "plus": {
+    "sauvegarde": "Sauvegarde"
+  },
+  "pied": {
+    "sauvegardee": "Partie sauvegardée"
+  },
+  "ecrans_v5": {
+    "conseiller": "Conseiller",
+    "decor": "Décor"
+  },
+  "date": {
+    "mois_n": "Mois {{n}}"
+  },
+  "tutoriel": {
+    "progress": "Étape {{n}} sur {{total}}",
+    "passer": "Passer le tutoriel",
+    "suivant": "Suivant",
+    "commencer": "Commencer",
+    "cible": "Regarde : {{cible}}",
+    "termine": "Tutoriel terminé ! Bonne chance, Président."
+  },
+  "bulle": {
+    "info": "Informations : {{cible}}",
+    "actuel": "Actuel :",
+    "cout": "Coût :",
+    "capital": "capital",
+    "variation": "Variation :"
+  },
+  "mission": {
+    "texte": "Ton but : rester au pouvoir et laisser un pays en meilleur état."
+  },
+  "conseils": {
+    "ouvrir": "Ouvrir"
+  },
+  "niveaux": {
+    "decouverte": "Découverte",
+    "réaliste": "Réaliste",
+    "impitoyable": "Impitoyable"
   },
   "etape13": {
     "creation_age": "Âge au début du mandat",
@@ -692,5 +788,24 @@
     },
     "briefing_messages": "Messages de l’élection et de la succession",
     "fin": "Fin de partie"
+  },
+  "mois": {
+    "1": "Janvier",
+    "2": "Février",
+    "3": "Mars",
+    "4": "Avril",
+    "5": "Mai",
+    "6": "Juin",
+    "7": "Juillet",
+    "8": "Août",
+    "9": "Septembre",
+    "10": "Octobre",
+    "11": "Novembre",
+    "12": "Décembre",
+    "suivant": "Mois suivant",
+    "confirm_titre": "Passer au mois suivant ?",
+    "confirm_texte": "Le mois avance : les événements du mois courant sont tranchés et les stats sont recalculées. Veux-tu continuer ?",
+    "confirmer": "Confirmer",
+    "budget_non_valide": "Budget non validé"
   }
 }
