@@ -16,11 +16,10 @@ interface ProprietesControleTemps {
 }
 
 /**
- * Contrôle de la simulation (disposition V4, corrections série 2, point B4).
- * ⏸ ▶ ⏩ l'un sous l'autre dans un cadre vertical. ▶ = 1 mois toutes les
- * 30 s, ⏩ = 1 mois toutes les 10 s. L'intervalle est géré avec un useRef :
- * chaque changement de mode recrée le timer, et il appelle `avancerTour`
- * (store) à chaque échéance.
+ * Contrôle de la simulation (style V5, étape 09B). Trois boutons or ⏸ ▶ ⏩.
+ * ▶ = 1 mois toutes les 30 s, ⏩ = 1 mois toutes les 10 s. L'intervalle est
+ * géré avec un useRef : chaque changement de mode recrée le timer, et il
+ * appelle `avancerTour` (store) à chaque échéance.
  */
 export default function ControleTemps({ mode, onChanger }: ProprietesControleTemps) {
   const { t } = useTranslation();
@@ -54,7 +53,7 @@ export default function ControleTemps({ mode, onChanger }: ProprietesControleTem
   ];
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-card p-2">
+    <div className="temps" role="group" aria-label={t('temps.controle')}>
       {boutons.map(({ mode: m, icone, libelle }) => {
         const actif = mode === m;
         return (
@@ -64,13 +63,10 @@ export default function ControleTemps({ mode, onChanger }: ProprietesControleTem
             onClick={() => onChanger(m)}
             aria-pressed={actif}
             aria-label={t(libelle)}
-            className={`flex h-12 w-full items-center justify-center rounded-xl border transition ${
-              actif
-                ? 'border-gold bg-gold text-night'
-                : 'border-white/10 bg-white/5 text-light hover:border-gold/60'
-            }`}
+            className={`btn-rond ${actif ? 'on' : ''}`}
+            style={actif ? { background: 'linear-gradient(#ffe27a,#ffbf2e)', color: '#5a3500' } : undefined}
           >
-            <IconeImage nom={icone} taille={24} />
+            <IconeImage nom={icone} taille={22} />
           </button>
         );
       })}

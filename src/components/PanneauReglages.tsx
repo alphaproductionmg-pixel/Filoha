@@ -38,10 +38,10 @@ export default function PanneauReglages({
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 font-titre text-lg font-bold text-gold">
+        <h2 className="flex items-center gap-2 font-titre text-lg font-bold text-or">
           <Settings size={18} aria-hidden />{t('bande.regler')}
         </h2>
-        <button type="button" onClick={onFermer} className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-light" aria-label={t('panneau.fermer')}>
+        <button type="button" onClick={onFermer} className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-encre" aria-label={t('panneau.fermer')}>
           <X size={18} aria-hidden />
         </button>
       </div>

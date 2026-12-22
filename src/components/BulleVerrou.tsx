@@ -31,7 +31,7 @@ export default function BulleVerrou({ activé }: ProprietesBulleVerrou) {
   return (
     <span
       role="status"
-      className="fixed bottom-3 left-1/2 z-40 -translate-x-1/2 rounded-xl border border-gold/40 bg-night px-3 py-1.5 text-[11px] font-bold text-gold-clair shadow-lg"
+      className="fixed bottom-3 left-1/2 z-40 -translate-x-1/2 rounded-xl border border-or/40 bg-ciel-milieu px-3 py-1.5 text-[11px] font-bold text-or-clair shadow-lg"
     >
       {t('panneau.pas_encore_disponible')}
     </span>

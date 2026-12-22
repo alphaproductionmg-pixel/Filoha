@@ -49,7 +49,7 @@ export default function PanneauSauvegarde({ onFermer, onSucces }: ProprietesPann
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="font-titre text-lg font-bold text-gold">{t('sauvegarde.sauvegarder')}</h2>
+        <h2 className="font-titre text-lg font-bold text-or">{t('sauvegarde.sauvegarder')}</h2>
         <button type="button" onClick={onFermer} className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10" aria-label={t('panneau.fermer')}><X size={18} aria-hidden /></button>
       </div>
       {[1, 2, 3].map((numero) => {
@@ -60,9 +60,9 @@ export default function PanneauSauvegarde({ onFermer, onSucces }: ProprietesPann
             key={numero}
             type="button"
             onClick={() => resume ? setEnAttente(numero) : void enregistrer(numero)}
-            className="flex min-h-14 w-full flex-col items-start justify-center rounded-xl border border-gold/40 bg-white/5 px-3 text-left hover:bg-white/10"
+            className="flex min-h-14 w-full flex-col items-start justify-center rounded-xl border border-or/40 bg-white/5 px-3 text-left hover:bg-white/10"
           >
-            <span className="text-sm font-semibold text-light">{t('sauvegarde.emplacement', { numero })}</span>
+            <span className="text-sm font-semibold text-encre">{t('sauvegarde.emplacement', { numero })}</span>
             <span className="max-w-full truncate text-xs text-slate-400">
               {resume ? `${pays?.nom[langue] ?? resume.paysId} · ${dateCourte(resume.dateJeu)}` : t('sauvegarde.emplacement_vide')}
             </span>
@@ -73,8 +73,8 @@ export default function PanneauSauvegarde({ onFermer, onSucces }: ProprietesPann
       {succes && <p role="status" className="text-sm text-up">{t('sauvegarde.succes')}</p>}
       {enAttente !== null && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-gold/50 bg-card p-5">
-            <p className="mb-4 text-light">
+          <div className="w-full max-w-sm rounded-2xl border border-or/50 bg-creme p-5">
+            <p className="mb-4 text-encre">
               {t('sauvegarde.confirmation_remplacement', {
                 pays: paysParId(resumePour(enAttente)?.paysId ?? '')?.nom[langue] ?? resumePour(enAttente)?.paysId,
                 date: resumePour(enAttente) ? dateCourte(resumePour(enAttente)!.dateJeu) : '',

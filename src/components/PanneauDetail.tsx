@@ -29,11 +29,11 @@ export default function PanneauDetail({ meta, changement, onFermer }: Proprietes
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="font-titre text-lg font-bold text-gold">{t(meta.étiquette)}</h2>
+        <h2 className="font-titre text-lg font-bold text-or">{t(meta.étiquette)}</h2>
         <button
           type="button"
           onClick={onFermer}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-light"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-encre"
           aria-label={t('panneau.fermer')}
         >
           <X size={18} aria-hidden />
@@ -41,7 +41,7 @@ export default function PanneauDetail({ meta, changement, onFermer }: Proprietes
       </div>
 
       <div className="flex items-baseline gap-3">
-        <span className="text-3xl font-bold text-light">
+        <span className="text-3xl font-bold text-encre">
           {changement ? changement.nouveau : t('panneau.aucun')}
         </span>
         {variation && (

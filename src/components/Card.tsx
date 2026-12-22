@@ -7,17 +7,12 @@ import type { ReactNode } from 'react';
 export default function Card({
   children,
   className = '',
-  'data-testid': testId,
 }: {
   children: ReactNode;
   className?: string;
-  'data-testid'?: string;
 }) {
   return (
-    <div
-      data-testid={testId}
-      className={`rounded-2xl border border-white/10 bg-card p-4 ${className}`}
-    >
+    <div className={`rounded-2xl border border-white/10 bg-creme p-4 ${className}`}>
       {children}
     </div>
   );

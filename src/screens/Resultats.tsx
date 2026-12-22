@@ -22,22 +22,22 @@ export default function Resultats({
   const date = resultat.date.split("-").reverse().join("/");
 
   return (
-    <section className="flex min-h-dvh w-full items-center justify-center overflow-y-auto bg-night px-4 py-6">
+    <section className="flex min-h-dvh w-full items-center justify-center overflow-y-auto bg-ciel-milieu px-4 py-6">
       <section className="flex w-full max-w-sm flex-col gap-4">
-        <h1 className="text-center font-titre text-2xl font-bold text-gold">
+        <h1 className="text-center font-titre text-2xl font-bold text-or">
           {t("etape13.resultats.titre")}
         </h1>
-        <p className="text-center text-sm text-slate-300">
+        <p className="text-center text-sm text-slate-200">
           {t("etape13.resultats.scrutin", { date })}
         </p>
         <Card className="flex flex-col items-center gap-4 py-8 text-center">
           {!depouille ? (
             <>
               <div
-                className="h-16 w-16 animate-pulse rounded-full border-4 border-gold border-t-transparent"
+                className="h-16 w-16 animate-pulse rounded-full border-4 border-or border-t-transparent"
                 aria-label={t("etape13.resultats.compte")}
               />
-              <p className="text-light">{t("etape13.resultats.compte")}</p>
+              <p className="text-encre">{t("etape13.resultats.compte")}</p>
             </>
           ) : (
             <>
@@ -55,23 +55,23 @@ export default function Resultats({
               >
                 {resultat.scoreAffiche.toFixed(1)} %
               </p>
-              <p className="text-sm text-slate-300">
+              <p className="text-sm text-slate-200">
                 {t("etape13.resultats.voix")}
               </p>
               {resultat.type === "legislative" && (
                 <>
                   <div
-                    className="w-full rounded-full bg-night p-1"
+                    className="w-full rounded-full bg-creme/30 p-1"
                     aria-label={`${resultat.partSieges.toFixed(1)}%`}
                   >
                     <div
-                      className="h-3 rounded-full bg-gold transition-all duration-1000"
+                      className="h-3 rounded-full bg-or transition-all duration-1000"
                       style={{
                         width: `${Math.max(0, Math.min(100, resultat.partSieges))}%`,
                       }}
                     />
                   </div>
-                  <p className="text-light">
+                  <p className="text-encre">
                     {t("etape13.resultats.sieges")}: {resultat.partSieges.toFixed(1)} %
                   </p>
                 </>
