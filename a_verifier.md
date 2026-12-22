@@ -9,7 +9,8 @@
 ## Partie B — Parlement 09C
 
 - Les 3 morceaux Drive ont été concaténés dans l'ordre, sans séparateurs. `src/data/lois_valeurs.ts` fait 12 470 octets et son SHA-256 est `5e7104e8046ae484abd7c5bde376466e2e2073ca7e175b70190ce0c637e6158d`.
-- Les tests d'intégration des trois lois à curseur, des cas P3/P4/P8 et le parcours P10 restent à réaliser.
+- Le helper de lecture/préparation/adoption conserve l'unité et la valeur initiale sans inventer d'effet économique. Tests P10 réalisés : MDG, salaire minimum proposé à 350 000 Ar, 5 enquêtes, 5 rendez-vous, vote nominatif (114 pour, 49 contre).
+- Les scénarios P3/P4/P8 restent à faire; leurs critères détaillés de la demande initiale ne figurent pas dans le contexte de reprise disponible.
 
 ## Partie C — Cabinet
 
