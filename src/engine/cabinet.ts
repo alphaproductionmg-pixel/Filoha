@@ -27,6 +27,11 @@ export interface DefinitionMissionCabinet {
   coutCapital: number;
   dureeJours: number;
   chanceBase: number;
+  titre?: string;
+  description?: string;
+  texteOk?: string;
+  texteKo?: string;
+  risqueTxt?: string;
 }
 export interface EffetsMissionCabinet {
   capital?: number;

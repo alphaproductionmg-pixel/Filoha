@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { etatPour } from './helpers';
-import { chanceMissionCabinet, detailBonusCabinet, finMissions, lancerMissionCabinet, type EtatCabinet, type IdAgentCabinet } from '../cabinet';
+import { chanceMissionCabinet, detailBonusCabinet, finMissions, lancerMissionCabinet } from '../cabinet';
+import { creerEtatCabinet } from '../cabinet_catalogue';
 
-function cabinetTest(): EtatCabinet {
-  const ids: IdAgentCabinet[] = ['dircab', 'sg', 'enq', 'com', 'jur', 'eco', 'diplo', 'parl', 'secu', 'med'];
-  return { agents: Object.fromEntries(ids.map((id) => [id, { niveau: 1, debloque: ['dircab', 'com', 'enq'].includes(id) }])) as EtatCabinet['agents'] };
+function cabinetTest() {
+  return creerEtatCabinet();
 }
 
 describe('calculs et missions cabinet purs', () => {
