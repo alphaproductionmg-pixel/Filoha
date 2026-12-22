@@ -20,3 +20,8 @@
 ## Partie D — Flouze
 
 - Les valeurs plafond 400 et prix d'amélioration 130/260/390/520 ne sont pas confirmées par le propriétaire. Elles sont regroupées dans `REGLAGES_FLOUZE` pour pouvoir les changer à un seul endroit.
+
+## Enquêtes — correctif ciblé
+
+- Fiabilité désormais `min(95, 60 + 8 × niveau)` et plafond d'enquêtes simultanées borné par le niveau (1–5) du chef Fidy ou la compétence (1–5) du ministre de l'Intérieur; tests pour Fidy niveau 2 et ministre compétence 3. Le reste du calcul des enquêtes est inchangé.
+- Les critères numériques exacts des cas D de la demande initiale n'étant pas dans le contexte repris, les valeurs ci-dessus sont les règles couvertes par les tests, pas une affirmation qu'elles reproduisent des scénarios supplémentaires non visibles.

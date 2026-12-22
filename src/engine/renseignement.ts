@@ -1,5 +1,6 @@
 /** Enquêtes nominatives du Parlement: création et rapport, sans mutation de l'entrée. */
 import { creerDeputes } from './deputes';
+import { RANGS_AGENT } from '../data/cabinet_agents';
 import { creerGenerateur, melangerSeed } from './random';
 import type { GameState } from './types';
 import type { DeputePolitique, EnquetePolitique, EtatPolitique } from './politique_types';
@@ -10,11 +11,11 @@ export const REGLAGES_RENSEIGNEMENT = {
   enqueteMaxSimultanee: 5,
   fractionPibParHabitant: 0.5,
   fiabiliteBase: 60,
-  fiabiliteParCompetence: 4,
+  fiabiliteParCompetence: 8,
   fiabiliteMaximum: 95,
   risqueDecouverteBase: 3,
   competenceSansMinistre: 5,
-} as const; // réglage de jeu, validé simulation_decisions 16/12/2026
+} as const; // Fidy : 60 + 8 × niveau, nombre d'enquêtes = niveau (max rangs Cabinet)
 
 export interface RapportEnquete {
   deputeId: string;
@@ -49,6 +50,9 @@ export function competenceEnqueteur(etat: GameState): number {
 export function fiabiliteRapport(competence: number): number {
   return Math.min(REGLAGES_RENSEIGNEMENT.fiabiliteMaximum, REGLAGES_RENSEIGNEMENT.fiabiliteBase + REGLAGES_RENSEIGNEMENT.fiabiliteParCompetence * competence);
 }
+export function capaciteEnquetes(etat: GameState): number {
+  return Math.max(1, Math.min(REGLAGES_RENSEIGNEMENT.enqueteMaxSimultanee, RANGS_AGENT.length, Math.floor(competenceEnqueteur(etat))));
+}
 export function coutEnqueteTresorMilliards(etat: GameState): number {
   const population = etat.statistiques.population || etat.pays.population;
   if (population <= 0) return 0;
@@ -66,7 +70,7 @@ export function lancerEnquete(etat: GameState, deputeId: string, tour: number, h
   if (!depute) return rejeter('depute_introuvable');
   if (depute.connu) return rejeter('deja_connu');
   if (politique.enquetes.some((enquete) => enquete.deputeId === deputeId)) return rejeter('enquete_en_cours');
-  if (politique.enquetes.length >= REGLAGES_RENSEIGNEMENT.enqueteMaxSimultanee) return rejeter('limite_enquetes');
+  if (politique.enquetes.length >= capaciteEnquetes(etat)) return rejeter('limite_enquetes');
   const fiabilite = fiabiliteRapport(competenceEnqueteur(etat));
   const echeance = ajouterJours(tour, horloge.jour, REGLAGES_RENSEIGNEMENT.dureeJours);
   const enquete: EnquetePolitique = {
