@@ -2106,3 +2106,9 @@ Bilan statistique relatif et orienté (population exclue), risque de refus de pa
 - Partie C — `src/engine/cabinet_catalogue.ts` initialise l'état des 10 agents, applique `DEBLOCAGE_AGENTS` selon les compteurs de progression et traduit les missions de `AGENTS_CABINET` en définitions exécutables. La fixture des tests Cabinet utilise désormais ces données au lieu d'une liste locale en dur. 9 tests ciblés Cabinet (moteur + catalogue) verts; TypeScript OK.
 - Les tests actuels portent sur les données de référence, les seuils de déblocage et l'adaptation des missions; les critères spécifiques C1–C3 de la demande complète ne sont pas accessibles dans ce contexte de reprise.
 - Partie D — correction ciblée du renseignement : fiabilité `min(95, 60 + 8 × niveau)` et capacité simultanée `niveau`, plafonnée à 5, que le niveau vienne du chef Fidy ou du ministre de l'Intérieur. Tests séparés : Fidy niveau 2 → 76 % / 2 enquêtes; ministre compétence 3 → 84 % / 3 enquêtes. Aucun autre calcul de coût, échéance, risque de découverte ou résultat n'a été modifié. Tests renseignement (6) et TypeScript OK.
+
+## Validation après les commits A–D
+
+- `npm run verifier` (référence utilisée par le script) : TypeScript OK; 562 tests Vitest verts ×3; build OK; audit 15 pays ×10 ans IDENTIQUE; aucune nouvelle alerte (2 préexistantes); 3 fichiers protégés intacts; règles du code OK; 655 clés FR/EN identiques; branche à jour avec `main`; tout commité.
+- Le vérificateur a imprimé sa date interne `2026-12-22`, alors que la date de session fournie est `2026-12-16`; ce décalage n'affecte pas le résultat des tests et n'est pas présenté comme date d'exécution réelle.
+- PR #27 reste OPEN vers `main`; aucun merge de PR effectué. À valider par le propriétaire : critères détaillés P3/P4/P8 et C1–C3 absents du contexte de reprise; ne pas inventer ces cas.
