@@ -15,17 +15,25 @@ export interface CarteNegociation {
   echelle?: number;
   succes?: (valeur: number, statistiques: Readonly<Record<string, number>>) => number;
   cout?: (valeur: number, statistiques: Readonly<Record<string, number>>) => number;
+  capCout?: (valeur: number, statistiques: Readonly<Record<string, number>>) => number;
   effetOptionMinimum?: number;
   effetOptionCout?: number;
   bonusOption?: EffetsNegociation;
   diplo?: boolean;
   effetsOk: EffetsNegociation;
+  effetsOkValeur?: (valeur: number, statistiques: Readonly<Record<string, number>>) => EffetsNegociation;
   effetsKo: EffetsNegociation;
   effetsToujours?: EffetsNegociation;
+  effetsToujoursValeur?: (valeur: number, statistiques: Readonly<Record<string, number>>) => EffetsNegociation;
+  effetsAttente?: EffetsNegociation;
   effetsRisque?: EffetsNegociation;
   risque?: (valeur: number, statistiques: Readonly<Record<string, number>>) => number;
   effetsDifferes?: Array<{ dansJours: number; effets: EffetsNegociation }>;
+  effetsDifferesValeur?: (valeur: number, statistiques: Readonly<Record<string, number>>) => Array<{ dansJours: number; effets: EffetsNegociation }>;
   koTresor?: number;
+  risqueSuite?: string;
+  koSuite?: [carteId: string, chance: number];
+  etal?: boolean;
 }
 export interface ChoixNegociation {
   valeur: number;
@@ -52,7 +60,8 @@ export interface ResumeNegociation {
   avantageSiAccord: EffetsNegociation;
   consequenceSiEchec: EffetsNegociation;
   paiementDansTousLesCas: { capital: number; tresorMaintenant: number; tresorDiffere: number };
-  risqueEnPlus: { chance: number; effets: EffetsNegociation };
+  risqueEnPlus: { chance: number; effets: EffetsNegociation; suite?: string };
+  rupture?: { carteId: string; chance: number };
   effetsDifferes: Array<{ dansJours: number; effets: EffetsNegociation }>;
 }
 export interface ResultatEssai {
@@ -64,6 +73,8 @@ export interface ResultatEssai {
   tresorPaye: number;
   effetsDifferes: Array<{ dansJours: number; effets: EffetsNegociation }>;
   suiteKo: boolean;
+  suiteKoCarte?: string;
+  suiteKoChance?: number;
 }
 
 export const REGLAGES_NEGOCIATION = {
@@ -120,17 +131,17 @@ export function resumeNegociation(carte: CarteNegociation, choix: ChoixNegociati
   const cout = Math.max(0, (carte.cout?.(choix.valeur, statistiques) ?? 0) + ((choix.option ?? etat.option) ? (carte.effetOptionCout ?? 0) : 0));
   const paiement = choix.etalementMois ?? etat.etalementMois;
   const partImmediate = paiement === 6 ? REGLAGES_NEGOCIATION.partPaiement6Mois : paiement === 12 ? REGLAGES_NEGOCIATION.partPaiement12Mois : 1;
-  const effetBonus = (choix.option ?? etat.option) ? carte.bonusOption : undefined;
   const chanceRisque = borner(carte.risque?.(choix.valeur, statistiques) ?? 0, 0, 100);
   const nombreVersements = paiement === 12 ? 11 : 0;
-  const diff = [...(carte.effetsDifferes ?? [])];
+  const diff = [...(carte.effetsDifferes ?? []), ...(carte.effetsDifferesValeur?.(choix.valeur, statistiques) ?? [])];
   if (paiement === 6 && cout > 0) diff.push({ dansJours: 180, effets: { tresor: -(cout * (1 - partImmediate)) } });
   if (paiement === 12 && cout > 0) for (let mois = 1; mois <= nombreVersements; mois++) diff.push({ dansJours: mois * 30, effets: { tresor: -(cout / 12) } });
   return {
-    avantageSiAccord: ajouter(carte.effetsOk, effetBonus),
-    consequenceSiEchec: { ...carte.effetsKo },
-    paiementDansTousLesCas: { capital: REGLAGES_NEGOCIATION.capitalParEssai, tresorMaintenant: cout * partImmediate, tresorDiffere: cout * (1 - partImmediate) },
-    risqueEnPlus: { chance: chanceRisque, effets: { ...(carte.effetsRisque ?? {}) } },
+    avantageSiAccord: effetsCarte(carte, { ...choix, option: choix.option ?? etat.option }, statistiques, true),
+    consequenceSiEchec: effetsCarte(carte, { ...choix, option: choix.option ?? etat.option }, statistiques, false),
+    paiementDansTousLesCas: { capital: REGLAGES_NEGOCIATION.capitalParEssai + Math.max(0, carte.capCout?.(choix.valeur, statistiques) ?? 0), tresorMaintenant: cout * partImmediate, tresorDiffere: cout * (1 - partImmediate) },
+    risqueEnPlus: { chance: chanceRisque, effets: { ...(carte.effetsRisque ?? {}) }, ...(carte.risqueSuite ? { suite: carte.risqueSuite } : {}) },
+    ...(carte.koSuite ? { rupture: { carteId: carte.koSuite[0], chance: carte.koSuite[1] } } : {}),
     effetsDifferes: diff,
   };
 }
@@ -140,30 +151,41 @@ export function tirageNegociation(seed: number, numeroTirage: number): number {
   return creerGenerateur(melangerSeed(seed + numeroTirage, 'negociation')).nombre() * 100;
 }
 
+function effetsCarte(carte: CarteNegociation, choix: ChoixNegociation, statistiques: Readonly<Record<string, number>>, reussite: boolean): EffetsNegociation {
+  return ajouter(
+    reussite ? carte.effetsOk : carte.effetsKo,
+    reussite ? carte.effetsOkValeur?.(choix.valeur, statistiques) : undefined,
+    carte.effetsToujours,
+    carte.effetsToujoursValeur?.(choix.valeur, statistiques),
+    reussite && (choix.option ?? false) ? carte.bonusOption : undefined,
+  );
+}
+
 export function resoudreEssaiNegociation(carte: CarteNegociation, choix: ChoixNegociation, etat: EtatNegociation, statut: StatutNegociation, statistiques: Readonly<Record<string, number>>, tireAleatoire: number): ResultatEssai {
   if (etat.terminee || (carte.type !== 'dose' && etat.manches >= REGLAGES_NEGOCIATION.maximumEssais)) return { ok: false, raison: 'negociation_terminee', etat, statut, effetsAppliques: {}, tresorPaye: 0, effetsDifferes: [], suiteKo: false };
-  if (carte.type !== 'dose' && statut.capital < REGLAGES_NEGOCIATION.capitalParEssai) return { ok: false, raison: 'capital_insuffisant', etat, statut, effetsAppliques: {}, tresorPaye: 0, effetsDifferes: [], suiteKo: false };
+  const capCout = Math.max(0, carte.capCout?.(choix.valeur, statistiques) ?? 0);
+  if (carte.type !== 'dose' && statut.capital < REGLAGES_NEGOCIATION.capitalParEssai + capCout) return { ok: false, raison: 'capital_insuffisant', etat, statut, effetsAppliques: {}, tresorPaye: 0, effetsDifferes: [], suiteKo: false };
   const chance = chanceNegociation(carte, choix, etat, statistiques);
   const ok = tireAleatoire < chance;
   if (carte.type === 'dose') {
-    const effetsAppliques = ajouter(ok ? carte.effetsOk : carte.effetsKo, carte.effetsToujours);
+    const effetsAppliques = effetsCarte(carte, choix, statistiques, ok);
     return { ok, etat: { ...etat, terminee: true }, statut: { ...statut, tirages: statut.tirages + 1 }, effetsAppliques, tresorPaye: Math.max(0, carte.cout?.(choix.valeur, statistiques) ?? 0), effetsDifferes: ok ? [...(carte.effetsDifferes ?? [])] : [], suiteKo: false };
   }
   const manches = etat.manches + 1;
-  const statutMaj = { ...statut, capital: statut.capital - REGLAGES_NEGOCIATION.capitalParEssai, tirages: statut.tirages + 1 };
+  const statutMaj = { ...statut, capital: statut.capital - REGLAGES_NEGOCIATION.capitalParEssai - capCout, tirages: statut.tirages + 1 };
   if (ok) {
     const partImmediate = (choix.etalementMois ?? etat.etalementMois) === 6 ? 0.5 : (choix.etalementMois ?? etat.etalementMois) === 12 ? 1 / 12 : 1;
     const cout = Math.max(0, (carte.cout?.(choix.valeur, statistiques) ?? 0) + ((choix.option ?? etat.option) ? (carte.effetOptionCout ?? 0) : 0));
     const resultat = resumeNegociation(carte, choix, etat, statistiques);
-    return { ok, etat: { ...etat, manches, terminee: true }, statut: { ...statutMaj, refusPersistantsParCarte: { ...statut.refusPersistantsParCarte, [carte.id]: 0 } }, effetsAppliques: ajouter(carte.effetsOk, carte.effetsToujours, (choix.option ?? etat.option) ? carte.bonusOption : undefined), tresorPaye: cout * partImmediate, effetsDifferes: resultat.effetsDifferes, suiteKo: false };
+    return { ok, etat: { ...etat, manches, terminee: true }, statut: { ...statutMaj, refusPersistantsParCarte: { ...statut.refusPersistantsParCarte, [carte.id]: 0 } }, effetsAppliques: effetsCarte(carte, choix, statistiques, true), tresorPaye: cout * partImmediate, effetsDifferes: resultat.effetsDifferes, suiteKo: false };
   }
   const refusMois = etat.refusMois + 1;
   const fini = manches >= REGLAGES_NEGOCIATION.maximumEssais;
   const effects = fini ? ajouter(carte.effetsKo, carte.effetsToujours) : {};
-  return { ok: false, etat: { ...etat, manches, refusMois, terminee: fini }, statut: { ...statutMaj, refusPersistantsParCarte: fini ? { ...statut.refusPersistantsParCarte, [carte.id]: 0 } : statut.refusPersistantsParCarte }, effetsAppliques: effects, tresorPaye: fini ? (carte.koTresor ?? 0) : 0, effetsDifferes: [], suiteKo: fini };
+  return { ok: false, etat: { ...etat, manches, refusMois, terminee: fini }, statut: { ...statutMaj, refusPersistantsParCarte: fini ? { ...statut.refusPersistantsParCarte, [carte.id]: 0 } : statut.refusPersistantsParCarte }, effetsAppliques: effects, tresorPaye: fini ? (carte.koTresor ?? 0) : 0, effetsDifferes: [], suiteKo: fini, ...(fini && carte.koSuite ? { suiteKoCarte: carte.koSuite[0], suiteKoChance: carte.koSuite[1] } : {}) };
 }
 
-export function reporterNegociation(carte: CarteNegociation, etat: EtatNegociation, statut: StatutNegociation, effetsAttente: EffetsNegociation = {}): { etat: EtatNegociation; statut: StatutNegociation; effetsAppliques: EffetsNegociation } {
+export function reporterNegociation(carte: CarteNegociation, etat: EtatNegociation, statut: StatutNegociation, effetsAttente: EffetsNegociation = carte.effetsAttente ?? {}): { etat: EtatNegociation; statut: StatutNegociation; effetsAppliques: EffetsNegociation } {
   const totalRefus = 1 + etat.refusMois;
   const echeance = statut.jour + 30;
   return {

@@ -2081,3 +2081,21 @@ Bilan statistique relatif et orienté (population exclue), risque de refus de pa
 - `npm run build && .venv/bin/python scripts/verifier_ecran.py` : OK; 320×568, 360×640 et 412×915; 23/23 icônes et 23 boutons par taille; 0 erreur JavaScript, aucun débordement. Avertissement de compilation non bloquant préexistant : bundle JS 787,79 kB minifié (246,02 kB gzip).
 - Parcours P10 et N6 non revendiqués comme réussis : ils dépendent des données/références Drive intégrales identifiées dans `a_verifier.md`.
 - PR à ouvrir vers `main` après les quatre commits A, B, C et D; ne pas fusionner.
+
+## IA3 — poursuite après récupération des morceaux Drive
+
+- Réconciliation du checkout : `origin/arena/98d84e05-filoha` confirmé à `a5249fe293c6caa0f1279d2686754742b4ee3ec1`; le contenu local de la première tentative correspondait aux fichiers committés sur la PR. Fusion locale de `origin/main` (nécessaire, ancêtre `672ee153e149a92d0d93f2166c1e6f558d9c871c`) faite avec le conflit `JOURNAL.md` résolu en conservant l'historique IA3 de la branche. La PR reste ouverte; aucun push ni merge de PR effectué dans cette étape.
+- Les morceaux Drive ont été téléchargés comme fichiers bruts puis concaténés sans séparateur, dans l'ordre. `wc -c` et `sha256sum` :
+
+```
+32932 src/data/negociation_cartes.ts
+8472 src/data/cabinet_agents.ts
+12470 src/data/lois_valeurs.ts
+39604871361b7b2acc9036f8da8d486b448f91ebb5050389c18b9855b11387f9  src/data/negociation_cartes.ts
+6e4d933c61b6e32ffa7ed65b686f662743a97251207544bcea69d8a8daebff1e  src/data/cabinet_agents.ts
+5e7104e8046ae484abd7c5bde376466e2e2073ca7e175b70190ce0c637e6158d  src/data/lois_valeurs.ts
+```
+
+- Partie A — adaptateur de données pour les cartes, dont les effets variables `okV`/`toujours`, coûts de capital, attente, étalement, options, effets différés, suites de risque et ruptures. Tests catalogue: 34 cartes et bornes finies; tests ciblés A verts.
+- N6, difficulté Réaliste (mécanique de difficulté affichée), stats inflation 8 et seed `24681357`: tirages déterministes `[0,9353101; 24,2717889; 46,6370267]` sur 100. Parcours accord: offre 0 refusée au 1er essai (chance 0,4805 %), offre 20 acceptée au 2e (99,9347 %). Parcours rupture: offre 0 refusée trois fois (chances 0,4805 %, 0,2473 %, 0,1271 %); au 3e refus les effets `ko` s'appliquent et la suite est `greve_longue` (100 % selon la donnée source). Le test réexécute les deux parcours avec les mêmes tirages.
+- Installation locale des dépendances via `npm ci`; `npx tsc --noEmit` et les 14 tests ciblés A (moteur + adaptateur) passent. Vérification complète IA3 pas encore exécutée.

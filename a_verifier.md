@@ -2,18 +2,19 @@
 
 ## Partie A — Négociation
 
-- Le dossier Drive demandé contient bien les 10 fichiers; la recherche globale par nom n'a trouvé aucune copie supplémentaire.
-- Les contenus extraits de `negociation_cartes.json` et des maquettes HTML ont été tronqués dans les réponses du connecteur avant que les 34 définitions de curseur soient toutes disponibles. La logique générique issue de `neg.js` est isolée dans un moteur pur, mais les définitions complètes des 34 cartes et le test de correspondance JSON↔TypeScript restent bloqués. Ne pas inventer ni compléter les expressions manquantes.
-- L'interface de navigation disponible dans cette session ne permet pas d'ouvrir et de jouer 10 minutes à la simulation HTML; le parcours manuel niveau Réaliste demandé n'a pas été vérifié.
+- Les 8 morceaux Drive ont été concaténés dans l'ordre, sans séparateurs. `src/data/negociation_cartes.ts` fait 32 932 octets et son SHA-256 est `39604871361b7b2acc9036f8da8d486b448f91ebb5050389c18b9855b11387f9`.
+- Un adaptateur relie maintenant les champs du catalogue (dont `okV`, `capCout`, `attente`, `etal`, `option`, effets différés, risque et rupture) au noyau pur. Tests ajoutés pour les 34 bornes et deux parcours reproductibles N6.
+- Restent à intégrer/vérifier les assertions numériques exactes qui figuraient dans la demande initiale et à compléter le parcours grève selon le cahier IA3; les tests présents couvrent l'accord au 2e essai et rupture au 3e.
 
 ## Partie B — Parlement 09C
 
-- La copie exacte et complète de `lois_valeurs.ts` n'a pas pu être récupérée depuis la réponse tronquée du connecteur. Ne pas reconstituer ou modifier les valeurs réelles depuis des sources partielles. Le moteur d'horloge est indépendant; les valeurs pays, lois à curseur et tests d'intégration restent à compléter après récupération du fichier complet.
-- Le plan complet a été consulté, mais les extraits rendus de `parl.js` et des maquettes ne sont pas complets. L'implémentation d'une simulation politique MDG complète (coût, enquête, engagements et vote) doit attendre les références intégrales.
+- Les 3 morceaux Drive ont été concaténés dans l'ordre, sans séparateurs. `src/data/lois_valeurs.ts` fait 12 470 octets et son SHA-256 est `5e7104e8046ae484abd7c5bde376466e2e2073ca7e175b70190ce0c637e6158d`.
+- Les tests d'intégration des trois lois à curseur, des cas P3/P4/P8 et le parcours P10 restent à réaliser.
 
 ## Partie C — Cabinet
 
-- L'extraction de `cabinet_president.html` a tronqué les données au milieu. Les 10 définitions agent par agent (missions, déblocages, effets des niveaux) ne peuvent pas être copiées fidèlement à partir des seuls extraits visibles. Ne pas inventer ces tables. Le calcul isolé du bonus Dircab et le moteur générique de missions restent possibles.
+- Les 2 morceaux Drive ont été concaténés dans l'ordre, sans séparateurs. `src/data/cabinet_agents.ts` fait 8 472 octets et son SHA-256 est `6e4d933c61b6e32ffa7ed65b686f662743a97251207544bcea69d8a8daebff1e`.
+- Le branchement générique de `AGENTS_CABINET` / `DEBLOCAGE_AGENTS` et les tests C1–C3 restent à réaliser.
 
 ## Partie D — Flouze
 
